@@ -168,6 +168,13 @@ textarea { min-height: 4.5rem; resize: vertical; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 2rem; }
 form .btn { justify-self: start; }
 form .fine { color: var(--mute-d); margin-top: -0.4rem; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.status { font-size: 1.0625rem; line-height: 1.4; min-height: 0; }
+.status:empty { display: none; }
+.status a { text-underline-offset: 0.25em; }
+form.sent > :not(.status) { display: none; }
+form.sent .status { font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+button[disabled] { opacity: 0.6; cursor: default; }
 
 footer { background: var(--ink); color: var(--mute-d); border-top: 1px solid var(--rule-d); padding: 2rem 0 2.4rem; }
 footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; }
@@ -321,8 +328,10 @@ footer .label { font-size: 0.72rem; }
         <label>Business name<input name="business" autocomplete="organization" required></label>
         <div class="two"><label>What you do<input name="trade" placeholder="Plumber, cafe, physio"></label><label>Town or suburb<input name="town" autocomplete="address-level2"></label></div>
         <label>Anything we should know<textarea name="notes"></textarea></label>
+        <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
         <button class="btn linen" type="submit">Request my demo <i>&rarr;</i></button>
-        <p class="fine">This opens an email to us with your details filled in.</p>
+        <p class="status" role="status" aria-live="polite"></p>
+        <p class="fine">Your details go straight to our inbox.</p>
       </form>
     </div>
   </section>
@@ -381,12 +390,28 @@ footer .label { font-size: 0.72rem; }
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
   if (reduce && track) track.style.setProperty('--t', 1);
 
-  // The enquiry form opens an email with the details filled in.
-  var form = d.getElementById('lead');
+  // The enquiry form sends the details straight to the Flowxel inbox. If that fails, it says so and offers the phone and email.
+  var form = d.getElementById('lead'), ENDPOINT = 'https://flowxel.app.n8n.cloud/webhook/flowxel-enquiry';
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = form.elements, lines = ['Name: ' + f.name.value, 'Phone: ' + f.phone.value, 'Business: ' + f.business.value, 'What they do: ' + f.trade.value, 'Town: ' + f.town.value, '', f.notes.value];
-    location.href = 'mailto:team@flowxel.com?subject=' + encodeURIComponent('Demo request: ' + f.business.value) + '&body=' + encodeURIComponent(lines.join('\n'));
+    var button = form.querySelector('button'), status = form.querySelector('.status'), data = new URLSearchParams(), f = form.elements, stop = null;
+    ['name', 'phone', 'business', 'trade', 'town', 'notes', 'website'].forEach(function (k) { data.append(k, f[k].value); });
+    data.append('page', location.href);
+    button.disabled = true; status.textContent = 'Sending…';
+    var ctl = 'AbortController' in window ? new AbortController() : null;
+    if (ctl) stop = setTimeout(function () { ctl.abort(); }, 15000);
+    fetch(ENDPOINT, { method: 'POST', body: data, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.ok ? r.text() : Promise.reject(new Error('refused')); })
+      .then(function () { form.classList.add('sent'); status.textContent = 'Got it. We will call you to confirm the details, then build your demo.'; })
+      .catch(function () {
+        button.disabled = false; status.textContent = '';
+        status.appendChild(d.createTextNode('That did not send. Call '));
+        var tel = d.createElement('a'); tel.href = 'tel:+61473953853'; tel.textContent = '0473 953 853'; status.appendChild(tel);
+        status.appendChild(d.createTextNode(' or email '));
+        var mail = d.createElement('a'); mail.href = 'mailto:team@flowxel.com'; mail.textContent = 'team@flowxel.com'; status.appendChild(mail);
+        status.appendChild(d.createTextNode('.'));
+      })
+      .then(function () { if (stop) clearTimeout(stop); });
   });
 
   // Drawing kit shared with the sites we build: one animated scene per trade.
