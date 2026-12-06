@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flowxel | Websites and marketing for local businesses</title>
+<meta name="description" content="Flowxel builds one-page websites and runs the local marketing that gets them found. See a working demo of your site before you pay for it.">
+<meta name="theme-color" content="#2D2DFF">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>document.documentElement.className += " js";</script>
+<style>
+@font-face { font-family: "Inter Tight"; font-weight: 400; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 500; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 600; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/files/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Lilita One"; font-weight: 400; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/lilita-one@5/files/lilita-one-latin-400-normal.woff2") format("woff2"); }
+/* Brand guidelines v1.0: Soft Linen 60, Black 30, Bright Indigo 10. Inter Tight throughout, JetBrains Mono for labels. */
+:root {
+  --linen: #F2EDE3; --ink: #0A0A0A; --indigo: #2D2DFF;
+  --rule: rgba(10, 10, 10, 0.18); --rule-d: rgba(242, 237, 227, 0.2);
+  --mute: rgba(10, 10, 10, 0.64); --mute-d: rgba(242, 237, 227, 0.68);
+  --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--sans); font-size: 1.0625rem; line-height: 1.5; letter-spacing: -0.005em; color: var(--ink); background: var(--linen); overflow-x: hidden; }
+.wrap { width: min(100% - clamp(2.5rem, 8vw, 8rem), 78rem); margin-inline: auto; }
+h1, h2, h3 { margin: 0; font-weight: 500; text-wrap: balance; }
+h2 { font-size: clamp(2.2rem, 5.2vw, 4.5rem); line-height: 0.98; letter-spacing: -0.03em; }
+h3 { font-size: clamp(1.35rem, 2.2vw, 2rem); line-height: 1.1; letter-spacing: -0.015em; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; }
+.dark :focus-visible, .hero :focus-visible { outline-color: var(--linen); }
+.label { font-family: var(--mono); font-size: 0.8125rem; line-height: 1.4; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+.btn { display: inline-flex; align-items: center; gap: 0.7rem; font: 500 1rem/1 var(--sans); letter-spacing: -0.005em; text-decoration: none; cursor: pointer; padding: 0.95rem 1.2rem; border: 0; border-radius: 2px; background: var(--ink); color: var(--linen); }
+.btn i { font-style: normal; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.btn:hover i { transform: translateX(5px); }
+.btn.linen { background: var(--linen); color: var(--ink); }
+.btn.indigo { background: var(--indigo); color: var(--linen); }
+
+.progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 9; background: var(--indigo); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+.bar { position: sticky; top: 0; z-index: 8; background: var(--linen); border-bottom: 1px solid var(--rule); }
+.bar-in { display: flex; align-items: center; gap: 2rem; padding: 0.85rem 0; }
+.logo { display: block; width: 8.6rem; margin-right: auto; line-height: 0; }
+.logo svg { width: 100%; height: auto; display: block; }
+.bar nav { display: flex; gap: 1.8rem; }
+.bar nav a { text-decoration: none; font-size: 0.98rem; }
+.bar nav a:hover { color: var(--indigo); }
+.bar .btn { padding: 0.72rem 1rem; font-size: 0.95rem; }
+
+/* Hero: the one indigo moment on the page. */
+.hero { position: relative; overflow: hidden; background: var(--indigo); color: var(--linen); }
+.mark { position: absolute; right: -14%; top: 48%; width: min(60rem, 78vw); transform: translateY(-50%); pointer-events: none; fill: var(--linen); }
+.mark g { opacity: 0; animation: arrive 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+.mark .m2 { animation-delay: 0.14s; } .mark .m3 { animation-delay: 0.28s; }
+.mark path { fill-opacity: 0.09; animation: pulse 5.4s ease-in-out infinite; transform: translate3d(0, calc(var(--s, 0) * var(--k) * 1px), 0); }
+.mark .m1 path { --k: -0.05; animation-delay: 1.2s; } .mark .m2 path { --k: -0.11; animation-delay: 0.6s; } .mark .m3 path { --k: -0.18; animation-delay: 0s; }
+@keyframes arrive { from { opacity: 0; transform: translate3d(-9%, 9%, 0); } to { opacity: 1; transform: none; } }
+@keyframes pulse { 0%, 100% { fill-opacity: 0.09; } 12% { fill-opacity: 0.2; } 30% { fill-opacity: 0.09; } }
+.hero-in { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: min(84vh, 50rem); padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(2.5rem, 5vw, 4rem); }
+h1 { font-size: clamp(3rem, 8.6vw, 7.75rem); font-weight: 600; line-height: 0.9; letter-spacing: -0.045em; margin-top: 1.6rem; }
+.ln { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.ln > span { display: inline-block; animation: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i) * 110ms + 150ms); }
+@keyframes rise { from { transform: translateY(112%); } to { transform: none; } }
+.rot-box { display: inline-grid; justify-items: start; overflow: hidden; max-width: 100%; border-bottom: 0.07em solid var(--linen); padding-bottom: 0.04em; transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.rot-box span { grid-area: 1 / 1; white-space: nowrap; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.hero-foot { display: grid; gap: 1.8rem 4rem; align-items: end; margin-top: clamp(2rem, 5vw, 3.6rem); }
+.lead { font-size: clamp(1.15rem, 1.7vw, 1.375rem); line-height: 1.35; letter-spacing: -0.01em; max-width: 31rem; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; }
+.cta .tel { text-underline-offset: 0.3em; }
+.hero-base { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 0 1.3rem; border-top: 1px solid var(--rule-d); }
+.stack { display: grid; gap: 3px; }
+.stack svg { display: block; width: 1.1rem; height: 0.55rem; fill: none; stroke: var(--linen); stroke-width: 2.5; opacity: 0.3; animation: climb 1.8s ease-in-out infinite; }
+.stack svg:nth-child(1) { animation-delay: 0.4s; } .stack svg:nth-child(2) { animation-delay: 0.2s; }
+@keyframes climb { 0%, 100% { opacity: 0.3; } 35% { opacity: 1; } }
+
+.ticker { background: var(--ink); color: var(--linen); overflow: hidden; padding: 1rem 0; }
+.ticker-track { display: flex; width: max-content; animation: slide 46s linear infinite; }
+.ticker ul { display: flex; list-style: none; margin: 0; padding: 0; }
+.ticker li { display: flex; align-items: center; font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 500; letter-spacing: -0.015em; white-space: nowrap; }
+.ticker li::after { content: ""; width: 0.5em; height: 0.5em; margin: 0.3em 1.4em 0; border-left: 2px solid var(--indigo); border-top: 2px solid var(--indigo); transform: rotate(45deg); }
+@keyframes slide { to { transform: translateX(-33.3333%); } }
+
+.sec { padding: clamp(4rem, 9vw, 8rem) 0; }
+.sec + .sec { border-top: 1px solid var(--rule); }
+.dark { background: var(--ink); color: var(--linen); }
+.head { display: grid; gap: 1.2rem 3rem; margin-bottom: clamp(2.2rem, 5vw, 4rem); }
+.head .label { color: var(--indigo); }
+.dark .head .label { color: var(--linen); opacity: 0.7; }
+.sub { font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.38; max-width: 36rem; margin-top: 1.3rem; color: var(--mute); }
+.dark .sub { color: var(--mute-d); }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin-bottom: 1.4rem; }
+.tab { font-family: var(--mono); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; background: none; border: 0; border-bottom: 2px solid transparent; padding: 0.5rem 0; color: var(--mute); cursor: pointer; transition: color 0.2s, border-color 0.2s; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--indigo); border-color: var(--indigo); }
+.demo { --d-ink: #12343B; --d-a: #FFCB1F; border: 1px solid var(--ink); background: var(--d-ink); transition: background 0.5s; }
+.demo-top { display: flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1rem; background: var(--linen); border-bottom: 1px solid var(--ink); }
+.demo-top i { width: 0.55rem; height: 0.55rem; border-radius: 50%; border: 1px solid var(--ink); }
+.demo-url { margin-left: 0.8rem; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.demo-body { display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 26rem; color: #fff; }
+.demo-text { padding: clamp(1.4rem, 4vw, 3.2rem); }
+.demo-text h3 { font-family: "Lilita One", "Arial Black", sans-serif; font-weight: 400; font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1; letter-spacing: 0; }
+.demo-text p { color: rgba(255, 255, 255, 0.78); margin-top: 0.9rem; max-width: 27ch; }
+.demo-plate { display: inline-block; margin-top: 1.3rem; background: var(--d-a); color: var(--d-ink); font-family: "Lilita One", "Arial Black", sans-serif; font-size: clamp(1.5rem, 3.2vw, 2.1rem); line-height: 1; padding: 0.55rem 0.9rem; border-radius: 0.4rem; transition: background 0.5s, color 0.5s; }
+.demo-text > * { transition: opacity 0.25s, transform 0.25s; }
+.demo.swap .demo-text > * { opacity: 0; transform: translateY(0.6rem); }
+.demo-art { display: block; width: 100%; height: 26rem; }
+.fine { font-size: 0.875rem; line-height: 1.4; color: var(--mute); margin-top: 1rem; }
+
+.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-d); }
+.rows li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 1.25fr) 1.5rem; gap: 1.5rem; align-items: baseline; padding: 1.7rem 0; border-bottom: 1px solid var(--rule-d); }
+.rows .label { opacity: 0.6; }
+.rows h3 { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.rows p { color: var(--mute-d); }
+.rows li::after { content: ""; align-self: center; width: 0.6rem; height: 0.6rem; border-right: 2px solid var(--linen); border-top: 2px solid var(--linen); transform: rotate(45deg); opacity: 0.35; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s, border-color 0.2s; }
+.rows li:hover h3 { transform: translateX(0.6rem); }
+.rows li:hover::after { opacity: 1; border-color: var(--indigo); transform: translateX(0.4rem) rotate(45deg); }
+
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.plan { display: flex; flex-direction: column; padding: 2rem clamp(1.2rem, 2.4vw, 2.2rem) 2.2rem; }
+.plan + .plan { border-left: 1px solid var(--rule); }
+.plan.on { background: var(--ink); color: var(--linen); }
+.plan .label { color: var(--mute); margin-bottom: 0.9rem; }
+.plan.on .label { color: var(--mute-d); }
+.price { font-size: clamp(3rem, 6vw, 5.2rem); font-weight: 600; line-height: 0.92; letter-spacing: -0.04em; margin: 1.6rem 0 0.5rem; }
+.plan > p { color: var(--mute); max-width: 22rem; }
+.plan.on > p { color: var(--mute-d); }
+.plan ul { list-style: none; margin: 1.8rem 0 2.2rem; padding: 0; display: grid; gap: 0.7rem; }
+.plan li { position: relative; padding-left: 1.5rem; }
+.plan li::before { content: ""; position: absolute; left: 0.1rem; top: 0.58em; width: 0.5rem; height: 0.5rem; border-left: 2px solid var(--indigo); border-top: 2px solid var(--indigo); transform: rotate(45deg); }
+.plan.on li::before { border-color: var(--linen); }
+.plan .btn { margin-top: auto; align-self: flex-start; }
+
+.track { position: relative; height: 1.4rem; margin-bottom: 1.6rem; }
+.track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--rule); }
+.track::after { content: ""; position: absolute; left: 0; top: 50%; height: 2px; margin-top: -1px; width: calc(var(--t, 0) * 100%); background: var(--indigo); }
+.track b { position: absolute; top: 50%; left: calc(var(--t, 0) * 100%); width: 0.8rem; height: 0.8rem; margin: -0.4rem 0 0 -0.75rem; border-right: 3px solid var(--indigo); border-top: 3px solid var(--indigo); transform: rotate(45deg); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
+.steps .label { color: var(--indigo); display: block; margin-bottom: 1rem; }
+.steps p { margin-top: 0.7rem; color: var(--mute); }
+
+.faq { border-top: 1px solid var(--ink); }
+details { border-bottom: 1px solid var(--rule); }
+summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.5rem 0; font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 500; letter-spacing: -0.015em; line-height: 1.15; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 0.6rem; height: 0.6rem; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); transition: transform 0.3s; margin-right: 0.3rem; }
+details[open] summary::after { transform: rotate(225deg); border-color: var(--indigo); }
+details p { padding: 0 0 1.6rem; max-width: 40rem; color: var(--mute); }
+
+.close { position: relative; overflow: hidden; }
+.close .mark { right: auto; left: -22%; top: 62%; width: min(58rem, 95vw); fill: none; stroke: var(--linen); stroke-width: 1.5; opacity: 0.14; }
+.close .mark g { animation: none; opacity: 1; }
+.close .mark path { animation: none; fill-opacity: 0; }
+.contact { position: relative; display: grid; gap: 3rem 5rem; align-items: start; }
+.contact h2 { font-size: clamp(2.6rem, 6.4vw, 5.6rem); font-weight: 600; line-height: 0.92; letter-spacing: -0.04em; }
+.contact .big { display: inline-block; margin-top: 2rem; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1; text-decoration: none; }
+.contact .big:hover { color: var(--indigo); }
+.contact .mail { display: block; margin-top: 0.7rem; color: var(--mute-d); }
+form { display: grid; gap: 1.4rem; }
+label { display: grid; gap: 0.45rem; font-family: var(--mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute-d); }
+input, textarea { font: 400 1.0625rem/1.4 var(--sans); letter-spacing: -0.005em; text-transform: none; color: var(--linen); background: transparent; border: 0; border-bottom: 1px solid var(--rule-d); border-radius: 0; padding: 0.5rem 0 0.7rem; width: 100%; transition: border-color 0.2s; }
+input:focus, textarea:focus { outline: none; border-color: var(--linen); }
+input::placeholder { color: rgba(242, 237, 227, 0.35); }
+textarea { min-height: 4.5rem; resize: vertical; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 2rem; }
+form .btn { justify-self: start; }
+form .fine { color: var(--mute-d); margin-top: -0.4rem; }
+
+footer { background: var(--ink); color: var(--mute-d); border-top: 1px solid var(--rule-d); padding: 2rem 0 2.4rem; }
+footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; }
+footer .logo { width: 7.6rem; }
+footer .label { font-size: 0.72rem; }
+
+.js [data-r] { opacity: 0; transform: translateY(1rem); transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--i, 0) * 70ms); }
+.js [data-r].in { opacity: 1; transform: none; }
+
+@media (min-width: 60rem) {
+  .head { grid-template-columns: 14rem minmax(0, 1fr); }
+  .hero-foot { grid-template-columns: minmax(0, 31rem) auto; justify-content: space-between; }
+  .contact { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+}
+@media (max-width: 52rem) {
+  .bar nav { display: none; }
+  .hero-in { min-height: 0; }
+  .mark { right: -40%; width: 150vw; top: 38%; }
+  .demo-body { grid-template-columns: 1fr; }
+  .demo-art { height: 15rem; order: -1; }
+  .rows li { grid-template-columns: 2.4rem minmax(0, 1fr); gap: 0.5rem 1rem; }
+  .rows li p { grid-column: 2; }
+  .rows li::after { display: none; }
+  .plans { grid-template-columns: 1fr; }
+  .plan + .plan { border-left: 0; border-top: 1px solid var(--rule); }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .track { display: none; }
+  .two { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ticker-track, .ln > span, .mark g, .mark path, .stack svg { animation: none; }
+  .mark g { opacity: 1; }
+  .mark path { transform: none; }
+  .js [data-r] { opacity: 1; transform: none; transition: none; }
+  .rot-box span, .btn i { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="#top"><svg viewBox="0 0 1080 276.44" role="img" aria-label="Flowxel"><path d="M434.37,81.69c7.31-.27,14.7-.34,21.94.92.36-6.65.54-13.32,1.63-19.9a81.9,81.9,0,0,0-22.22-2.6c-11.85-.34-24.52,2.47-32.84,11.51-10.05,10.15-9.56,25.35-9.29,38.58-6.19,0-12.37,0-18.56-.08.08,7,0,14.06,0,21.1,6.21,0,12.43.07,18.65,0-.41,21.8.55,43.58.23,65.37a106.38,106.38,0,0,0,.13,17.12c8.44-.13,16.88,0,25.32,0-.16-27.5,0-55-.11-82.49,12.38.07,24.76,0,37.15,0,.15-7,0-14.06.17-21.09-12.42,0-24.83,0-37.24,0,.08-6-.24-12,1-17.93A15.14,15.14,0,0,1,434.37,81.69Z"/><path d="M503.91,61.91c-8.6.25-17.22,0-25.82.08.11,50.55-.11,101.1.11,151.65,8.58,0,17.16.07,25.75,0Q503.68,137.79,503.91,61.91Z"/><path d="M1080,62c-8.59,0-17.16,0-25.74.13.18,50.5.1,101,.1,151.5,8.52.07,17,0,25.57,0C1080,163.08,1079.78,112.53,1080,62Z"/><path d="M604.55,113.11c-11.31-5.46-24.36-6.45-36.67-4.75-17.47,2.72-34.14,13.79-41.15,30.36-9.82,22-4.16,50.46,14.94,65.67,15.11,11.78,35.86,14.44,54.11,9.82a51.57,51.57,0,0,0,27.28-17.34c12.06-15.93,15.07-38.29,7.43-56.78C625.8,128.15,616.12,118.49,604.55,113.11Zm-2,69.93c-10.82,14.85-35.86,15.61-47.27,1.11-6.91-7.54-8.19-18.46-7.12-28.24a30.26,30.26,0,0,1,20.67-25.5c12.57-3.78,27.79.39,34.78,12C611.23,154.55,610.82,171.31,602.58,183Z"/><path d="M972.07,108c-11.77,1.37-23.82,5.77-32.06,14.59-24,23-19.8,69.14,9.63,85.74,13.54,8.38,30.21,8.87,45.58,7.07a51.79,51.79,0,0,0,31.21-16.18c-4.63-5.35-9.54-10.45-14-16-10.05,11.2-26.41,13.79-40.53,10.49A31.11,31.11,0,0,1,949.79,171c27.51.13,55-.05,82.55,0,2.26-16.93-1.09-35.91-13.56-48.36C1007.13,110,988.63,106.34,972.07,108Zm-22.51,45.33c1.8-9.76,8.08-18.76,17.35-22.7a36.82,36.82,0,0,1,23.42-.76c9.84,3.53,16.88,13.1,17.94,23.42C988.69,153.35,969.12,153.23,949.56,153.35Z"/><path d="M780.89,111.78c-7.83,22.61-16.2,45-23.8,67.71-7.44-22.64-15.17-45.19-23-67.72-7.34-.15-14.67-.12-22,0-7.64,22.53-16.19,44.77-23,67.57-3.08-8.62-5.84-17.34-8.73-26-4.21-14.07-9.76-27.69-14.14-41.69-9.23-.06-18.46.16-27.68,0q18.17,51.17,37.31,102c8,0,16,.09,24.09-.05q10.9-32.81,22.85-65.29c7.66,21.76,15.11,43.58,22.7,65.36,8.12,0,16.26,0,24.41-.06,2.83-6.88,5.36-13.87,7.69-20.94,10-26.94,20-53.89,29.66-81C798.52,111.76,789.71,111.61,780.89,111.78Z"/><path d="M914.22,119.61a90.58,90.58,0,0,1,6.76-7.88c-10.16,0-20.31,0-30.46.08-7.57,10.4-16,20.1-23.84,30.31-7.43-10.33-15.64-20.1-23.13-30.36-10.55-.15-21.09,0-31.64,0,13.43,16.21,26.08,33.06,39.25,49.51-14.83,17.08-28.76,34.91-43.22,52.31,10.37.16,20.75,0,31.14.09,8.46-11.77,17.66-23,26.86-34.21,8.87,11.23,17.7,22.52,26.22,34,10.51.56,21.09.06,31.64,0C910,195.57,895.67,178.11,882,160.11,892.32,146.28,903.82,133.37,914.22,119.61Z"/><path d="M145.91,80.14c4.37-3.65,8.38-7.88,13.27-10.84,32.62-.32,65.23,0,97.86-.18C283.43,45.81,310.53,23.31,337.36.51,322.31-.31,307.25.14,292.2.07,246.11,0,200,.09,154,0,102.51,43.1,51.62,86.86,0,129.73c12.58,10.83,25,21.77,37.55,32.66,2,1.18,3.76,5.21,6.43,3.76,12.83-10,24.86-21,37.48-31.27Q113.79,107.64,145.91,80.14Z"/><path d="M273.27,87.49c-38.31.12-76.6-.14-114.89.12q-52.27,44-103.93,88.72c13.38,11.44,26.63,23,40,34.55q33.33-28.26,66.55-56.64c16.34.08,32.67.21,49-.1,25.41-22.42,51.43-44.16,77-66.38C282.41,87.42,277.83,87.46,273.27,87.49Z"/><path d="M164.16,171.59c-19.31,16.51-38.78,32.83-58,49.44,21.61,18.51,42.87,37.47,65,55.41,19.93-17,39.93-34,59.77-51.16C210,207,189.07,188.61,168,170.45,166.71,168.69,165.25,170.84,164.16,171.59Z"/></svg></a>
+    <nav aria-label="Main"><a href="#work">The website</a><a href="#services">Services</a><a href="#pricing">Pricing</a><a href="#process">Process</a><a href="#questions">Questions</a></nav>
+    <a class="btn" href="#demo">Get a free demo <i>&rarr;</i></a>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <svg class="mark" viewBox="0 0 1080 884.96" aria-hidden="true"><g class="m1"><path d="M467.09,256.57c14-11.71,26.84-25.24,42.49-34.73,104.42-1,208.83,0,313.29-.57C907.34,146.65,994.1,74.62,1080,1.65,1031.83-1,983.61.43,935.43.22,787.87,0,640.36.3,492.84,0,328.16,138,165.25,278.08,0,415.31,40.28,450,80.18,485,120.2,519.86c6.46,3.77,12,16.69,20.59,12,41.07-32,79.57-67.29,120-100.12Q364.26,344.56,467.09,256.57Z"/></g><g class="m2"><path d="M874.81,280.07c-122.62.39-245.2-.43-367.79.39q-167.35,140.82-332.71,284c42.84,36.64,85.25,73.8,128,110.61q106.68-90.47,213-181.33c52.29.26,104.59.69,156.84-.31,81.34-71.76,164.64-141.36,246.55-212.51C904.08,279.85,889.43,280,874.81,280.07Z"/></g><g class="m3"><path d="M525.54,549.3C463.71,602.16,401.4,654.41,339.82,707.57c69.16,59.27,137.24,120,208,177.39,63.82-54.55,127.83-108.88,191.35-163.77-67-58.54-133.9-117.38-201.33-175.53C533.69,540,529,546.92,525.54,549.3Z"/></g></svg>
+  <div class="wrap hero-in">
+    <p class="label">Websites and marketing</p>
+    <h1><span class="ln" style="--i:0"><span>Websites that</span></span><span class="ln" style="--i:1"><span>win work for</span></span><span class="ln" style="--i:2"><span><span class="rot-box" data-names='["plumbers.","electricians.","builders.","landscapers.","cafes.","clinics."]'><span>plumbers.</span></span></span></span></h1>
+    <div class="hero-foot">
+      <p class="lead">A one-page website built around your phone number, and the local marketing that gets it found. We build a working demo first. You see it before you pay for it.</p>
+      <div class="cta"><a class="btn linen" href="#demo">Get a free demo <i>&rarr;</i></a><a class="tel" href="tel:+61473953853">or call 0473 953 853</a></div>
+    </div>
+  </div>
+  <div class="wrap hero-base" aria-hidden="true">
+    <span class="label">Demo first. Pay after.</span>
+    <span class="stack"><svg viewBox="0 0 22 11"><path d="M1 10l10-8 10 8"/></svg><svg viewBox="0 0 22 11"><path d="M1 10l10-8 10 8"/></svg><svg viewBox="0 0 22 11"><path d="M1 10l10-8 10 8"/></svg></span>
+    <span class="label">Sydney, Australia</span>
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true"><div class="ticker-track">
+  <ul><li>One-page websites</li><li>Google Business Profile</li><li>Local SEO</li><li>Google Ads</li><li>Hosting and care</li><li>Words and photos</li></ul>
+  <ul><li>One-page websites</li><li>Google Business Profile</li><li>Local SEO</li><li>Google Ads</li><li>Hosting and care</li><li>Words and photos</li></ul>
+  <ul><li>One-page websites</li><li>Google Business Profile</li><li>Local SEO</li><li>Google Ads</li><li>Hosting and care</li><li>Words and photos</li></ul>
+</div></div>
+
+<main>
+  <section id="work" class="sec">
+    <div class="wrap">
+      <div class="head"><p class="label" data-r>01 &middot; The website</p><div><h2 data-r>One page. Laid out for the trade it is for.</h2><p class="sub" data-r>Every site opens with what you do, where you work and your number. Choose a trade to see how one opens.</p></div></div>
+      <div class="tabs" role="tablist" aria-label="Example trades" data-r></div>
+      <div class="demo" data-r>
+        <div class="demo-top"><i></i><i></i><i></i><span class="demo-url">yourbusiness.com.au</span></div>
+        <div class="demo-body">
+          <div class="demo-text"><h3>Plumber in Dubbo</h3><p>Blocked drains, hot water and gas fitting for homes and businesses.</p><span class="demo-plate">0400 000 000</span></div>
+          <canvas class="demo-art" aria-hidden="true"></canvas>
+        </div>
+      </div>
+      <p class="fine">Sample layouts with made-up details. Not client websites.</p>
+    </div>
+  </section>
+
+  <section id="services" class="sec dark">
+    <div class="wrap">
+      <div class="head"><p class="label" data-r>02 &middot; Services</p><div><h2 data-r>The website is the start.</h2><p class="sub" data-r>The rest is making sure people looking for what you do can find it.</p></div></div>
+      <ul class="rows" data-stagger>
+        <li><span class="label">01</span><h3>One-page websites</h3><p>Built for phones first, with your services, your area, and call and text buttons always in reach.</p></li>
+        <li><span class="label">02</span><h3>Google Business Profile</h3><p>Set up or tidied, so you show on Google Maps with the right hours, number and service area.</p></li>
+        <li><span class="label">03</span><h3>Local SEO</h3><p>Titles, wording and structure that match what locals type: your trade plus your town.</p></li>
+        <li><span class="label">04</span><h3>Google Ads</h3><p>Small local campaigns aimed at the jobs you want more of, with a plain monthly report.</p></li>
+        <li><span class="label">05</span><h3>Hosting and care</h3><p>We host it, keep it secure and make small changes when your prices, hours or services move.</p></li>
+        <li><span class="label">06</span><h3>Words and photos</h3><p>We write the page and lay out your own job photos, so the work speaks for itself.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="pricing" class="sec">
+    <div class="wrap">
+      <div class="head"><p class="label" data-r>03 &middot; Pricing</p><div><h2 data-r>Fixed prices, agreed before work starts.</h2><p class="sub" data-r>You see the demo before you decide.</p></div></div>
+      <div class="plans" data-r>
+        <div class="plan"><p class="label">One-off &middot; from</p><h3>One-page website</h3><div class="price">$600</div><p>A complete site for one business in one area.</p><ul><li>Built for phones first</li><li>Call and text buttons</li><li>Quote request form</li><li>Your services, areas and photos</li><li>Live on your own domain</li></ul><a class="btn" href="#demo">Start with a demo <i>&rarr;</i></a></div>
+        <div class="plan on"><p class="label">One-off &middot; from</p><h3>Website and Google setup</h3><div class="price">$800</div><p>The website, plus being found on Google Maps.</p><ul><li>Everything in the one-page website</li><li>Google Business Profile set up or tidied</li><li>Listed on Google Maps</li><li>Local SEO for your trade and town</li></ul><a class="btn indigo" href="#demo">Start with a demo <i>&rarr;</i></a></div>
+        <div class="plan"><p class="label">Monthly</p><h3>Ongoing marketing</h3><div class="price">Quoted</div><p>For when the site is live and you want more enquiries.</p><ul><li>Google Ads set up and managed</li><li>A plain report each month</li><li>Hosting, updates and small edits</li></ul><a class="btn" href="#demo">Ask for a quote <i>&rarr;</i></a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="process" class="sec">
+    <div class="wrap">
+      <div class="head"><p class="label" data-r>04 &middot; Process</p><div><h2 data-r>Four steps. Days, not months.</h2></div></div>
+      <div class="track" data-track aria-hidden="true"><b></b></div>
+      <ol class="steps" data-stagger>
+        <li><span class="label">01</span><h3>Tell us the basics</h3><p>Your business name, what you do, where you work and a phone number.</p></li>
+        <li><span class="label">02</span><h3>We build your demo</h3><p>A working page with your details on it, sent to you as a link.</p></li>
+        <li><span class="label">03</span><h3>You ask for changes</h3><p>Send your photos and anything you want worded differently.</p></li>
+        <li><span class="label">04</span><h3>We put it live</h3><p>On your own domain, with the phone number front and centre.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="questions" class="sec">
+    <div class="wrap">
+      <div class="head"><p class="label" data-r>05 &middot; Questions</p><div><h2 data-r>What people ask first.</h2></div></div>
+      <div class="faq" data-r>
+        <details><summary>How does the free demo work?</summary><p>Tell us your business name, trade and town. We build a demo page with your details and send you the link. If you want it, we finish it with your photos and put it live. If you do not, there is nothing to pay.</p></details>
+        <details><summary>I already have a website. Can you replace it?</summary><p>Yes. We build the new one first. Once you are happy with it, we point your existing domain at it.</p></details>
+        <details><summary>Who owns the domain?</summary><p>You do. Your domain stays registered in your name.</p></details>
+        <details><summary>Can I change things later?</summary><p>Yes. Send us the change and we update the site for you.</p></details>
+        <details><summary>Do you only work with tradies?</summary><p>No. Tradies are where we started. The same approach suits any local business that runs on phone calls and enquiries.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" class="sec dark close">
+    <svg class="mark" viewBox="0 0 1080 884.96" aria-hidden="true"><g><path d="M467.09,256.57c14-11.71,26.84-25.24,42.49-34.73,104.42-1,208.83,0,313.29-.57C907.34,146.65,994.1,74.62,1080,1.65,1031.83-1,983.61.43,935.43.22,787.87,0,640.36.3,492.84,0,328.16,138,165.25,278.08,0,415.31,40.28,450,80.18,485,120.2,519.86c6.46,3.77,12,16.69,20.59,12,41.07-32,79.57-67.29,120-100.12Q364.26,344.56,467.09,256.57Z"/></g><g><path d="M874.81,280.07c-122.62.39-245.2-.43-367.79.39q-167.35,140.82-332.71,284c42.84,36.64,85.25,73.8,128,110.61q106.68-90.47,213-181.33c52.29.26,104.59.69,156.84-.31,81.34-71.76,164.64-141.36,246.55-212.51C904.08,279.85,889.43,280,874.81,280.07Z"/></g><g><path d="M525.54,549.3C463.71,602.16,401.4,654.41,339.82,707.57c69.16,59.27,137.24,120,208,177.39,63.82-54.55,127.83-108.88,191.35-163.77-67-58.54-133.9-117.38-201.33-175.53C533.69,540,529,546.92,525.54,549.3Z"/></g></svg>
+    <div class="wrap contact">
+      <div>
+        <p class="label" data-r>06 &middot; Start</p>
+        <h2 data-r style="margin-top:1.4rem">See your site before you pay for it.</h2>
+        <a class="big" href="tel:+61473953853" data-r>0473 953 853</a>
+        <a class="mail" href="mailto:team@flowxel.com" data-r>team@flowxel.com</a>
+      </div>
+      <form id="lead" data-r>
+        <div class="two"><label>Your name<input name="name" autocomplete="name" required></label><label>Phone<input name="phone" type="tel" autocomplete="tel" required></label></div>
+        <label>Business name<input name="business" autocomplete="organization" required></label>
+        <div class="two"><label>What you do<input name="trade" placeholder="Plumber, cafe, physio"></label><label>Town or suburb<input name="town" autocomplete="address-level2"></label></div>
+        <label>Anything we should know<textarea name="notes"></textarea></label>
+        <button class="btn linen" type="submit">Request my demo <i>&rarr;</i></button>
+        <p class="fine">This opens an email to us with your details filled in.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span class="logo"><svg viewBox="0 0 1080 276.44" role="img" aria-label="Flowxel" fill="#fff"><path d="M434.37,81.69c7.31-.27,14.7-.34,21.94.92.36-6.65.54-13.32,1.63-19.9a81.9,81.9,0,0,0-22.22-2.6c-11.85-.34-24.52,2.47-32.84,11.51-10.05,10.15-9.56,25.35-9.29,38.58-6.19,0-12.37,0-18.56-.08.08,7,0,14.06,0,21.1,6.21,0,12.43.07,18.65,0-.41,21.8.55,43.58.23,65.37a106.38,106.38,0,0,0,.13,17.12c8.44-.13,16.88,0,25.32,0-.16-27.5,0-55-.11-82.49,12.38.07,24.76,0,37.15,0,.15-7,0-14.06.17-21.09-12.42,0-24.83,0-37.24,0,.08-6-.24-12,1-17.93A15.14,15.14,0,0,1,434.37,81.69Z"/><path d="M503.91,61.91c-8.6.25-17.22,0-25.82.08.11,50.55-.11,101.1.11,151.65,8.58,0,17.16.07,25.75,0Q503.68,137.79,503.91,61.91Z"/><path d="M1080,62c-8.59,0-17.16,0-25.74.13.18,50.5.1,101,.1,151.5,8.52.07,17,0,25.57,0C1080,163.08,1079.78,112.53,1080,62Z"/><path d="M604.55,113.11c-11.31-5.46-24.36-6.45-36.67-4.75-17.47,2.72-34.14,13.79-41.15,30.36-9.82,22-4.16,50.46,14.94,65.67,15.11,11.78,35.86,14.44,54.11,9.82a51.57,51.57,0,0,0,27.28-17.34c12.06-15.93,15.07-38.29,7.43-56.78C625.8,128.15,616.12,118.49,604.55,113.11Zm-2,69.93c-10.82,14.85-35.86,15.61-47.27,1.11-6.91-7.54-8.19-18.46-7.12-28.24a30.26,30.26,0,0,1,20.67-25.5c12.57-3.78,27.79.39,34.78,12C611.23,154.55,610.82,171.31,602.58,183Z"/><path d="M972.07,108c-11.77,1.37-23.82,5.77-32.06,14.59-24,23-19.8,69.14,9.63,85.74,13.54,8.38,30.21,8.87,45.58,7.07a51.79,51.79,0,0,0,31.21-16.18c-4.63-5.35-9.54-10.45-14-16-10.05,11.2-26.41,13.79-40.53,10.49A31.11,31.11,0,0,1,949.79,171c27.51.13,55-.05,82.55,0,2.26-16.93-1.09-35.91-13.56-48.36C1007.13,110,988.63,106.34,972.07,108Zm-22.51,45.33c1.8-9.76,8.08-18.76,17.35-22.7a36.82,36.82,0,0,1,23.42-.76c9.84,3.53,16.88,13.1,17.94,23.42C988.69,153.35,969.12,153.23,949.56,153.35Z"/><path d="M780.89,111.78c-7.83,22.61-16.2,45-23.8,67.71-7.44-22.64-15.17-45.19-23-67.72-7.34-.15-14.67-.12-22,0-7.64,22.53-16.19,44.77-23,67.57-3.08-8.62-5.84-17.34-8.73-26-4.21-14.07-9.76-27.69-14.14-41.69-9.23-.06-18.46.16-27.68,0q18.17,51.17,37.31,102c8,0,16,.09,24.09-.05q10.9-32.81,22.85-65.29c7.66,21.76,15.11,43.58,22.7,65.36,8.12,0,16.26,0,24.41-.06,2.83-6.88,5.36-13.87,7.69-20.94,10-26.94,20-53.89,29.66-81C798.52,111.76,789.71,111.61,780.89,111.78Z"/><path d="M914.22,119.61a90.58,90.58,0,0,1,6.76-7.88c-10.16,0-20.31,0-30.46.08-7.57,10.4-16,20.1-23.84,30.31-7.43-10.33-15.64-20.1-23.13-30.36-10.55-.15-21.09,0-31.64,0,13.43,16.21,26.08,33.06,39.25,49.51-14.83,17.08-28.76,34.91-43.22,52.31,10.37.16,20.75,0,31.14.09,8.46-11.77,17.66-23,26.86-34.21,8.87,11.23,17.7,22.52,26.22,34,10.51.56,21.09.06,31.64,0C910,195.57,895.67,178.11,882,160.11,892.32,146.28,903.82,133.37,914.22,119.61Z"/><path d="M145.91,80.14c4.37-3.65,8.38-7.88,13.27-10.84,32.62-.32,65.23,0,97.86-.18C283.43,45.81,310.53,23.31,337.36.51,322.31-.31,307.25.14,292.2.07,246.11,0,200,.09,154,0,102.51,43.1,51.62,86.86,0,129.73c12.58,10.83,25,21.77,37.55,32.66,2,1.18,3.76,5.21,6.43,3.76,12.83-10,24.86-21,37.48-31.27Q113.79,107.64,145.91,80.14Z"/><path d="M273.27,87.49c-38.31.12-76.6-.14-114.89.12q-52.27,44-103.93,88.72c13.38,11.44,26.63,23,40,34.55q33.33-28.26,66.55-56.64c16.34.08,32.67.21,49-.1,25.41-22.42,51.43-44.16,77-66.38C282.41,87.42,277.83,87.46,273.27,87.49Z"/><path d="M164.16,171.59c-19.31,16.51-38.78,32.83-58,49.44,21.61,18.51,42.87,37.47,65,55.41,19.93-17,39.93-34,59.77-51.16C210,207,189.07,188.61,168,170.45,166.71,168.69,165.25,170.84,164.16,171.59Z"/></svg></span><span class="label">Floxel Pty Ltd &middot; ABN 17 681 329 760</span><span class="label">Sydney, Australia</span><a class="label" href="mailto:team@flowxel.com">team@flowxel.com</a></div></footer>
+
+<script>
+(function () {
+  var d = document, root = d.documentElement;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var px = 0, py = 0;
+
+  // Lists arrive one item after another as they scroll into view.
+  d.querySelectorAll('[data-stagger]').forEach(function (list) {
+    Array.prototype.forEach.call(list.children, function (child, i) { child.setAttribute('data-r', ''); child.style.setProperty('--i', i % 6); });
+  });
+  var targets = d.querySelectorAll('[data-r]');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    targets.forEach(function (el) { io.observe(el); });
+  } else { targets.forEach(function (el) { el.classList.add('in'); }); }
+
+  // The last word of the headline changes every couple of seconds, and its underline resizes to fit.
+  var box = d.querySelector('.rot-box');
+  if (box && !reduce) {
+    var names = [];
+    try { names = JSON.parse(box.getAttribute('data-names') || '[]'); } catch (err) {}
+    var current = box.firstElementChild, n = 0;
+    if (names.length > 1) setInterval(function () {
+      n = (n + 1) % names.length;
+      var next = d.createElement('span'), old = current;
+      box.style.width = box.offsetWidth + 'px';
+      next.textContent = names[n]; next.style.transform = 'translateY(115%)'; box.appendChild(next);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { box.style.width = next.offsetWidth + 'px'; old.style.transform = 'translateY(-115%)'; next.style.transform = 'none'; }); });
+      current = next;
+      setTimeout(function () { old.remove(); }, 700);
+    }, 2400);
+  }
+
+  // Scrolling fills the progress line, moves the layers of the chevron mark at different speeds, and advances the process marker.
+  var bar = d.querySelector('.progress'), marks = d.querySelectorAll('.mark'), track = d.querySelector('[data-track]'), queued = false;
+  function onScroll() {
+    if (queued) return; queued = true;
+    requestAnimationFrame(function () {
+      var max = root.scrollHeight - innerHeight, y = scrollY;
+      queued = false;
+      bar.style.setProperty('--p', max > 0 ? (y / max).toFixed(4) : 0);
+      if (reduce) return;
+      marks.forEach(function (m) { var r = m.parentNode.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) m.style.setProperty('--s', (-r.top).toFixed(0)); });
+      if (track) { var t = track.getBoundingClientRect(), k = (innerHeight * 0.85 - t.top) / (innerHeight * 0.55); track.style.setProperty('--t', Math.max(0, Math.min(1, k)).toFixed(3)); }
+    });
+  }
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
+  if (reduce && track) track.style.setProperty('--t', 1);
+
+  // The enquiry form opens an email with the details filled in.
+  var form = d.getElementById('lead');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = form.elements, lines = ['Name: ' + f.name.value, 'Phone: ' + f.phone.value, 'Business: ' + f.business.value, 'What they do: ' + f.trade.value, 'Town: ' + f.town.value, '', f.notes.value];
+    location.href = 'mailto:team@flowxel.com?subject=' + encodeURIComponent('Demo request: ' + f.business.value) + '&body=' + encodeURIComponent(lines.join('\n'));
+  });
+
+  // Drawing kit shared with the sites we build: one animated scene per trade.
+  var cv = null, ctx = null, ox = 0, oy = 0, S = 1;
+  function rgb(h) { var v = parseInt(String(h).slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; }
+  function tint(c, k) { var to = k < 0 ? 0 : 255, a = Math.abs(k); return 'rgb(' + c.map(function (v) { return Math.round(v + (to - v) * a); }).join(',') + ')'; }
+  var accent = rgb((cv && cv.getAttribute('data-a')) || '#FFCB1F');
+  var M = { copper: [205, 124, 74], brass: [218, 174, 78], steel: [152, 164, 180], timber: [214, 152, 84], bark: [150, 104, 66], leaf: [78, 164, 88], water: [72, 164, 238], white: [236, 239, 243], dark: [46, 52, 64] };
+  // Layers of one glossy line: width, shade (minus is darker, plus is lighter) and how far it sits towards the light.
+  var ROUND = [[1, -0.66, 0], [0.86, -0.34, 0], [0.74, -0.1, 0.045], [0.6, 0.16, 0.1], [0.44, 0.36, 0.16], [0.27, 0.62, 0.22], [0.09, 0.94, 0.28]];
+  var FLAT = [[1, -0.5, 0], [0.9, 0, 0], [0.26, 0.2, 0.24]];
+  function X(x) { return ox + x * S; }
+  function Y(y) { return oy + y * S; }
+  function ease(k) { k = k < 0 ? 0 : k > 1 ? 1 : k; return 1 - Math.pow(1 - k, 3); }
+  function pop(k) { if (k <= 0) return 0; if (k >= 1) return 1; k -= 1; return k * k * (2.7 * k + 1.7) + 1; }
+
+  // A glossy pipe, beam or cord through the given points. p is how much of it is drawn yet (0 to 1).
+  function tube(pts, w, c, p, cap, r, lay) {
+    if (!(p > 0)) return;
+    var path = new Path2D(), len = 0, L = lay || ROUND, i;
+    path.moveTo(X(pts[0][0]), Y(pts[0][1]));
+    for (i = 1; i < pts.length; i++) {
+      len += Math.sqrt(Math.pow(pts[i][0] - pts[i - 1][0], 2) + Math.pow(pts[i][1] - pts[i - 1][1], 2));
+      if (r && i < pts.length - 1) path.arcTo(X(pts[i][0]), Y(pts[i][1]), X(pts[i + 1][0]), Y(pts[i + 1][1]), r * S);
+      else path.lineTo(X(pts[i][0]), Y(pts[i][1]));
+    }
+    ctx.lineCap = cap || 'round'; ctx.lineJoin = 'round';
+    ctx.setLineDash(p < 1 ? [len * S * p, len * S * 2 + 10] : []);
+    for (i = 0; i < L.length; i++) {
+      var sh = -L[i][2] * w * S * 0.7071;
+      ctx.save(); ctx.translate(sh, sh); ctx.lineWidth = L[i][0] * w * S; ctx.strokeStyle = tint(c, L[i][1]); ctx.stroke(path); ctx.restore();
+    }
+    ctx.setLineDash([]);
+  }
+  function hoop(x, y, r, w, c, turn) {
+    var pts = [], i;
+    for (i = 0; i <= 30; i++) pts.push([x + Math.cos(i / 30 * 6.2832 + turn) * r, y + Math.sin(i / 30 * 6.2832 + turn) * r]);
+    tube(pts, w, c, 1, 'butt');
+  }
+  function ball(x, y, r, c) {
+    if (!(r > 0)) return;
+    var bx = X(x), by = Y(y), R = r * S, g = ctx.createRadialGradient(bx - R * 0.35, by - R * 0.4, R * 0.06, bx, by, R);
+    g.addColorStop(0, tint(c, 0.9)); g.addColorStop(0.28, tint(c, 0.25)); g.addColorStop(0.78, tint(c, -0.12)); g.addColorStop(1, tint(c, -0.45));
+    ctx.beginPath(); ctx.arc(bx, by, R, 0, 6.2832); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = Math.max(1, R * 0.1); ctx.strokeStyle = tint(c, -0.66); ctx.stroke();
+  }
+  function slab(w, h, c, rad) {   // a glossy block centred on the current origin, sized in pixels
+    if (!(w > 0 && h > 0)) return;
+    var g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2), r = Math.min(rad, w / 2, h / 2);
+    g.addColorStop(0, tint(c, 0.4)); g.addColorStop(0.5, tint(c, 0)); g.addColorStop(1, tint(c, -0.34));
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-w / 2, -h / 2, w, h, r); else ctx.rect(-w / 2, -h / 2, w, h);
+    ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = Math.max(1.5, S * 0.014); ctx.strokeStyle = tint(c, -0.66); ctx.stroke();
+  }
+  function board(x, y, w, h, rot, c, rad) { ctx.save(); ctx.translate(X(x), Y(y)); ctx.rotate(rot || 0); slab(w * S, h * S, c, (rad == null ? 0.03 : rad) * S); ctx.restore(); }
+  function poly(pts, fill, c) {
+    ctx.beginPath();
+    for (var i = 0; i < pts.length; i++) { if (i) ctx.lineTo(X(pts[i][0]), Y(pts[i][1])); else ctx.moveTo(X(pts[i][0]), Y(pts[i][1])); }
+    ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = Math.max(1.5, S * 0.014); ctx.lineJoin = 'round'; ctx.strokeStyle = tint(c, -0.66); ctx.stroke();
+  }
+  function shade(c, x0, y0, x1, y1, a, b) { var g = ctx.createLinearGradient(X(x0), Y(y0), X(x1), Y(y1)); g.addColorStop(0, tint(c, a)); g.addColorStop(1, tint(c, b)); return g; }
+
+  // A coil of lead that crosses over itself. Drawn in short overlapping pieces so the later part sits on top,
+  // with inner layers reaching further back than outer ones so the joins between pieces stay invisible.
+  function coil(cx, cy, r, w, c, t, age) {
+    var steps = 130, lap = 8, pts = [], done = Math.min(1, age / 1.7), shown = Math.round((steps + lap) * ease(done)), i, m, k;
+    function point(u) {
+      return [X(cx) + r * S * (Math.sin(2 * u + t * 0.33) * 0.95 + Math.sin(u + t * 0.19) * 0.22),
+              Y(cy) + r * S * (Math.sin(3 * u + 1.2 + t * 0.24) * 0.7 + Math.cos(u + t * 0.13) * 0.26)];
+    }
+    function sample(u) {
+      var p = point(u), q = point(u + 0.01), tx = q[0] - p[0], ty = q[1] - p[1], len = Math.sqrt(tx * tx + ty * ty) || 1, nx = -ty / len, ny = tx / len, lit = (nx + ny) * -0.7071;
+      return [p[0], p[1], nx * lit, ny * lit, tx / len, ty / len];
+    }
+    ctx.lineJoin = 'round'; ctx.lineCap = done < 1 ? 'round' : 'butt';
+    for (i = -lap; i <= 0; i++) pts.push(sample(i / steps * 6.2832));
+    for (i = 1; i <= shown; i++) {
+      pts.push(sample(i / steps * 6.2832)); pts.shift();
+      var first = done < 1 ? Math.max(0, lap - i) : 0;
+      for (m = 0; m < ROUND.length; m++) {
+        var from = Math.max(ROUND.length - 1 - m, first), off = ROUND[m][2] * w * S;
+        ctx.beginPath();
+        for (k = from; k < pts.length; k++) { if (k > from) ctx.lineTo(pts[k][0] + pts[k][2] * off, pts[k][1] + pts[k][3] * off); else ctx.moveTo(pts[k][0] + pts[k][2] * off, pts[k][1] + pts[k][3] * off); }
+        ctx.lineWidth = ROUND[m][0] * w * S; ctx.strokeStyle = tint(c, ROUND[m][1]); ctx.stroke();
+      }
+    }
+    return pts[pts.length - 1];
+  }
+  function along(pts, p) {   // the point a fraction p of the way along a path, and which way the path is heading there
+    var lens = [], total = 0, i, want;
+    for (i = 1; i < pts.length; i++) { lens.push(Math.sqrt(Math.pow(pts[i][0] - pts[i - 1][0], 2) + Math.pow(pts[i][1] - pts[i - 1][1], 2))); total += lens[i - 1]; }
+    want = total * p;
+    for (i = 0; i < lens.length; i++) {
+      if (want <= lens[i] || i === lens.length - 1) { var k = Math.min(1, want / lens[i]), A = pts[i], B = pts[i + 1]; return [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, (B[0] - A[0]) / lens[i], (B[1] - A[1]) / lens[i]]; }
+      want -= lens[i];
+    }
+  }
+
+  // House frame: every beam as two corners in 3D (x across, y down, z deep) and a thickness.
+  var BEAMS = (function () {
+    var hw = 0.72, dp = 0.5, f = 0.72, e = -0.02, rg = -0.74, list = [], z;
+    function add(a, b, w) { list.push(a.concat(b, [w || 0.085])); }
+    add([-hw, f, -dp], [hw, f, -dp]); add([hw, f, -dp], [hw, f, dp]); add([hw, f, dp], [-hw, f, dp]); add([-hw, f, dp], [-hw, f, -dp]);
+    [[-hw, -dp], [hw, -dp], [hw, dp], [-hw, dp], [0, -dp], [0, dp]].forEach(function (c) { add([c[0], f, c[1]], [c[0], e, c[1]]); });
+    add([-hw, e, -dp], [hw, e, -dp]); add([hw, e, -dp], [hw, e, dp]); add([hw, e, dp], [-hw, e, dp]); add([-hw, e, dp], [-hw, e, -dp]);
+    for (z = -1; z <= 1; z++) { add([-hw * 1.16, e + 0.11, z * dp], [0, rg, z * dp], 0.07); add([hw * 1.16, e + 0.11, z * dp], [0, rg, z * dp], 0.07); }
+    add([0, rg, -dp], [0, rg, dp]);
+    return list;
+  })();
+
+  // Tree: grown once from a fixed seed, so every visit shows the same tree.
+  var seed = 11;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function sprout(depth, len, w, t0) {
+    var kids = [], n = depth < 4 ? (depth === 1 || rnd() > 0.7 ? 3 : 2) : 0, i;
+    for (i = 0; i < n; i++) kids.push({ a: (i - (n - 1) / 2) * (0.6 + rnd() * 0.25) + (rnd() - 0.5) * 0.28, n: sprout(depth + 1, len * (0.66 + rnd() * 0.12), w * 0.6, t0 + 0.26) });
+    return { len: len, w: w, t0: t0, kids: kids, depth: depth, leaf: depth >= 3 ? 0.11 + rnd() * 0.07 : 0, hue: rnd() };
+  }
+  var TREE = sprout(1, 0.6, 0.17, 0.1), LEAVES = [[58, 140, 72], [78, 164, 88], [128, 188, 84]];
+  function branch(n, x, y, ang, t, m, leaves) {
+    var p = ease((t - n.t0) / 0.4), i;
+    if (p <= 0) return;
+    var a = ang + Math.sin(m * 1.1 + n.depth * 0.9 + n.hue * 6) * 0.02 * n.depth, ex = x + Math.cos(a) * n.len * p, ey = y + Math.sin(a) * n.len * p;
+    tube([[x, y], [ex, ey]], n.w, M.bark, 1);
+    for (i = 0; i < n.kids.length; i++) branch(n.kids[i].n, ex, ey, a + n.kids[i].a, t, m, leaves);
+    if (n.leaf) leaves.push([ex, ey, n.leaf * pop((t - n.t0 - 0.3) / 0.45), n.hue]);
+  }
+  var rollAngle = null;
+
+  var scenes = {
+    // Plumbing and gas: copper pipework with brass fittings, a valve wheel that turns, and water dripping from the outlet.
+    pipe: function (t, m) {
+      var a = ease((t - 0.1) / 1.4), b = ease((t - 1) / 1), i;
+      function fit(x, y, up, size, t0, len) { var k = pop((t - t0) / 0.35); if (k > 0) board(x, y, (len || 0.11) * k, size * k, up ? 1.5708 : 0, M.brass, 0.025); }
+      tube([[0.1, -0.12], [0.1, 0.66], [3.2, 0.66]], 0.15, M.copper, b * 0.75, 'butt', 0.17);
+      tube([[4, -0.7], [0.1, -0.7], [0.1, -0.12], [-0.62, -0.12], [-0.62, 0.36]], 0.21, M.copper, 0.35 + 0.65 * a, 'butt', 0.2);
+      fit(0.36, -0.7, 0, 0.3, 0.7); fit(0.1, -0.44, 1, 0.3, 0.95); fit(0.1, -0.1, 0, 0.36, 1.1, 0.36); fit(-0.36, -0.12, 0, 0.3, 1.2); fit(-0.62, 0.14, 1, 0.3, 1.35); fit(-0.62, 0.37, 1, 0.34, 1.45);
+      fit(0.1, 0.4, 1, 0.23, 1.6); fit(0.38, 0.66, 0, 0.23, 1.75);
+      var v = pop((t - 0.9) / 0.4), turn = m * 0.6;
+      if (v > 0) {
+        for (i = 0; i < 4; i++) tube([[0.8, -0.7], [0.8 + Math.cos(turn + i * 1.5708) * 0.19 * v, -0.7 + Math.sin(turn + i * 1.5708) * 0.19 * v]], 0.045, accent, 1);
+        hoop(0.8, -0.7, 0.21 * v, 0.06, accent, turn); ball(0.8, -0.7, 0.075 * v, M.steel);
+      }
+      if (t > 1.8) for (i = 0; i < 3; i++) { var fall = (m * 0.8 + i / 3) % 1; ctx.globalAlpha = fall > 0.85 ? (1 - fall) / 0.15 : 1; ball(-0.62, 0.5 + fall * fall * 0.7, 0.05 + 0.02 * (1 - fall), M.water); ctx.globalAlpha = 1; }
+    },
+    // Electrical: a coil of lead in the business colour with a plug on the end, and a pendant light that flickers on.
+    cable: function (t, m) {
+      var end = coil(-0.2, 0.34, 0.6, 0.12, accent, m, t), i;
+      ctx.save(); ctx.translate(end[0], end[1]); ctx.rotate(Math.atan2(end[5], end[4]));
+      for (i = -1; i <= 1; i++) { ctx.save(); ctx.translate(0.2 * S, i * 0.055 * S); slab(0.12 * S, 0.028 * S, M.steel, 0.01 * S); ctx.restore(); }
+      ctx.translate(0.04 * S, 0); slab(0.24 * S, 0.21 * S, M.dark, 0.04 * S); ctx.restore();
+      var sway = Math.sin(m * 1.2) * 0.07, dx = Math.sin(sway), dy = Math.cos(sway), ex = 0.66 + dx * 0.95, ey = -1.6 + dy * 0.95, on = t < 1.5 ? 0 : t < 1.62 ? 1 : t < 1.76 ? 0.12 : 1, k = pop((t - 0.7) / 0.4);
+      tube([[0.66, -1.6], [ex, ey]], 0.035, M.dark, ease(t / 0.8));
+      if (k <= 0) return;
+      if (on) {
+        var gx = X(ex + dx * 0.32), gy = Y(ey + dy * 0.32), g = ctx.createRadialGradient(gx, gy, 0.1 * S, gx, gy, 0.95 * S);
+        g.addColorStop(0, 'rgba(255,206,112,' + 0.42 * on + ')'); g.addColorStop(1, 'rgba(255,206,112,0)');
+        ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(gx, gy, 0.95 * S, 0, 6.2832); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+      }
+      ball(ex + dx * 0.32, ey + dy * 0.32, 0.21 * k, on > 0.5 ? [255, 226, 140] : [132, 142, 156]);
+      board(ex + dx * 0.07, ey + dy * 0.07, 0.17 * k, 0.15 * k, -sway, M.steel, 0.025);
+    },
+    // Building, carpentry and roofing: a timber house frame that goes up beam by beam and turns slowly.
+    frame: function (t, m) {
+      var yaw = 0.6 + Math.sin(m * 0.45) * 0.36 + px * 0.7, cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(0.3), st = Math.sin(0.3), list = [], i;
+      function P(x, y, z) { var x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * ct - z1 * st, z2 = y * st + z1 * ct, s = 1 / (1 + z2 * 0.2); return [x1 * s, y1 * s + 0.04, z2]; }
+      for (i = 0; i < BEAMS.length; i++) {
+        var b = BEAMS[i], p = ease((t - 0.1 - i * 0.075) / 0.45);
+        if (p > 0) { var A = P(b[0], b[1], b[2]), B = P(b[3], b[4], b[5]); list.push([A, B, p, (A[2] + B[2]) / 2, b[6]]); }
+      }
+      list.sort(function (u, v) { return v[3] - u[3]; });
+      list.forEach(function (e) {
+        var far = Math.max(0, Math.min(1, (e[3] + 0.8) / 1.6)), c = M.timber.map(function (v) { return v * (1 - far * 0.3); });
+        tube([[e[0][0], e[0][1]], [e[0][0] + (e[1][0] - e[0][0]) * e[2], e[0][1] + (e[1][1] - e[0][1]) * e[2]]], e[4], c, 1);
+      });
+    },
+    // Trees, gardens and lawns: a tree that grows out branch by branch, then sways and drops the odd leaf.
+    tree: function (t, m) {
+      var leaves = [], i;
+      branch(TREE, 0, 1, -1.5708, t, m, leaves);
+      for (i = 0; i < leaves.length; i++) ball(leaves[i][0], leaves[i][1], leaves[i][2], LEAVES[Math.floor(leaves[i][3] * 3) % 3]);
+      if (t > 3) { var fall = (m * 0.2) % 1; ctx.globalAlpha = fall > 0.85 ? (1 - fall) / 0.15 : Math.min(1, fall * 8); ball(0.5 + Math.sin(fall * 9) * 0.12, -0.25 + fall * 1.2, 0.055, LEAVES[2]); ctx.globalAlpha = 1; }
+    },
+    // Painting and plastering: a roller lays a coat in the business colour, then a second coat in white, and repeats.
+    roller: function (t, m) {
+      var path = [[-0.8, 0.7], [-0.52, -0.66], [-0.16, 0.6], [0.2, -0.66], [0.56, 0.6], [0.84, -0.52]], coat = Math.floor(m / 6.5), p = Math.min(1, (m - coat * 6.5) / 3.8), cols = [accent, M.white], c = cols[coat % 2], i;
+      p = p * p * (3 - 2 * p);
+      if (coat > 0) tube(path, 0.36, cols[(coat + 1) % 2], 1, 'round', 0, FLAT);
+      tube(path, 0.36, c, p, 'round', 0, FLAT);
+      for (i = 0; i < 2; i++) { var drip = Math.max(0, Math.min(0.26, (m - 2.6 - i * 1.6) * 0.035)); if (drip > 0) tube([[-0.1 + i * 0.72, 0.74], [-0.1 + i * 0.72, 0.74 + drip]], 0.055, accent, 1); }
+      var h = along(path, p), want = Math.atan2(h[3], h[2]);
+      if (rollAngle === null) rollAngle = want;
+      rollAngle += Math.atan2(Math.sin(want - rollAngle), Math.cos(want - rollAngle)) * 0.18;
+      var ux = Math.cos(rollAngle), uy = Math.sin(rollAngle), nx = -uy, ny = ux;
+      tube([[h[0] + nx * 0.27, h[1] + ny * 0.27], [h[0] + nx * 0.27 - ux * 0.22, h[1] + ny * 0.27 - uy * 0.22], [h[0] - ux * 0.22, h[1] - uy * 0.22], [h[0] - ux * 0.55, h[1] - uy * 0.55]], 0.04, M.steel, 1, 'round', 0.05);
+      board(h[0] - ux * 0.68, h[1] - uy * 0.68, 0.34, 0.1, rollAngle, M.dark, 0.04);
+      board(h[0], h[1], 0.17, 0.46, rollAngle, c, 0.07);
+    },
+    // Tiling, paving and concreting: tiles drop into place one after another, then a ripple runs across them.
+    tiles: function (t, m) {
+      var s, i, j;
+      for (s = 0; s <= 6; s++) for (i = 0; i < 4; i++) {
+        j = s - i;
+        if (j < 0 || j > 3) continue;
+        var k = pop((t - 0.15 - s * 0.12 - i * 0.03) / 0.45);
+        if (k <= 0) continue;
+        var lift = Math.pow(Math.max(0, Math.sin(m * 1.5 - s * 0.8)), 8) * 0.1 + (1 - k) * 0.6;
+        var x = (i - j) * 0.3, y = s * 0.172 - 0.5 - lift, a = 0.28, b = 0.16, h = 0.075, c = (i * 3 + j * 5) % 7 === 0 ? accent : (i + j) % 2 ? M.white : M.steel;
+        ctx.globalAlpha = Math.min(1, k * 1.5);
+        poly([[x - a, y], [x, y + b], [x, y + b + h], [x - a, y + h]], tint(c, -0.3), c);
+        poly([[x + a, y], [x, y + b], [x, y + b + h], [x + a, y + h]], tint(c, -0.5), c);
+        poly([[x, y - b], [x + a, y], [x, y + b], [x - a, y]], shade(c, x - a, y - b, x + a, y + b, 0.45, -0.08), c);
+        ctx.globalAlpha = 1;
+      }
+    },
+    // Fencing and gates: palings go up one by one along the rails, then a ripple runs along the fence.
+    fence: function (t, m) {
+      var r = ease(t / 0.6), i;
+      board(0, -0.1, 1.96 * r, 0.1, 0, M.bark, 0.02); board(0, 0.52, 1.96 * r, 0.1, 0, M.bark, 0.02);
+      for (i = 0; i < 9; i++) {
+        var k = pop((t - 0.45 - i * 0.1) / 0.45);
+        if (k <= 0) continue;
+        var post = i === 0 || i === 8, w = post ? 0.2 : 0.17, x = -0.86 + i * 0.215, c = post ? M.bark : M.timber;
+        var top = 0.86 - (post ? 1.6 : 1.42) * k - Math.pow(Math.max(0, Math.sin(m * 1.8 - i * 0.6)), 10) * 0.05;
+        poly([[x - w / 2, top + 0.1], [x, top], [x + w / 2, top + 0.1], [x + w / 2, 0.86], [x - w / 2, 0.86]], shade(c, x - w / 2, 0, x + w / 2, 0, i % 2 ? 0.32 : 0.2, -0.22), c);
+        if (post) ball(x, top - 0.03, 0.09 * k, accent);
+      }
+    },
+    // Air conditioning and refrigeration: an outdoor unit with its fan spinning and air rising off it.
+    fan: function (t, m) {
+      var k = pop(t / 0.5), fx = -0.3, fy = 0.08, turn = m * 5, i, j;
+      board(-0.55, 0.76, 0.3 * k, 0.1 * k, 0, M.dark, 0.02); board(0.55, 0.76, 0.3 * k, 0.1 * k, 0, M.dark, 0.02);
+      board(0, 0.08, 1.8 * k, 1.26 * k, 0, M.white, 0.08);
+      if (t < 0.45) return;
+      var o = pop((t - 0.45) / 0.4);
+      ctx.beginPath(); ctx.arc(X(fx), Y(fy), 0.5 * o * S, 0, 6.2832); ctx.fillStyle = tint(M.dark, -0.4); ctx.fill();
+      for (i = 0; i < 3; i++) {
+        ctx.save(); ctx.translate(X(fx), Y(fy)); ctx.rotate(turn + i * 2.0944); ctx.translate(0.25 * o * S, 0); ctx.rotate(0.55);
+        var g = ctx.createLinearGradient(0, -0.1 * S, 0, 0.1 * S); g.addColorStop(0, tint(accent, 0.35)); g.addColorStop(1, tint(accent, -0.3));
+        ctx.beginPath(); ctx.ellipse(0, 0, 0.2 * o * S, 0.1 * o * S, 0, 0, 6.2832); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = Math.max(1, S * 0.01); ctx.strokeStyle = tint(accent, -0.66); ctx.stroke(); ctx.restore();
+      }
+      ball(fx, fy, 0.085 * o, M.steel);
+      ctx.lineWidth = Math.max(1.5, S * 0.016); ctx.strokeStyle = 'rgba(206,214,226,0.85)'; ctx.lineCap = 'round';
+      for (i = 1; i <= 3; i++) { ctx.beginPath(); ctx.arc(X(fx), Y(fy), 0.5 * o * S * i / 3, 0, 6.2832); ctx.stroke(); }
+      for (i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(X(fx - Math.cos(i * 0.7854) * 0.5 * o), Y(fy - Math.sin(i * 0.7854) * 0.5 * o)); ctx.lineTo(X(fx + Math.cos(i * 0.7854) * 0.5 * o), Y(fy + Math.sin(i * 0.7854) * 0.5 * o)); ctx.stroke(); }
+      for (i = 0; i < 6; i++) tube([[0.42, -0.32 + i * 0.16], [0.76, -0.32 + i * 0.16]], 0.035, M.dark, ease((t - 0.6 - i * 0.06) / 0.3));
+      if (t > 1.1) for (i = 0; i < 3; i++) {
+        var rise = (m * 0.45 + i / 3) % 1, pts = [];
+        for (j = 0; j <= 8; j++) pts.push([-0.5 + i * 0.5 + Math.sin(j * 0.9 + m * 4 + i) * 0.045, -0.72 - rise * 0.5 - j * 0.035]);
+        ctx.globalAlpha = Math.sin(rise * 3.1416) * 0.8; tube(pts, 0.03, M.white, 1, 'round', 0, FLAT); ctx.globalAlpha = 1;
+      }
+    },
+    // Any other trade: a glossy loop in the business colour with a steel collar.
+    loop: function (t, m) {
+      var end = coil(0.05, 0.02, 0.8, 0.15, accent, m, t);
+      ctx.save(); ctx.translate(end[0], end[1]); ctx.rotate(Math.atan2(end[5], end[4])); slab(0.13 * S, 0.21 * S, M.steel, 0.02 * S); ctx.restore();
+    }
+  };
+
+  var demoCv = d.querySelector('.demo-art'), demo = d.querySelector('.demo'), demoStarted = performance.now(), seen = false;
+  var TRADES = [
+    { label: 'Plumber', scene: 'pipe', head: 'Plumber in Dubbo', line: 'Blocked drains, hot water and gas fitting for homes and businesses.', a: '#FFCB1F', ink: '#12343B' },
+    { label: 'Electrician', scene: 'cable', head: 'Electrician in Wagga Wagga', line: 'Power, lighting, switchboards and fault finding.', a: '#FF9A1F', ink: '#1C2340' },
+    { label: 'Builder', scene: 'frame', head: 'Builder in Orange', line: 'Extensions, renovations, decks and pergolas.', a: '#FFCB1F', ink: '#2B2F36' },
+    { label: 'Landscaper', scene: 'tree', head: 'Landscaper in Bathurst', line: 'Garden design, turf, planting and tree work.', a: '#C6E36B', ink: '#1E3A2B' },
+    { label: 'Painter', scene: 'roller', head: 'Painter in Tamworth', line: 'Interior and exterior painting for homes and shops.', a: '#FF8A5C', ink: '#2A2340' },
+    { label: 'Tiler', scene: 'tiles', head: 'Tiler in Mudgee', line: 'Bathrooms, kitchens, floors and outdoor paving.', a: '#6CCBFF', ink: '#1F2A44' },
+    { label: 'Fencer', scene: 'fence', head: 'Fencing in Armidale', line: 'Timber, steel and pool fencing, gates and repairs.', a: '#FFCB1F', ink: '#33291F' },
+    { label: 'Air con', scene: 'fan', head: 'Air conditioning in Griffith', line: 'Split systems installed, serviced and repaired.', a: '#6CCBFF', ink: '#16324A' }
+  ];
+  var tabs = d.querySelector('.tabs'), chosen = 0, auto = null, demoAccent = rgb(TRADES[0].a);
+  function choose(i, byHand) {
+    var tr = TRADES[i]; chosen = i;
+    Array.prototype.forEach.call(tabs.children, function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+    demo.classList.add('swap');
+    setTimeout(function () {
+      demo.style.setProperty('--d-ink', tr.ink); demo.style.setProperty('--d-a', tr.a);
+      demo.querySelector('h3').textContent = tr.head; demo.querySelector('.demo-text p').textContent = tr.line;
+      demoAccent = rgb(tr.a); demoStarted = performance.now(); rollAngle = null; demo.classList.remove('swap');
+      if (reduce) drawDemo(0, true);
+    }, reduce ? 0 : 220);
+    if (byHand && auto) { clearInterval(auto); auto = null; }
+  }
+  TRADES.forEach(function (tr, i) {
+    var b = d.createElement('button'); b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === 0 ? 'true' : 'false'); b.textContent = tr.label;
+    b.addEventListener('click', function () { choose(i, true); }); tabs.appendChild(b);
+  });
+  function drawDemo(now, still) {
+    var dpr = Math.min(devicePixelRatio || 1, 2), w = demoCv.clientWidth, h = demoCv.clientHeight, age = still ? 99 : (now - demoStarted) / 1000;
+    if (demoCv.width !== Math.round(w * dpr) || demoCv.height !== Math.round(h * dpr)) { demoCv.width = Math.round(w * dpr); demoCv.height = Math.round(h * dpr); }
+    ctx = demoCv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); ctx.globalAlpha = 1;
+    ox = w / 2; oy = h / 2; S = Math.min(w, h) * 0.37; accent = demoAccent;
+    scenes[TRADES[chosen].scene](age, still ? 3.2 : age);
+  }
+  if (reduce) { drawDemo(0, true); addEventListener('resize', function () { drawDemo(0, true); }); return; }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (e) {
+      seen = e[0].isIntersecting;
+      if (seen && !demo.dataset.begun) { demo.dataset.begun = '1'; demoStarted = performance.now(); auto = setInterval(function () { choose((chosen + 1) % TRADES.length, false); }, 6500); }
+    }, { threshold: 0.25 }).observe(demoCv);
+  } else { seen = true; }
+  (function loop(now) { if (seen) drawDemo(now || performance.now()); requestAnimationFrame(loop); })();
+})();
+</script>
+</body>
+</html>
