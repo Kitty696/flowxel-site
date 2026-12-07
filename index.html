@@ -155,6 +155,35 @@ h1 { font-size: clamp(3rem, 8.6vw, 7.75rem); font-weight: 600; line-height: 0.9;
 .plan li::before { content: ""; position: absolute; left: 0.1rem; top: 0.58em; width: 0.5rem; height: 0.5rem; border-left: 2px solid var(--indigo); border-top: 2px solid var(--indigo); transform: rotate(45deg); }
 .plan.on li::before { border-color: var(--linen); }
 .plan .btn { margin-top: auto; align-self: flex-start; }
+.plans + .plans { border-top: 0; }
+.month .price { font-size: clamp(2.7rem, 4.6vw, 4rem); }
+.plan-go { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.5rem; }
+.plan-go .btn { margin-top: 0; }
+.pick { font-weight: 500; text-underline-offset: 0.3em; }
+.pick:hover { color: var(--indigo); }
+.plan.on .pick:hover { color: var(--linen); text-decoration-thickness: 2px; }
+
+/* Pay online: two choices decide which Stripe checkout the button opens. */
+.pay { display: grid; gap: 2.4rem clamp(2rem, 6vw, 6rem); align-items: start; margin-top: clamp(2.5rem, 5vw, 4rem); padding: clamp(1.6rem, 3.6vw, 3.2rem); background: var(--ink); color: var(--linen); scroll-margin-top: 5.5rem; }
+.pay :focus-visible { outline-color: var(--linen); }
+.pay-head .label { color: var(--mute-d); margin-bottom: 1rem; }
+.pay-head p + h3 + p { color: var(--mute-d); margin-top: 0.8rem; max-width: 30rem; }
+.pay fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.pay fieldset + fieldset { margin-top: 2.2rem; }
+.pay legend { padding: 0; margin-bottom: 0.7rem; font-family: var(--mono); font-size: 0.8125rem; line-height: 1.4; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute-d); }
+.pay .opt { display: grid; grid-template-columns: 1.05rem minmax(0, 1fr) auto; align-items: center; gap: 0.95rem; padding: 1.05rem 0; border-top: 1px solid var(--rule-d); font: 500 1.0625rem/1.25 var(--sans); letter-spacing: -0.005em; text-transform: none; color: var(--linen); cursor: pointer; }
+.pay .opt:last-child { border-bottom: 1px solid var(--rule-d); }
+.pay .opt input { -webkit-appearance: none; appearance: none; width: 1.05rem; height: 1.05rem; margin: 0; padding: 0; border: 1.5px solid var(--mute-d); border-radius: 2px; background: transparent; cursor: pointer; transition: none; }
+.pay .opt input:checked { border-color: var(--linen); background: var(--linen); box-shadow: inset 0 0 0 3px var(--ink); }
+.pay .opt input:focus-visible { outline: 2px solid var(--linen); outline-offset: 3px; }
+.pay .opt b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--mute-d); }
+.pay .opt input:checked ~ b { color: var(--linen); }
+.pay-sum .label { color: var(--mute-d); }
+.pay-total { font-size: clamp(3.2rem, 6.4vw, 5.4rem); font-weight: 600; line-height: 0.92; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; margin: 1rem 0 0.7rem; }
+.pay-then { font-size: 1.125rem; color: var(--mute-d); }
+.pay-sum .btn { margin-top: 1.8rem; padding: 1.1rem 1.4rem; font-size: 1.0625rem; }
+.pay-sum .fine { color: var(--mute-d); margin-top: 1.2rem; max-width: 24rem; }
+.pay-sum .fine a { text-underline-offset: 0.25em; }
 
 .track { position: relative; height: 1.4rem; margin-bottom: 1.6rem; }
 .track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--rule); }
@@ -210,6 +239,8 @@ footer .label { font-size: 0.72rem; }
   .head { grid-template-columns: 14rem minmax(0, 1fr); }
   .hero-foot { grid-template-columns: minmax(0, 31rem) auto; justify-content: space-between; }
   .contact { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+  .pay { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
+  .pay-head { grid-column: 1 / -1; }
 }
 @media (max-width: 52rem) {
   .bar nav { display: none; }
@@ -268,9 +299,9 @@ footer .label { font-size: 0.72rem; }
 </section>
 
 <div class="ticker" aria-hidden="true"><div class="ticker-track">
-  <ul><li>One-page websites</li><li>Google Business Profile</li><li>Local SEO</li><li>Google Ads</li><li>Hosting and care</li><li>Words and photos</li></ul>
-  <ul><li>One-page websites</li><li>Google Business Profile</li><li>Local SEO</li><li>Google Ads</li><li>Hosting and care</li><li>Words and photos</li></ul>
-  <ul><li>One-page websites</li><li>Google Business Profile</li><li>Local SEO</li><li>Google Ads</li><li>Hosting and care</li><li>Words and photos</li></ul>
+  <ul><li>One-page websites</li><li>Google Business Profile</li><li>Local SEO</li><li>Google Ads</li><li>Hosting and care</li><li>SMS auto-reply</li><li>AI receptionist</li><li>Words and photos</li></ul>
+  <ul><li>One-page websites</li><li>Google Business Profile</li><li>Local SEO</li><li>Google Ads</li><li>Hosting and care</li><li>SMS auto-reply</li><li>AI receptionist</li><li>Words and photos</li></ul>
+  <ul><li>One-page websites</li><li>Google Business Profile</li><li>Local SEO</li><li>Google Ads</li><li>Hosting and care</li><li>SMS auto-reply</li><li>AI receptionist</li><li>Words and photos</li></ul>
 </div></div>
 
 <main>
@@ -291,7 +322,7 @@ footer .label { font-size: 0.72rem; }
 
   <section id="services" class="sec dark">
     <div class="wrap">
-      <div class="head"><p class="label" data-r>02 &middot; Services</p><div><h2 data-r>The website is the start.</h2><p class="sub" data-r>The rest is making sure people looking for what you do can find it.</p></div></div>
+      <div class="head"><p class="label" data-r>02 &middot; Services</p><div><h2 data-r>The website is the start.</h2><p class="sub" data-r>The rest is making sure people can find you, and hear back when they get in touch.</p></div></div>
       <ul class="rows" data-stagger>
         <li><span class="label">01</span><h3>One-page websites</h3><p>Built for phones first, with your services, your area, and call and text buttons always in reach.</p></li>
         <li><span class="label">02</span><h3>Google Business Profile</h3><p>Set up or tidied, so you show on Google Maps with the right hours, number and service area.</p></li>
@@ -299,18 +330,47 @@ footer .label { font-size: 0.72rem; }
         <li><span class="label">04</span><h3>Google Ads</h3><p>Small local campaigns aimed at the jobs you want more of, with a plain monthly report.</p></li>
         <li><span class="label">05</span><h3>Hosting and care</h3><p>We host it, keep it secure and make small changes when your prices, hours or services move.</p></li>
         <li><span class="label">06</span><h3>Words and photos</h3><p>We write the page and lay out your own job photos, so the work speaks for itself.</p></li>
+        <li><span class="label">07</span><h3>SMS auto-reply</h3><p>Automatic text replies to customers who contact you. Part of the monthly plans.</p></li>
+        <li><span class="label">08</span><h3>AI receptionist</h3><p>An AI receptionist that answers your business calls. Part of the top monthly plan.</p></li>
       </ul>
     </div>
   </section>
 
   <section id="pricing" class="sec">
     <div class="wrap">
-      <div class="head"><p class="label" data-r>03 &middot; Pricing</p><div><h2 data-r>Fixed prices, agreed before work starts.</h2><p class="sub" data-r>You see the demo before you decide.</p></div></div>
+      <div class="head"><p class="label" data-r>03 &middot; Pricing</p><div><h2 data-r>Flat prices, shown up front.</h2><p class="sub" data-r>One fee for the website, then a monthly plan. You see the demo before you decide.</p></div></div>
       <div class="plans" data-r>
-        <div class="plan"><p class="label">One-off &middot; from</p><h3>One-page website</h3><div class="price">$660</div><p class="gst">$600 plus $60 GST</p><p>A complete site for one business in one area.</p><ul><li>Built for phones first</li><li>Call and text buttons</li><li>Quote request form</li><li>Your services, areas and photos</li><li>Live on your own domain</li></ul><a class="btn" href="#demo">Start with a demo <i>&rarr;</i></a></div>
-        <div class="plan on"><p class="label">One-off &middot; from</p><h3>Website and Google setup</h3><div class="price">$880</div><p class="gst">$800 plus $80 GST</p><p>The website, plus being found on Google Maps.</p><ul><li>Everything in the one-page website</li><li>Google Business Profile set up or tidied</li><li>Listed on Google Maps</li><li>Local SEO for your trade and town</li></ul><a class="btn indigo" href="#demo">Start with a demo <i>&rarr;</i></a></div>
-        <div class="plan"><p class="label">Monthly</p><h3>Ongoing marketing</h3><div class="price">Quoted</div><p class="gst">Quote includes GST</p><p>For when the site is live and you want more enquiries.</p><ul><li>Google Ads set up and managed</li><li>A plain report each month</li><li>Hosting, updates and small edits</li></ul><a class="btn" href="#demo">Ask for a quote <i>&rarr;</i></a></div>
+        <div class="plan"><p class="label">One-off</p><h3>One-page website</h3><div class="price">$660</div><p class="gst">$600 plus $60 GST</p><p>A complete site for one business in one area.</p><ul><li>Built for phones first</li><li>Call and text buttons</li><li>Quote request form</li><li>Your services, areas and photos</li><li>Live on your own domain</li></ul><div class="plan-go"><a class="btn" href="#demo">Start with a demo <i>&rarr;</i></a><a class="pick" href="#pay" data-pick-site="page">Pay online</a></div></div>
+        <div class="plan on"><p class="label">One-off</p><h3>Website and Google setup</h3><div class="price">$880</div><p class="gst">$800 plus $80 GST</p><p>The website, plus being found on Google Maps.</p><ul><li>Everything in the one-page website</li><li>Google Business Profile set up or tidied</li><li>Listed on Google Maps</li><li>Local SEO for your trade and town</li></ul><div class="plan-go"><a class="btn indigo" href="#demo">Start with a demo <i>&rarr;</i></a><a class="pick" href="#pay" data-pick-site="google">Pay online</a></div></div>
+        <div class="plan"><p class="label">Optional</p><h3>Google Ads</h3><div class="price">Quoted</div><p class="gst">Quote includes GST</p><p>For when the site is live and you want more enquiries.</p><ul><li>Google Ads set up and managed</li><li>A plain report each month</li></ul><a class="btn" href="#demo">Ask for a quote <i>&rarr;</i></a></div>
       </div>
+      <div class="plans month" data-r>
+        <div class="plan"><p class="label">Monthly plan</p><h3>Hosting</h3><div class="price">$42.90</div><p class="gst">$39 plus $3.90 GST a month</p><p>Keeps your site live and looked after.</p><ul><li>We host your site</li><li>Kept secure</li><li>Small changes when your prices, hours or services move</li></ul><a class="btn" href="#pay" data-pick-plan="host">Choose this plan <i>&rarr;</i></a></div>
+        <div class="plan"><p class="label">Monthly plan</p><h3>Hosting and SMS auto-reply</h3><div class="price">$71.50</div><p class="gst">$65 plus $6.50 GST a month</p><p>Hosting, with text replies handled for you.</p><ul><li>Everything in Hosting</li><li>Automatic SMS replies to customers who contact you</li></ul><a class="btn" href="#pay" data-pick-plan="sms">Choose this plan <i>&rarr;</i></a></div>
+        <div class="plan"><p class="label">Monthly plan</p><h3>Hosting, SMS auto-reply and AI receptionist</h3><div class="price">$108.90</div><p class="gst">$99 plus $9.90 GST a month</p><p>Hosting, text replies and your calls answered.</p><ul><li>Everything in Hosting and SMS auto-reply</li><li>An AI receptionist that answers your business calls</li></ul><a class="btn" href="#pay" data-pick-plan="ai">Choose this plan <i>&rarr;</i></a></div>
+      </div>
+      <form class="pay" id="pay" data-r>
+        <div class="pay-head"><p class="label">Pay online</p><h3>Seen your demo and ready to go?</h3><p>Pick your website and monthly plan, then pay by card. Checkout is handled by Stripe.</p></div>
+        <div>
+          <fieldset><legend>Website</legend>
+            <label class="opt"><input type="radio" name="site" value="page" checked><span>One-page website</span><b>$660</b></label>
+            <label class="opt"><input type="radio" name="site" value="google"><span>Website and Google setup</span><b>$880</b></label>
+            <label class="opt"><input type="radio" name="site" value="none"><span>My website is already paid for</span><b>$0</b></label>
+          </fieldset>
+          <fieldset><legend>Monthly plan</legend>
+            <label class="opt"><input type="radio" name="plan" value="host" checked><span>Hosting</span><b>$42.90</b></label>
+            <label class="opt"><input type="radio" name="plan" value="sms"><span>Hosting and SMS auto-reply</span><b>$71.50</b></label>
+            <label class="opt"><input type="radio" name="plan" value="ai"><span>Hosting, SMS auto-reply and AI receptionist</span><b>$108.90</b></label>
+          </fieldset>
+        </div>
+        <div class="pay-sum">
+          <p class="label">Due today</p>
+          <div aria-live="polite"><p class="pay-total" data-pay-today>$702.90</p><p class="pay-then" data-pay-then>Then $42.90 a month.</p></div>
+          <a class="btn indigo" data-pay-go href="https://buy.stripe.com/cNifZh94o6dP1Ta0IC9oc06">Pay by card <i>&rarr;</i></a>
+          <p class="fine">Prices include GST. The monthly plan is charged each month, starting the day you pay. Floxel Pty Ltd, ABN 17 681 329 760.</p>
+          <noscript><p class="fine">This button pays for the one-page website with hosting. For another combination, call 0473 953 853 or email team@flowxel.com.</p></noscript>
+        </div>
+      </form>
     </div>
   </section>
 
@@ -332,6 +392,7 @@ footer .label { font-size: 0.72rem; }
       <div class="head"><p class="label" data-r>05 &middot; Questions</p><div><h2 data-r>What people ask first.</h2></div></div>
       <div class="faq" data-r>
         <details><summary>How does the free demo work?</summary><p>Tell us your business name, trade and town. We build a demo page with your details and send you the link. If you want it, we finish it with your photos and put it live. If you do not, there is nothing to pay.</p></details>
+        <details><summary>How do I pay?</summary><p>By card, online. Pick your website and monthly plan in the <a href="#pay">pricing section</a> and pay through Stripe. The website fee is paid once. The monthly plan is charged each month, starting the day you pay.</p></details>
         <details><summary>I already have a website. Can you replace it?</summary><p>Yes. We build the new one first. Once you are happy with it, we point your existing domain at it.</p></details>
         <details><summary>Who owns the domain?</summary><p>You do. Your domain stays registered in your name.</p></details>
         <details><summary>Can I change things later?</summary><p>Yes. Send us the change and we update the site for you.</p></details>
@@ -415,6 +476,36 @@ footer .label { font-size: 0.72rem; }
   }
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
   if (reduce && track) track.style.setProperty('--t', 1);
+
+  // Pay online: the website and the monthly plan chosen decide which Stripe checkout the button opens.
+  var pay = d.getElementById('pay');
+  if (pay) {
+    var B = 'https://buy.stripe.com/';
+    var CHECKOUT = {
+      'page|host': B + 'cNifZh94o6dP1Ta0IC9oc06', 'page|sms': B + 'fZu14nfsM7hTcxOajc9oc08', 'page|ai': B + 'dRm7sL3K4by9dBSezs9oc07',
+      'google|host': B + 'eVq4gzeoIfOp9lC4YS9oc09', 'google|sms': B + 'fZu28r4O8gSt2Xe0IC9oc0a', 'google|ai': B + '3cI7sLdkEau52XefDw9oc0b',
+      'none|host': B + '6oU5kDeoI8lX7du4YS9oc03', 'none|sms': B + '4gMaEX6Wg0TvbtK9f89oc04', 'none|ai': B + '5kQ6oHgwQ1XzeFW2QK9oc05'
+    };
+    var SITE = { page: 66000, google: 88000, none: 0 }, PLAN = { host: 4290, sms: 7150, ai: 10890 };
+    var payToday = pay.querySelector('[data-pay-today]'), payThen = pay.querySelector('[data-pay-then]'), payGo = pay.querySelector('[data-pay-go]');
+    var money = function (cents) { return '$' + (cents / 100).toFixed(2).replace(/\.00$/, ''); };
+    var total = function () {
+      var site = pay.elements.site.value, plan = pay.elements.plan.value;
+      payToday.textContent = money(SITE[site] + PLAN[plan]);
+      payThen.textContent = 'Then ' + money(PLAN[plan]) + ' a month.';
+      payGo.href = CHECKOUT[site + '|' + plan];
+    };
+    pay.addEventListener('change', total);
+    pay.addEventListener('submit', function (e) { e.preventDefault(); });
+    d.querySelectorAll('[data-pick-site], [data-pick-plan]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        if (a.dataset.pickSite) pay.elements.site.value = a.dataset.pickSite;
+        if (a.dataset.pickPlan) pay.elements.plan.value = a.dataset.pickPlan;
+        total();
+      });
+    });
+    total();
+  }
 
   // The enquiry form sends the details straight to the Flowxel inbox. If that fails, it says so and offers the phone and email.
   var form = d.getElementById('lead'), ENDPOINT = 'https://flowxel.app.n8n.cloud/webhook/flowxel-enquiry';
