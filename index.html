@@ -147,6 +147,8 @@ h1 { font-size: clamp(3rem, 8.6vw, 7.75rem); font-weight: 600; line-height: 0.9;
 .plan.on .label { color: var(--mute-d); }
 .price { font-size: clamp(3rem, 6vw, 5.2rem); font-weight: 600; line-height: 0.92; letter-spacing: -0.04em; margin: 1.6rem 0 0.5rem; }
 .plan > p { color: var(--mute); max-width: 22rem; }
+.plan > .gst { font-family: var(--mono); font-size: 0.8125rem; letter-spacing: 0.06em; margin: 0 0 0.9rem; }
+.plan.on > .gst { color: var(--mute-d); }
 .plan.on > p { color: var(--mute-d); }
 .plan ul { list-style: none; margin: 1.8rem 0 2.2rem; padding: 0; display: grid; gap: 0.7rem; }
 .plan li { position: relative; padding-left: 1.5rem; }
@@ -305,9 +307,9 @@ footer .label { font-size: 0.72rem; }
     <div class="wrap">
       <div class="head"><p class="label" data-r>03 &middot; Pricing</p><div><h2 data-r>Fixed prices, agreed before work starts.</h2><p class="sub" data-r>You see the demo before you decide.</p></div></div>
       <div class="plans" data-r>
-        <div class="plan"><p class="label">One-off &middot; from</p><h3>One-page website</h3><div class="price">$600</div><p>A complete site for one business in one area.</p><ul><li>Built for phones first</li><li>Call and text buttons</li><li>Quote request form</li><li>Your services, areas and photos</li><li>Live on your own domain</li></ul><a class="btn" href="#demo">Start with a demo <i>&rarr;</i></a></div>
-        <div class="plan on"><p class="label">One-off &middot; from</p><h3>Website and Google setup</h3><div class="price">$800</div><p>The website, plus being found on Google Maps.</p><ul><li>Everything in the one-page website</li><li>Google Business Profile set up or tidied</li><li>Listed on Google Maps</li><li>Local SEO for your trade and town</li></ul><a class="btn indigo" href="#demo">Start with a demo <i>&rarr;</i></a></div>
-        <div class="plan"><p class="label">Monthly</p><h3>Ongoing marketing</h3><div class="price">Quoted</div><p>For when the site is live and you want more enquiries.</p><ul><li>Google Ads set up and managed</li><li>A plain report each month</li><li>Hosting, updates and small edits</li></ul><a class="btn" href="#demo">Ask for a quote <i>&rarr;</i></a></div>
+        <div class="plan"><p class="label">One-off &middot; from</p><h3>One-page website</h3><div class="price">$660</div><p class="gst">$600 plus $60 GST</p><p>A complete site for one business in one area.</p><ul><li>Built for phones first</li><li>Call and text buttons</li><li>Quote request form</li><li>Your services, areas and photos</li><li>Live on your own domain</li></ul><a class="btn" href="#demo">Start with a demo <i>&rarr;</i></a></div>
+        <div class="plan on"><p class="label">One-off &middot; from</p><h3>Website and Google setup</h3><div class="price">$880</div><p class="gst">$800 plus $80 GST</p><p>The website, plus being found on Google Maps.</p><ul><li>Everything in the one-page website</li><li>Google Business Profile set up or tidied</li><li>Listed on Google Maps</li><li>Local SEO for your trade and town</li></ul><a class="btn indigo" href="#demo">Start with a demo <i>&rarr;</i></a></div>
+        <div class="plan"><p class="label">Monthly</p><h3>Ongoing marketing</h3><div class="price">Quoted</div><p class="gst">Quote includes GST</p><p>For when the site is live and you want more enquiries.</p><ul><li>Google Ads set up and managed</li><li>A plain report each month</li><li>Hosting, updates and small edits</li></ul><a class="btn" href="#demo">Ask for a quote <i>&rarr;</i></a></div>
       </div>
     </div>
   </section>
