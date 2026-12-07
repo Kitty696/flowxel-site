@@ -14,6 +14,7 @@
 @font-face { font-family: "Inter Tight"; font-weight: 600; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 500; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/files/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "Lilita One"; font-weight: 400; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/lilita-one@5/files/lilita-one-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Alfa Slab One"; font-weight: 400; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/alfa-slab-one@5/files/alfa-slab-one-latin-400-normal.woff2") format("woff2"); }
 /* Brand guidelines v1.0: Soft Linen 60, Black 30, Bright Indigo 10. Inter Tight throughout, JetBrains Mono for labels. */
 :root {
   --linen: #F2EDE3; --ink: #0A0A0A; --indigo: #2D2DFF;
@@ -92,22 +93,41 @@ h1 { font-size: clamp(3rem, 8.6vw, 7.75rem); font-weight: 600; line-height: 0.9;
 .sub { font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.38; max-width: 36rem; margin-top: 1.3rem; color: var(--mute); }
 .dark .sub { color: var(--mute-d); }
 
-.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin-bottom: 1.4rem; }
+.tabrow { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.4rem 2rem; margin-bottom: 1.4rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; }
 .tab { font-family: var(--mono); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; background: none; border: 0; border-bottom: 2px solid transparent; padding: 0.5rem 0; color: var(--mute); cursor: pointer; transition: color 0.2s, border-color 0.2s; }
 .tab:hover { color: var(--ink); }
-.tab[aria-selected="true"] { color: var(--indigo); border-color: var(--indigo); }
-.demo { --d-ink: #12343B; --d-a: #FFCB1F; border: 1px solid var(--ink); background: var(--d-ink); transition: background 0.5s; }
+.tab { position: relative; }
+.tab[aria-selected="true"] { color: var(--indigo); border-color: color-mix(in srgb, var(--indigo) 22%, transparent); }
+/* The line under the trade on show fills up as its turn runs out. */
+.tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--indigo); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.tab-pause { flex: none; color: var(--ink); }
+.tab-pause::after { display: none; }
+.demo { --d-ink: #12343B; --d-a: #FFCB1F; border: 1px solid var(--ink); background: var(--d-ink); }
 .demo-top { display: flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1rem; background: var(--linen); border-bottom: 1px solid var(--ink); }
 .demo-top i { width: 0.55rem; height: 0.55rem; border-radius: 50%; border: 1px solid var(--ink); }
 .demo-url { margin-left: 0.8rem; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.demo-body { display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 26rem; color: #fff; }
+.demo-body { position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 26rem; color: #fff; }
+/* Changing trade: the next one's colour sweeps across, then its words and drawing come in. */
+.demo-body::before { content: ""; position: absolute; inset: 0; background: var(--d-next, transparent); transform: translateX(-101%); }
+.demo.wipe .demo-body::before { transform: none; transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1); }
+.demo-body > * { position: relative; }
 .demo-text { padding: clamp(1.4rem, 4vw, 3.2rem); }
 .demo-text h3 { font-family: "Lilita One", "Arial Black", sans-serif; font-weight: 400; font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1; letter-spacing: 0; }
 .demo-text p { color: rgba(255, 255, 255, 0.78); margin-top: 0.9rem; max-width: 27ch; }
 .demo-plate { display: inline-block; margin-top: 1.3rem; background: var(--d-a); color: var(--d-ink); font-family: "Lilita One", "Arial Black", sans-serif; font-size: clamp(1.5rem, 3.2vw, 2.1rem); line-height: 1; padding: 0.55rem 0.9rem; border-radius: 0.4rem; transition: background 0.5s, color 0.5s; }
-.demo-text > * { transition: opacity 0.25s, transform 0.25s; }
-.demo.swap .demo-text > * { opacity: 0; transform: translateY(0.6rem); }
-.demo-art { display: block; width: 100%; height: 26rem; }
+.demo.slab .demo-text h3, .demo.slab .demo-plate { font-family: "Alfa Slab One", "Arial Black", serif; }
+.demo.slab .demo-text h3 { font-size: clamp(1.7rem, 3.7vw, 2.9rem); }
+.demo.slab .demo-plate { font-size: clamp(1.3rem, 2.7vw, 1.8rem); }
+.demo-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; padding: 0; }
+.demo-list li { font-size: 0.8125rem; font-weight: 600; line-height: 1.2; padding: 0.32rem 0.7rem; border: 1.5px solid rgba(255, 255, 255, 0.38); border-radius: 2rem; color: #fff; }
+.demo-text > * { transition: opacity 0.4s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.demo-text > :nth-child(2) { transition-delay: 0.07s; }
+.demo-text > :nth-child(3) { transition-delay: 0.14s; }
+.demo-text > :nth-child(4) { transition-delay: 0.21s; }
+.demo.swap .demo-text > * { opacity: 0; transform: translateY(0.9rem); transition-duration: 0.2s; transition-delay: 0s; }
+.demo-art { display: block; width: 100%; height: 26rem; transition: opacity 0.3s; }
+.demo.swap .demo-art { opacity: 0; }
 .fine { font-size: 0.875rem; line-height: 1.4; color: var(--mute); margin-top: 1rem; }
 
 .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-d); }
@@ -194,6 +214,10 @@ footer .label { font-size: 0.72rem; }
   .hero-in { min-height: 0; }
   .mark { right: -40%; width: 150vw; top: 38%; }
   .demo-body { grid-template-columns: 1fr; }
+  .tabrow { gap: 1rem; }
+  .tabs { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; padding-bottom: 2px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; white-space: nowrap; }
   .demo-art { height: 15rem; order: -1; }
   .rows li { grid-template-columns: 2.4rem minmax(0, 1fr); gap: 0.5rem 1rem; }
   .rows li p { grid-column: 2; }
@@ -250,12 +274,12 @@ footer .label { font-size: 0.72rem; }
 <main>
   <section id="work" class="sec">
     <div class="wrap">
-      <div class="head"><p class="label" data-r>01 &middot; The website</p><div><h2 data-r>One page. Laid out for the trade it is for.</h2><p class="sub" data-r>Every site opens with what you do, where you work and your number. Choose a trade to see how one opens.</p></div></div>
-      <div class="tabs" role="tablist" aria-label="Example trades" data-r></div>
+      <div class="head"><p class="label" data-r>01 &middot; The website</p><div><h2 data-r>One page. Laid out for the trade it is for.</h2><p class="sub" data-r>Every site opens with what you do, where you work and your number. Each trade gets its own colours, lettering and drawing. They play through one after another; pick one to hold it.</p></div></div>
+      <div class="tabrow" data-r><div class="tabs" role="tablist" aria-label="Example trades"></div></div>
       <div class="demo" data-r>
         <div class="demo-top"><i></i><i></i><i></i><span class="demo-url">yourbusiness.com.au</span></div>
         <div class="demo-body">
-          <div class="demo-text"><h3>Plumber in Dubbo</h3><p>Blocked drains, hot water and gas fitting for homes and businesses.</p><span class="demo-plate">0400 000 000</span></div>
+          <div class="demo-text"><h3>Plumber in Dubbo</h3><p>Blocked drains, hot water and gas fitting for homes and businesses.</p><ul class="demo-list"><li>Blocked drains</li><li>Hot water systems</li><li>Gas fitting</li></ul><span class="demo-plate">0400 000 000</span></div>
           <canvas class="demo-art" aria-hidden="true"></canvas>
         </div>
       </div>
@@ -672,47 +696,71 @@ footer .label { font-size: 0.72rem; }
 
   var demoCv = d.querySelector('.demo-art'), demo = d.querySelector('.demo'), demoStarted = performance.now(), seen = false;
   var TRADES = [
-    { label: 'Plumber', scene: 'pipe', head: 'Plumber in Dubbo', line: 'Blocked drains, hot water and gas fitting for homes and businesses.', a: '#FFCB1F', ink: '#12343B' },
-    { label: 'Electrician', scene: 'cable', head: 'Electrician in Wagga Wagga', line: 'Power, lighting, switchboards and fault finding.', a: '#FF9A1F', ink: '#1C2340' },
-    { label: 'Builder', scene: 'frame', head: 'Builder in Orange', line: 'Extensions, renovations, decks and pergolas.', a: '#FFCB1F', ink: '#2B2F36' },
-    { label: 'Landscaper', scene: 'tree', head: 'Landscaper in Bathurst', line: 'Garden design, turf, planting and tree work.', a: '#C6E36B', ink: '#1E3A2B' },
-    { label: 'Painter', scene: 'roller', head: 'Painter in Tamworth', line: 'Interior and exterior painting for homes and shops.', a: '#FF8A5C', ink: '#2A2340' },
-    { label: 'Tiler', scene: 'tiles', head: 'Tiler in Mudgee', line: 'Bathrooms, kitchens, floors and outdoor paving.', a: '#6CCBFF', ink: '#1F2A44' },
-    { label: 'Fencer', scene: 'fence', head: 'Fencing in Armidale', line: 'Timber, steel and pool fencing, gates and repairs.', a: '#FFCB1F', ink: '#33291F' },
-    { label: 'Air con', scene: 'fan', head: 'Air conditioning in Griffith', line: 'Split systems installed, serviced and repaired.', a: '#6CCBFF', ink: '#16324A' }
+    { label: 'Plumber', type: 'round', jobs: ['Blocked drains', 'Hot water systems', 'Gas fitting'], scene: 'pipe', head: 'Plumber in Dubbo', line: 'Blocked drains, hot water and gas fitting for homes and businesses.', a: '#FFCB1F', ink: '#12343B' },
+    { label: 'Electrician', type: 'round', jobs: ['Power points and switches', 'Lighting', 'Switchboards'], scene: 'cable', head: 'Electrician in Wagga Wagga', line: 'Power, lighting, switchboards and fault finding.', a: '#FF9A1F', ink: '#1C2340' },
+    { label: 'Builder', type: 'slab', jobs: ['Extensions', 'Renovations', 'Decks and pergolas'], scene: 'frame', head: 'Builder in Orange', line: 'Extensions, renovations, decks and pergolas.', a: '#FFCB1F', ink: '#2B2F36' },
+    { label: 'Landscaper', type: 'slab', jobs: ['Garden design', 'Turf and planting', 'Tree work'], scene: 'tree', head: 'Landscaper in Bathurst', line: 'Garden design, turf, planting and tree work.', a: '#C6E36B', ink: '#1E3A2B' },
+    { label: 'Painter', type: 'round', jobs: ['Interior painting', 'Exterior painting', 'Shops and offices'], scene: 'roller', head: 'Painter in Tamworth', line: 'Interior and exterior painting for homes and shops.', a: '#FF8A5C', ink: '#2A2340' },
+    { label: 'Tiler', type: 'slab', jobs: ['Bathrooms', 'Kitchens and floors', 'Outdoor paving'], scene: 'tiles', head: 'Tiler in Mudgee', line: 'Bathrooms, kitchens, floors and outdoor paving.', a: '#6CCBFF', ink: '#1F2A44' },
+    { label: 'Fencer', type: 'slab', jobs: ['Timber fencing', 'Steel and pool fencing', 'Gates and repairs'], scene: 'fence', head: 'Fencing in Armidale', line: 'Timber, steel and pool fencing, gates and repairs.', a: '#FFCB1F', ink: '#33291F' },
+    { label: 'Air con', type: 'round', jobs: ['Split systems', 'Servicing', 'Repairs'], scene: 'fan', head: 'Air conditioning in Griffith', line: 'Split systems installed, serviced and repaired.', a: '#6CCBFF', ink: '#16324A' }
   ];
-  var tabs = d.querySelector('.tabs'), chosen = 0, auto = null, demoAccent = rgb(TRADES[0].a);
+  var tabs = d.querySelector('.tabs'), tabrow = d.querySelector('.tabrow'), list = demo.querySelector('.demo-list'), buttons = [];
+  var chosen = 0, shown = 0, demoAccent = rgb(TRADES[0].a), swapTimer = 0;
+  // Each trade holds the stage for TURN milliseconds. Picking one by hand gives it HOLD longer before the run carries on.
+  var TURN = 5200, HOLD = 6000, clock = 0, playing = !reduce, over = false, last = 0;
+  function fillIn(i) {
+    var tr = TRADES[i]; shown = i;
+    demo.style.setProperty('--d-ink', tr.ink); demo.style.setProperty('--d-a', tr.a); demo.classList.toggle('slab', tr.type === 'slab');
+    demo.querySelector('h3').textContent = tr.head; demo.querySelector('.demo-text p').textContent = tr.line;
+    list.textContent = ''; tr.jobs.forEach(function (j) { var li = d.createElement('li'); li.textContent = j; list.appendChild(li); });
+    demoAccent = rgb(tr.a); demoStarted = performance.now(); rollAngle = null;
+  }
   function choose(i, byHand) {
-    var tr = TRADES[i]; chosen = i;
-    Array.prototype.forEach.call(tabs.children, function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
-    demo.classList.add('swap');
-    setTimeout(function () {
-      demo.style.setProperty('--d-ink', tr.ink); demo.style.setProperty('--d-a', tr.a);
-      demo.querySelector('h3').textContent = tr.head; demo.querySelector('.demo-text p').textContent = tr.line;
-      demoAccent = rgb(tr.a); demoStarted = performance.now(); rollAngle = null; demo.classList.remove('swap');
-      if (reduce) drawDemo(0, true);
-    }, reduce ? 0 : 220);
-    if (byHand && auto) { clearInterval(auto); auto = null; }
+    chosen = i; clock = byHand ? -HOLD : 0;
+    buttons.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); b.style.setProperty('--p', 0); });
+    // On a phone the trades sit in one row that slides along to keep the current one in view.
+    if (tabs.scrollWidth > tabs.clientWidth && tabs.scrollTo) tabs.scrollTo({ left: Math.max(0, buttons[i].offsetLeft - 16), behavior: reduce ? 'auto' : 'smooth' });
+    if (reduce) { fillIn(i); drawDemo(0, true); return; }
+    if (i === shown && !demo.classList.contains('swap')) return;
+    // The next trade's colour sweeps across while the old words and drawing fade, then the new ones come in.
+    demo.style.setProperty('--d-next', TRADES[i].ink); demo.classList.add('swap'); demo.classList.add('wipe');
+    clearTimeout(swapTimer);
+    swapTimer = setTimeout(function () { fillIn(chosen); demo.classList.remove('wipe'); demo.classList.remove('swap'); }, 560);
   }
   TRADES.forEach(function (tr, i) {
     var b = d.createElement('button'); b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === 0 ? 'true' : 'false'); b.textContent = tr.label;
-    b.addEventListener('click', function () { choose(i, true); }); tabs.appendChild(b);
+    b.addEventListener('click', function () { choose(i, true); }); tabs.appendChild(b); buttons.push(b);
   });
+  demo.classList.toggle('slab', TRADES[0].type === 'slab');
   function drawDemo(now, still) {
     var dpr = Math.min(devicePixelRatio || 1, 2), w = demoCv.clientWidth, h = demoCv.clientHeight, age = still ? 99 : (now - demoStarted) / 1000;
     if (demoCv.width !== Math.round(w * dpr) || demoCv.height !== Math.round(h * dpr)) { demoCv.width = Math.round(w * dpr); demoCv.height = Math.round(h * dpr); }
     ctx = demoCv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); ctx.globalAlpha = 1;
     ox = w / 2; oy = h / 2; S = Math.min(w, h) * 0.37; accent = demoAccent;
-    scenes[TRADES[chosen].scene](age, still ? 3.2 : age);
+    scenes[TRADES[shown].scene](age, still ? 3.2 : age);
   }
-  if (reduce) { drawDemo(0, true); addEventListener('resize', function () { drawDemo(0, true); }); return; }
+  if (reduce) { buttons[0].style.setProperty('--p', 1); drawDemo(0, true); addEventListener('resize', function () { drawDemo(0, true); }); return; }
+  // A button to stop and start the run, and it waits while the pointer or the keyboard is on the preview.
+  var pause = d.createElement('button'); pause.type = 'button'; pause.className = 'tab tab-pause'; pause.textContent = 'Pause'; pause.setAttribute('aria-pressed', 'false');
+  pause.addEventListener('click', function () { playing = !playing; clock = Math.max(0, clock); pause.textContent = playing ? 'Pause' : 'Play'; pause.setAttribute('aria-pressed', playing ? 'false' : 'true'); });
+  tabrow.appendChild(pause);
+  demo.addEventListener('pointerenter', function () { over = true; }); demo.addEventListener('pointerleave', function () { over = false; });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (e) {
       seen = e[0].isIntersecting;
-      if (seen && !demo.dataset.begun) { demo.dataset.begun = '1'; demoStarted = performance.now(); auto = setInterval(function () { choose((chosen + 1) % TRADES.length, false); }, 6500); }
+      if (seen && !demo.dataset.begun) { demo.dataset.begun = '1'; demoStarted = performance.now(); clock = 0; }
     }, { threshold: 0.25 }).observe(demoCv);
   } else { seen = true; }
-  (function loop(now) { if (seen) drawDemo(now || performance.now()); requestAnimationFrame(loop); })();
+  (function loop(now) {
+    now = now || performance.now(); var dt = Math.min(100, now - (last || now)); last = now;
+    if (seen) {
+      drawDemo(now);
+      if (playing && !over && !d.hidden) { clock += dt; if (clock >= TURN) choose((chosen + 1) % TRADES.length, false); }
+      buttons[chosen].style.setProperty('--p', playing ? Math.max(0, clock / TURN).toFixed(3) : 1);
+    }
+    requestAnimationFrame(loop);
+  })();
 })();
 </script>
 </body>
