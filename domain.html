@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect your domain | Flowxel</title>
+<meta name="description" content="Give Flowxel access to your domain so we can put your new website live.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2D2DFF">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Inter Tight"; font-weight: 400; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 500; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 600; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/files/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
+:root { --linen: #F2EDE3; --ink: #0A0A0A; --indigo: #2D2DFF; --rule: rgba(10, 10, 10, 0.18); --mute: rgba(10, 10, 10, 0.64); --mute-d: rgba(242, 237, 227, 0.68);
+  --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif; --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: var(--sans); font-size: 1.0625rem; line-height: 1.55; letter-spacing: -0.005em; color: var(--ink); background: var(--linen); }
+a { color: inherit; text-underline-offset: 0.25em; }
+a:hover { color: var(--indigo); }
+:focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wrap { width: min(100% - clamp(2.5rem, 8vw, 8rem), 78rem); margin-inline: auto; }
+.bar { position: sticky; top: 0; z-index: 8; background: var(--linen); border-bottom: 1px solid var(--rule); }
+.bar-in { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 0.85rem 0; }
+.logo { display: block; width: 8.6rem; }
+.logo svg { display: block; width: 100%; height: auto; }
+.bar .call { font-weight: 500; text-decoration: none; white-space: nowrap; }
+main { flex: 1; }
+
+/* Where they are: Find, Invite, Done */
+.prog { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; max-width: 38rem; margin: clamp(1.6rem, 5vw, 3rem) 0 0; padding: 0; }
+.prog li { padding-top: 0.6rem; border-top: 3px solid var(--rule); font-family: var(--mono); font-size: 0.75rem; line-height: 1.4; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); transition: border-color 0.3s, color 0.3s; }
+.prog li.on { border-color: var(--indigo); color: var(--ink); }
+.prog li[aria-current] { color: var(--indigo); }
+
+.panel { max-width: 38rem; padding-top: clamp(2.2rem, 7vw, 4.5rem); scroll-margin-top: 5rem; }
+h1 { margin: 0; font-size: clamp(2.3rem, 9vw, 4.2rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.04em; text-wrap: balance; overflow-wrap: break-word; }
+h1:focus { outline: none; }
+.lead { margin: 1.1rem 0 0; font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.38; color: var(--mute); }
+form { margin: 0; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.7rem; min-height: 3.25rem; font: 500 1.0625rem/1.1 var(--sans); letter-spacing: -0.005em; text-decoration: none; cursor: pointer; padding: 0.95rem 1.4rem; border: 0; border-radius: 2px; background: var(--ink); color: var(--linen); }
+.btn:hover { color: var(--linen); }
+.btn i { font-style: normal; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.btn:hover i { transform: translateX(4px); }
+.btn.indigo { background: var(--indigo); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.btn.ghost:hover { background: var(--ink); color: var(--linen); }
+button[disabled] { opacity: 0.6; cursor: default; }
+.go { margin-top: 1.8rem; }
+.row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.8rem; }
+.row .btn { flex: 1 1 6rem; }
+
+input:not([type=checkbox]) { display: block; width: 100%; font: 500 1.25rem/1.3 var(--sans); letter-spacing: -0.01em; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: 0.6rem 0 0.7rem; }
+input:not([type=checkbox]):focus { outline: none; border-color: var(--indigo); box-shadow: 0 1px 0 var(--indigo); }
+input::placeholder { color: rgba(10, 10, 10, 0.34); }
+#domain { margin-top: 2rem; font-size: clamp(1.5rem, 6vw, 2.2rem); letter-spacing: -0.025em; padding: 0.5rem 0 0.8rem; }
+label { display: grid; gap: 0.2rem; font-family: var(--mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); }
+.who { display: grid; gap: 1.3rem; margin-top: 1.8rem; }
+.tick { display: flex; align-items: center; gap: 0.8rem; margin-top: 1.8rem; font: 500 1.0625rem/1.3 var(--sans); letter-spacing: -0.005em; text-transform: none; color: var(--ink); cursor: pointer; }
+.tick input { flex: none; width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--indigo); }
+.err { margin: 1rem 0 0; padding-left: 0.8rem; border-left: 3px solid var(--indigo); font-weight: 500; line-height: 1.35; }
+.err:empty { display: none; }
+
+/* The companies */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 2rem; }
+.grid button { min-height: 4rem; padding: 0.8rem 0.9rem; text-align: left; font: 500 1.0625rem/1.2 var(--sans); letter-spacing: -0.005em; color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: 2px; cursor: pointer; }
+.grid button:hover { background: var(--ink); color: var(--linen); }
+.links { display: flex; flex-wrap: wrap; gap: 0 1.8rem; margin: 1.2rem 0 0; }
+.link { padding: 0.7rem 0; font: 400 1rem/1.3 var(--sans); color: var(--mute); background: none; border: 0; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.link:hover { color: var(--indigo); }
+
+/* The steps at their domain company */
+.todo { list-style: none; counter-reset: step; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--ink); }
+.todo li { counter-increment: step; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); align-items: baseline; padding: 1.05rem 0; border-bottom: 1px solid var(--rule); font-size: 1.125rem; line-height: 1.45; }
+.todo li::before { content: counter(step); font-family: var(--mono); font-size: 0.8125rem; font-weight: 500; color: var(--indigo); }
+.todo b, .dom { font-weight: 600; }
+.dom { overflow-wrap: anywhere; }
+.todo .btn { justify-self: start; }
+.copy { display: inline-flex; align-items: center; gap: 0.6rem; max-width: 100%; margin: 0.2rem 0; padding: 0.3rem 0.3rem 0.3rem 0.7rem; vertical-align: middle; font: 500 0.9375rem/1.2 var(--mono); color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: 2px; cursor: pointer; }
+.copy span:first-child { overflow-wrap: anywhere; text-align: left; }
+.copy-a { flex: none; padding: 0.5rem 0.6rem; font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; background: var(--ink); color: var(--linen); border-radius: 1px; }
+.copy.ok { border-color: var(--indigo); }
+.copy.ok .copy-a { background: var(--indigo); }
+
+.msg { margin: 2rem 0 0; padding: 1.1rem 1.2rem; border-left: 3px solid var(--indigo); background: rgba(10, 10, 10, 0.05); font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+.row.three { margin-top: 0.8rem; }
+
+.stuck { max-width: 38rem; margin: clamp(3rem, 10vw, 5rem) 0 0; padding-top: 1.2rem; border-top: 1px solid var(--rule); color: var(--mute); }
+.stuck a { color: var(--ink); font-weight: 500; }
+noscript p { max-width: 38rem; margin: 2rem 0 0; font-weight: 500; }
+
+@media (max-width: 30rem) { .go { width: 100%; } }
+@media (min-width: 40rem) { .grid { grid-template-columns: repeat(3, 1fr); } .who { grid-template-columns: 1fr 1fr; gap: 1.3rem 2rem; } }
+@media (prefers-reduced-motion: reduce) { .btn i, .prog li { transition: none; } }
+
+footer { margin-top: clamp(3rem, 7vw, 6rem); background: var(--ink); color: var(--mute-d); padding: 2rem 0 2.4rem; }
+footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; }
+footer span, footer a { font-family: var(--mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+footer a:hover { color: var(--linen); }
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap bar-in"><a class="logo" href="/"><svg viewBox="0 0 1080 276.44" role="img" aria-label="Flowxel"><path d="M434.37,81.69c7.31-.27,14.7-.34,21.94.92.36-6.65.54-13.32,1.63-19.9a81.9,81.9,0,0,0-22.22-2.6c-11.85-.34-24.52,2.47-32.84,11.51-10.05,10.15-9.56,25.35-9.29,38.58-6.19,0-12.37,0-18.56-.08.08,7,0,14.06,0,21.1,6.21,0,12.43.07,18.65,0-.41,21.8.55,43.58.23,65.37a106.38,106.38,0,0,0,.13,17.12c8.44-.13,16.88,0,25.32,0-.16-27.5,0-55-.11-82.49,12.38.07,24.76,0,37.15,0,.15-7,0-14.06.17-21.09-12.42,0-24.83,0-37.24,0,.08-6-.24-12,1-17.93A15.14,15.14,0,0,1,434.37,81.69Z"/><path d="M503.91,61.91c-8.6.25-17.22,0-25.82.08.11,50.55-.11,101.1.11,151.65,8.58,0,17.16.07,25.75,0Q503.68,137.79,503.91,61.91Z"/><path d="M1080,62c-8.59,0-17.16,0-25.74.13.18,50.5.1,101,.1,151.5,8.52.07,17,0,25.57,0C1080,163.08,1079.78,112.53,1080,62Z"/><path d="M604.55,113.11c-11.31-5.46-24.36-6.45-36.67-4.75-17.47,2.72-34.14,13.79-41.15,30.36-9.82,22-4.16,50.46,14.94,65.67,15.11,11.78,35.86,14.44,54.11,9.82a51.57,51.57,0,0,0,27.28-17.34c12.06-15.93,15.07-38.29,7.43-56.78C625.8,128.15,616.12,118.49,604.55,113.11Zm-2,69.93c-10.82,14.85-35.86,15.61-47.27,1.11-6.91-7.54-8.19-18.46-7.12-28.24a30.26,30.26,0,0,1,20.67-25.5c12.57-3.78,27.79.39,34.78,12C611.23,154.55,610.82,171.31,602.58,183Z"/><path d="M972.07,108c-11.77,1.37-23.82,5.77-32.06,14.59-24,23-19.8,69.14,9.63,85.74,13.54,8.38,30.21,8.87,45.58,7.07a51.79,51.79,0,0,0,31.21-16.18c-4.63-5.35-9.54-10.45-14-16-10.05,11.2-26.41,13.79-40.53,10.49A31.11,31.11,0,0,1,949.79,171c27.51.13,55-.05,82.55,0,2.26-16.93-1.09-35.91-13.56-48.36C1007.13,110,988.63,106.34,972.07,108Zm-22.51,45.33c1.8-9.76,8.08-18.76,17.35-22.7a36.82,36.82,0,0,1,23.42-.76c9.84,3.53,16.88,13.1,17.94,23.42C988.69,153.35,969.12,153.23,949.56,153.35Z"/><path d="M780.89,111.78c-7.83,22.61-16.2,45-23.8,67.71-7.44-22.64-15.17-45.19-23-67.72-7.34-.15-14.67-.12-22,0-7.64,22.53-16.19,44.77-23,67.57-3.08-8.62-5.84-17.34-8.73-26-4.21-14.07-9.76-27.69-14.14-41.69-9.23-.06-18.46.16-27.68,0q18.17,51.17,37.31,102c8,0,16,.09,24.09-.05q10.9-32.81,22.85-65.29c7.66,21.76,15.11,43.58,22.7,65.36,8.12,0,16.26,0,24.41-.06,2.83-6.88,5.36-13.87,7.69-20.94,10-26.94,20-53.89,29.66-81C798.52,111.76,789.71,111.61,780.89,111.78Z"/><path d="M914.22,119.61a90.58,90.58,0,0,1,6.76-7.88c-10.16,0-20.31,0-30.46.08-7.57,10.4-16,20.1-23.84,30.31-7.43-10.33-15.64-20.1-23.13-30.36-10.55-.15-21.09,0-31.64,0,13.43,16.21,26.08,33.06,39.25,49.51-14.83,17.08-28.76,34.91-43.22,52.31,10.37.16,20.75,0,31.14.09,8.46-11.77,17.66-23,26.86-34.21,8.87,11.23,17.7,22.52,26.22,34,10.51.56,21.09.06,31.64,0C910,195.57,895.67,178.11,882,160.11,892.32,146.28,903.82,133.37,914.22,119.61Z"/><path d="M145.91,80.14c4.37-3.65,8.38-7.88,13.27-10.84,32.62-.32,65.23,0,97.86-.18C283.43,45.81,310.53,23.31,337.36.51,322.31-.31,307.25.14,292.2.07,246.11,0,200,.09,154,0,102.51,43.1,51.62,86.86,0,129.73c12.58,10.83,25,21.77,37.55,32.66,2,1.18,3.76,5.21,6.43,3.76,12.83-10,24.86-21,37.48-31.27Q113.79,107.64,145.91,80.14Z"/><path d="M273.27,87.49c-38.31.12-76.6-.14-114.89.12q-52.27,44-103.93,88.72c13.38,11.44,26.63,23,40,34.55q33.33-28.26,66.55-56.64c16.34.08,32.67.21,49-.1,25.41-22.42,51.43-44.16,77-66.38C282.41,87.42,277.83,87.46,273.27,87.49Z"/><path d="M164.16,171.59c-19.31,16.51-38.78,32.83-58,49.44,21.61,18.51,42.87,37.47,65,55.41,19.93-17,39.93-34,59.77-51.16C210,207,189.07,188.61,168,170.45,166.71,168.69,165.25,170.84,164.16,171.59Z"/></svg></a><a class="call" href="tel:+61473953853">0473 953 853</a></div></header>
+<main class="wrap">
+  <ol class="prog" aria-label="Progress"><li class="on" aria-current="step">Find</li><li>Invite</li><li>Done</li></ol>
+  <noscript><p>This page needs JavaScript switched on. Or text or call 0473 953 853 and we will connect your domain with you.</p></noscript>
+
+  <section class="panel" id="p-find">
+    <h1 tabindex="-1">What's your domain?</h1>
+    <form id="find" novalidate>
+      <label class="sr" for="domain">Your domain</label>
+      <input id="domain" name="domain" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="next" placeholder="bobsplumbing.com.au" autofocus>
+      <p class="err" role="alert"></p>
+      <button class="btn indigo go" type="submit" data-main>Next <i>&rarr;</i></button>
+    </form>
+  </section>
+
+  <section class="panel" id="p-confirm" hidden>
+    <h1 tabindex="-1">Your domain is with <span data-provider></span>.</h1>
+    <p class="lead">Is that who you pay for it?</p>
+    <div class="row"><button class="btn indigo" type="button" data-act="yes">Yes</button><button class="btn ghost" type="button" data-act="no">No</button></div>
+  </section>
+
+  <section class="panel" id="p-list" hidden>
+    <h1 tabindex="-1">Who do you pay for your domain?</h1>
+    <div class="grid" id="companies"></div>
+    <p class="links"><button class="link" type="button" data-act="other">Not listed</button><button class="link" type="button" data-act="forward">Someone else handles it</button></p>
+  </section>
+
+  <section class="panel" id="p-invite" hidden>
+    <h1 tabindex="-1" id="invite-h"></h1>
+    <ol class="todo" id="invite-steps"></ol>
+    <label class="tick" hidden><input type="checkbox" class="f-newemail"><span>Set up email for me too</span></label>
+    <div class="who" hidden><label>Your name<input class="f-name" autocomplete="name"></label><label>Mobile<input class="f-phone" type="tel" inputmode="tel" autocomplete="tel"></label></div>
+    <p class="err" role="alert"></p>
+    <button class="btn indigo go" type="button" data-act="invited" data-main>Done, I've invited you</button>
+    <p class="links"><button class="link" type="button" data-act="call">Prefer a call?</button><button class="link" type="button" data-act="forward">Someone else handles it</button></p>
+  </section>
+
+  <section class="panel" id="p-call" hidden>
+    <h1 tabindex="-1">We'll do it with you</h1>
+    <p class="lead">We'll call you and tell you what to click. About 5 minutes.</p>
+    <form id="call" novalidate>
+      <div class="who"><label class="who-name">Your name<input class="f-name" autocomplete="name"></label><label>Mobile<input class="f-phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="send"></label></div>
+      <p class="err" role="alert"></p>
+      <button class="btn indigo go" type="submit" data-main>Call me</button>
+    </form>
+  </section>
+
+  <section class="panel" id="p-forward" hidden>
+    <h1 tabindex="-1">Send this to whoever handles it</h1>
+    <p class="msg" id="msg"></p>
+    <div class="row three"><button class="btn ghost" type="button" data-act="copy-msg">Copy</button><a class="btn ghost" id="msg-mail" href="mailto:">Email</a><a class="btn ghost" id="msg-sms" href="sms:">Text</a></div>
+    <label class="tick" hidden><input type="checkbox" class="f-newemail"><span>Set up email for me too</span></label>
+    <div class="who" hidden><label>Your name<input class="f-name" autocomplete="name"></label><label>Mobile<input class="f-phone" type="tel" inputmode="tel" autocomplete="tel"></label></div>
+    <p class="err" role="alert"></p>
+    <button class="btn indigo go" type="button" data-act="forwarded" data-main>Done, I've sent it</button>
+  </section>
+
+  <section class="panel" id="p-done" hidden>
+    <h1 tabindex="-1" id="done-h"></h1>
+    <p class="lead" id="done-p"></p>
+  </section>
+
+  <p class="stuck">Stuck? Text or call <a href="tel:+61473953853">0473 953 853</a></p>
+</main>
+<footer><div class="wrap"><span>Floxel Pty Ltd &middot; ABN 17 681 329 760</span><span>Sydney, Australia</span><a href="mailto:team@flowxel.com">team@flowxel.com</a></div></footer>
+<script>
+(function () {
+  var d = document, API = '/api/domain-access';
+  var BUSINESS = 'Flowxel', EMAIL = 'team@flowxel.com', PHONE = '0473 953 853';
+
+  // The companies, in the order they are listed. "invite" ones have steps the client can follow alone.
+  // "call" ones are fiddly enough that we do it with them on the phone.
+  // Steps checked against each company's own help on 7 December 2026. Re-check them now and then.
+  var PROVIDERS = [
+    { id: 'godaddy', name: 'GoDaddy', kind: 'invite', url: 'https://account.godaddy.com/access',
+      steps: ['Select **Invite to Access**', 'Name: **' + BUSINESS + '**. Email: {email}', 'Choose **Domains Only**, then **Invite**'] },
+    { id: 'ventraip', name: 'VentraIP', kind: 'invite', url: 'https://vip.ventraip.com.au/',
+      steps: ['Open the top-right menu, then **My Profile**', 'Under **Additional Users**, select **Add New User**', 'Paste {email}, then select **Add User**'] },
+    { id: 'wix', name: 'Wix', kind: 'invite', url: 'https://manage.wix.com/',
+      steps: ['Open your site, then **Settings**, then **Roles & Permissions**', 'Select **Invite Collaborators** and paste {email}', 'Tick **Domain Manager**, then **Send Invites**'] },
+    { id: 'cloudflare', name: 'Cloudflare', kind: 'invite', url: 'https://dash.cloudflare.com/?to=/:account/members',
+      steps: ['Select **Invite members** and paste {email}', 'Give us the **Administrator** role', 'Select **Invite members**'] },
+    { id: 'squarespace', name: 'Squarespace', kind: 'invite', url: 'https://account.squarespace.com/domains',
+      steps: ['Select {domain}, then **Permissions**', 'Select **Invite Domain Manager**', 'Paste {email} and send'] },
+    { id: 'namecheap', name: 'Namecheap', kind: 'invite', url: 'https://ap.www.namecheap.com/domains/list/',
+      steps: ['Select **Manage** next to {domain}, then **Sharing & Transfer**', 'Under **Share Access**, paste {email} and select **Add**', 'Tick DNS and nameservers, then save'] },
+    { id: 'crazydomains', name: 'Crazy Domains', kind: 'call' },
+    { id: 'netregistry', name: 'Netregistry or Webcentral', kind: 'call' },
+    { id: 'hostinger', name: 'Hostinger', kind: 'call' },
+    { id: 'microsoft', name: 'Microsoft 365', kind: 'call' }
+  ];
+  var GENERIC = ['Sign in where you pay for your domain', 'Look for **Users** or **Delegate access**', 'Invite {email}'];
+  var DONE = {
+    invited: ["Thanks! We'll take it from here", "We'll let you know when your new website is live."],
+    forwarded: ["Thanks! That's all from you", "Once they've invited us, we'll take it from there."],
+    call: ["We'll call you soon", "We'll ring the mobile you gave us."]
+  };
+  var STEP = { find: 1, confirm: 1, list: 1, invite: 2, call: 2, forward: 2, done: 3 };
+
+  var qs = new URLSearchParams(location.search);
+  // guess: the company the lookup found. provider: the company they confirmed or picked (null for "not listed").
+  var state = { domain: '', client: clientId(qs.get('c')), guess: null, provider: null, email: null, name: '', phone: '', newEmail: false };
+  var findForm = d.getElementById('find'), input = d.getElementById('domain');
+
+  function $(sel, root) { return (root || d).querySelector(sel); }
+  function each(sel, fn, root) { Array.prototype.forEach.call((root || d).querySelectorAll(sel), fn); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function byId(id) { for (var i = 0; i < PROVIDERS.length; i++) if (PROVIDERS[i].id === id) return PROVIDERS[i]; return null; }
+  function clientId(v) { v = String(v == null ? '' : v).trim().toLowerCase(); return /^[a-z0-9][a-z0-9-]{0,79}$/.test(v) ? v : null; }
+
+  // A rough read of what was typed, used only when the lookup cannot be reached. The server reads it properly.
+  function roughDomain(v) {
+    v = String(v || '').trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, '').split(/[\/?#\s]/)[0].replace(/^.*@/, '').replace(/^www\./, '').replace(/\.+$/, '');
+    return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(v) && !/\.\d+$/.test(v) ? v : '';
+  }
+
+  // Step text is escaped first. Then **bold**, {email} and {domain} are filled in.
+  function stepHtml(s) {
+    return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/\{email\}/g, '<button type="button" class="copy" data-copy="' + esc(EMAIL) + '"><span>' + esc(EMAIL) + '</span><span class="copy-a">Copy</span></button>')
+      .replace(/\{domain\}/g, '<span class="dom">' + esc(state.domain) + '</span>');
+  }
+
+  function message() {
+    return 'Hi, could you please give ' + BUSINESS + ' access to manage ' + state.domain + '? Just invite ' + EMAIL +
+      ' (usually under "Users" or "Delegate access"). Any questions, call them on ' + PHONE + '. Thanks!';
+  }
+
+  function request(method, url, body, done) {
+    var ctl = 'AbortController' in window ? new AbortController() : null;
+    var stop = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : null;
+    fetch(url, { method: method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json().then(function (j) { return [r.status, j]; }, function () { return [r.status, null]; }); })
+      .catch(function () { return [0, null]; })
+      .then(function (x) { if (stop) clearTimeout(stop); done(x[0], x[1]); });
+  }
+
+  function copy(text, done) {
+    function old() {
+      var t = d.createElement('textarea'), ok = false;
+      t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      d.body.appendChild(t); t.select();
+      try { ok = d.execCommand('copy'); } catch (e) { ok = false; }
+      d.body.removeChild(t); done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, old);
+    else old();
+  }
+
+  // Fills in whatever a panel shows that depends on the domain, the company or who they are.
+  function fill(name) {
+    var panel = d.getElementById('p-' + name), p = state.provider;
+    if (name === 'confirm') $('[data-provider]', panel).textContent = state.guess.name;
+    if (name === 'invite') {
+      var invite = p && p.kind === 'invite';
+      d.getElementById('invite-h').textContent = invite ? 'Invite us at ' + p.name + '.' : 'Invite us to your domain.';
+      var items = (invite ? p.steps : GENERIC).map(function (s) { return '<li><span>' + stepHtml(s) + '</span></li>'; });
+      if (invite) items.unshift('<li><a class="btn" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">Sign in to ' + esc(p.name) + ' <i>&#8599;</i></a></li>');
+      d.getElementById('invite-steps').innerHTML = items.join('');
+    }
+    if (name === 'forward') {
+      var m = message();
+      d.getElementById('msg').textContent = m;
+      d.getElementById('msg-mail').href = 'mailto:?subject=' + encodeURIComponent('Access to ' + state.domain) + '&body=' + encodeURIComponent(m);
+      d.getElementById('msg-sms').href = 'sms:?&body=' + encodeURIComponent(m);
+    }
+    // Name and mobile are only asked for when the link did not say who they are. A call always needs the mobile.
+    each('.who', function (w) {
+      if (name === 'call') $('.who-name', w).hidden = !!state.client;
+      else w.hidden = !!state.client;
+    }, panel);
+    each('.tick', function (t) { t.hidden = state.email !== 'none'; }, panel);
+    each('.f-name', function (i) { i.value = state.name; }, panel);
+    each('.f-phone', function (i) { i.value = state.phone; }, panel);
+    each('.f-newemail', function (i) { i.checked = state.newEmail; }, panel);
+    each('.err', function (e) { e.textContent = ''; }, panel);
+  }
+
+  function show(name, push) {
+    if (name !== 'find' && !state.domain) name = 'find';
+    if (name === 'confirm' && !state.guess) name = 'list';
+    fill(name);
+    each('.panel', function (p) { p.hidden = p.id !== 'p-' + name; });
+    each('.prog li', function (li, i) {
+      li.classList.toggle('on', i < STEP[name]);
+      if (i === STEP[name] - 1) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    if (push !== false) { try { history.pushState({ p: name }, ''); } catch (e) { /* history is a nicety */ } }
+    window.scrollTo(0, 0);
+    var h = $('#p-' + name + ' h1');
+    if (h) h.focus({ preventScroll: true });
+  }
+
+  function choose(p) {
+    state.provider = p;
+    show(p && p.kind === 'call' ? 'call' : 'invite');
+  }
+
+  // Step 1: look the domain up, then show the company we found, or the list if we could not tell.
+  function find(raw) {
+    var err = $('.err', findForm), btn = $('button', findForm), label = btn.innerHTML, guess = roughDomain(raw);
+    raw = String(raw || '').trim();
+    err.textContent = '';
+    if (!raw) { err.textContent = 'Type your domain, like bobsplumbing.com.au'; input.focus(); return; }
+    btn.disabled = true; btn.textContent = 'Looking…';
+    request('GET', API + '?d=' + encodeURIComponent(raw), null, function (status, j) {
+      btn.disabled = false; btn.innerHTML = label;
+      if (status === 200 && j && j.domain) {
+        if (j.found === false) { err.textContent = "We can't find " + j.domain + '. Check the spelling?'; input.focus(); return; }
+        state.domain = j.domain; input.value = j.domain;
+        state.email = j.email == null ? null : (j.email === 'none' ? 'none' : 'has');
+        state.guess = byId(j.provider); state.provider = null;
+        show(state.guess ? 'confirm' : 'list');
+        return;
+      }
+      if (status === 400 || !guess) { err.textContent = (status === 400 && j && j.error) || 'That does not look like a domain name. Type it like bobsplumbing.com.au'; input.focus(); return; }
+      // The lookup could not be reached. Nothing stops them carrying on from the list.
+      state.domain = guess; state.email = null; state.guess = null; state.provider = null;
+      show('list');
+    });
+  }
+
+  // The last step of every path: tell Flowxel.
+  function submit(outcome, panel) {
+    var err = $('.err', panel), btn = $('[data-main]', panel), label = btn.textContent;
+    var body = {
+      domain: state.domain, outcome: outcome, provider: state.provider ? state.provider.id : null,
+      email: state.email === 'has' ? 'keep' : (state.email === 'none' && state.newEmail ? 'new' : null),
+      client: state.client, name: state.name.trim(), phone: state.phone.trim()
+    };
+    function stopAt(text, field) { err.textContent = text; var f = $(field, panel); if (f) f.focus(); }
+    if (!state.client && !body.name) return stopAt('Add your name so we know who this is from.', '.f-name');
+    if ((outcome === 'call' || !state.client) && body.phone.replace(/\D/g, '').length < 8) {
+      return stopAt(outcome === 'call' ? 'Add the mobile number you want us to call.' : 'Add a phone number we can reach you on.', '.f-phone');
+    }
+    err.textContent = ''; btn.disabled = true; btn.textContent = 'Sending…';
+    request('POST', API, body, function (status, j) {
+      btn.disabled = false; btn.textContent = label;
+      if (status === 200 && j && j.ok) {
+        d.getElementById('done-h').textContent = DONE[outcome][0];
+        d.getElementById('done-p').textContent = DONE[outcome][1] + (state.email === 'has' ? ' Your email keeps working the whole time.' : '');
+        show('done');
+        return;
+      }
+      err.textContent = (j && j.error) || 'That did not send. Text or call ' + PHONE + '.';
+    });
+  }
+
+  $('#companies').innerHTML = PROVIDERS.map(function (p) { return '<button type="button" data-co="' + esc(p.id) + '">' + esc(p.name) + '</button>'; }).join('');
+
+  findForm.addEventListener('submit', function (e) { e.preventDefault(); find(input.value); });
+  d.getElementById('call').addEventListener('submit', function (e) { e.preventDefault(); submit('call', d.getElementById('p-call')); });
+
+  d.addEventListener('input', function (e) {
+    var c = e.target.classList;
+    if (c.contains('f-name')) state.name = e.target.value;
+    if (c.contains('f-phone')) state.phone = e.target.value;
+  });
+  d.addEventListener('change', function (e) { if (e.target.classList.contains('f-newemail')) state.newEmail = e.target.checked; });
+
+  d.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-copy], [data-co], [data-act]') : null;
+    if (!t) return;
+    if (t.hasAttribute('data-copy')) {
+      var tag = $('.copy-a', t);
+      copy(t.getAttribute('data-copy'), function (ok) {
+        t.classList.toggle('ok', ok); tag.textContent = ok ? 'Copied' : 'Hold to copy';
+        setTimeout(function () { t.classList.remove('ok'); tag.textContent = 'Copy'; }, 2200);
+      });
+      return;
+    }
+    if (t.hasAttribute('data-co')) { choose(byId(t.getAttribute('data-co'))); return; }
+    var act = t.getAttribute('data-act');
+    if (act === 'yes') choose(state.guess);
+    else if (act === 'no') { state.provider = null; show('list'); }
+    else if (act === 'other') { state.provider = null; show('invite'); }
+    else if (act === 'forward') show('forward');
+    else if (act === 'call') show('call');
+    else if (act === 'invited' || act === 'forwarded') submit(act, t.closest('.panel'));
+    else if (act === 'copy-msg') copy(message(), function (ok) { t.textContent = ok ? 'Copied' : 'Hold the message to copy'; setTimeout(function () { t.textContent = 'Copy'; }, 2200); });
+  });
+
+  try { history.replaceState({ p: 'find' }, ''); } catch (e) { /* history is a nicety */ }
+  window.addEventListener('popstate', function (e) { show((e.state && e.state.p) || 'find', false); });
+
+  // A link with ?d= looks the domain up straight away. Otherwise the cursor waits in the box.
+  var given = qs.get('d');
+  if (given) { input.value = given; find(given); } else { input.focus(); }
+})();
+</script>
+</body>
+</html>
