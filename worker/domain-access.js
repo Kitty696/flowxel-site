@@ -1,4 +1,5 @@
-// Flowxel "Connect your domain".
+// Flowxel "Connect your domain": the two requests behind flowxel.com/domain.
+// worker/index.js sends them here.
 //
 //   GET  /api/domain-access?d=bobsplumbing.com.au   works out which company a domain is with
 //   POST /api/domain-access                         a client has finished the page, so tell Flowxel
@@ -381,6 +382,3 @@ export async function handlePost(request, given) {
   }
   return json({ ok: true, sent: true });
 }
-
-export const onRequestGet = (context) => handleGet(context.request);
-export const onRequestPost = (context) => handlePost(context.request);

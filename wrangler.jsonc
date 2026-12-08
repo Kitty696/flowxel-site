@@ -1,0 +1,14 @@
+{
+  // flowxel.com. The pages are static files in this folder.
+  // worker/index.js answers the few requests that need code (/api/...).
+  "name": "flowxel-site",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-03",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  }
+}
