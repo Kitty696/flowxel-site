@@ -370,6 +370,7 @@ footer :focus-visible { outline-color: var(--linen); }
 (function () {
   var d = document;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var px = 0, py = 0;   // the builder's drawing leans with these; the preview keeps it level
 
   // On a phone, the Call and Get a free demo bar comes up once the first buttons have scrolled away,
   // and steps aside while the pay box or the demo form is on screen so it never covers them.
