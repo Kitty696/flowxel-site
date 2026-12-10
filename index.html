@@ -11,8 +11,9 @@
 @font-face { font-family: "Inter Tight"; font-weight: 400; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Inter Tight"; font-weight: 500; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "Inter Tight"; font-weight: 600; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Lilita One"; font-weight: 400; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/lilita-one@5/files/lilita-one-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Alfa Slab One"; font-weight: 400; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/alfa-slab-one@5/files/alfa-slab-one-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/files/barlow-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/files/barlow-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/barlow-semi-condensed@5/files/barlow-semi-condensed-latin-700-normal.woff2") format("woff2"); }
 /* Brand guidelines v1.0: Soft Linen carries the page, Black is the text, Bright Indigo is for the one thing to press.
    "Indigo punctuates, never wallpapers." The colour on the first screen comes from the example sites, not from us. */
 :root {
@@ -63,36 +64,60 @@ a { color: inherit; text-underline-offset: 0.22em; }
 .ticks li::before { content: ""; position: absolute; left: 0.3rem; top: 0.36em; width: 0.4rem; height: 0.72rem; border-right: 2px solid var(--indigo); border-bottom: 2px solid var(--indigo); transform: rotate(42deg); }
 .facts { margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid var(--rule); max-width: 33rem; }
 
-/* The example site. Each trade brings its own colours, so this is where the colour on the page lives. */
+/* The example site: the top of a real demo page, drawn small. Each trade brings its own two colours.
+   Sizes are in --u, one hundredth of the frame's width, so the whole thing shrinks and grows like a picture. */
 .show { min-width: 0; }
-.demo { --d-ink: #12343B; --d-a: #FFCB1F; container-type: inline-size; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--d-ink); box-shadow: 0 30px 60px -32px rgba(10, 10, 10, 0.4); }
+.demo { --d-ink: #12343B; --d-a: #FFCB1F; --d-line: rgba(10, 10, 10, 0.16); --d-body: rgba(10, 10, 10, 0.8); --d-edge: var(--d-a); --d-tint: #F3F5F7; container-type: inline-size; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 30px 60px -32px rgba(10, 10, 10, 0.4); }
+@supports (color: color-mix(in srgb, red, blue)) {
+  .demo { --d-line: color-mix(in srgb, var(--d-ink) 16%, #fff); --d-body: color-mix(in srgb, var(--d-ink) 84%, #fff); --d-edge: color-mix(in srgb, var(--d-a) 78%, var(--d-ink)); --d-tint: color-mix(in srgb, var(--d-ink) 5%, #fff); }
+}
 .demo-top { display: flex; align-items: center; gap: 0.4rem; padding: 0.6rem 0.9rem; background: var(--paper); border-bottom: 1px solid var(--rule); }
 .demo-top i { flex: none; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: rgba(10, 10, 10, 0.16); }
 .demo-url { margin-left: 0.6rem; padding: 0.22rem 0.75rem; border-radius: 1rem; background: var(--linen); font-size: 0.8125rem; line-height: 1.3; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.demo-body { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); align-items: center; height: 24rem; color: #fff; }
-/* Changing trade: the next one's colour sweeps across, then its words and drawing come in. */
-.demo-body::before { content: ""; position: absolute; inset: 0; background: var(--d-next, transparent); transform: translateX(-101%); }
-.demo.wipe .demo-body::before { transform: none; transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1); }
-.demo-body > * { position: relative; }
-.demo-text { padding: 1.75rem; padding: clamp(1.25rem, 5cqi, 2.25rem); }
-.demo-h { font-family: "Lilita One", "Arial Black", sans-serif; font-size: 2rem; font-size: clamp(1.6rem, 6.2cqi, 2.5rem); line-height: 1.02; }
-.demo-line { color: rgba(255, 255, 255, 0.8); font-size: 0.975rem; line-height: 1.4; margin-top: 0.75rem; max-width: 27ch; }
-.demo-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.9rem 0 0; padding: 0; }
-.demo-list li { font-size: 0.78rem; font-weight: 600; line-height: 1.2; padding: 0.3rem 0.65rem; border: 1.5px solid rgba(255, 255, 255, 0.38); border-radius: 2rem; }
-.demo-plate { display: inline-block; margin-top: 1.1rem; background: var(--d-a); color: var(--d-ink); font-family: "Lilita One", "Arial Black", sans-serif; font-size: 1.5rem; font-size: clamp(1.25rem, 4.6cqi, 1.75rem); line-height: 1; padding: 0.5rem 0.8rem; border-radius: 0.4rem; transition: background 0.5s, color 0.5s; }
-.demo.slab .demo-h, .demo.slab .demo-plate { font-family: "Alfa Slab One", "Arial Black", serif; }
-.demo.slab .demo-h { font-size: 1.75rem; font-size: clamp(1.4rem, 5.3cqi, 2.15rem); }
-.demo.slab .demo-plate { font-size: 1.3rem; font-size: clamp(1.1rem, 4cqi, 1.5rem); }
-.demo-text > * { transition: opacity 0.4s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.demo-text > :nth-child(2) { transition-delay: 0.07s; }
-.demo-text > :nth-child(3) { transition-delay: 0.14s; }
-.demo-text > :nth-child(4) { transition-delay: 0.21s; }
-.demo.swap .demo-text > * { opacity: 0; transform: translateY(0.9rem); transition-duration: 0.2s; transition-delay: 0s; }
-.demo-art { display: block; width: 100%; height: 24rem; transition: opacity 0.3s; }
-.demo.swap .demo-art { opacity: 0; }
+.demo-body { --u: 5.74px; display: flex; flex-direction: column; overflow: hidden; height: calc(var(--u) * 66); background: #fff; color: var(--d-ink); font-family: "Barlow", "Helvetica Neue", Arial, sans-serif; }
+@supports (width: 1cqi) { .demo-body { --u: 1cqi; } }
+.mini-bar { flex: none; display: flex; align-items: center; gap: calc(var(--u) * 2.6); padding: calc(var(--u) * 1.5) calc(var(--u) * 4.4); border-bottom: 1px solid var(--d-line); }
+.mini-brand { margin-right: auto; font-family: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif; font-weight: 700; font-size: calc(var(--u) * 3); line-height: 1.1; white-space: nowrap; }
+.mini-nav { display: flex; gap: calc(var(--u) * 2.6); font-size: calc(var(--u) * 2.15); font-weight: 600; white-space: nowrap; }
+.mini-btn { display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--u) * 1); padding: calc(var(--u) * 1.5) calc(var(--u) * 2.4); border: 1px solid var(--d-ink); border-radius: calc(var(--u) * 1.5); background: var(--d-ink); color: #fff; font-family: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif; font-weight: 700; font-size: calc(var(--u) * 2.7); line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; transition: background 0.4s, border-color 0.4s; }
+.mini-btn.call { border-color: var(--d-edge); background: var(--d-a); color: var(--d-ink); font-size: calc(var(--u) * 3.1); }
+.mini-btn svg { flex: none; width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mini-bar .mini-btn { padding: calc(var(--u) * 0.9) calc(var(--u) * 1.9); font-size: calc(var(--u) * 2.4); }
+.mini-bar .mini-btn svg { width: calc(var(--u) * 2.1); height: calc(var(--u) * 2.1); }
+.mini-short { display: none; }
+.mini-hero { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: calc(var(--u) * 4); align-items: center; padding: 0 calc(var(--u) * 4.4); background: linear-gradient(180deg, var(--d-tint), #fff); }
+.demo-text { min-width: 0; }
+.demo-h { font-family: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif; font-weight: 700; font-size: calc(var(--u) * 7); line-height: 0.98; letter-spacing: -0.01em; }
+.demo-line { margin-top: calc(var(--u) * 1.8); color: var(--d-body); font-size: calc(var(--u) * 2.45); line-height: 1.45; }
+.mini-cta { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.4); margin-top: calc(var(--u) * 2.8); }
+.mini-trust { list-style: none; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1); margin: calc(var(--u) * 2.8) 0 0; padding: calc(var(--u) * 2.2) 0 0; border-top: 1px solid var(--d-line); }
+.mini-trust li { padding: calc(var(--u) * 0.5) calc(var(--u) * 1.5); border: 1px dashed var(--d-line); border-radius: calc(var(--u) * 3); color: var(--d-body); font-size: calc(var(--u) * 1.85); line-height: 1.3; white-space: nowrap; }
+.mini-stage { position: relative; overflow: hidden; aspect-ratio: 5 / 4; border-radius: calc(var(--u) * 3); background: var(--d-ink); box-shadow: 0 calc(var(--u) * 5) calc(var(--u) * 10) calc(var(--u) * -6) rgba(0, 0, 0, 0.6); transition: background 0.4s; }
+.mini-stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 72% 18%, rgba(255, 255, 255, 0.17), transparent 62%); }
+.demo-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.mini-tag { position: absolute; left: calc(var(--u) * 1.6); bottom: calc(var(--u) * 1.6); padding: calc(var(--u) * 0.5) calc(var(--u) * 1.4); border-radius: calc(var(--u) * 3); background: rgba(255, 255, 255, 0.93); color: var(--d-ink); font-size: calc(var(--u) * 1.6); font-weight: 600; line-height: 1.3; white-space: nowrap; }
+/* Changing trade: the words and the drawing fade out, the colours change, and the next ones fade in. */
+.demo-text, .demo-art { transition: opacity 0.3s; }
+.demo.swap .demo-text, .demo.swap .demo-art { opacity: 0; transition-duration: 0.2s; }
+/* In a narrow frame it is laid out the way the site looks on a phone, at about real size. */
 @container (max-width: 30rem) {
-  .demo-body { grid-template-columns: 1fr; grid-template-rows: 12.5rem 1fr; height: 31rem; }
-  .demo-art { height: 12.5rem; order: -1; }
+  .demo-body { height: 31rem; }
+  .mini-bar { gap: 0.75rem; padding: 0.65rem 1rem; }
+  .mini-brand { font-size: 1.2rem; }
+  .mini-nav, .mini-full, .mini-trust { display: none; }
+  .mini-short { display: inline; }
+  .mini-bar .mini-btn { padding: 0.4rem 0.85rem; border-radius: 10px; font-size: 1.05rem; }
+  .mini-bar .mini-btn svg { width: 1rem; height: 1rem; }
+  .mini-hero { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 1.3rem 1rem 0; }
+  .demo-text { flex: none; }
+  .demo-h { font-size: 2.25rem; }
+  .demo-line { margin-top: 0.65rem; font-size: 1rem; }
+  .mini-cta { display: grid; gap: 0.55rem; margin-top: 1.1rem; }
+  .mini-btn { padding: 0.8rem 1rem; border-radius: 10px; font-size: 1.2rem; }
+  .mini-btn.call { font-size: 1.4rem; }
+  .mini-btn svg { width: 1.25rem; height: 1.25rem; }
+  .mini-stage { flex: 1; min-height: 0; aspect-ratio: auto; margin-top: 1.2rem; border-radius: 16px 16px 0 0; box-shadow: none; }
+  .mini-tag { left: 0.7rem; bottom: 0.7rem; padding: 0.25rem 0.7rem; border-radius: 2rem; font-size: 0.78rem; }
 }
 .tabrow { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; }
 .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; min-width: 0; }
@@ -249,8 +274,16 @@ footer :focus-visible { outline-color: var(--linen); }
         <div class="demo">
           <div class="demo-top" aria-hidden="true"><i></i><i></i><i></i><span class="demo-url">yourbusiness.com.au</span></div>
           <div class="demo-body">
-            <div class="demo-text"><p class="demo-h">Plumber in Dubbo</p><p class="demo-line">Blocked drains, hot water and gas fitting for homes and businesses.</p><ul class="demo-list"><li>Blocked drains</li><li>Hot water systems</li><li>Gas fitting</li></ul><span class="demo-plate">0400 000 000</span></div>
-            <canvas class="demo-art" aria-hidden="true"></canvas>
+            <div class="mini-bar" aria-hidden="true"><span class="mini-brand">Your Business Name</span><span class="mini-nav"><span>Services</span><span>Areas</span><span>Contact</span></span><span class="mini-btn call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2 1a11 11 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg><span class="mini-full">0400 000 000</span><span class="mini-short">Call</span></span></div>
+            <div class="mini-hero">
+              <div class="demo-text">
+                <p class="demo-h">Plumber in Dubbo</p>
+                <p class="demo-line">Blocked drains, hot water and gas fitting for homes and businesses.</p>
+                <div class="mini-cta" aria-hidden="true"><span class="mini-btn call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2 1a11 11 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>0400 000 000</span><span class="mini-btn">Get a quote</span></div>
+                <ul class="mini-trust" aria-hidden="true"><li>Your licence number</li><li>Your insurance</li><li>Your years in the trade</li></ul>
+              </div>
+              <div class="mini-stage" aria-hidden="true"><canvas class="demo-art"></canvas><span class="mini-tag">Your own photo can go here</span></div>
+            </div>
           </div>
         </div>
         <div class="tabrow"><div class="tabs" role="tablist" aria-label="Example trades"></div></div>
@@ -699,24 +732,23 @@ footer :focus-visible { outline-color: var(--linen); }
 
   var demoCv = d.querySelector('.demo-art'), demo = d.querySelector('.demo'), demoStarted = performance.now(), seen = false;
   var TRADES = [
-    { label: 'Plumber', type: 'round', jobs: ['Blocked drains', 'Hot water systems', 'Gas fitting'], scene: 'pipe', head: 'Plumber in Dubbo', line: 'Blocked drains, hot water and gas fitting for homes and businesses.', a: '#FFCB1F', ink: '#12343B' },
-    { label: 'Electrician', type: 'round', jobs: ['Power points and switches', 'Lighting', 'Switchboards'], scene: 'cable', head: 'Electrician in Wagga Wagga', line: 'Power, lighting, switchboards and fault finding.', a: '#FF9A1F', ink: '#1C2340' },
-    { label: 'Builder', type: 'slab', jobs: ['Extensions', 'Renovations', 'Decks and pergolas'], scene: 'frame', head: 'Builder in Orange', line: 'Extensions, renovations, decks and pergolas.', a: '#FFCB1F', ink: '#2B2F36' },
-    { label: 'Landscaper', type: 'slab', jobs: ['Garden design', 'Turf and planting', 'Tree work'], scene: 'tree', head: 'Landscaper in Bathurst', line: 'Garden design, turf, planting and tree work.', a: '#C6E36B', ink: '#1E3A2B' },
-    { label: 'Painter', type: 'round', jobs: ['Interior painting', 'Exterior painting', 'Shops and offices'], scene: 'roller', head: 'Painter in Tamworth', line: 'Interior and exterior painting for homes and shops.', a: '#FF8A5C', ink: '#2A2340' },
-    { label: 'Tiler', type: 'slab', jobs: ['Bathrooms', 'Kitchens and floors', 'Outdoor paving'], scene: 'tiles', head: 'Tiler in Mudgee', line: 'Bathrooms, kitchens, floors and outdoor paving.', a: '#6CCBFF', ink: '#1F2A44' },
-    { label: 'Fencer', type: 'slab', jobs: ['Timber fencing', 'Steel and pool fencing', 'Gates and repairs'], scene: 'fence', head: 'Fencing in Armidale', line: 'Timber, steel and pool fencing, gates and repairs.', a: '#FFCB1F', ink: '#33291F' },
-    { label: 'Air con', type: 'round', jobs: ['Split systems', 'Servicing', 'Repairs'], scene: 'fan', head: 'Air conditioning in Griffith', line: 'Split systems installed, serviced and repaired.', a: '#6CCBFF', ink: '#16324A' }
+    { label: 'Plumber', scene: 'pipe', head: 'Plumber in Dubbo', line: 'Blocked drains, hot water and gas fitting for homes and businesses.', a: '#FFCB1F', ink: '#12343B' },
+    { label: 'Electrician', scene: 'cable', head: 'Electrician in Wagga Wagga', line: 'Power, lighting, switchboards and fault finding.', a: '#FF9A1F', ink: '#1C2340' },
+    { label: 'Builder', scene: 'frame', head: 'Builder in Orange', line: 'Extensions, renovations, decks and pergolas.', a: '#FFCB1F', ink: '#2B2F36' },
+    { label: 'Landscaper', scene: 'tree', head: 'Landscaper in Bathurst', line: 'Garden design, turf, planting and tree work.', a: '#C6E36B', ink: '#1E3A2B' },
+    { label: 'Painter', scene: 'roller', head: 'Painter in Tamworth', line: 'Interior and exterior painting for homes and shops.', a: '#FF8A5C', ink: '#2A2340' },
+    { label: 'Tiler', scene: 'tiles', head: 'Tiler in Mudgee', line: 'Bathrooms, kitchens, floors and outdoor paving.', a: '#6CCBFF', ink: '#1F2A44' },
+    { label: 'Fencer', scene: 'fence', head: 'Fencing in Armidale', line: 'Timber, steel and pool fencing, gates and repairs.', a: '#FFCB1F', ink: '#33291F' },
+    { label: 'Air con', scene: 'fan', head: 'Air conditioning in Griffith', line: 'Split systems installed, serviced and repaired.', a: '#6CCBFF', ink: '#16324A' }
   ];
-  var tabs = d.querySelector('.tabs'), tabrow = d.querySelector('.tabrow'), list = demo.querySelector('.demo-list'), buttons = [];
+  var tabs = d.querySelector('.tabs'), tabrow = d.querySelector('.tabrow'), buttons = [];
   var chosen = 0, shown = 0, demoAccent = rgb(TRADES[0].a), swapTimer = 0;
   // Each trade holds the stage for TURN milliseconds. Picking one by hand gives it HOLD longer before the run carries on.
   var TURN = 5200, HOLD = 6000, clock = 0, playing = !reduce, over = false, last = 0;
   function fillIn(i) {
     var tr = TRADES[i]; shown = i;
-    demo.style.setProperty('--d-ink', tr.ink); demo.style.setProperty('--d-a', tr.a); demo.classList.toggle('slab', tr.type === 'slab');
+    demo.style.setProperty('--d-ink', tr.ink); demo.style.setProperty('--d-a', tr.a);
     demo.querySelector('.demo-h').textContent = tr.head; demo.querySelector('.demo-line').textContent = tr.line;
-    list.textContent = ''; tr.jobs.forEach(function (j) { var li = d.createElement('li'); li.textContent = j; list.appendChild(li); });
     demoAccent = rgb(tr.a); demoStarted = performance.now(); rollAngle = null;
   }
   function choose(i, byHand) {
@@ -726,21 +758,20 @@ footer :focus-visible { outline-color: var(--linen); }
     if (tabs.scrollWidth > tabs.clientWidth && tabs.scrollTo) tabs.scrollTo({ left: Math.max(0, buttons[i].offsetLeft - 16), behavior: reduce ? 'auto' : 'smooth' });
     if (reduce) { fillIn(i); drawDemo(0, true); return; }
     if (i === shown && !demo.classList.contains('swap')) return;
-    // The next trade's colour sweeps across while the old words and drawing fade, then the new ones come in.
-    demo.style.setProperty('--d-next', TRADES[i].ink); demo.classList.add('swap'); demo.classList.add('wipe');
+    // The old words and drawing fade out, then the next trade's colours, words and drawing come in.
+    demo.classList.add('swap');
     clearTimeout(swapTimer);
-    swapTimer = setTimeout(function () { fillIn(chosen); demo.classList.remove('wipe'); demo.classList.remove('swap'); }, 560);
+    swapTimer = setTimeout(function () { fillIn(chosen); demo.classList.remove('swap'); }, 240);
   }
   TRADES.forEach(function (tr, i) {
     var b = d.createElement('button'); b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === 0 ? 'true' : 'false'); b.textContent = tr.label;
     b.addEventListener('click', function () { choose(i, true); }); tabs.appendChild(b); buttons.push(b);
   });
-  demo.classList.toggle('slab', TRADES[0].type === 'slab');
   function drawDemo(now, still) {
     var dpr = Math.min(devicePixelRatio || 1, 2), w = demoCv.clientWidth, h = demoCv.clientHeight, age = still ? 99 : (now - demoStarted) / 1000;
     if (demoCv.width !== Math.round(w * dpr) || demoCv.height !== Math.round(h * dpr)) { demoCv.width = Math.round(w * dpr); demoCv.height = Math.round(h * dpr); }
     ctx = demoCv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); ctx.globalAlpha = 1;
-    ox = w / 2; oy = h / 2; S = Math.min(w, h) * 0.37; accent = demoAccent;
+    ox = w / 2; oy = h / 2; S = Math.min(w, h) * 0.43; accent = demoAccent;
     scenes[TRADES[shown].scene](age, still ? 3.2 : age);
   }
   if (reduce) { buttons[0].style.setProperty('--p', 1); drawDemo(0, true); addEventListener('resize', function () { drawDemo(0, true); }); return; }
