@@ -73,6 +73,17 @@ footer{background:#0C1719;color:rgba(255,255,255,.7);padding:3rem 0 2rem;font-si
 @media(max-width:60rem){nav,.tel{display:none}.svc,.grid,.quotes{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.rev{grid-template-columns:1fr}.foot{grid-template-columns:1fr 1fr}.proof ul{grid-template-columns:1fr 1fr}}
 @media(max-width:40rem){.svc,.grid,.quotes,.steps{grid-template-columns:1fr}.tile.wide{grid-column:auto;aspect-ratio:4/5}.hero .wrap{padding:6rem 0 2.5rem}.cta .btn{flex:1 1 100%}footer{padding-bottom:6rem}.q.slot{min-height:6rem}
 .dock{position:fixed;inset:auto 0 0 0;z-index:6;display:flex;gap:.5rem;padding:.55rem .75rem calc(.55rem + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.97);border-top:1px solid var(--line)}.dock .btn{flex:1;min-height:3rem;padding:0 1rem}}
+
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2rem 3.5rem;align-items:center}
+.askbox{display:flex;gap:.5rem;padding:.5rem;border:1px solid var(--line);border-radius:999px;background:#fff;box-shadow:0 18px 40px -28px rgba(0,0,0,.4)}
+.askbox input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;padding:0 1rem;color:var(--ink)}
+.asks{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}.asks button{font:inherit;font-size:.92rem;font-weight:600;padding:.45rem .95rem;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.insta{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem}.insta div{aspect-ratio:1;border-radius:10px;border:1.5px dashed #C9C3B6;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:.85rem;padding:.5rem}
+.urgent{background:var(--accent);color:var(--ink)}.urgent .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;padding:1.1rem 0}.urgent b{font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+.urgent div{display:flex;flex-wrap:wrap;gap:.5rem}.urgent a{padding:.5rem 1rem;border-radius:999px;border:1.5px solid var(--ink);font-weight:700;text-decoration:none;font-size:.95rem}.urgent a.on{background:var(--ink);color:#fff}
+.prices{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden;max-width:52rem}.prices li{display:flex;justify-content:space-between;gap:1rem 2rem;padding:1.05rem 1.4rem;align-items:baseline;flex-wrap:wrap}.prices li+li{border-top:1px solid var(--line)}.prices b{font-size:1.4rem;font-weight:800;color:var(--ink);letter-spacing:-.02em}.prices span{color:var(--mute);font-size:.95rem}
+.hours{display:grid;grid-template-columns:1fr 1fr;gap:2rem 3.5rem;align-items:center}.hours img{border-radius:var(--r);aspect-ratio:4/3;object-fit:cover;width:100%}.hours dl{margin:1.2rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:.4rem 1.5rem}.hours dt{font-weight:700;color:var(--ink)}.hours dd{margin:0}
+@media(max-width:60rem){.ask,.hours{grid-template-columns:1fr}.insta{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -139,6 +150,17 @@ footer{background:#0C1719;color:rgba(255,255,255,.7);padding:3rem 0 2rem;font-si
 <section id="areas"><div class="wrap">
   <h2>Where we work</h2>
   <div class="areas"><span>Shepparton</span><span>Mooroopna</span><span>Kialla</span><span>Tatura</span><span>Numurkah</span><span>Nagambie</span><span>Euroa</span></div>
+</div></section>
+
+<section class="sand"><div class="wrap ask">
+  <div><h2>Got a question?</h2><p style="margin-top:.8rem;max-width:28rem">Type it here, any time. Answers come from the details the business gives us, such as prices, areas and hours, and anything it can't answer goes straight to the owner as a text.</p></div>
+  <div><form class="askbox" onsubmit="return false"><input aria-label="Ask a question" placeholder="Ask anything, for example: do you work Saturdays?"><button class="btn" type="submit">Ask</button></form>
+  <div class="asks"><button type="button">How long does a bathroom take?</button><button type="button">Do you supply the tiles?</button><button type="button">Can I stay in the house?</button></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head"><h2>Latest from Instagram</h2><p>Your newest posts appear here on their own, so the site never looks out of date.</p></div>
+  <div class="insta"><div>Your latest post</div><div>Your latest post</div><div>Your latest post</div><div>Your latest post</div><div>Your latest post</div></div>
 </div></section>
 
 <section class="close" id="quote">
