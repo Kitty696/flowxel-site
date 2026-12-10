@@ -77,6 +77,15 @@ footer{background:#0C1719;color:rgba(255,255,255,.7);padding:3rem 0 2rem;font-si
 .ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2rem 3.5rem;align-items:center}
 .askbox{display:flex;gap:.5rem;padding:.5rem;border:1px solid var(--line);border-radius:999px;background:#fff;box-shadow:0 18px 40px -28px rgba(0,0,0,.4)}
 .askbox input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;padding:0 1rem;color:var(--ink)}
+.ask>div{min-width:0}.askbox input{width:100%}
+.askbox input:disabled{opacity:.6}.askbox .btn[disabled]{opacity:.6;cursor:default}
+.askbox:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.answer{margin-top:1.25rem;padding:1.1rem 1.25rem;border-radius:16px;border:1px solid var(--line);background:#fff}
+.answer .asked{font-size:.9rem;font-weight:600;opacity:.65;margin:0 0 .4rem}
+.answer .said{margin:0;font-size:1.05rem;line-height:1.55}
+.answer .next{display:flex;flex-wrap:wrap;gap:.9rem;align-items:center;margin-top:.9rem;font-size:.92rem}
+.answer .next a{font-weight:700;color:var(--ink)}
+.answer .by{font-size:.82rem;opacity:.6;margin:.9rem 0 0}
 .asks{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}.asks button{font:inherit;font-size:.92rem;font-weight:600;padding:.45rem .95rem;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .insta{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem}.insta div{aspect-ratio:1;border-radius:10px;border:1.5px dashed #C9C3B6;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:.85rem;padding:.5rem}
 .urgent{background:var(--accent);color:var(--ink)}.urgent .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;padding:1.1rem 0}.urgent b{font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
@@ -153,9 +162,12 @@ footer{background:#0C1719;color:rgba(255,255,255,.7);padding:3rem 0 2rem;font-si
 </div></section>
 
 <section class="sand"><div class="wrap ask">
-  <div><h2>Got a question?</h2><p style="margin-top:.8rem;max-width:28rem">Type it here, any time. Answers come from the details the business gives us, such as prices, areas and hours, and anything it can't answer goes straight to the owner as a text.</p></div>
+  <div><h2>Got a question?</h2><p style="margin-top:.8rem;max-width:28rem">Type it here, any time. An AI assistant answers from what is on this site, such as prices, areas and hours. If the answer isn't here, it says so and points you to the phone.</p></div>
   <div><form class="askbox" onsubmit="return false"><input aria-label="Ask a question" placeholder="Ask anything, for example: do you work Saturdays?"><button class="btn" type="submit">Ask</button></form>
-  <div class="asks"><button type="button">How long does a bathroom take?</button><button type="button">Do you supply the tiles?</button><button type="button">Can I stay in the house?</button></div></div>
+  <div class="asks"><button type="button">How long does a bathroom take?</button><button type="button">Do you supply the tiles?</button><button type="button">Can I stay in the house?</button></div>
+  <div class="answer" aria-live="polite" hidden><p class="asked"></p><p class="said"></p>
+  <div class="next" hidden><a class="ring" href="#quote">Call instead</a><a href="#quote">Get a quote</a></div>
+  <p class="by">Answered by AI using only what is on this site. Check anything important with us by phone.</p></div></div>
 </div></section>
 
 <section><div class="wrap">
@@ -179,5 +191,35 @@ footer{background:#0C1719;color:rgba(255,255,255,.7);padding:3rem 0 2rem;font-si
   <div class="legal"><span>Sample photos from Unsplash. Details are made up.</span><span>Website by <a href="https://flowxel.com" style="display:inline">Flowxel</a></span></div>
 </div></footer>
 <div class="dock"><a class="btn gold" href="tel:+61400000000">Call</a><a class="btn" href="#quote">Get a quote</a></div>
+<script>
+(function () {
+  var form = document.querySelector('.askbox'); if (!form) return;
+  var input = form.querySelector('input'), go = form.querySelector('button'), box = document.querySelector('.answer');
+  var asked = box.querySelector('.asked'), said = box.querySelector('.said'), next = box.querySelector('.next');
+  var url = 'https://flowxel.app.n8n.cloud/webhook/flowxel-ask', busy = false;
+  var tel = document.querySelector('a[href^="tel:"]');
+  function show(q, text, done) {
+    box.hidden = false; asked.textContent = q; said.textContent = text; next.hidden = !done;
+  }
+  function ask(q) {
+    q = (q || '').replace(/\s+/g, ' ').trim();
+    if (busy) return;
+    if (q.length < 3) { input.focus(); return; }
+    busy = true; input.disabled = true; go.disabled = true; go.textContent = 'Asking';
+    show(q, 'Looking that up on this site.', false);
+    var stop = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (stop) stop.abort(); }, 30000);
+    fetch(url, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: 'q=' + encodeURIComponent(q.slice(0, 300)) + '&page=' + encodeURIComponent(location.origin + location.pathname), signal: stop ? stop.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { show(q, (d && d.answer) || 'No answer came back. Please call or text instead.', true); })
+      .catch(function () { show(q, 'The question box could not be reached. Please call or text instead.', true); })
+      .then(function () { clearTimeout(timer); busy = false; input.disabled = false; go.disabled = false; go.textContent = 'Ask'; input.value = ''; });
+  }
+  form.onsubmit = function () { ask(input.value); return false; };
+  [].forEach.call(document.querySelectorAll('.asks button'), function (b) { b.addEventListener('click', function () { ask(b.textContent); }); });
+  if (tel) { var a = next.querySelector('.ring'); a.href = tel.getAttribute('href'); }
+})();
+</script>
 </body>
 </html>
