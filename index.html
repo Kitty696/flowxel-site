@@ -564,13 +564,16 @@ footer :focus-visible { outline-color: var(--linen); }
       'none|host': B + '6oU5kDeoI8lX7du4YS9oc03', 'none|sms': B + '4gMaEX6Wg0TvbtK9f89oc04', 'none|ai': B + '5kQ6oHgwQ1XzeFW2QK9oc05'
     };
     var SITE = { page: 66000, google: 88000, none: 0 }, PLAN = { host: 4290, sms: 7150, ai: 10890 };
+    // Someone who came from the 'Get it live' link on their demo: the demo's name goes to Stripe with the payment, so it can be matched to them.
+    var ref = (location.search.match(/[?&]site=([a-z0-9][a-z0-9-]{0,79})(?:&|$)/) || [])[1] || '';
+    try { if (ref) sessionStorage.setItem('fxSite', ref); else ref = sessionStorage.getItem('fxSite') || ''; } catch (e) {}
     var payToday = pay.querySelector('[data-pay-today]'), payThen = pay.querySelector('[data-pay-then]'), payGo = pay.querySelector('[data-pay-go]');
     var money = function (cents) { return '$' + (cents / 100).toFixed(2).replace(/\.00$/, ''); };
     var total = function () {
       var site = pay.elements.site.value, plan = pay.elements.plan.value;
       payToday.textContent = money(SITE[site] + PLAN[plan]);
       payThen.textContent = 'Then ' + money(PLAN[plan]) + ' a month.';
-      payGo.href = CHECKOUT[site + '|' + plan];
+      payGo.href = CHECKOUT[site + '|' + plan] + (ref ? '?client_reference_id=' + ref : '');
     };
     pay.addEventListener('change', total);
     pay.addEventListener('submit', function (e) { e.preventDefault(); });
