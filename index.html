@@ -249,9 +249,121 @@ footer :focus-visible { outline-color: var(--linen); }
   html { scroll-behavior: auto; }
   .btn, .dock, .dock.up, summary::after { transition: none; }
 }
+
+/* ---- motion layer ---- */
+.progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 9; background: var(--indigo); transform: scaleX(var(--p, 0)); transform-origin: left; pointer-events: none; }
+.bar { transition: box-shadow 0.3s, background 0.3s; }
+.bar.moved { box-shadow: 0 10px 30px -22px rgba(10, 10, 10, 0.55); }
+.bar nav a { position: relative; }
+.bar nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -0.3rem; height: 2px; background: var(--indigo); transform: scaleX(0); transform-origin: left; transition: transform 0.25s; }
+.bar nav a:hover::after { transform: scaleX(1); }
+.btn { transition: transform 0.18s, box-shadow 0.18s, background 0.18s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -14px rgba(45, 45, 255, 0.75); }
+.btn:active { transform: none; }
+
+.hero { position: relative; overflow: hidden; }
+.hero::before, .hero::after { content: ""; position: absolute; z-index: 0; border-radius: 50%; pointer-events: none; filter: blur(70px); opacity: 0.75; }
+.hero::before { width: 34rem; height: 34rem; right: -8rem; top: -12rem; background: #E3DFF7; animation: drift 16s ease-in-out infinite alternate; }
+.hero::after { width: 26rem; height: 26rem; left: -10rem; bottom: -14rem; background: #F7E6C4; animation: drift 20s ease-in-out infinite alternate-reverse; }
+.hero-in { position: relative; z-index: 1; }
+@keyframes drift { to { transform: translate3d(3rem, 2.5rem, 0) scale(1.12); } }
+.for { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1.1rem; font-size: 1.0625rem; font-weight: 600; }
+.for .rot { display: inline-grid; overflow: hidden; height: 2.1rem; padding: 0 0.75rem; border-radius: 2rem; background: var(--ink); color: var(--linen); }
+.for .rot span { grid-area: 1 / 1; line-height: 2.1rem; white-space: nowrap; transform: translateY(110%); transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.for .rot span.on { transform: none; }
+.for .rot span.off { transform: translateY(-110%); }
+.js h1 .w { display: inline-block; opacity: 0; transform: translateY(0.5em); animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; animation-delay: calc(var(--i) * 55ms + 80ms); }
+.js .pitch .for, .js .pitch .lead, .js .pitch .cta, .js .pitch .facts { opacity: 0; animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.js .pitch .for { animation-delay: 0s; } .js .pitch .lead { animation-delay: 0.55s; } .js .pitch .cta { animation-delay: 0.68s; } .js .pitch .facts { animation-delay: 0.8s; }
+@keyframes rise { from { opacity: 0; transform: translateY(0.9rem); } to { opacity: 1; transform: none; } }
+.show { position: relative; perspective: 1400px; }
+.js .show { opacity: 0; animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s forwards; }
+.show .demo { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.35s ease-out, box-shadow 0.35s; box-shadow: 0 40px 70px -45px rgba(10, 10, 10, 0.55); will-change: transform; }
+.chip { position: absolute; z-index: 2; display: none; align-items: center; gap: 0.45rem; padding: 0.5rem 0.8rem; border-radius: 2rem; background: var(--paper); border: 1px solid var(--line); font-size: 0.875rem; font-weight: 600; box-shadow: 0 16px 30px -20px rgba(10, 10, 10, 0.5); animation: bob 5s ease-in-out infinite; pointer-events: none; }
+.chip svg { width: 1rem; height: 1rem; fill: none; stroke: var(--indigo); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.chip.c1 { left: -1.4rem; top: -1.15rem; } .chip.c2 { right: -1.4rem; top: calc(var(--dh, 24rem) - 1.25rem); animation-delay: -1.7s; } .chip.c3 { left: -1.4rem; top: calc(var(--dh, 24rem) - 1.25rem); animation-delay: -3.1s; }
+@keyframes bob { 50% { transform: translateY(-9px); } }
+@media (min-width: 72rem) { .chip { display: inline-flex; } }
+
+.ticker { overflow: hidden; background: var(--ink); color: var(--linen); border-block: 1px solid var(--ink); }
+.ticker div { display: flex; width: max-content; animation: slide 38s linear infinite; }
+.ticker:hover div { animation-play-state: paused; }
+.ticker span { display: inline-flex; align-items: center; padding: 0.95rem 0; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.ticker span::after { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--indigo); margin: 0 1.6rem; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+.js .rv { opacity: 0; transform: translateY(1.5rem); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: var(--d, 0ms); }
+.js .rv.in { opacity: 1; transform: none; }
+
+.steps { position: relative; }
+.steps li { position: relative; border-top-color: var(--rule); }
+.steps li::after { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: var(--d, 0ms); }
+.steps li.in::after, html:not(.js) .steps li::after { transform: scaleX(1); }
+.steps li::before { transition: color 0.3s; }
+
+.feat li { position: relative; padding-left: 3.4rem; transition: background 0.25s, padding 0.25s; }
+.feat li .fi { position: absolute; left: 0; top: 1.3rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 10px; background: var(--wash); transition: background 0.25s, transform 0.25s; }
+.feat li .fi svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s; }
+.feat li:hover .fi { background: var(--indigo); transform: rotate(-6deg) scale(1.06); }
+.feat li:hover .fi svg { stroke: #fff; }
+
+.samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.sample { display: flex; flex-direction: column; text-decoration: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s, border-color 0.3s; }
+.sample:hover { transform: translateY(-6px); border-color: var(--ink); box-shadow: 0 30px 50px -35px rgba(10, 10, 10, 0.6); }
+.sample .top { display: flex; gap: 0.3rem; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--rule); }
+.sample .top i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--rule); }
+.sample .shot { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--ink); }
+.sample .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sample:hover .shot img { transform: scale(1.07); }
+.sample .shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 10, 10, 0.1), rgba(10, 10, 10, 0.78)); }
+.sample .shot b { position: absolute; z-index: 1; left: 1rem; right: 1rem; bottom: 0.9rem; color: #fff; font-size: clamp(1.15rem, 1.9vw, 1.5rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
+.sample .meta { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.1rem 1.1rem; }
+.sample .meta span { font-size: 0.9375rem; color: var(--mute); }
+.sample .go { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1.5px solid var(--ink); transition: background 0.25s, transform 0.25s; }
+.sample .go svg { width: 1rem; height: 1rem; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s; }
+.sample:hover .go { background: var(--ink); transform: translateX(3px); } .sample:hover .go svg { stroke: #fff; }
+.samples + .fine { margin-top: 1rem; }
+
+.plan { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s, border-color 0.3s; }
+.plan:hover { transform: translateY(-5px); border-color: var(--ink); box-shadow: 0 28px 46px -34px rgba(10, 10, 10, 0.55); }
+.bump { animation: bump 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes bump { 35% { transform: scale(1.07); color: var(--indigo); } }
+.faq details[open] > p { animation: rise 0.4s ease; }
+
+.askhome { margin-top: 2rem; }
+.askhome h3 { font-size: 1.125rem; letter-spacing: -0.015em; }
+.askbox { display: flex; gap: 0.4rem; margin-top: 0.8rem; padding: 0.4rem; border: 1px solid var(--line); border-radius: 2rem; background: #fff; transition: box-shadow 0.25s, border-color 0.25s; }
+.askbox:focus-within { border-color: var(--indigo); box-shadow: 0 0 0 4px rgba(45, 45, 255, 0.14); }
+.askbox input { flex: 1; min-width: 0; width: 100%; border: 0; outline: 0; background: none; font: 400 1rem/1.4 var(--sans); color: var(--ink); padding: 0 0.9rem; }
+.askbox .btn { min-height: 2.6rem; border-radius: 2rem; padding: 0.5rem 1.1rem; } .askbox .btn[disabled] { opacity: 0.6; cursor: default; transform: none; box-shadow: none; }
+.asks { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+.asks button { font: 500 0.875rem/1 var(--sans); padding: 0.55rem 0.85rem; border: 1px solid var(--rule); border-radius: 2rem; background: transparent; color: var(--ink); cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.asks button:hover { border-color: var(--ink); background: var(--paper); }
+.answer { margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 14px; border: 1px solid var(--rule); background: #fff; animation: rise 0.4s ease; }
+.answer .asked { font-size: 0.875rem; font-weight: 600; color: var(--mute); margin-bottom: 0.35rem; }
+.answer .by { font-size: 0.8125rem; color: var(--mute); margin-top: 0.8rem; }
+.dots::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.2s steps(4) infinite; }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+#demo { background: var(--ink); color: var(--linen); border-top-color: var(--ink); position: relative; overflow: hidden; }
+#demo::before { content: ""; position: absolute; width: 40rem; height: 40rem; left: -14rem; bottom: -24rem; border-radius: 50%; background: var(--indigo); filter: blur(120px); opacity: 0.38; pointer-events: none; animation: drift 18s ease-in-out infinite alternate; }
+#demo .wrap { position: relative; }
+#demo h2 { color: #fff; } #demo .sub, #demo .contact .mail { color: rgba(242, 237, 227, 0.78); } #demo .contact .big { color: #fff; }
+#demo .lead-form { color: var(--ink); border-color: transparent; box-shadow: 0 40px 80px -50px rgba(0, 0, 0, 0.9); }
+
+@media (max-width: 62rem) { .samples { grid-template-columns: 1fr; } .feat li { padding-left: 3.1rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero::before, .hero::after, #demo::before, .chip, .ticker div { animation: none; }
+  .js h1 .w, .js .pitch .for, .js .pitch .lead, .js .pitch .cta, .js .pitch .facts, .js .show { animation: none; opacity: 1; transform: none; }
+  .js .rv { opacity: 1; transform: none; transition: none; } .steps li::after { transform: scaleX(1); transition: none; }
+  .btn, .plan, .sample, .sample .shot img, .show .demo, .for .rot span { transition: none; } .btn:hover, .plan:hover, .sample:hover { transform: none; }
+  .ticker div { flex-wrap: wrap; width: auto; justify-content: center; } .ticker span[aria-hidden] { display: none; }
+}
 </style>
 </head>
 <body>
+<script>document.documentElement.className += " js";</script>
+<div class="progress" aria-hidden="true"></div>
 <header class="bar">
   <div class="wrap bar-in">
     <a class="logo" href="#top"><svg viewBox="0 0 1080 276.44" role="img" aria-label="Flowxel"><path d="M434.37,81.69c7.31-.27,14.7-.34,21.94.92.36-6.65.54-13.32,1.63-19.9a81.9,81.9,0,0,0-22.22-2.6c-11.85-.34-24.52,2.47-32.84,11.51-10.05,10.15-9.56,25.35-9.29,38.58-6.19,0-12.37,0-18.56-.08.08,7,0,14.06,0,21.1,6.21,0,12.43.07,18.65,0-.41,21.8.55,43.58.23,65.37a106.38,106.38,0,0,0,.13,17.12c8.44-.13,16.88,0,25.32,0-.16-27.5,0-55-.11-82.49,12.38.07,24.76,0,37.15,0,.15-7,0-14.06.17-21.09-12.42,0-24.83,0-37.24,0,.08-6-.24-12,1-17.93A15.14,15.14,0,0,1,434.37,81.69Z"/><path d="M503.91,61.91c-8.6.25-17.22,0-25.82.08.11,50.55-.11,101.1.11,151.65,8.58,0,17.16.07,25.75,0Q503.68,137.79,503.91,61.91Z"/><path d="M1080,62c-8.59,0-17.16,0-25.74.13.18,50.5.1,101,.1,151.5,8.52.07,17,0,25.57,0C1080,163.08,1079.78,112.53,1080,62Z"/><path d="M604.55,113.11c-11.31-5.46-24.36-6.45-36.67-4.75-17.47,2.72-34.14,13.79-41.15,30.36-9.82,22-4.16,50.46,14.94,65.67,15.11,11.78,35.86,14.44,54.11,9.82a51.57,51.57,0,0,0,27.28-17.34c12.06-15.93,15.07-38.29,7.43-56.78C625.8,128.15,616.12,118.49,604.55,113.11Zm-2,69.93c-10.82,14.85-35.86,15.61-47.27,1.11-6.91-7.54-8.19-18.46-7.12-28.24a30.26,30.26,0,0,1,20.67-25.5c12.57-3.78,27.79.39,34.78,12C611.23,154.55,610.82,171.31,602.58,183Z"/><path d="M972.07,108c-11.77,1.37-23.82,5.77-32.06,14.59-24,23-19.8,69.14,9.63,85.74,13.54,8.38,30.21,8.87,45.58,7.07a51.79,51.79,0,0,0,31.21-16.18c-4.63-5.35-9.54-10.45-14-16-10.05,11.2-26.41,13.79-40.53,10.49A31.11,31.11,0,0,1,949.79,171c27.51.13,55-.05,82.55,0,2.26-16.93-1.09-35.91-13.56-48.36C1007.13,110,988.63,106.34,972.07,108Zm-22.51,45.33c1.8-9.76,8.08-18.76,17.35-22.7a36.82,36.82,0,0,1,23.42-.76c9.84,3.53,16.88,13.1,17.94,23.42C988.69,153.35,969.12,153.23,949.56,153.35Z"/><path d="M780.89,111.78c-7.83,22.61-16.2,45-23.8,67.71-7.44-22.64-15.17-45.19-23-67.72-7.34-.15-14.67-.12-22,0-7.64,22.53-16.19,44.77-23,67.57-3.08-8.62-5.84-17.34-8.73-26-4.21-14.07-9.76-27.69-14.14-41.69-9.23-.06-18.46.16-27.68,0q18.17,51.17,37.31,102c8,0,16,.09,24.09-.05q10.9-32.81,22.85-65.29c7.66,21.76,15.11,43.58,22.7,65.36,8.12,0,16.26,0,24.41-.06,2.83-6.88,5.36-13.87,7.69-20.94,10-26.94,20-53.89,29.66-81C798.52,111.76,789.71,111.61,780.89,111.78Z"/><path d="M914.22,119.61a90.58,90.58,0,0,1,6.76-7.88c-10.16,0-20.31,0-30.46.08-7.57,10.4-16,20.1-23.84,30.31-7.43-10.33-15.64-20.1-23.13-30.36-10.55-.15-21.09,0-31.64,0,13.43,16.21,26.08,33.06,39.25,49.51-14.83,17.08-28.76,34.91-43.22,52.31,10.37.16,20.75,0,31.14.09,8.46-11.77,17.66-23,26.86-34.21,8.87,11.23,17.7,22.52,26.22,34,10.51.56,21.09.06,31.64,0C910,195.57,895.67,178.11,882,160.11,892.32,146.28,903.82,133.37,914.22,119.61Z"/><path d="M145.91,80.14c4.37-3.65,8.38-7.88,13.27-10.84,32.62-.32,65.23,0,97.86-.18C283.43,45.81,310.53,23.31,337.36.51,322.31-.31,307.25.14,292.2.07,246.11,0,200,.09,154,0,102.51,43.1,51.62,86.86,0,129.73c12.58,10.83,25,21.77,37.55,32.66,2,1.18,3.76,5.21,6.43,3.76,12.83-10,24.86-21,37.48-31.27Q113.79,107.64,145.91,80.14Z"/><path d="M273.27,87.49c-38.31.12-76.6-.14-114.89.12q-52.27,44-103.93,88.72c13.38,11.44,26.63,23,40,34.55q33.33-28.26,66.55-56.64c16.34.08,32.67.21,49-.1,25.41-22.42,51.43-44.16,77-66.38C282.41,87.42,277.83,87.46,273.27,87.49Z"/><path d="M164.16,171.59c-19.31,16.51-38.78,32.83-58,49.44,21.61,18.51,42.87,37.47,65,55.41,19.93-17,39.93-34,59.77-51.16C210,207,189.07,188.61,168,170.45,166.71,168.69,165.25,170.84,164.16,171.59Z"/></svg></a>
@@ -265,12 +377,14 @@ footer :focus-visible { outline-color: var(--linen); }
   <section class="hero" id="top">
     <div class="wrap hero-in">
       <div class="pitch">
+        <p class="for">Websites for <span class="rot"><span class="on">plumbers</span><span>electricians</span><span>builders</span><span>landscapers</span><span>painters</span><span>cleaners</span><span>roofers</span><span>tilers</span></span></p>
         <h1>See your new website before you pay for it.</h1>
         <p class="lead">Flowxel builds one-page websites for tradies and local businesses, and runs the local marketing that gets them found. We build a working demo with your details first. If you don't want it, there is nothing to pay.</p>
         <div class="cta"><a class="btn" href="#demo">Get my free demo</a><a class="tel" href="tel:+61473953853">or call 0473 953 853</a></div>
         <ul class="ticks facts"><li>Demo first, pay after</li><li>One-page website from $660, paid once</li><li>Monthly plans from $42.90, cancel any time</li></ul>
       </div>
-      <div class="show" id="work">
+      <!--ask:skip--><div class="show" id="work">
+        <span class="chip c1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Call button always in reach</span><span class="chip c2" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Built for phones first</span><span class="chip c3" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Quote form included</span>
         <div class="demo">
           <div class="demo-top" aria-hidden="true"><i></i><i></i><i></i><span class="demo-url">yourbusiness.com.au</span></div>
           <div class="demo-body">
@@ -288,9 +402,11 @@ footer :focus-visible { outline-color: var(--linen); }
         </div>
         <div class="tabrow"><div class="tabs" role="tablist" aria-label="Example trades"></div></div>
         <p class="fine">Sample layouts with made-up details. Not client websites.</p>
-      </div>
+      </div><!--/ask:skip-->
     </div>
   </section>
+
+  <div class="ticker" aria-label="Who we build for"><div><span>Plumbers</span><span>Electricians</span><span>Builders</span><span>Landscapers</span><span>Painters</span><span>Cleaners</span><span>Roofers</span><span>Tilers</span><span>Fencers</span><span>Air conditioning</span><span>Concreters</span><span>Carpenters</span><span>Pest control</span><span>Removalists</span><span aria-hidden="true">Plumbers</span><span aria-hidden="true">Electricians</span><span aria-hidden="true">Builders</span><span aria-hidden="true">Landscapers</span><span aria-hidden="true">Painters</span><span aria-hidden="true">Cleaners</span><span aria-hidden="true">Roofers</span><span aria-hidden="true">Tilers</span><span aria-hidden="true">Fencers</span><span aria-hidden="true">Air conditioning</span><span aria-hidden="true">Concreters</span><span aria-hidden="true">Carpenters</span><span aria-hidden="true">Pest control</span><span aria-hidden="true">Removalists</span></div></div>
 
   <section id="process" class="sec">
     <div class="wrap">
@@ -304,23 +420,34 @@ footer :focus-visible { outline-color: var(--linen); }
     </div>
   </section>
 
-  <section id="services" class="sec alt">
+
+  <!--ask:skip-->
+  <section id="samples" class="sec alt">
+    <div class="wrap">
+      <div class="head"><h2>Click through a finished site.</h2><p class="sub">Three sample sites, each with a home page, a page per service, prices, areas and a quote form. Yours is built the same way, with your details.</p></div>
+      <div class="samples"><a class="sample" href="/preview/trades/"><span class="top" aria-hidden="true"><i></i><i></i><i></i></span><span class="shot"><img src="https://images.unsplash.com/photo-1676210134188-4c05dd172f89?auto=format&fit=crop&w=900&q=70" alt="" loading="lazy" onerror="this.remove()"><b>Plumber in Mernda</b></span><span class="meta"><span>Trades and call-outs. Leads with the phone.</span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/preview/renovations/"><span class="top" aria-hidden="true"><i></i><i></i><i></i></span><span class="shot"><img src="https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=900&q=70" alt="" loading="lazy" onerror="this.remove()"><b>Bathroom renovations in Shepparton</b></span><span class="meta"><span>Builders and renovators. Leads with the work.</span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/preview/services/"><span class="top" aria-hidden="true"><i></i><i></i><i></i></span><span class="shot"><img src="https://images.unsplash.com/photo-1686178827149-6d55c72d81df?auto=format&fit=crop&w=900&q=70" alt="" loading="lazy" onerror="this.remove()"><b>Cleaner in Parramatta</b></span><span class="meta"><span>Booked services. Leads with prices and booking.</span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></div>
+      <p class="fine">Sample sites with made-up details and stock photos. Not client websites.</p>
+    </div>
+  </section>
+  <!--/ask:skip-->
+
+  <section id="services" class="sec">
     <div class="wrap">
       <div class="head"><h2>The website is the start.</h2><p class="sub">The rest is making sure people can find you, and hear back when they get in touch.</p></div>
       <ul class="feat">
-        <li><h3>One-page websites</h3><p>Built for phones first, with your services, your area, and call and text buttons always in reach.</p></li>
-        <li><h3>Google Business Profile</h3><p>Set up or tidied, so you show on Google Maps with the right hours, number and service area.</p></li>
-        <li><h3>Local SEO</h3><p>Titles, wording and structure that match what locals type: your trade plus your town.</p></li>
-        <li><h3>Google Ads</h3><p>Small local campaigns aimed at the jobs you want more of, with a plain monthly report.</p></li>
-        <li><h3>Hosting and care</h3><p>We host it, keep it secure and make small changes when your prices, hours or services move.</p></li>
-        <li><h3>Words and photos</h3><p>We write the page and lay out your own job photos, so the work speaks for itself.</p></li>
-        <li><h3>SMS auto-reply</h3><p>Automatic SMS responses based on what your customers text you, with AI writing the replies. Part of the monthly plans.</p></li>
-        <li><h3>AI receptionist</h3><p>Answers the calls you miss, takes the caller's details and what the job is, and texts them to you. Part of the top monthly plan.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg></span><h3>One-page websites</h3><p>Built for phones first, with your services, your area, and call and text buttons always in reach.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><h3>Google Business Profile</h3><p>Set up or tidied, so you show on Google Maps with the right hours, number and service area.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></span><h3>Local SEO</h3><p>Titles, wording and structure that match what locals type: your trade plus your town.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg></span><h3>Google Ads</h3><p>Small local campaigns aimed at the jobs you want more of, with a plain monthly report.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span><h3>Hosting and care</h3><p>We host it, keep it secure and make small changes when your prices, hours or services move.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></span><h3>Words and photos</h3><p>We write the page and lay out your own job photos, so the work speaks for itself.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span><h3>SMS auto-reply</h3><p>Automatic SMS responses based on what your customers text you, with AI writing the replies. Part of the monthly plans.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2 1a11 11 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg></span><h3>AI receptionist</h3><p>Answers the calls you miss, takes the caller's details and what the job is, and texts them to you. Part of the top monthly plan.</p></li>
       </ul>
     </div>
   </section>
 
-  <section id="pricing" class="sec">
+  <section id="pricing" class="sec alt">
     <div class="wrap">
       <div class="head"><h2>Flat prices, shown up front.</h2><p class="sub">One fee for the website, then a monthly plan. You see the demo before you decide.</p></div>
       <div class="plans">
@@ -358,9 +485,16 @@ footer :focus-visible { outline-color: var(--linen); }
     </div>
   </section>
 
-  <section id="questions" class="sec alt">
+  <section id="questions" class="sec">
     <div class="wrap qa">
-      <div class="head"><h2>What people ask first.</h2><p class="sub">Something else? Call <a href="tel:+61473953853">0473 953 853</a> or email <a href="mailto:team@flowxel.com">team@flowxel.com</a>.</p></div>
+      <div class="head"><h2>What people ask first.</h2><p class="sub">Something else? Call <a href="tel:+61473953853">0473 953 853</a> or email <a href="mailto:team@flowxel.com">team@flowxel.com</a>.</p>
+        <div class="askhome">
+          <h3>Or ask it here.</h3>
+          <form class="askbox"><input aria-label="Ask a question" placeholder="Ask about prices, the demo, anything" maxlength="300"><button class="btn" type="submit">Ask</button></form>
+          <div class="asks"><button type="button">What does a website cost?</button><button type="button">How long does it take?</button><button type="button">What is in the monthly plan?</button></div>
+          <div class="answer" aria-live="polite" hidden><p class="asked"></p><p class="said"></p><p class="by">Answered by AI using only what is on this page. For anything it can't answer, call 0473 953 853.</p></div>
+        </div>
+      </div>
       <div class="faq">
         <details><summary>How does the free demo work?</summary><p>Tell us your business name, trade and town. We build a demo page with your details and send you the link. If you want it, we finish it with your photos and put it live. If you do not, there is nothing to pay.</p></details>
         <details><summary>How do I pay?</summary><p>By card, online. Pick your website and monthly plan in the <a href="#pay">pricing section</a> and pay through Stripe. The website fee is paid once. The monthly plan is charged each month, starting the day you pay.</p></details>
@@ -656,7 +790,7 @@ footer :focus-visible { outline-color: var(--linen); }
     },
     // Painting and plastering: a roller lays a coat in the business colour, then a second coat in white, and repeats.
     roller: function (t, m) {
-      var path = [[-0.8, 0.7], [-0.52, -0.66], [-0.16, 0.6], [0.2, -0.66], [0.56, 0.6], [0.84, -0.52]], coat = Math.floor(m / 6.5), p = Math.min(1, (m - coat * 6.5) / 3.8), cols = [accent, M.white], c = cols[coat % 2], i;
+      var path = [[-0.8, 0.7], [-0.52, -0.66], [-0.16, 0.6], [0.2, -0.66], [0.56, 0.6], [0.84, -0.52]], coat = Math.max(0, Math.floor(m / 6.5)), p = Math.max(0, Math.min(1, (m - coat * 6.5) / 3.8)), cols = [accent, M.white], c = cols[coat % 2], i;
       p = p * p * (3 - 2 * p);
       if (coat > 0) tube(path, 0.36, cols[(coat + 1) % 2], 1, 'round', 0, FLAT);
       tube(path, 0.36, c, p, 'round', 0, FLAT);
@@ -795,6 +929,75 @@ footer :focus-visible { outline-color: var(--linen); }
     }
     requestAnimationFrame(loop);
   })();
+})();
+</script>
+
+<script>
+(function () {
+  var root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var each = function (sel, fn) { [].forEach.call(document.querySelectorAll(sel), fn); };
+
+  // The headline arrives a word at a time.
+  var h1 = document.querySelector('.pitch h1');
+  if (h1 && !reduce) { var words = h1.textContent.trim().split(/\s+/); h1.setAttribute('aria-label', words.join(' ')); h1.innerHTML = words.map(function (w, i) { return '<span class="w" aria-hidden="true" style="--i:' + i + '">' + w + '</span>'; }).join(' '); }
+
+  // "Websites for ..." turns through the trades.
+  var rot = document.querySelectorAll('.for .rot span'), at = 0;
+  if (rot.length > 1 && !reduce) setInterval(function () {
+    if (document.hidden) return;
+    var was = rot[at]; at = (at + 1) % rot.length; var now = rot[at];
+    was.className = 'off'; now.className = ''; void now.offsetWidth; now.className = 'on';
+    setTimeout(function () { was.className = ''; }, 600);
+  }, 2200);
+
+  // Sections ease in as they come onto the screen.
+  var groups = ['.sec .head > *', '.steps li', '.feat li', '.sample', '.plan', '.faq details', '.askhome', '.contact > *', '#pay'];
+  var seen = [];
+  groups.forEach(function (sel) { each(sel, function (el) {
+    var sibs = el.parentNode.children, i = [].indexOf.call(sibs, el);
+    el.classList.add('rv'); el.style.setProperty('--d', Math.min(i, 7) * 70 + 'ms'); seen.push(el);
+  }); });
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    seen.forEach(function (el) { io.observe(el); });
+    setTimeout(function () { seen.forEach(function (el) { var r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) el.classList.add('in'); }); }, 1200);
+  } else seen.forEach(function (el) { el.classList.add('in'); });
+
+  // A thin line across the top shows how far down the page you are, and the header lifts off once you scroll.
+  var bar = document.querySelector('.bar'), prog = document.querySelector('.progress'), tick = false;
+  function onScroll() { tick = false; var max = root.scrollHeight - innerHeight; if (prog) prog.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max) : 0); if (bar) bar.classList.toggle('moved', scrollY > 8); }
+  addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, { passive: true }); onScroll();
+
+  // The preview tilts a little toward the pointer.
+  var show = document.querySelector('.show'), demo = show && show.querySelector('.demo');
+  // The floating notes sit on the corners of the preview, whatever its height.
+  function corners() { if (demo) show.style.setProperty('--dh', demo.offsetHeight + 'px'); }
+  corners(); addEventListener('resize', corners); if ('ResizeObserver' in window && demo) new ResizeObserver(corners).observe(demo);
+  if (demo && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    show.addEventListener('pointermove', function (e) { var r = demo.getBoundingClientRect(); var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; demo.style.setProperty('--ry', (x * 7).toFixed(2) + 'deg'); demo.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg'); });
+    show.addEventListener('pointerleave', function () { demo.style.setProperty('--ry', '0deg'); demo.style.setProperty('--rx', '0deg'); });
+  }
+
+  // The total gives a small bump when the choice changes.
+  each('[data-pay-today]', function (el) { if (!('MutationObserver' in window) || reduce) return; new MutationObserver(function () { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }).observe(el, { childList: true, characterData: true, subtree: true }); });
+
+  // The question box.
+  var ask = document.querySelector('.askbox'); if (!ask) return;
+  var input = ask.querySelector('input'), go = ask.querySelector('button'), box = document.querySelector('.answer'), asked = box.querySelector('.asked'), said = box.querySelector('.said'), busy = false;
+  function put(q, text, waiting) { box.hidden = false; asked.textContent = q; said.textContent = text; said.classList.toggle('dots', !!waiting); }
+  function send(q) {
+    q = (q || '').replace(/\s+/g, ' ').trim();
+    if (busy) return; if (q.length < 3) { input.focus(); return; }
+    busy = true; input.disabled = true; go.disabled = true; put(q, 'Looking that up', true);
+    var stop = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (stop) stop.abort(); }, 30000);
+    fetch('https://flowxel.app.n8n.cloud/webhook/flowxel-ask', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'q=' + encodeURIComponent(q.slice(0, 300)) + '&page=' + encodeURIComponent('https://flowxel.com/'), signal: stop ? stop.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { put(q, (d && d.answer) || 'No answer came back. Call 0473 953 853 instead.'); })
+      .catch(function () { put(q, 'The question box could not be reached. Call 0473 953 853 instead.'); })
+      .then(function () { clearTimeout(timer); busy = false; input.disabled = false; go.disabled = false; input.value = ''; });
+  }
+  ask.addEventListener('submit', function (e) { e.preventDefault(); send(input.value); });
+  each('.asks button', function (b) { b.addEventListener('click', function () { send(b.textContent); }); });
 })();
 </script>
 </body>
