@@ -166,7 +166,7 @@ dialog.light img{max-width:100%;max-height:86vh;border-radius:var(--r);margin:au
 .chat .askbox{width:100%}.chat .answer{margin:0;width:100%;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);animation:rise .35s ease}
 .chat .asks{margin:0;justify-content:end;display:none}.chat:focus-within .asks,.chat.open .asks{display:flex}
 .chat .asks button{box-shadow:0 10px 24px -16px rgba(0,0,0,.5)}
-.chat-open{display:none}.answer .x{float:right;margin:-.3rem -.4rem 0 .5rem;border:0;background:none;font:inherit;font-size:1.3rem;line-height:1;cursor:pointer;color:var(--mute)}
+.chat:not(.open) .askbox{display:none}.chat:not(.open) .asks{display:none}.chat-open{display:inline-flex;box-shadow:0 18px 36px -18px rgba(0,0,0,.7);min-height:3rem;padding:.5rem 1.3rem}.chat.open .chat-open{display:none}.answer .x{float:right;margin:-.3rem -.4rem 0 .5rem;border:0;background:none;font:inherit;font-size:1.3rem;line-height:1;cursor:pointer;color:var(--mute)}
 .dots::after{content:"";animation:dots 1.2s steps(4) infinite}@keyframes dots{25%{content:"."}50%{content:".."}75%{content:"..."}}
 /* motion */
 @keyframes rise{from{opacity:0;transform:translateY(.9rem)}to{opacity:1;transform:none}}
@@ -251,11 +251,17 @@ footer{background:#0B0F14;color:rgba(245,241,232,.66)}.foot b{font-family:var(--
 .askbox{border-color:var(--line);background:var(--paper)}.answer{background:var(--paper);border-color:var(--line)}.asks button{background:var(--paper);border-color:var(--line)}
 .dock{background:rgba(245,241,232,.97)}
 @media(max-width:60rem){.hero .wrap{grid-template-columns:1fr}.art{width:90%;right:-20%;opacity:.25}.todo{grid-template-columns:1fr}.rating{margin-left:0;display:flex;width:max-content;max-width:100%}}
-@media(max-width:40rem){h1{font-size:clamp(2.5rem,11vw,3.2rem)}.brand{font-size:1.35rem}.hero .wrap{padding:3rem 0 2.5rem}.ways a{font-size:1.6rem}.eye,.head::before{letter-spacing:.18em}}
+@media(max-width:40rem){h1{font-size:clamp(2.5rem,11vw,3.2rem)}.brand{font-size:1.35rem}.hero .wrap{padding:2.25rem 0 2.5rem}.hero .eye{margin-bottom:1.1rem}.ways a{font-size:1.6rem}.eye,.head::before{letter-spacing:.18em}}
+section.dark{position:relative;overflow:hidden;background-color:var(--ink);background-image:linear-gradient(var(--hair-light) 1px,transparent 1px),linear-gradient(90deg,var(--hair-light) 1px,transparent 1px);background-size:4rem 4rem;color:var(--on-dark)}
+section.dark .wrap{position:relative;z-index:1}section.dark h2,section.dark h3{color:#F5F1E8}section.dark .head::before{color:var(--accent)}section.dark .steps li{border-top-color:var(--hair-light)}section.dark .steps li::before{color:var(--accent)}
+section.dark .art{width:min(30rem,40%);opacity:.16;right:-3rem}
+.hero h1 em{white-space:nowrap}
+.map{aspect-ratio:21/8;filter:grayscale(.35) contrast(1.02);border-radius:18px}
+a.card{position:relative;overflow:hidden}a.card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .35s}a.card:hover::before{transform:scaleX(1)}
 .dock{display:none}
 @media(max-width:68rem){nav.main{display:none}.menu{display:block}}
 @media(max-width:60rem){.sched details summary,.sched .more-in{grid-template-columns:1fr}.sched summary i{justify-self:start}.ready{grid-template-columns:1fr}.map{aspect-ratio:4/3}.tel{display:none}.svc,.grid,.quotes,.offers,.regions{grid-template-columns:1fr 1fr}.rev,.split,.ask,.close .wrap{grid-template-columns:1fr}.foot{grid-template-columns:1fr 1fr}}
-@media(max-width:40rem){.chat{right:.75rem;bottom:4.6rem;width:auto;max-width:calc(100% - 1.5rem)}.chat:not(.open) .askbox{display:none}.chat:not(.open) .chat-open{display:inline-flex;box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}.chat.open{left:.75rem}.svc,.grid,.quotes,.steps,.offers,.regions,.ba,.form .two{grid-template-columns:1fr}.hero .wrap{padding:5.5rem 0 2.5rem}.cta .btn{flex:1 1 100%}footer{padding-bottom:6.5rem}.slotbox{min-height:6rem}.bar .btn{display:none}.bar{gap:.75rem;min-height:4rem}.brand{font-size:1.1rem}.steps{gap:1.5rem}
+@media(max-width:40rem){.chat{right:.75rem;bottom:4.6rem;width:auto;max-width:calc(100% - 1.5rem)}.chat.open{left:.75rem}.svc,.grid,.quotes,.steps,.offers,.regions,.ba,.form .two{grid-template-columns:1fr}.hero .wrap{padding:5.5rem 0 2.5rem}.cta .btn{flex:1 1 100%}footer{padding-bottom:6.5rem}.slotbox{min-height:6rem}.bar .btn{display:none}.bar{gap:.75rem;min-height:4rem}.brand{font-size:1.1rem}.steps{gap:1.5rem}
 .dock{position:fixed;inset:auto 0 0 0;z-index:6;display:flex;gap:.5rem;padding:.55rem .75rem calc(.55rem + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.97);border-top:1px solid var(--line)}.dock .btn{flex:1;min-height:3rem;padding:0 1rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.card,.q,.grid img{transition:none}.ticker div{animation:none;flex-wrap:wrap;width:auto}.ticker span[aria-hidden]{display:none}.js .hero h1 .w,.js .hero .rating,.js .hero p.sub,.js .hero .cta,.js .hero .note,.hero.photo>img{animation:none;opacity:1}.js .rv{opacity:1;transform:none;transition:none}@view-transition{navigation:none}}
 </style>
@@ -281,7 +287,7 @@ footer{background:#0B0F14;color:rgba(245,241,232,.66)}.foot b{font-family:var(--
   <div class="wrap">
     <div>
       <span class="eye">Bathroom renovations · Shepparton</span><span class="rating"><span class="stars" style="--pct:98%" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 4.9 from 64 Google reviews</span>
-      <h1>Bathroom renovations in Shepparton</h1>
+      <h1>Bathroom renovations in <em>Shepparton</em></h1>
       <p class="sub">Full bathroom, ensuite and laundry renovations around Shepparton, from strip-out to the last tile.</p>
       <div class="cta"><a class="btn gold" href="tel:+61400000000">Call 0400 000 000</a><a class="btn ghost" href="#quote">Get a quote</a></div>
       
@@ -293,6 +299,7 @@ footer{background:#0B0F14;color:rgba(245,241,232,.66)}.foot b{font-family:var(--
       <label>What do you need? <select name="service"><option value="">Choose one</option><option>Full bathroom renovations</option><option>Ensuites</option><option>Laundry renovations</option><option>Waterproofing and tiling</option><option>Vanities and cabinetry</option><option>Accessible bathrooms</option><option>Something else</option></select></label>
       
       <button class="btn" type="submit">Text these details</button><p class="small">Opens a text message to us with these details filled in.</p>
+      
     </form>
   </div>
 </section>
@@ -329,7 +336,7 @@ footer{background:#0B0F14;color:rgba(245,241,232,.66)}.foot b{font-family:var(--
 
 
 
-<section class="sand"><div class="wrap">
+<section class="dark"><div class="art" aria-hidden="true"><svg viewBox="0 0 420 360"><path d="M30 290h360M90 290V170h240v120M66 174L210 78l144 96M84 162L210 96l126 66"/><path d="M120 170v120M150 170v120M180 170v120M240 170v120M270 170v120M300 170v120" stroke-dasharray="3 6"/><path d="M190 290v-66h40v66M112 198h52v46h-52zM138 198v46M112 221h52M256 198h52v46h-52zM282 198v46M256 221h52M286 128V96h22v46"/><path d="M90 325H330M90 319v12M330 319v12" stroke-dasharray="1 5"/><path d="M372 78V290M366 78h12M366 290h12" stroke-dasharray="1 5"/><text x="90" y="350">ELEVATION</text></svg></div><div class="wrap">
   <div class="head" data-eye="Process"><h2>How it works</h2></div>
   <ol class="steps">
     <li><h3>Get in touch</h3><p>Call, text or send the form. A photo of the site or your plans helps.</p></li>
@@ -364,7 +371,7 @@ footer{background:#0B0F14;color:rgba(245,241,232,.66)}.foot b{font-family:var(--
   <div class="head" data-eye="Service area"><h2>Where we work</h2><a class="more" href="/preview/renovations/areas">All areas</a></div>
   
   <ul class="areas"><li>Shepparton</li><li>Mooroopna</li><li>Kialla</li><li>Tatura</li><li>Numurkah</li><li>Euroa</li></ul>
-  
+  <div class="map"><iframe src="https://www.google.com/maps?q=Shepparton%2C%20Australia&amp;z=11&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map of Shepparton"></iframe></div>
   
 </div></section>
 
@@ -409,6 +416,7 @@ footer{background:#0B0F14;color:rgba(245,241,232,.66)}.foot b{font-family:var(--
       <label>What needs doing? <textarea name="message"></textarea></label>
       
       <button class="btn" type="submit">Text these details</button><p class="small">Opens a text message to us with these details filled in.</p>
+      
     </form>
     
   </div>
@@ -445,7 +453,7 @@ footer{background:#0B0F14;color:rgba(245,241,232,.66)}.foot b{font-family:var(--
   // The quote form. With nowhere to post to, it opens a text message with the details filled in.
   each('.form', function (form) { if (form.getAttribute('action')) return; form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var sms = form.getAttribute('data-sms'); if (!sms) return;
+    var sms = form.getAttribute('data-sms'), note = form.querySelector('.demo-msg'); if (!sms) { if (note) note.hidden = false; return; }
     var v = function (n) { var el = form.elements[n]; return el ? String(el.value || '').trim() : ''; };
     var to = form.getAttribute('data-to'), lines = ['Hi' + (to && to !== 'us' ? ' ' + to : '') + ', it is ' + v('name') + '.'];
     if (v('service')) lines.push('Job: ' + v('service') + '.');
@@ -457,7 +465,7 @@ footer{background:#0B0F14;color:rgba(245,241,232,.66)}.foot b{font-family:var(--
   // Motion: the headline arrives a word at a time, sections ease in, numbers count up.
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement;
   var h1 = document.querySelector('.hero h1');
-  if (h1 && !reduce) { var words = h1.textContent.trim().split(/\s+/); h1.setAttribute('aria-label', words.join(' ')); h1.innerHTML = ''; words.forEach(function (w, i) { var sp = document.createElement('span'); sp.className = 'w'; sp.setAttribute('aria-hidden', 'true'); sp.style.setProperty('--i', i); sp.textContent = w; h1.appendChild(sp); h1.appendChild(document.createTextNode(' ')); }); }
+  if (h1 && !reduce) { var label = h1.textContent.replace(/\s+/g, ' ').trim(), n = 0, parts = [].slice.call(h1.childNodes); h1.setAttribute('aria-label', label); h1.innerHTML = ''; parts.forEach(function (node) { var em = node.nodeType === 1, words = node.textContent.trim().split(/\s+/).filter(Boolean); if (em) { var sp = document.createElement('span'); sp.className = 'w'; sp.setAttribute('aria-hidden', 'true'); sp.style.setProperty('--i', n++); var e = document.createElement('em'); e.textContent = words.join(' '); sp.appendChild(e); h1.appendChild(sp); return; } words.forEach(function (w) { var sp = document.createElement('span'); sp.className = 'w'; sp.setAttribute('aria-hidden', 'true'); sp.style.setProperty('--i', n++); sp.textContent = w; h1.appendChild(sp); h1.appendChild(document.createTextNode(' ')); }); }); }
   var seen = [];
   ['.head > *', '.svc > li', '.sched > li', '.steps li', '.prices li', '.offer', '.grid > *', '.ba figure', '.q', '.quotes .slotbox', '.score', '.areas li', '.regions > div', '.ready li', '.facts li', '.faq details', '.prose > *', '.split > img', '.map', '.pledge .wrap', '.close .wrap > *', '.todo li', '.plate'].forEach(function (sel) { each(sel, function (el) {
     var i = [].indexOf.call(el.parentNode.children, el); el.classList.add('rv'); el.style.setProperty('--d', Math.min(i, 8) * 60 + 'ms'); seen.push(el);
