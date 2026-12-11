@@ -191,7 +191,7 @@ section{background:var(--sand)}section.sand{background:var(--paper)}
 .more{font-family:var(--mono);font-size:.74rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:.25rem}
 .btn{font-family:var(--sans);font-weight:600;font-size:.98rem;border-radius:999px;min-height:3.3rem;padding:.7rem 1.7rem;background:var(--ink);color:#F5F1E8;text-transform:none;letter-spacing:0}
 .btn.gold{background:var(--accent);color:var(--accent-ink)}.btn.ghost{background:transparent;border:1px solid rgba(245,241,232,.45);color:#F5F1E8}.btn.line{background:transparent;border:1px solid var(--ink);color:var(--ink)}
-.sample{background:#0B0F14;font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,241,232,.7)}
+.sample a{color:var(--accent);margin-left:.9rem;white-space:nowrap;text-underline-offset:3px}.sample{background:#0B0F14;font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,241,232,.7)}
 header{background:rgba(245,241,232,.96);border-bottom:1px solid var(--line)}
 .brand{font-size:1.6rem;font-weight:600;letter-spacing:-.01em}
 nav.main a{font-weight:500;font-size:.95rem}.tel{font-family:var(--mono);font-size:.86rem;font-weight:600;letter-spacing:.06em}
@@ -258,6 +258,33 @@ section.dark .art{width:min(30rem,40%);opacity:.16;right:-3rem}
 .hero h1 em{white-space:nowrap}
 .map{aspect-ratio:21/8;filter:grayscale(.35) contrast(1.02);border-radius:18px}
 a.card{position:relative;overflow:hidden}a.card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .35s}a.card:hover::before{transform:scaleX(1)}
+
+/* ---- three layouts, picked per business, so two sites never look like twins ---- */
+main{display:flex;flex-direction:column}
+.band .bandrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2rem 4rem;align-items:center}.band .bandrow.solo{grid-template-columns:1fr}
+.bandnum b{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(5rem,12vw,9rem);line-height:.9;color:#F5F1E8;letter-spacing:-.03em}.bandnum .stars{font-size:1.6rem;margin-top:.8rem}
+.band h2{max-width:22ch}.band .eye{color:var(--accent);display:inline-block;margin-bottom:1rem}.band .note{margin-top:1.2rem;font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,241,232,.66)}
+.hero h1 em{white-space:normal}
+.lay-a .s-svc{order:10}.lay-a .s-facts{order:20}.lay-a .s-prices{order:30}.lay-a .s-work{order:40}.lay-a .s-band{order:50}.lay-a .s-rev{order:60}.lay-a .s-areas{order:70}.lay-a .s-todo{order:80}.lay-a .s-faq{order:90}
+.lay-b .s-band{order:10}.lay-b .s-svc{order:20}.lay-b .s-areas{order:30}.lay-b .s-prices{order:40}.lay-b .s-work{order:50}.lay-b .s-facts{order:60}.lay-b .s-rev{order:70}.lay-b .s-todo{order:80}.lay-b .s-faq{order:90}
+.lay-c .s-svc{order:10}.lay-c .s-areas{order:20}.lay-c .s-band{order:30}.lay-c .s-prices{order:40}.lay-c .s-work{order:50}.lay-c .s-facts{order:60}.lay-c .s-rev{order:70}.lay-c .s-todo{order:80}.lay-c .s-faq{order:90}
+/* layout b: a centred headline over the full drawing; the enquiry form waits at the foot of the page */
+.lay-b .hero.plain .wrap{grid-template-columns:1fr;text-align:center;justify-items:center;padding-block:clamp(4.5rem,10vw,8rem)}
+.lay-b .hero.plain .form{display:none}.lay-b .hero.plain p.sub{margin-inline:auto}.lay-b .hero.plain .cta{justify-content:center}
+.lay-b .hero.plain .eye{padding-left:0;background:none}.lay-b .hero.plain .rating{margin-left:0;display:flex;width:max-content;max-width:100%;margin-inline:auto}
+.lay-b .hero.plain .art{right:50%;transform:translate(50%,-50%);width:min(62rem,96%);opacity:.2}
+.lay-b .s-areas{background:var(--sand)}.lay-b .s-svc{background:var(--paper)}
+/* layout c: a light, paper hero, and services as a ruled list */
+.lay-c .hero.plain{background-color:var(--sand);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);color:var(--body)}
+.lay-c .hero.plain h1{color:var(--ink)}.lay-c .hero.plain h1 em,.lay-c .hero.plain .eye{color:var(--label)}.lay-c .hero.plain p.sub{color:var(--body);border-top-color:var(--line)}.lay-c .hero.plain .note{color:var(--mute)}
+.lay-c .hero.plain .rating{border-color:var(--line);color:var(--ink)}.lay-c .hero.plain .btn.gold{background:var(--ink);color:#F5F1E8}.lay-c .hero.plain .btn.ghost{border-color:var(--ink);color:var(--ink)}
+.lay-c .hero.plain .art{color:var(--ink);opacity:.2}.lay-c .hero.plain .form{border-color:var(--line);box-shadow:0 40px 70px -50px rgba(0,0,0,.45)}
+.lay-c .s-svc .svc{grid-template-columns:1fr;gap:0;border-top:1px solid var(--ink)}
+.lay-c .s-svc .card{flex-direction:row;align-items:center;gap:1rem 2rem;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:1.4rem 0;box-shadow:none}
+.lay-c .s-svc a.card:hover{transform:none;box-shadow:none;border-bottom-color:var(--ink)}.lay-c .s-svc a.card::before{display:none}
+.lay-c .s-svc .ico{margin:0;flex:none;width:5rem;flex-direction:row-reverse;justify-content:flex-end;gap:1rem;align-items:center}
+.lay-c .s-svc .card h3{flex:none;width:min(20rem,32%)}.lay-c .s-svc .card p{margin:0;flex:1}.lay-c .s-svc .card .more{margin:0;flex:none;align-self:center}
+@media(max-width:60rem){.band .bandrow{grid-template-columns:1fr}.lay-c .s-svc .card{flex-wrap:wrap}.lay-c .s-svc .card h3{width:auto;flex:1 1 60%}.lay-c .s-svc .card p{flex-basis:100%}}
 .dock{display:none}
 @media(max-width:68rem){nav.main{display:none}.menu{display:block}}
 @media(max-width:60rem){.sched details summary,.sched .more-in{grid-template-columns:1fr}.sched summary i{justify-self:start}.ready{grid-template-columns:1fr}.map{aspect-ratio:4/3}.tel{display:none}.svc,.grid,.quotes,.offers,.regions{grid-template-columns:1fr 1fr}.rev,.split,.ask,.close .wrap{grid-template-columns:1fr}.foot{grid-template-columns:1fr 1fr}}
@@ -267,7 +294,7 @@ a.card{position:relative;overflow:hidden}a.card::before{content:"";position:abso
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Plumber","name":"Your Business Name","telephone":"+61400000000","areaServed":["Mernda","Doreen","South Morang","Whittlesea","Epping","Mill Park","Wollert"]}</script>
 </head>
-<body class="v-trades">
+<body class="v-trades lay-a">
 <script>document.documentElement.className+=" js"</script>
 <div class="progress" aria-hidden="true"></div>
 <div class="sample">Sample site by Flowxel. The business, rating, prices and reviews are made up to show the layout.</div>
@@ -287,7 +314,7 @@ a.card{position:relative;overflow:hidden}a.card::before{content:"";position:abso
   <div class="wrap">
     <div>
       <span class="eye">Plumber · Mernda</span><span class="rating"><span class="stars" style="--pct:96%" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 4.8 from 127 Google reviews</span>
-      <h1>Plumber in <em>Mernda</em></h1>
+      <h1>Mernda plumber, rated <em>4.8 from 127 reviews</em></h1>
       <p class="sub">Blocked drains, hot water, leaks and gas work for homes and businesses around Mernda.</p>
       <div class="cta"><a class="btn gold" href="tel:+61400000000">Call 0400 000 000</a><a class="btn ghost" href="#quote">Get a quote</a></div>
       <p class="note">Monday to Friday, 7am to 5pm · After hours for emergencies</p>
@@ -313,18 +340,18 @@ a.card{position:relative;overflow:hidden}a.card::before{content:"";position:abso
 <div class="ticker" aria-label="What we do and where"><div><span>Blocked drains</span><span>Hot water systems</span><span>Leaking taps and pipes</span><span>Toilets and cisterns</span><span>Gas fitting</span><span>Kitchen and bathroom plumbing</span><span>Gutters and downpipes</span><span>Tanks and pumps</span><span>Mernda</span><span>Doreen</span><span>South Morang</span><span>Whittlesea</span><span>Epping</span><span>Mill Park</span><span>Wollert</span><span aria-hidden="true">Blocked drains</span><span aria-hidden="true">Hot water systems</span><span aria-hidden="true">Leaking taps and pipes</span><span aria-hidden="true">Toilets and cisterns</span><span aria-hidden="true">Gas fitting</span><span aria-hidden="true">Kitchen and bathroom plumbing</span><span aria-hidden="true">Gutters and downpipes</span><span aria-hidden="true">Tanks and pumps</span><span aria-hidden="true">Mernda</span><span aria-hidden="true">Doreen</span><span aria-hidden="true">South Morang</span><span aria-hidden="true">Whittlesea</span><span aria-hidden="true">Epping</span><span aria-hidden="true">Mill Park</span><span aria-hidden="true">Wollert</span></div></div>
 
 
-<section><div class="wrap">
+<section class="s-svc"><div class="wrap">
   <div class="head" data-eye="Services"><h2>What we do</h2><a class="more" href="/preview/trades/services">See all 8 services</a></div>
   <ul class="svc"><li><a class="card" href="/preview/trades/services/blocked-drains"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.3 6 10.5a6 6 0 0 1-12 0C6 10.3 8.5 7.2 12 3z"/></svg></span><h3>Blocked drains</h3><p>Sinks, showers, toilets and stormwater that won&#39;t drain.</p><span class="more">More about this</span></a></li><li><a class="card" href="/preview/trades/services/hot-water-systems"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3-2 4.5-2 7.5 0 1.2.8 2 2 2s2-.8 2-2c2 1.5 3 3.4 3 5.5a5 5 0 0 1-10 0c0-5 4-7 5-13z"/></svg></span><h3>Hot water systems</h3><p>Repairs and replacements for electric, gas and solar units.</p><span class="more">More about this</span></a></li><li><a class="card" href="/preview/trades/services/leaking-taps-and-pipes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h9a4 4 0 0 1 4 4v2M9 10V6M6 6h6M18 19v1"/></svg></span><h3>Leaking taps and pipes</h3><p>Dripping taps, burst pipes and leaks you can&#39;t find.</p><span class="more">More about this</span></a></li><li><a class="card" href="/preview/trades/services/toilets-and-cisterns"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.5-8.5a4 4 0 0 0-2-2z"/></svg></span><h3>Toilets and cisterns</h3><p>Running, blocked or leaking toilets, and new installs.</p><span class="more">More about this</span></a></li><li><a class="card" href="/preview/trades/services/gas-fitting"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3-2 4.5-2 7.5 0 1.2.8 2 2 2s2-.8 2-2c2 1.5 3 3.4 3 5.5a5 5 0 0 1-10 0c0-5 4-7 5-13z"/></svg></span><h3>Gas fitting</h3><p>Cooktops, heaters and gas lines connected and checked.</p><span class="more">More about this</span></a></li><li><a class="card" href="/preview/trades/services/kitchen-and-bathroom-plumbing"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h9a4 4 0 0 1 4 4v2M9 10V6M6 6h6M18 19v1"/></svg></span><h3>Kitchen and bathroom plumbing</h3><p>New taps, sinks, showers and appliance connections.</p><span class="more">More about this</span></a></li></ul>
 </div></section>
 
 
-<section class="sand"><div class="wrap">
-  <ul class="facts"><li><b data-n="4.8" data-d="1">4.8</b><span>Google rating</span></li><li><b data-n="127" data-d="0">127</b><span>Google reviews</span></li><li><b data-n="14" data-d="0">14</b><span>years in business</span></li><li><b data-n="8" data-d="0">8</b><span>kinds of work</span></li></ul>
+<section class="sand s-facts"><div class="wrap">
+  <ul class="facts"><li><b data-n="14" data-d="0">14</b><span>years in business</span></li><li><b data-n="8" data-d="0">8</b><span>kinds of work</span></li><li><b data-n="7" data-d="0">7</b><span>suburbs covered</span></li></ul>
 </div></section>
 
 
-<section><div class="wrap">
+<section class="s-prices"><div class="wrap">
   <div class="head" data-eye="Prices"><h2>Prices</h2><a class="more" href="/preview/trades/prices">See all prices</a></div>
   <ul class="prices"><li><div><h3>Blocked drain</h3><small>Sample price. Includes a camera look at the pipe.</small></div><b><span>from </span>$180</b></li><li><div><h3>Tap or mixer replaced</h3><small>Sample price.</small></div><b><span>from </span>$140</b></li><li><div><h3>Hot water system replaced</h3><small>Sample price. Standard electric unit.</small></div><b><span>from </span>$1,450</b></li><li><div><h3>After-hours call-out</h3><small>Sample price.</small></div><b>$220<span> flat fee</span></b></li></ul>
   
@@ -340,13 +367,13 @@ a.card{position:relative;overflow:hidden}a.card::before{content:"";position:abso
 
 
 
-<section class="dark"><div class="art" aria-hidden="true"><svg viewBox="0 0 420 360"><path d="M40 110h180M40 138h152M220 110a28 28 0 0 1 28 28v92M192 138v92M248 230h-56M186 230h68v18h-68zM192 248v40M248 248v40M192 288h56"/><path d="M96 96h20v56H96zM150 96h20v56h-20z"/><circle cx="133" cy="62" r="24"/><circle cx="133" cy="62" r="5"/><path d="M133 86v24M109 62h48M116 45l34 34M150 45l-34 34"/><path d="M290 150h50a16 16 0 0 1 16 16v20M300 150v-18h28v18M348 186h16"/><circle cx="356" cy="214" r="4"/><circle cx="356" cy="236" r="3"/><path d="M40 330H380M40 325v10M380 325v10" stroke-dasharray="1 5"/><text x="40" y="350">SECTION A</text></svg></div><div class="wrap">
-  <div class="head" data-eye="Process"><h2>How it works</h2></div>
-  <ol class="steps">
-    <li><h3>Get in touch</h3><p>Call, text or send the form. A photo of the leak or the fitting helps.</p></li>
-    <li><h3>Talk it through</h3><p>We ask a few questions so we know what the job involves.</p></li>
-    <li><h3>Lock in a time</h3><p>We agree on a time that suits and get the work done.</p></li>
-  </ol>
+<section class="dark band s-band"><div class="art" aria-hidden="true"><svg viewBox="0 0 420 360"><path d="M40 110h180M40 138h152M220 110a28 28 0 0 1 28 28v92M192 138v92M248 230h-56M186 230h68v18h-68zM192 248v40M248 248v40M192 288h56"/><path d="M96 96h20v56H96zM150 96h20v56h-20z"/><circle cx="133" cy="62" r="24"/><circle cx="133" cy="62" r="5"/><path d="M133 86v24M109 62h48M116 45l34 34M150 45l-34 34"/><path d="M290 150h50a16 16 0 0 1 16 16v20M300 150v-18h28v18M348 186h16"/><circle cx="356" cy="214" r="4"/><circle cx="356" cy="236" r="3"/><path d="M40 330H380M40 325v10M380 325v10" stroke-dasharray="1 5"/><text x="40" y="350">SECTION A</text></svg></div><div class="wrap">
+  <div class="bandrow">
+    <div class="bandnum"><b>4.8</b><span class="stars" style="--pct:96%" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+    <div><p class="eye">Google reviews</p><h2>Rated 4.8 from 127 reviews on Google</h2>
+    <div class="cta"><a class="btn gold" href="tel:+61400000000">Call 0400 000 000</a></div></div>
+  </div>
+  
 </div></section>
 
 
@@ -357,7 +384,7 @@ a.card{position:relative;overflow:hidden}a.card::before{content:"";position:abso
 
 
 
-<section><div class="wrap">
+<section class="s-rev"><div class="wrap">
   <div class="head" data-eye="Reviews"><h2>What customers say</h2></div>
   <div class="rev">
     <div class="score">
@@ -371,7 +398,7 @@ a.card{position:relative;overflow:hidden}a.card::before{content:"";position:abso
 
 
 
-<section class="sand"><div class="wrap">
+<section class="s-areas sand"><div class="wrap">
   <div class="head" data-eye="Service area"><h2>Where we work</h2><a class="more" href="/preview/trades/areas">All areas</a></div>
   
   <ul class="areas"><li>Mernda</li><li>Doreen</li><li>South Morang</li><li>Whittlesea</li><li>Epping</li><li>Mill Park</li><li>Wollert</li></ul>
@@ -381,17 +408,12 @@ a.card{position:relative;overflow:hidden}a.card::before{content:"";position:abso
 
 
 
-<section class="sand"><div class="wrap">
+<section class="sand s-todo"><div class="wrap">
   <div class="head" data-eye="For Your Business Name"><h2>What we add before this goes live</h2><p>This demo is built from what is public about your business. Send us these and they go straight in.</p></div>
   <ul class="todo"><li><h3>Your own photos</h3><p>Your jobs, your van, your team. Phone photos are fine.</p></li><li><h3>A few words from you</h3><p>Two or three sentences on who you are and how you work.</p></li></ul>
 </div></section>
 
 
-
-<section><div class="wrap">
-  <div class="head" data-eye="Questions"><h2>Common questions</h2></div>
-  <div class="faq"><details><summary>What work does Your Business Name do?</summary><p>Blocked drains, Hot water systems, Leaking taps and pipes, Toilets and cisterns, Gas fitting, Kitchen and bathroom plumbing, Gutters and downpipes and Tanks and pumps.</p></details><details><summary>Which areas do you cover?</summary><p>Mernda, Doreen, South Morang, Whittlesea, Epping, Mill Park and Wollert.</p></details><details><summary>How do I get a quote?</summary><p>Call 0400 000 000, send a text with a photo of the job, or use the quote builder on this page.</p></details></div>
-</div></section>
 
 
 </main>

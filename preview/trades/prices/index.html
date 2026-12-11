@@ -191,7 +191,7 @@ section{background:var(--sand)}section.sand{background:var(--paper)}
 .more{font-family:var(--mono);font-size:.74rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:.25rem}
 .btn{font-family:var(--sans);font-weight:600;font-size:.98rem;border-radius:999px;min-height:3.3rem;padding:.7rem 1.7rem;background:var(--ink);color:#F5F1E8;text-transform:none;letter-spacing:0}
 .btn.gold{background:var(--accent);color:var(--accent-ink)}.btn.ghost{background:transparent;border:1px solid rgba(245,241,232,.45);color:#F5F1E8}.btn.line{background:transparent;border:1px solid var(--ink);color:var(--ink)}
-.sample{background:#0B0F14;font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,241,232,.7)}
+.sample a{color:var(--accent);margin-left:.9rem;white-space:nowrap;text-underline-offset:3px}.sample{background:#0B0F14;font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,241,232,.7)}
 header{background:rgba(245,241,232,.96);border-bottom:1px solid var(--line)}
 .brand{font-size:1.6rem;font-weight:600;letter-spacing:-.01em}
 nav.main a{font-weight:500;font-size:.95rem}.tel{font-family:var(--mono);font-size:.86rem;font-weight:600;letter-spacing:.06em}
@@ -258,6 +258,33 @@ section.dark .art{width:min(30rem,40%);opacity:.16;right:-3rem}
 .hero h1 em{white-space:nowrap}
 .map{aspect-ratio:21/8;filter:grayscale(.35) contrast(1.02);border-radius:18px}
 a.card{position:relative;overflow:hidden}a.card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .35s}a.card:hover::before{transform:scaleX(1)}
+
+/* ---- three layouts, picked per business, so two sites never look like twins ---- */
+main{display:flex;flex-direction:column}
+.band .bandrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2rem 4rem;align-items:center}.band .bandrow.solo{grid-template-columns:1fr}
+.bandnum b{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(5rem,12vw,9rem);line-height:.9;color:#F5F1E8;letter-spacing:-.03em}.bandnum .stars{font-size:1.6rem;margin-top:.8rem}
+.band h2{max-width:22ch}.band .eye{color:var(--accent);display:inline-block;margin-bottom:1rem}.band .note{margin-top:1.2rem;font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,241,232,.66)}
+.hero h1 em{white-space:normal}
+.lay-a .s-svc{order:10}.lay-a .s-facts{order:20}.lay-a .s-prices{order:30}.lay-a .s-work{order:40}.lay-a .s-band{order:50}.lay-a .s-rev{order:60}.lay-a .s-areas{order:70}.lay-a .s-todo{order:80}.lay-a .s-faq{order:90}
+.lay-b .s-band{order:10}.lay-b .s-svc{order:20}.lay-b .s-areas{order:30}.lay-b .s-prices{order:40}.lay-b .s-work{order:50}.lay-b .s-facts{order:60}.lay-b .s-rev{order:70}.lay-b .s-todo{order:80}.lay-b .s-faq{order:90}
+.lay-c .s-svc{order:10}.lay-c .s-areas{order:20}.lay-c .s-band{order:30}.lay-c .s-prices{order:40}.lay-c .s-work{order:50}.lay-c .s-facts{order:60}.lay-c .s-rev{order:70}.lay-c .s-todo{order:80}.lay-c .s-faq{order:90}
+/* layout b: a centred headline over the full drawing; the enquiry form waits at the foot of the page */
+.lay-b .hero.plain .wrap{grid-template-columns:1fr;text-align:center;justify-items:center;padding-block:clamp(4.5rem,10vw,8rem)}
+.lay-b .hero.plain .form{display:none}.lay-b .hero.plain p.sub{margin-inline:auto}.lay-b .hero.plain .cta{justify-content:center}
+.lay-b .hero.plain .eye{padding-left:0;background:none}.lay-b .hero.plain .rating{margin-left:0;display:flex;width:max-content;max-width:100%;margin-inline:auto}
+.lay-b .hero.plain .art{right:50%;transform:translate(50%,-50%);width:min(62rem,96%);opacity:.2}
+.lay-b .s-areas{background:var(--sand)}.lay-b .s-svc{background:var(--paper)}
+/* layout c: a light, paper hero, and services as a ruled list */
+.lay-c .hero.plain{background-color:var(--sand);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);color:var(--body)}
+.lay-c .hero.plain h1{color:var(--ink)}.lay-c .hero.plain h1 em,.lay-c .hero.plain .eye{color:var(--label)}.lay-c .hero.plain p.sub{color:var(--body);border-top-color:var(--line)}.lay-c .hero.plain .note{color:var(--mute)}
+.lay-c .hero.plain .rating{border-color:var(--line);color:var(--ink)}.lay-c .hero.plain .btn.gold{background:var(--ink);color:#F5F1E8}.lay-c .hero.plain .btn.ghost{border-color:var(--ink);color:var(--ink)}
+.lay-c .hero.plain .art{color:var(--ink);opacity:.2}.lay-c .hero.plain .form{border-color:var(--line);box-shadow:0 40px 70px -50px rgba(0,0,0,.45)}
+.lay-c .s-svc .svc{grid-template-columns:1fr;gap:0;border-top:1px solid var(--ink)}
+.lay-c .s-svc .card{flex-direction:row;align-items:center;gap:1rem 2rem;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:1.4rem 0;box-shadow:none}
+.lay-c .s-svc a.card:hover{transform:none;box-shadow:none;border-bottom-color:var(--ink)}.lay-c .s-svc a.card::before{display:none}
+.lay-c .s-svc .ico{margin:0;flex:none;width:5rem;flex-direction:row-reverse;justify-content:flex-end;gap:1rem;align-items:center}
+.lay-c .s-svc .card h3{flex:none;width:min(20rem,32%)}.lay-c .s-svc .card p{margin:0;flex:1}.lay-c .s-svc .card .more{margin:0;flex:none;align-self:center}
+@media(max-width:60rem){.band .bandrow{grid-template-columns:1fr}.lay-c .s-svc .card{flex-wrap:wrap}.lay-c .s-svc .card h3{width:auto;flex:1 1 60%}.lay-c .s-svc .card p{flex-basis:100%}}
 .dock{display:none}
 @media(max-width:68rem){nav.main{display:none}.menu{display:block}}
 @media(max-width:60rem){.sched details summary,.sched .more-in{grid-template-columns:1fr}.sched summary i{justify-self:start}.ready{grid-template-columns:1fr}.map{aspect-ratio:4/3}.tel{display:none}.svc,.grid,.quotes,.offers,.regions{grid-template-columns:1fr 1fr}.rev,.split,.ask,.close .wrap{grid-template-columns:1fr}.foot{grid-template-columns:1fr 1fr}}
@@ -267,7 +294,7 @@ a.card{position:relative;overflow:hidden}a.card::before{content:"";position:abso
 </style>
 
 </head>
-<body class="v-trades">
+<body class="v-trades lay-a">
 <script>document.documentElement.className+=" js"</script>
 <div class="progress" aria-hidden="true"></div>
 <div class="sample">Sample site by Flowxel. The business, rating, prices and reviews are made up to show the layout.</div>
