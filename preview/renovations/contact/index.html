@@ -291,6 +291,9 @@ main{display:flex;flex-direction:column}
 @media(max-width:40rem){.chat{right:.75rem;bottom:4.6rem;width:auto;max-width:calc(100% - 1.5rem)}.chat.open{left:.75rem}.svc,.grid,.quotes,.steps,.offers,.regions,.ba,.form .two{grid-template-columns:1fr}.hero .wrap{padding:5.5rem 0 2.5rem}.cta .btn{flex:1 1 100%}footer{padding-bottom:6.5rem}.slotbox{min-height:6rem}.bar .btn{display:none}.bar{gap:.75rem;min-height:4rem}.brand{font-size:1.1rem}.steps{gap:1.5rem}
 .dock{position:fixed;inset:auto 0 0 0;z-index:6;display:flex;gap:.5rem;padding:.55rem .75rem calc(.55rem + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.97);border-top:1px solid var(--line)}.dock .btn{flex:1;min-height:3rem;padding:0 1rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.card,.q,.grid img{transition:none}.ticker div{animation:none;flex-wrap:wrap;width:auto}.ticker span[aria-hidden]{display:none}.js .hero h1 .w,.js .hero .rating,.js .hero p.sub,.js .hero .cta,.js .hero .note,.hero.photo>img{animation:none;opacity:1}.js .rv{opacity:1;transform:none;transition:none}@view-transition{navigation:none}}
+.brand{display:flex;align-items:center;gap:.7rem}.mark{flex:none;display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:.45rem;background:var(--ink);color:var(--accent);font-family:var(--serif);font-style:normal;font-weight:600;font-size:1.15rem;letter-spacing:.02em;line-height:1}
+.foot-id{display:flex;gap:1.25rem;align-items:flex-start}.seal{flex:none;width:6.5rem;height:6.5rem;color:var(--accent)}.seal text{font-family:var(--mono);fill:currentColor}.seal .seal-i{font-family:var(--serif);font-weight:600;fill:#F5F1E8;letter-spacing:.02em}
+@media(max-width:40rem){.mark{width:2rem;height:2rem;font-size:1rem}.foot-id{flex-direction:column}.seal{width:5.5rem;height:5.5rem}}
 </style>
 
 </head>
@@ -300,7 +303,7 @@ main{display:flex;flex-direction:column}
 <div class="sample">Sample site by Flowxel. The business, rating, prices and reviews are made up to show the layout.</div>
 
 <header><div class="wrap bar">
-  <a class="brand" href="/preview/renovations/">Your Business Name</a>
+  <a class="brand" href="/preview/renovations/"><i class="mark" aria-hidden="true">YB</i><span>Your Business Name</span></a>
   <nav class="main" aria-label="Main"><a href="/preview/renovations/">Home</a><a href="/preview/renovations/services">Services</a><a href="/preview/renovations/work">Our work</a><a href="/preview/renovations/areas">Areas</a><a href="/preview/renovations/about">About</a><a href="/preview/renovations/contact" aria-current="page">Contact</a></nav>
   <a class="tel" href="tel:+61400000000">0400 000 000</a>
   <a class="btn" href="#quote">Get a quote</a>
@@ -379,7 +382,7 @@ main{display:flex;flex-direction:column}
 
 <footer><div class="wrap">
   <div class="foot">
-    <div><b>Your Business Name</b><p>Full bathroom, ensuite and laundry renovations around Shepparton, from strip-out to the last tile.</p></div>
+    <div class="foot-id"><svg class="seal" viewBox="0 0 120 120" role="img" aria-label="Your Business Name"><defs><path id="seal-t" d="M14 60a46 46 0 0 1 92 0"/><path id="seal-b" d="M9 60a51 51 0 0 0 102 0"/></defs><circle cx="60" cy="60" r="58" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="60" cy="60" r="38" fill="none" stroke="currentColor" stroke-width=".6" stroke-dasharray="1.5 3"/><text font-size="9.50" letter-spacing=".14em" text-anchor="middle"><textPath href="#seal-t" startOffset="50%">YOUR BUSINESS NAME</textPath></text><text font-size="5.65" letter-spacing=".14em" text-anchor="middle"><textPath href="#seal-b" startOffset="50%">BATHROOM RENOVATIONS · SHEPPARTON</textPath></text><text class="seal-i" x="60" y="70" text-anchor="middle" font-size="28">YB</text></svg><div><b>Your Business Name</b><p>Full bathroom, ensuite and laundry renovations around Shepparton, from strip-out to the last tile.</p></div></div>
     <div><b>Site</b><a href="/preview/renovations/">Home</a><a href="/preview/renovations/services">Services</a><a href="/preview/renovations/work">Our work</a><a href="/preview/renovations/areas">Areas</a><a href="/preview/renovations/about">About</a><a href="/preview/renovations/contact">Contact</a></div>
     <div><b>Services</b><a href="/preview/renovations/services/full-bathroom-renovations">Full bathroom renovations</a><a href="/preview/renovations/services/ensuites">Ensuites</a><a href="/preview/renovations/services/laundry-renovations">Laundry renovations</a><a href="/preview/renovations/services/waterproofing-and-tiling">Waterproofing and tiling</a><a href="/preview/renovations/services/vanities-and-cabinetry">Vanities and cabinetry</a><a href="/preview/renovations/services/accessible-bathrooms">Accessible bathrooms</a></div>
     <div><b>Contact</b><a href="tel:+61400000000">0400 000 000</a></div>
