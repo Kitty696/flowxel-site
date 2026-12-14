@@ -151,6 +151,9 @@ a { color: inherit; text-underline-offset: 0.22em; }
 .kind { font-size: 0.875rem; font-weight: 500; color: var(--mute); margin-bottom: 0.4rem; }
 .price { font-size: clamp(2.4rem, 4vw, 3.1rem); font-weight: 600; line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; margin: 1.1rem 0 0.4rem; }
 .gst { font-size: 0.875rem; color: var(--mute); }
+.price { font-size: clamp(1.9rem, 3vw, 2.4rem); margin: 1.1rem 0 0; }
+.price.inc { margin: 0.35rem 0 0.5rem; }
+.price span { font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--mute); }
 .blurb { margin-top: 0.9rem; }
 .plan .ticks { margin: 1.1rem 0 1.6rem; font-size: 1rem; line-height: 1.45; }
 .plan-go { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.25rem; }
@@ -381,7 +384,7 @@ footer :focus-visible { outline-color: var(--linen); }
         <h1>See your new website before you pay for it.</h1>
         <p class="lead">Flowxel builds comprehensive websites for tradies and local businesses, and runs the local marketing that gets them found. We build a working demo with your details first. If you don't want it, there is nothing to pay.</p>
         <div class="cta"><a class="btn" href="#demo">Get my free demo</a><a class="tel" href="tel:+61473953853">or call 0473 953 853</a></div>
-        <ul class="ticks facts"><li>Demo first, pay after</li><li>Comprehensive website from $660, paid once</li><li>Monthly plans from $42.90, cancel any time</li></ul>
+        <ul class="ticks facts"><li>Demo first, pay after</li><li>Comprehensive website $900 + GST ($990), paid once</li><li>Monthly plans from $50 + GST ($55), cancel any time</li></ul>
       </div>
       <!--ask:skip--><div class="show" id="work">
         <span class="chip c1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Call button always in reach</span><span class="chip c2" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Built for phones first</span><span class="chip c3" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Quote form included</span>
@@ -451,32 +454,32 @@ footer :focus-visible { outline-color: var(--linen); }
     <div class="wrap">
       <div class="head"><h2>Flat prices, shown up front.</h2><p class="sub">One fee for the website, then a monthly plan. You see the demo before you decide.</p></div>
       <div class="plans">
-        <div class="plan"><p class="kind">One-off</p><h3>Comprehensive website</h3><div class="price">$660</div><p class="gst">$600 plus $60 GST</p><p class="blurb">A complete site for one business in one area.</p><ul class="ticks"><li>Built for phones first</li><li>Call and text buttons</li><li>Quote request form</li><li>Your services, areas and photos</li><li>Live on your own domain</li></ul><div class="plan-go"><a class="btn plain" href="#demo">Start with a demo</a><a class="pick" href="#pay" data-pick-site="page">Pay online</a></div></div>
-        <div class="plan"><p class="kind">One-off</p><h3>Website and Google setup</h3><div class="price">$880</div><p class="gst">$800 plus $80 GST</p><p class="blurb">The website, plus being found on Google Maps.</p><ul class="ticks"><li>Everything in the comprehensive website</li><li>Google Business Profile set up or tidied</li><li>Listed on Google Maps</li><li>Local SEO for your trade and town</li></ul><div class="plan-go"><a class="btn plain" href="#demo">Start with a demo</a><a class="pick" href="#pay" data-pick-site="google">Pay online</a></div></div>
+        <div class="plan"><p class="kind">One-off</p><h3>Comprehensive website</h3><div class="price">$900 <span>+ GST</span></div><div class="price inc">$990 <span>inc GST</span></div><p class="blurb">A complete site for one business in one area.</p><ul class="ticks"><li>Built for phones first</li><li>Call and text buttons</li><li>Quote request form</li><li>Your services, areas and photos</li><li>Live on your own domain</li></ul><div class="plan-go"><a class="btn plain" href="#demo">Start with a demo</a><a class="pick" href="#pay" data-pick-site="page">Pay online</a></div></div>
+        <div class="plan"><p class="kind">One-off</p><h3>Website and Google setup</h3><div class="price">$1,100 <span>+ GST</span></div><div class="price inc">$1,210 <span>inc GST</span></div><p class="blurb">The website, plus being found on Google Maps.</p><ul class="ticks"><li>Everything in the comprehensive website</li><li>Google Business Profile set up or tidied</li><li>Listed on Google Maps</li><li>Local SEO for your trade and town</li></ul><div class="plan-go"><a class="btn plain" href="#demo">Start with a demo</a><a class="pick" href="#pay" data-pick-site="google">Pay online</a></div></div>
         <div class="plan"><p class="kind">Optional</p><h3>Google Ads</h3><div class="price">Quoted</div><p class="gst">Quote includes GST</p><p class="blurb">For when the site is live and you want more enquiries.</p><ul class="ticks"><li>Google Ads set up and managed</li><li>A plain report each month</li></ul><div class="plan-go"><a class="btn plain" href="#demo">Ask for a quote</a></div></div>
       </div>
       <div class="plans">
-        <div class="plan"><p class="kind">Monthly plan</p><h3>Hosting</h3><div class="price">$42.90</div><p class="gst">$39 plus $3.90 GST a month</p><p class="blurb">Keeps your site live and looked after.</p><ul class="ticks"><li>We host your site</li><li>Kept secure</li><li>Small changes when your prices, hours or services move</li></ul><div class="plan-go"><a class="btn plain" href="#pay" data-pick-plan="host">Choose this plan</a></div></div>
-        <div class="plan"><p class="kind">Monthly plan</p><h3>Hosting and SMS auto-reply</h3><div class="price">$71.50</div><p class="gst">$65 plus $6.50 GST a month</p><p class="blurb">Hosting, with text replies handled for you.</p><ul class="ticks"><li>Everything in Hosting</li><li>Automatic SMS responses based on what your customers text you</li><li>Replies written by AI</li></ul><div class="plan-go"><a class="btn plain" href="#pay" data-pick-plan="sms">Choose this plan</a></div></div>
-        <div class="plan"><p class="kind">Monthly plan</p><h3>Hosting, SMS auto-reply and AI receptionist</h3><div class="price">$108.90</div><p class="gst">$99 plus $9.90 GST a month</p><p class="blurb">Hosting, text replies and your calls answered.</p><ul class="ticks"><li>Everything in Hosting and SMS auto-reply</li><li>An AI receptionist answers the calls you miss</li><li>Takes the caller's details and the job, and texts them to you</li></ul><div class="plan-go"><a class="btn plain" href="#pay" data-pick-plan="ai">Choose this plan</a></div></div>
+        <div class="plan"><p class="kind">Monthly plan</p><h3>Hosting</h3><div class="price">$50 <span>+ GST a month</span></div><div class="price inc">$55 <span>inc GST a month</span></div><p class="blurb">Keeps your site live and looked after.</p><ul class="ticks"><li>We host your site</li><li>Kept secure</li><li>Small changes when your prices, hours or services move</li></ul><div class="plan-go"><a class="btn plain" href="#pay" data-pick-plan="host">Choose this plan</a></div></div>
+        <div class="plan"><p class="kind">Monthly plan</p><h3>Hosting and SMS auto-reply</h3><div class="price">$80 <span>+ GST a month</span></div><div class="price inc">$88 <span>inc GST a month</span></div><p class="blurb">Hosting, with text replies handled for you.</p><ul class="ticks"><li>Everything in Hosting</li><li>Automatic SMS responses based on what your customers text you</li><li>Replies written by AI</li></ul><div class="plan-go"><a class="btn plain" href="#pay" data-pick-plan="sms">Choose this plan</a></div></div>
+        <div class="plan"><p class="kind">Monthly plan</p><h3>Hosting, SMS auto-reply and AI receptionist</h3><div class="price">$120 <span>+ GST a month</span></div><div class="price inc">$132 <span>inc GST a month</span></div><p class="blurb">Hosting, text replies and your calls answered.</p><ul class="ticks"><li>Everything in Hosting and SMS auto-reply</li><li>An AI receptionist answers the calls you miss</li><li>Takes the caller's details and the job, and texts them to you</li></ul><div class="plan-go"><a class="btn plain" href="#pay" data-pick-plan="ai">Choose this plan</a></div></div>
       </div>
       <form class="pay" id="pay">
         <div class="pay-head"><h3>Seen your demo and ready to go?</h3><p>Pick your website and monthly plan, then pay by card. Checkout is handled by Stripe.</p></div>
         <div>
           <fieldset><legend>Website</legend>
-            <label class="opt"><input type="radio" name="site" value="page" checked><span>Comprehensive website</span><b>$660</b></label>
-            <label class="opt"><input type="radio" name="site" value="google"><span>Website and Google setup</span><b>$880</b></label>
+            <label class="opt"><input type="radio" name="site" value="page" checked><span>Comprehensive website</span><b>$990</b></label>
+            <label class="opt"><input type="radio" name="site" value="google"><span>Website and Google setup</span><b>$1,210</b></label>
             <label class="opt"><input type="radio" name="site" value="none"><span>My website is already paid for</span><b>$0</b></label>
           </fieldset>
           <fieldset><legend>Monthly plan</legend>
-            <label class="opt"><input type="radio" name="plan" value="host" checked><span>Hosting</span><b>$42.90</b></label>
-            <label class="opt"><input type="radio" name="plan" value="sms"><span>Hosting and SMS auto-reply</span><b>$71.50</b></label>
-            <label class="opt"><input type="radio" name="plan" value="ai"><span>Hosting, SMS auto-reply and AI receptionist</span><b>$108.90</b></label>
+            <label class="opt"><input type="radio" name="plan" value="host" checked><span>Hosting</span><b>$55</b></label>
+            <label class="opt"><input type="radio" name="plan" value="sms"><span>Hosting and SMS auto-reply</span><b>$88</b></label>
+            <label class="opt"><input type="radio" name="plan" value="ai"><span>Hosting, SMS auto-reply and AI receptionist</span><b>$132</b></label>
           </fieldset>
         </div>
         <div class="pay-sum">
           <p class="kind">Due today</p>
-          <div aria-live="polite"><p class="pay-total" data-pay-today>$702.90</p><p class="pay-then" data-pay-then>Then $42.90 a month.</p></div>
+          <div aria-live="polite"><p class="pay-total" data-pay-today>$1,045</p><p class="pay-then" data-pay-then>Includes $95 GST. Then $55 a month.</p></div>
           <a class="btn" data-pay-go href="https://buy.stripe.com/cNifZh94o6dP1Ta0IC9oc06">Pay by card</a>
           <p class="fine">Prices include GST, and a tax invoice is emailed to you after each payment. The monthly plan is charged each month, starting the day you pay, and you can cancel any time. By paying you agree to our <a href="/terms">terms</a>. Floxel Pty Ltd, ABN 17 681 329 760.</p>
           <noscript><p class="fine">This button pays for the comprehensive website with hosting. For another combination, call 0473 953 853 or email team@flowxel.com.</p></noscript>
@@ -563,16 +566,16 @@ footer :focus-visible { outline-color: var(--linen); }
       'google|host': B + 'eVq4gzeoIfOp9lC4YS9oc09', 'google|sms': B + 'fZu28r4O8gSt2Xe0IC9oc0a', 'google|ai': B + '3cI7sLdkEau52XefDw9oc0b',
       'none|host': B + '6oU5kDeoI8lX7du4YS9oc03', 'none|sms': B + '4gMaEX6Wg0TvbtK9f89oc04', 'none|ai': B + '5kQ6oHgwQ1XzeFW2QK9oc05'
     };
-    var SITE = { page: 66000, google: 88000, none: 0 }, PLAN = { host: 4290, sms: 7150, ai: 10890 };
+    var SITE = { page: 99000, google: 121000, none: 0 }, PLAN = { host: 5500, sms: 8800, ai: 13200 };
     // Someone who came from the 'Get it live' link on their demo: the demo's name goes to Stripe with the payment, so it can be matched to them.
     var ref = (location.search.match(/[?&]site=([a-z0-9][a-z0-9-]{0,79})(?:&|$)/) || [])[1] || '';
     try { if (ref) sessionStorage.setItem('fxSite', ref); else ref = sessionStorage.getItem('fxSite') || ''; } catch (e) {}
     var payToday = pay.querySelector('[data-pay-today]'), payThen = pay.querySelector('[data-pay-then]'), payGo = pay.querySelector('[data-pay-go]');
-    var money = function (cents) { return '$' + (cents / 100).toFixed(2).replace(/\.00$/, ''); };
+    var money = function (cents) { return '$' + (cents / 100).toFixed(2).replace(/\.00$/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
     var total = function () {
       var site = pay.elements.site.value, plan = pay.elements.plan.value;
       payToday.textContent = money(SITE[site] + PLAN[plan]);
-      payThen.textContent = 'Then ' + money(PLAN[plan]) + ' a month.';
+      payThen.textContent = 'Includes ' + money(Math.round((SITE[site] + PLAN[plan]) / 11)) + ' GST. Then ' + money(PLAN[plan]) + ' a month.';
       payGo.href = CHECKOUT[site + '|' + plan] + (ref ? '?client_reference_id=' + ref : '');
     };
     pay.addEventListener('change', total);
