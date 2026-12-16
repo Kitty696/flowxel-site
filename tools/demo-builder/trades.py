@@ -197,3 +197,7 @@ TRADES = {
 }
 ALIASES = {"Gardener":"Lawn and garden","Mobile mechanic":"Mechanic","Builder":"Builder and carpenter","Tiler":"Bathroom and tiling","Fencer":"Fencing","Roofer":"Roofing"}
 def pack(trade): return TRADES.get(ALIASES.get(trade, trade)) or TRADES["Handyman and maintenance"]
+
+def pack_key(trade):
+    k = ALIASES.get(trade, trade)
+    return k if k in TRADES else 'Handyman and maintenance'

@@ -3,7 +3,15 @@
 Usage: gen.py leads.json google.json OUTDIR
 Writes OUTDIR/demo/_/site.css|js and OUTDIR/demo/<slug>/... (10 pages per business)."""
 import json, re, sys, os, html, hashlib, shutil
-from trades import pack
+from trades import pack, pack_key, TRADES
+from audit import cat_pack, NOT_SERVICE, good_quote, cap_name, clean_name, possessive
+import difflib
+OVERRIDE = {35:'Plumber',37:'Plumber',40:'Plastering and rendering',48:'Lawn and garden',57:'Handyman and maintenance',74:'Mechanic',82:'Concreter',
+ 118:'Lawn and garden',132:'Car detailing',133:'Electrician',168:'Lawn and garden',183:'Dog groomer',197:'Lawn and garden',204:'Plastering and rendering',
+ 224:'Car detailing',231:'Lawn and garden',249:'Plumber',294:'Cleaner',296:'Dog groomer',298:'Dog groomer'}  # reviewed by hand against Google category and name
+NOT_FIT = {127:'Car body restorer, not a house painter', 209:'Hardware store, not a trade service', 211:'Panel beater, not a house painter',
+ 212:'Landscape supply yard, not a landscaper', 256:'Tile shop, not a tiler'}
+NOTES = {}
 from stock import stock
 
 E = html.escape
@@ -119,9 +127,24 @@ def quotes_html(c, k=3, dark=True):
         out.append(f'<div class="q r"><p>“{E(text)}”</p><cite><span class="av">{E(ini)}</span>{E(name) if name else "Google review"} · {I["g"].replace("<svg", "<svg width=16 height=16")}</cite></div>')
     return ''.join(out)
 
-def build(lead, g, outdir):
-    pk = pack(lead['Trade'])
-    name = tidy_name(g.get('n') if g.get('n') and g.get('n') != 'Results' and len(g.get('n')) < 70 else lead['Business'])
+def norm(s): return re.sub(r'[^a-z0-9 ]', '', clean_name(s).lower().replace('&', 'and'))
+def sim(a, b): return difflib.SequenceMatcher(None, norm(a), norm(b)).ratio()
+
+def build(lead, g, outdir, idx=None):
+    notes = []
+    name = clean_name(lead['Business'])
+    if g and not g.get('err'):
+        s1 = sim(lead['Business'], g.get('n', ''))
+        if s1 < 0.5 and not (norm(g.get('n',''))[:8] and norm(g.get('n',''))[:8] in norm(lead['Business'])) and not (norm(lead['Business'])[:8] in norm(g.get('n',''))):
+            notes.append(f"Google listing didn't clearly match ({g.get('n','')}), so its photos/reviews were not used")
+            g = {}
+    key = OVERRIDE.get(idx) or pack_key(lead['Trade'])
+    cp = cat_pack(g.get('c')) if g else None
+    if cp and cp != key and idx not in OVERRIDE:
+        notes.append(f"Google category '{g.get('c')}' suggests {cp}, sheet says {lead['Trade']}")
+    if key != pack_key(lead['Trade']): notes.append(f"Trade corrected to {key} (sheet said {lead['Trade']})")
+    if g and re.search(NOT_SERVICE, (g.get('c') or '').lower()): notes.append(f"Not a service business? Google lists it as '{g.get('c')}'")
+    pk = TRADES[key]
     town, state = lead['Town'].strip(), lead['State'].strip()
     slug = slugify(lead['Business'] + ' ' + town)
     try: rating = float(lead.get('Google rating') or 0)
@@ -133,26 +156,32 @@ def build(lead, g, outdir):
     is_stock = not ph
     if is_stock:
         ph = stock(lead['Trade'])
-    quotes = [('', clean_review(q)) for q in (g.get('q') or []) if len(q) > 20]
+    quotes = [('', clean_review(q)) for q in (g.get('q') or []) if good_quote(q)]
     for n, t in (g.get('rev') or []):
         t = clean_review(t)
-        if len(t) > 30 and all(t[:40] != x[1][:40] for x in quotes): quotes.append((n, t))
+        if good_quote(t) and all(t[:40] != x[1][:40] for x in quotes): quotes.append((cap_name(n), t))
+    dropped = len(g.get('q') or []) + len(g.get('rev') or []) - len(quotes)
     # put named reviews first for credibility
     quotes = [q for q in quotes if q[0]] + [q for q in quotes if not q[0]]
-    abn_year = (lead.get('ABN registered') or '')[:4]
+    abn_year = (lead.get('ABN registered') or '')[:4] if sim(lead.get('Name on register', ''), lead['Business']) >= 0.6 else ''
     seed = int(hashlib.md5(slug.encode()).hexdigest(), 16)
     services = [dict(s, slug=slugify(s['name'])) for s in pk['services']]
     trade_label = pk['noun'][0].upper() + pk['noun'][1:]
     c = dict(slug=slug, base=f'/demo/{slug}/', name=name, ini=initials(name), first_word=name.split()[0], town=town, state=state,
              phone=lead['Phone'], tel=tel(lead['Phone']), abn=lead.get('ABN', ''), accent=pk['accent'], ink=pk['ink'], sub=pk['sub'],
              services=services, ph=ph, quotes=quotes, trade_label=trade_label, stock=is_stock)
-    d = dict(rating=rating, reviews=reviews, town=town)
+    if rating < 4.5 or reviews < 3:
+        notes.append(f'Rating {rating} from {reviews} reviews kept off the headline')
+        rating_ok = False
+    else: rating_ok = True
+    if not rating_ok: rating, reviews = 0.0, 0
+    d = dict(rating=rating if rating_ok else 0, reviews=reviews if rating_ok else 0, town=town)
     h1 = H1(name, pk, d, seed)
     topics = [t for t in (g.get('tp') or []) if 4 < len(t) < 40 and ' ' in t][:6]
     hero_bg = f'style="background-image:url(\'{ph[0]}\')"' if ph else ''
     top_q = quotes[0] if quotes else None
     proof = ''
-    if rating and reviews:
+    if rating_ok:
         proof = f'''<div class="proof r"><div class="top"><span class="num">{rating:.1f}</span><div>{STARS}<div class="cnt">{reviews} Google review{'s' if reviews != 1 else ''}</div></div></div>
 {f'<blockquote>“{E(top_q[1][:170])}{"…" if len(top_q[1]) > 170 else ""}”<cite>{E(top_q[0] or "Google review")}</cite></blockquote>' if top_q else ''}</div>'''
     tick_items = [s['name'] for s in services] + [f'{town} & surrounds', 'Free quotes'] + ([f'{rating:.1f}★ on Google'] if rating else [])
@@ -230,7 +259,7 @@ def build(lead, g, outdir):
         p = os.path.join(root, k)
         os.makedirs(p, exist_ok=True)
         open(os.path.join(p, 'index.html'), 'w').write(v)
-    return slug, len(ph), len(quotes)
+    return slug, 0 if is_stock else len(ph), len(quotes), notes, key
 
 if __name__ == '__main__':
     leads, gdata, out = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -241,6 +270,6 @@ if __name__ == '__main__':
     res = []
     for i, lead in enumerate(L):
         g = G.get(str(i)) or {}
-        res.append((i,) + build(lead, g, out))
-    json.dump(res, open(os.path.join(HERE, 'built.json'), 'w'))
+        res.append((i,) + build(lead, g, out, i))
+    json.dump(res, open(os.path.join(HERE, 'built.json'), 'w'), indent=0)
     print(len(res), 'built;', sum(1 for r in res if r[2]), 'with photos;', sum(1 for r in res if r[3]), 'with reviews')
