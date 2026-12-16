@@ -279,3 +279,4 @@ section.dark>.wrap{position:relative}
 @media (max-width:960px){.fcta{display:none}}
 @media (prefers-reduced-motion:reduce){.hero h1 .w>span,.hero .sub,.hero .ctas,.hero .eyebrow,.proof{animation:none;opacity:1;transform:none}.rail-in{animation:none}}
 .wiz [hidden]{display:none!important}
+.licph{opacity:.55;font-size:13px}

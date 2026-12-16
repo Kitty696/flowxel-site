@@ -104,7 +104,7 @@ def page(ctx, title, desc, body, active=''):
 <div><a class="brand" href="{c['base']}" style="color:#fff"><span class="mark"><span>{E(c['ini'])}</span></span><span>{E(c['name'])}</span></a><p style="margin-top:16px;max-width:320px">{E(c['sub'])}</p></div>
 <div><h4>Services</h4><ul>{svc_links}</ul></div>
 <div><h4>Company</h4><ul><li><a href="{c['base']}about/">About</a></li><li><a href="{c['base']}reviews/">Reviews</a></li><li><a href="{c['base']}contact/">Free quote</a></li></ul></div>
-<div><h4>Contact</h4><ul><li><a href="tel:{c['tel']}">{E(c['phone'])}</a></li><li>{E(c['town'])}, {E(c['state'])} &amp; surrounds</li>{f'<li>ABN {E(c["abn"])}</li>' if c['abn'] else ''}</ul></div>
+<div><h4>Contact</h4><ul><li><a href="tel:{c['tel']}">{E(c['phone'])}</a></li><li>{E(c['town'])}, {E(c['state'])} &amp; surrounds</li>{f'<li>ABN {E(c["abn"])}</li>' if c['abn'] else ''}{f'<li>{E(c["lic"])}</li>' if c.get('lic') else ('<li class="licph">Licence no. added before going live</li>' if c.get('lic_needed') else '')}</ul></div>
 </div><div class="base"><span>© {E(c['name'])}</span><span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. {'Sample photos shown until your own are added.' if c['stock'] else 'Photos and reviews are from this business&#39;s Google profile.'}</span></div></div></footer>
 <div class="mbar"><a class="c" href="tel:{c['tel']}">{I['phone']}Call</a><a class="k" href="{c['base']}contact/">Free quote</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
@@ -135,6 +135,17 @@ def quotes_html(c, k=3, dark=True):
         ini = (name[:1] or 'G').upper()
         out.append(f'<div class="q r"><p>“{E(text)}”</p><cite><span class="av">{E(ini)}</span>{E(name) if name else "Google review"} · {I["g"].replace("<svg", "<svg width=16 height=16")}</cite></div>')
     return ''.join(out)
+
+LIC_TRADES = {'Electrician','Plumber','Builder and carpenter','Air conditioning','Roofing','Bathroom and tiling','Concreter','Pest control','Fencing','Painter','Cabinet maker','Plastering and rendering'}
+def lic_label(key, state):
+    if key == 'Electrician':
+        return {'VIC': 'REC', 'WA': 'EC', 'QLD': 'Electrical Contractor Licence', 'SA': 'Licence No.', 'TAS': 'Electrical Contractor Licence'}.get(state, 'Licence No.')
+    if key == 'Air conditioning': return 'ARCtick Licence'
+    if state == 'QLD': return 'QBCC Licence'
+    return 'Licence No.'
+def lic_from_name(n):
+    m = re.search(r'\b(REC|EC)[\s-]?(\d{4,6})\b', n, re.I)
+    return (m.group(1).upper(), m.group(2)) if m else None
 
 def norm(s): return re.sub(r'[^a-z0-9 ]', '', clean_name(s).lower().replace('&', 'and'))
 def sim(a, b): return difflib.SequenceMatcher(None, norm(a), norm(b)).ratio()
@@ -185,6 +196,10 @@ def build(lead, g, outdir, idx=None):
     else: rating_ok = True
     if not rating_ok: rating, reviews = 0.0, 0
     c['rating'], c['reviews'] = rating, reviews
+    ln = lic_from_name(lead['Business']) or ((None, lead.get('Licence', '').strip()) if lead.get('Licence', '').strip() else None)
+    c['lic'] = (ln[0] or lic_label(key, state)) + ' ' + ln[1] if ln else ''
+    c['lic_needed'] = key in LIC_TRADES
+    if c['lic_needed'] and not c['lic']: notes.append('Licence number needed before going live')
     d = dict(rating=rating if rating_ok else 0, reviews=reviews if rating_ok else 0, town=town)
     h1 = H1(name, pk, d, seed)
     topics = [t for t in (g.get('tp') or []) if 4 < len(t) < 40 and ' ' in t][:6]
@@ -265,7 +280,7 @@ def build(lead, g, outdir, idx=None):
 <section class="s soft"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How we work</span><h2>What you can expect.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>{steps}</div></div></section>{cta(c)}'''
     pages['about/'] = page(c, f'About | {name}', f'{name}, {pk["noun"]} in {town}.', ph_hero(3, '', f'About {E(name)}', E(pk['sub']), ' / About') + about, 'about')
     contact = f'''<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Contact</span><h2 style="margin-top:14px">Get a free quote.</h2><p class="lead" style="margin-top:16px">Send the form and we'll get back to you, or call now for a faster answer.</p>
-<div class="facts"><div class="fact"><b><a href="tel:{c['tel']}">{E(c['phone'])}</a></b><span>Call or text</span></div><div class="fact"><b>{E(town)}</b><span>{E(state)} &amp; surrounds</span></div></div>
+<div class="facts"><div class="fact"><b><a href="tel:{c['tel']}">{E(c['phone'])}</a></b><span>Call or text</span></div><div class="fact"><b>{E(town)}</b><span>{E(state)} &amp; surrounds</span></div>{f'<div class="fact"><b>{E(c["lic"].split(" ")[-1])}</b><span>{E(" ".join(c["lic"].split(" ")[:-1]))}</span></div>' if c.get('lic') else ''}</div>
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q={mapq}&output=embed"></iframe></div></div><div class="r">{quote_form(c)}</div></div></section>'''
     pages['contact/'] = page(c, f'Free quote | {name}', f'Get a free quote from {name}.', ph_hero(4, '', 'Free quote', 'Usually a reply the same day.', ' / Contact') + contact, 'contact')
     root = os.path.join(outdir, 'demo', slug)
