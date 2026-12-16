@@ -445,7 +445,7 @@ footer :focus-visible { outline-color: var(--linen); }
     a.addEventListener('click', function () { try { sessionStorage.setItem('fxMarket', '1'); } catch (e) {} });
   });
   var forEl = d.querySelector('[data-pay-for]');
-  if (ref && forEl) { forEl.textContent = 'For the demo at demo.flowxel.com/' + ref; forEl.hidden = false; }
+  if (ref && forEl) { forEl.textContent = 'For the demo at flowxel.com/demo/' + ref; forEl.hidden = false; }
   var payToday = pay.querySelector('[data-pay-today]'), payThen = pay.querySelector('[data-pay-then]'), payGo = pay.querySelector('[data-pay-go]');
   var money = function (cents) { return C.cur + (cents / 100).toFixed(2).replace(/\.00$/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
   var total = function () {
