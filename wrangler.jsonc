@@ -7,6 +7,10 @@
   "observability": {
     "enabled": true
   },
+  // Demos built on request by n8n (POST /api/demo/build), served at /demo/<slug>/.
+  "kv_namespaces": [
+    { "binding": "DEMOS", "id": "d6ba4a7e1b68414c8abd4f712cd89bae" }
+  ],
   "assets": {
     "directory": ".",
     "binding": "ASSETS"
