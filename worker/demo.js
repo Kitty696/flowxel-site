@@ -111,7 +111,7 @@ function page(c, title, desc, body, active = '') {
 <div><a class="brand" href="${c.base}" style="color:#fff"><span class="mark"><span>${E(c.ini)}</span></span><span>${E(c.name)}</span></a><p style="margin-top:16px;max-width:320px">${E(c.sub)}</p></div>
 <div><h4>Services</h4><ul>${svcLinks}</ul></div>
 <div><h4>Company</h4><ul><li><a href="${c.base}about/">About</a></li><li><a href="${c.base}reviews/">Reviews</a></li><li><a href="${c.base}contact/">Free quote</a></li></ul></div>
-<div><h4>Contact</h4><ul><li><a href="tel:${c.tel}">${E(c.phone)}</a></li><li>${E(c.town)}, ${E(c.state)} &amp; surrounds</li>${c.abn ? `<li>ABN ${E(c.abn)}</li>` : ''}</ul></div>
+<div><h4>Contact</h4><ul><li><a href="tel:${c.tel}">${E(c.phone)}</a></li><li>${E(c.townState)} &amp; surrounds</li>${c.abn ? `<li>ABN ${E(c.abn)}</li>` : ''}</ul></div>
 </div><div class="base"><span>© ${E(c.name)}</span><span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. ${c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.'}</span></div></div></footer>
 <div class="mbar"><a class="c" href="tel:${c.tel}">${I.phone}Call</a><a class="k" href="${c.base}contact/">Free quote</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
@@ -168,9 +168,10 @@ export function build(lead, g = {}, opts = {}) {
   const services = pk.services.map((s) => Object.assign({}, s, { slug: slugify(s.name) }));
   const tradeLabel = pk.noun[0].toUpperCase() + pk.noun.slice(1);
   const phone = String(lead.Phone || '').trim();
+  const townState = state ? `${town}, ${state}` : town;
   const c = { slug, base: `/demo/${slug}/`, name, ini: initials(name), firstWord: name.split(/\s+/)[0], town, state,
     phone, tel: tel(phone), abn: String(lead.ABN || '').trim(), accent: pk.accent, ink: pk.ink, sub: pk.sub,
-    services, ph, quotes, tradeLabel, stock: isStock };
+    services, ph, quotes, tradeLabel, stock: isStock, townState };
   const h1 = H1(pk, { rating, reviews, town }, seed);
   const topics = (g.tp || []).filter((t) => t.length > 4 && t.length < 40 && t.includes(' ')).slice(0, 6);
   const heroBg = ph.length ? `style="background-image:url('${ph[0]}')"` : '';
@@ -199,9 +200,9 @@ ${topQ ? `<blockquote>“${E(topQ[1].slice(0, 170))}${topQ[1].length > 170 ? '�
   if (rating) facts.push([`<span data-count="${f1(rating)}">${f1(rating)}</span>★`, 'Google rating']);
   if (reviews) facts.push([`<span data-count="${reviews}">${reviews}</span>`, 'Google reviews']);
   if (/^\d{4}$/.test(abnYear) && +abnYear <= 2024) facts.push([abnYear, 'In business since']);
-  facts.push([E(town), `Based locally, ${E(state)}`]);
+  facts.push([E(town), state ? `Based locally, ${E(state)}` : 'Based locally']);
   const factsHtml = facts.slice(0, 4).map(([a, b]) => `<div class="fact"><b>${a}</b><span>${b}</span></div>`).join('');
-  const mapq = E(`${lead.Business} ${town} ${state}`).replace(/ /g, '+');
+  const mapq = E(`${lead.Business} ${town} ${state}`.trim()).replace(/ /g, '+');
   const faq = pk.faq.map(([q, a]) => `<details><summary>${E(q)}</summary><p>${E(a)}</p></details>`).join('');
   let bigq = '';
   if (quotes.length) {
@@ -218,12 +219,12 @@ ${topics.length ? '<div class="tags">' + topics.map((t) => `<span class="tag">${
 ${bigq}
 <section class="s soft"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How it works</span><h2>Simple from the first call.</h2></div></div><div class="steps">${steps}</div></div></section>
 ${gal}
-<section class="s${gal ? ' soft' : ''}"><div class="wrap split"><div class="r"><span class="eyebrow">Service area</span><h2 style="margin-top:14px">Local to ${E(town)}.</h2><p class="lead" style="margin-top:16px">Based in ${E(town)}, ${E(state)}, and working across the surrounding suburbs. Not sure if you're in the area? Just ask.</p><div class="facts">${factsHtml}</div></div>
+<section class="s${gal ? ' soft' : ''}"><div class="wrap split"><div class="r"><span class="eyebrow">Service area</span><h2 style="margin-top:14px">Local to ${E(town)}.</h2><p class="lead" style="margin-top:16px">Based in ${E(townState)}, and working across the surrounding suburbs. Not sure if you're in the area? Just ask.</p><div class="facts">${factsHtml}</div></div>
 <div class="map r"><iframe loading="lazy" title="Map of ${E(town)}" src="https://www.google.com/maps?q=${mapq}&output=embed"></iframe></div></div></section>
 <section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Questions</span><h2 style="margin-top:14px">Good to know.</h2></div><div class="r">${faq}</div></div></section>
 ${cta(c)}`;
   const pages = {};
-  pages[''] = page(c, `${name} | ${tradeLabel} in ${town}, ${state}`, `${pk.sub} Call ${phone}.`, home);
+  pages[''] = page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home);
   const innerBg = (k) => ph.length ? `style="background-image:url('${ph[k % ph.length]}')"` : '';
   const phHero = (k, eyebrow, h, leadTxt, crumb = '') =>
     `<section class="ph-hero"><div class="bg" ${innerBg(k)}></div><div class="wrap"><div class="crumb"><a href="${c.base}">Home</a>${crumb}</div><h1>${h}</h1><p class="lead" style="color:rgba(255,255,255,.8)">${leadTxt}</p></div></section>`;
@@ -243,13 +244,13 @@ ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" sty
   const rvLead = rating ? `${f1(rating)} stars from ${reviews} Google reviews.` : 'What customers say on Google.';
   pages['reviews/'] = page(c, `Reviews | ${name}`, rvLead, phHero(0, '', 'Reviews', E(rvLead) + ' ' + STARS, ' / Reviews') + (quotes.length ? `<section class="s soft"><div class="wrap"><div class="rv">${allq}</div><p style="margin-top:20px"><a class="btn dark" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${mapq}">Read them all on Google ${I.arr}</a></p></div></section>` : '') + cta(c), 'reviews');
   const about = `<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">About us</span><h2 style="margin-top:14px">Local ${E(pk.plural)} who do it properly.</h2>
-<p class="lead" style="margin-top:18px">${E(name)} is a ${E(pk.noun)} based in ${E(town)}, ${E(state)}. ${E(pk.sub)}</p>
+<p class="lead" style="margin-top:18px">${E(name)} is a ${E(pk.noun)} based in ${E(townState)}. ${E(pk.sub)}</p>
 <p class="lead" style="margin-top:14px">You deal with the people doing the work, get a clear price up front, and the job is finished the way it was promised.</p>
 <div class="facts">${factsHtml}</div></div><div class="r">${ph.length ? `<div class="photo"><img src="${ph[ph.length - 1]}" alt="${E(name)}"></div>` : ''}</div></div></section>
 <section class="s soft"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How we work</span><h2>What you can expect.</h2></div></div><div class="steps">${steps}</div></div></section>${cta(c)}`;
   pages['about/'] = page(c, `About | ${name}`, `${name}, ${pk.noun} in ${town}.`, phHero(3, '', `About ${E(name)}`, E(pk.sub), ' / About') + about, 'about');
   const contact = `<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Contact</span><h2 style="margin-top:14px">Get a free quote.</h2><p class="lead" style="margin-top:16px">Send the form and we'll get back to you, or call now for a faster answer.</p>
-<div class="facts"><div class="fact"><b><a href="tel:${c.tel}">${E(phone)}</a></b><span>Call or text</span></div><div class="fact"><b>${E(town)}</b><span>${E(state)} &amp; surrounds</span></div></div>
+<div class="facts"><div class="fact"><b><a href="tel:${c.tel}">${E(phone)}</a></b><span>Call or text</span></div><div class="fact"><b>${E(town)}</b><span>${state ? E(state) + ' &amp; surrounds' : 'And surrounding suburbs'}</span></div></div>
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q=${mapq}&output=embed"></iframe></div></div><div class="r">${quoteForm(c)}</div></div></section>`;
   pages['contact/'] = page(c, `Free quote | ${name}`, `Get a free quote from ${name}.`, phHero(4, '', 'Free quote', 'Usually a reply the same day.', ' / Contact') + contact, 'contact');
   return { slug, name, trade: ALIASES[lead.Trade] || lead.Trade, knownTrade: knownTrade(lead.Trade), pages, photos: raw.length, reviews: quotes.length, stock: isStock };

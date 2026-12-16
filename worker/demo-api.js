@@ -34,11 +34,11 @@ function readLead(body) {
     Trade: pick('Trade', 'trade', 'category'),
     Town: pick('Town', 'town', 'suburb', 'city'),
     State: pick('State', 'state'),
-    Phone: pick('Phone', 'phone', 'mobile'),
+    Phone: pick('Phone', 'phone', 'mobile', 'phone_number'),
     ABN: pick('ABN', 'abn'),
     'ABN registered': pick('ABN registered', 'abn_registered'),
     'Google rating': pick('Google rating', 'google_rating', 'rating'),
-    'Google reviews': pick('Google reviews', 'google_reviews', 'reviews'),
+    'Google reviews': pick('Google reviews', 'google_reviews', 'review_count', 'reviews'),
   };
 }
 
