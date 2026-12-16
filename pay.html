@@ -370,6 +370,7 @@ footer :focus-visible { outline-color: var(--linen); }
   .ticker div { flex-wrap: wrap; width: auto; justify-content: center; } .ticker span[aria-hidden] { display: none; }
 }
 </style>
+<style>.markets{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.markets a,.markets span{font-size:14px;line-height:1;padding:9px 14px;border:1px solid currentColor;border-radius:999px;text-decoration:none;color:inherit;opacity:.6}.markets a:hover,.markets a:focus-visible{opacity:1}.markets span{opacity:1;background:#111;color:#fff;border-color:#111}</style>
 </head>
 <body>
 <header class="bar">
@@ -387,6 +388,7 @@ footer :focus-visible { outline-color: var(--linen); }
         <h1>Pay for your website</h1>
         <p>Choose your website and monthly plan, then pay by card. Checkout is handled by Stripe, and we start on your site as soon as the payment comes through.</p>
         <p class="payfor" data-pay-for hidden></p>
+        <nav class="markets" aria-label="Country"><span aria-current="page">Australia</span><a href="/pay/us">United States</a><a href="/pay/uk">United Kingdom</a></nav>
       </div>
       <form class="pay" id="pay">
         <div>
@@ -422,6 +424,8 @@ footer :focus-visible { outline-color: var(--linen); }
   try { if (ref) sessionStorage.setItem('fxSite', ref); else ref = sessionStorage.getItem('fxSite') || ''; } catch (e) {}
   if (q('website', C.site)) pay.elements.site.value = q('website', C.site);
   if (q('plan', C.plan)) pay.elements.plan.value = q('plan', C.plan);
+  // The country links keep the demo's name, so the payment is still matched after switching.
+  if (ref) [].forEach.call(d.querySelectorAll('.markets a'), function (a) { a.href += '?site=' + ref; });
   var forEl = d.querySelector('[data-pay-for]');
   if (ref && forEl) { forEl.textContent = 'For the demo at demo.flowxel.com/' + ref; forEl.hidden = false; }
   var payToday = pay.querySelector('[data-pay-today]'), payThen = pay.querySelector('[data-pay-then]'), payGo = pay.querySelector('[data-pay-go]');
