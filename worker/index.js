@@ -1,7 +1,9 @@
 // The Worker behind flowxel.com.
 // The site is static files, which Cloudflare serves without running this at all.
-// This only answers the requests that need code: for now, the "Connect your domain" page.
+// This only answers the requests that need code: the "Connect your domain" page, and demos built by n8n
+// (POST /api/demo/build, served from KV at /demo/<slug>/).
 import { handleGet, handlePost, PHONE } from './domain-access.js';
+import { handleDemoBuild, serveDemo } from './demo-api.js';
 
 const json = (data, status, extra) => new Response(JSON.stringify(data), {
   status,
@@ -21,7 +23,15 @@ export default {
         return json({ error: 'Something went wrong on our side. Text or call ' + PHONE + '.' }, 500);
       }
     }
+    if (pathname === '/api/demo/build') {
+      try { return await handleDemoBuild(request, env); }
+      catch (e) { console.log('[demo-build] ' + (e && e.stack ? e.stack : e)); return json({ error: 'The demo could not be built.' }, 500); }
+    }
     if (pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
+    if (pathname.startsWith('/demo/')) {
+      const res = await serveDemo(request, env, pathname).catch((e) => { console.log('[demo] ' + e); return null; });
+      if (res) return res;
+    }
     // Anything else that is not a file: let the static site answer (a 404).
     return env.ASSETS.fetch(request);
   },

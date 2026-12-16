@@ -1,0 +1,85 @@
+// Demo builds for n8n.
+// POST /api/demo/build   (Authorization: Bearer <DEMO_BUILD_KEY>)
+//   body: { lead: { Business, Trade, Town, State, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'? },
+//           google?: { n?, ph?, q?, rev?, tp? } }
+//   Builds the 10-page demo from the trade masters, stores it in KV (DEMOS) and returns its link.
+// GET /demo/<slug>/...    serves a stored demo. Demos that are static files in this repo are
+//   served by Cloudflare before this code runs, so those always win.
+import { build, slugify, TRADE_NAMES } from './demo.js';
+
+const json = (data, status = 200) => new Response(JSON.stringify(data), {
+  status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
+});
+
+async function md5Seed(s) {
+  try {
+    const d = await crypto.subtle.digest('MD5', new TextEncoder().encode(s));
+    const hex = [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    return Number(BigInt('0x' + hex) % 3n);
+  } catch (e) { return undefined; }
+}
+
+function sameKey(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return x === 0;
+}
+
+// Accept the lead's fields under the sheet's names or simple lowercase ones.
+function readLead(body) {
+  const src = Object.assign({}, body.lead || body);
+  const pick = (...ks) => { for (const k of ks) if (src[k] != null && String(src[k]).trim() !== '') return String(src[k]).trim(); return ''; };
+  return {
+    Business: pick('Business', 'business', 'business_name', 'name'),
+    Trade: pick('Trade', 'trade', 'category'),
+    Town: pick('Town', 'town', 'suburb', 'city'),
+    State: pick('State', 'state'),
+    Phone: pick('Phone', 'phone', 'mobile'),
+    ABN: pick('ABN', 'abn'),
+    'ABN registered': pick('ABN registered', 'abn_registered'),
+    'Google rating': pick('Google rating', 'google_rating', 'rating'),
+    'Google reviews': pick('Google reviews', 'google_reviews', 'reviews'),
+  };
+}
+
+export async function handleDemoBuild(request, env) {
+  if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
+  if (!env.DEMO_BUILD_KEY) return json({ error: 'DEMO_BUILD_KEY is not set on the worker.' }, 503);
+  const auth = request.headers.get('Authorization') || '';
+  if (!sameKey(auth.replace(/^Bearer\s+/i, ''), env.DEMO_BUILD_KEY)) return json({ error: 'Not allowed.' }, 401);
+  if (!env.DEMOS) return json({ error: 'The DEMOS storage is not connected to the worker.' }, 503);
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ error: 'Send JSON.' }, 400); }
+  const lead = readLead(body || {});
+  const missing = ['Business', 'Town', 'Phone'].filter((k) => !lead[k]);
+  if (missing.length) return json({ error: 'Missing: ' + missing.join(', ') }, 400);
+  if (!lead.Trade) lead.Trade = 'Handyman and maintenance';
+  const google = body.google && typeof body.google === 'object' ? body.google : {};
+  const r = build(lead, google, { seed: await md5Seed(slugify(lead.Business + ' ' + lead.Town)) });
+  const meta = { name: r.name, trade: r.trade, built: new Date().toISOString() };
+  await Promise.all(Object.entries(r.pages).map(([path, html]) =>
+    env.DEMOS.put(`${r.slug}/${path}`, html, { metadata: meta })));
+  const url = `https://flowxel.com/demo/${r.slug}/`;
+  const isStatic = await env.ASSETS.fetch(new Request(url)).then((res) => res.ok).catch(() => false);
+  return json({ ok: true, url, slug: r.slug, name: r.name, trade: r.trade, trade_known: r.knownTrade,
+    photos: r.photos, reviews: r.reviews, stock_photos: r.stock, pages: Object.keys(r.pages).length,
+    note: isStatic ? 'A hand-built demo already exists at this link, so that version is the one shown.' : undefined,
+    trades: r.knownTrade ? undefined : TRADE_NAMES });
+}
+
+export async function serveDemo(request, env, pathname) {
+  if (!env.DEMOS || request.method !== 'GET' && request.method !== 'HEAD') return null;
+  const m = pathname.match(/^\/demo\/([a-z0-9-]+)\/(.*)$/) || pathname.match(/^\/demo\/([a-z0-9-]+)$/);
+  if (!m) return null;
+  let rest = m[2] == null ? null : m[2].replace(/index\.html$/, '');
+  if (rest == null || (rest && !rest.endsWith('/'))) {
+    const to = `/demo/${m[1]}/${rest ? rest + '/' : ''}`;
+    const hit = await env.DEMOS.get(`${m[1]}/${rest ? rest + '/' : ''}`);
+    return hit == null ? null : Response.redirect(new URL(to, request.url).toString(), 301);
+  }
+  const html = await env.DEMOS.get(`${m[1]}/${rest}`);
+  if (html == null) return null;
+  return new Response(request.method === 'HEAD' ? null : html, {
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex, nofollow' },
+  });
+}
