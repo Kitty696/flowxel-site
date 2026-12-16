@@ -65,7 +65,12 @@
     f.addEventListener('submit',function(e){e.preventDefault();var ok=true;
       ['n','p'].forEach(function(nm){var el=f.querySelector('[name='+nm+']');var bad=!el.value.trim()||(nm=='p'&&el.value.replace(/\D/g,'').length<8);
         el.classList.toggle('bad',bad);if(bad)ok=false});
-      if(ok)f.classList.add('done')});
+      if(!ok)return;
+      if(f.dataset.action){var b=new URLSearchParams(new FormData(f));b.set('site',f.dataset.site||'');b.set('page',location.href);
+        try{fetch(f.dataset.action,{method:'POST',mode:'no-cors',body:b}).catch(function(){})}catch(x){}}
+      else if(f.dataset.sms){var v=function(n){var el=f.querySelector('[name='+n+']:checked')||f.querySelector('[name='+n+']');return el?el.value:''};
+        location.href='sms:'+f.dataset.sms+'?&body='+encodeURIComponent('Quote request: '+v('j')+' ('+v('u')+'), '+v('s')+'. '+v('d')+' - '+v('n')+' '+v('p'))}
+      f.classList.add('done')});
   });
 
   // hide broken photos
