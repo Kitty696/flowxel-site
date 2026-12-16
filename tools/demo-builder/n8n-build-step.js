@@ -1,8 +1,58 @@
+const V3_ASSET = 'https://flowxel.com/demo/_/';
+const V3_ROOT = '/__site__/';   // the page host swaps this for the site's real address
+// Builds the customer's site in the current Flowxel design (the same design as the flowxel.com/demo previews).
+// "Build the page" still checks the customer; this step makes the pages.
+const PACKS = $('Get design packs').first().json;
+const cfg = $('Config').first().json;
+const ask = $('Which customer').first().json;
+const prev = $('Build the page').first().json;
+if (prev._setup) return [{ json: prev }];
+const norm = (s) => String(s ?? '').trim().toLowerCase();
+const tidy = (v) => String(v ?? '').replace(/\r/g, '').trim();
+const yes = (v) => v === true || /^(true|yes|y)$/i.test(String(v ?? '').trim());
+const out = { _publish: false, _setup: false, _stop: false, _alert_subject: '', _alert_body: '' };
+const stop = (subject, lines) => [{ json: { ...out, _stop: true, _alert_subject: '[Flowxel] SITE NOT BUILT: ' + subject, _alert_body: lines.join('\n') } }];
+const host = String(cfg.demo_base_url).trim().replace(/\/+$/, '');
+const email = norm(ask.lead_email);
+const lead = $('Get all leads').all().map((i) => i.json).find((r) => r && norm(r.email) === email);
+if (!email || !lead) return [{ json: prev }];   // "Build the page" has already explained what is wrong
+const business = tidy(lead.business_name);
+if (!['paid', 'live'].includes(norm(lead.status)) && !yes(ask.allow_unpaid)) return [{ json: prev }];
+const demoUrl = tidy(lead.demo_url).replace(/\/+$/, '');
+const slug = demoUrl.split('/').pop().toLowerCase();
+const bases = [host, 'https://flowxel.com/demo', 'https://www.flowxel.com/demo'].map((b) => b.toLowerCase() + '/');
+if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug) || !bases.some((b) => demoUrl.toLowerCase().startsWith(b))) {
+  return stop(business, [business + ' has no demo page address on their Leads row, so there is no page to turn into their site.', 'Put their demo link (flowxel.com/demo/...) in the demo_url box on their Leads row, then run this again.']);
+}
+let site = null;
+try { site = $('Get site details').all().map((i) => i.json).find((r) => r && !r.error && norm(r.email) === email) || null; } catch (e) { site = null; }
+const COLS = ['about', 'hours', 'licence', 'insured', 'since', 'abn', 'services', 'areas', 'promo', 'hero_photo', 'photos', 'reviews', 'reviews_url', 'faqs', 'logo'];
+const t = {
+  business_name: business, trade: tidy(lead.trade_key) || tidy(lead.trade) || tidy(lead.category), trade_key: tidy(lead.trade_key),
+  town: tidy(lead.town), state: tidy(lead.state), phone: tidy(lead.phone), slug,
+  rating: tidy(lead.rating ?? lead.google_rating), review_count: tidy(lead.review_count ?? lead.reviews_count ?? lead.google_reviews),
+  google_url: tidy(site && site.reviews_url) || tidy(lead.google_url ?? lead.google_maps_url ?? lead.maps_url),
+};
+const used = [];
+if (site) for (const k of COLS) { const v = tidy(site[k]); if (!v) continue; t[k] = k === 'insured' ? yes(v) : v; used.push(k); }
+if (!t.phone) return stop(business, ['Their Leads row has no phone number. Add it and run this again.']);
+const v3 = buildV3(t, PACKS);
+const today = $now.setZone('Australia/Sydney').toFormat('yyyy-MM-dd');
+const summary = ['Check it here: ' + host + '/' + slug, '',
+  site ? 'Filled in from their Sites row: ' + (used.length ? used.join(', ') : 'nothing yet') + '.' : 'There is no row for ' + email + ' on the Sites tab, so the site has only what is on their Leads row.'];
+if (v3.warnings.length) { summary.push('', 'Fix before it goes live:'); for (const w of v3.warnings) summary.push('- ' + w); }
+summary.push('', 'The site has ' + v3.pageNames.length + ' pages: ' + v3.pageNames.join(', ') + '.',
+  'Quote requests from its form are emailed to ' + lead.email + ' (with a copy to you).',
+  'If it reads right, the next step is "Flowxel - Put a site live" to point their domain at it. To change anything, edit their Sites row and run this again.');
+const oldNotes = tidy(lead.notes);
+const note = 'Customer site built on ' + today;
+return [{ json: { ...out, _publish: true, slug, html: v3.html, business_name: business, demo_url: host + '/' + slug,
+  _alert_subject: (v3.warnings.length ? '[Flowxel] SITE BUILT, CHECK IT: ' : '[Flowxel] SITE BUILT: ') + business,
+  _alert_body: summary.join('\n'), email: lead.email, notes: oldNotes.includes(note) ? oldNotes : (oldNotes ? oldNotes + '\n' : '') + note } }];
+
 // ---------- Flowxel site design v3 (same design as the flowxel.com/demo previews) ----------
 // buildV3(t) returns every page of a customer's finished site as one piece of text:
 // the home page, then each other page after a marker line the page host reads.
-const V3_ASSET = 'https://flowxel.com/demo/_/';
-const V3_ROOT = '/__site__/';   // the page host swaps this for the site's real address
 function buildV3(t, PACKS) {
   const E = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const slugify = (s) => String(s).toLowerCase().replace(/&/g, ' and ').replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
