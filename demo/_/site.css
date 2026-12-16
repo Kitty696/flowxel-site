@@ -35,7 +35,7 @@ h3{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 .mark{width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 15px/1 var(--disp);letter-spacing:-.02em;position:relative;overflow:hidden;flex:none}
 .mark:after{content:"";position:absolute;right:-8px;bottom:-8px;width:22px;height:22px;border-radius:50%;background:var(--a)}
 .mark span{position:relative;z-index:1}
-.brand small{display:block;font:500 12px/1.2 var(--body);color:var(--mute);letter-spacing:0}
+.brand>span:last-child{min-width:0}.brand small{display:block;font:500 12px/1.2 var(--body);color:var(--mute);letter-spacing:0}
 .nav{display:flex;gap:26px;margin-left:auto;font-weight:500;font-size:15px}
 .nav a{position:relative;padding:6px 0;color:#2b3442}
 .nav a:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--a);transform:scaleX(0);transition:transform .25s;transform-origin:left}
@@ -70,7 +70,7 @@ h3{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 .tick{background:var(--a);color:#fff;overflow:hidden;white-space:nowrap;font:600 15px/1 var(--disp);letter-spacing:-.01em}
 .tick div{display:inline-flex;gap:40px;padding:18px 0;animation:tk 40s linear infinite}
 .tick span{display:inline-flex;align-items:center;gap:40px}
-.tick span:after{content:"✦";opacity:.6}
+.tick span:after{content:"\2726";opacity:.6}
 @keyframes tk{to{transform:translateX(-50%)}}
 /* sections */
 section.s{padding:clamp(72px,10vw,128px) 0}
@@ -207,4 +207,4 @@ footer.ft{background:#0A0E15;color:#AEB6C2;padding:64px 0 110px;font-size:15px}
  .mbar{display:flex}
  .fx .t2{display:none}
 }
-@media (max-width:560px){.steps{grid-template-columns:1fr}.qf .two{grid-template-columns:1fr}.hero h1{font-size:46px}.list a{grid-template-columns:40px 1fr}.list a .arr{display:none}}
+@media (max-width:560px){.brand{font-size:16px}.brand>span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fx{font-size:12px}.steps{grid-template-columns:1fr}.qf .two{grid-template-columns:1fr}.hero h1{font-size:46px}.list a{grid-template-columns:40px 1fr}.list a .arr{display:none}}
