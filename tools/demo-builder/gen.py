@@ -78,6 +78,12 @@ def H1(biz, pk, d, seed):
         return v[seed % 3]
     return E(pk['head'])
 
+def ld(c):
+    d = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": c['name'], "telephone": c['phone'],
+         "address": {"@type": "PostalAddress", "addressLocality": c['town'], "addressRegion": c['state'], "addressCountry": "AU"}, "areaServed": c['town']}
+    if c.get('rating') and c.get('reviews'): d["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": c['rating'], "reviewCount": c['reviews']}
+    return '<script type="application/ld+json">' + json.dumps(d).replace('</', '<\\/') + '</script>'
+
 def page(ctx, title, desc, body, active=''):
     c = ctx
     nav = ''.join(f'<a href="{c["base"]}{href}"{" aria-current=page" if k == active else ""}>{lab}</a>' for k, href, lab in
@@ -87,8 +93,8 @@ def page(ctx, title, desc, body, active=''):
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="{c['ink']}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23{c['ink'][1:]}'/%3E%3Ccircle cx='52' cy='52' r='16' fill='%23{c['accent'][1:]}'/%3E%3C/svg%3E">
 <meta property="og:title" content="{E(c['name'])}"><meta property="og:description" content="{E(desc)}">{f'<meta property="og:image" content="{c["ph"][0]}">' if c['ph'] else ''}
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/demo/_/site.css?v=2">
-<style>:root{{--a:{c['accent']};--ink:{c['ink']}}}</style></head><body>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/demo/_/site.css?v=3">
+<style>:root{{--a:{c['accent']};--ink:{c['ink']}}}</style>{ld(c)}</head><body>
 <div class="fx"><div class="wrap"><span><b>Preview built for {E(c['name'])}</b> <span class="t2">by Flowxel{', using your public Google profile' if not c['stock'] else ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site={c['slug']}">Make it yours →</a></div></div>
 <header class="hd"><div class="wrap"><a class="brand" href="{c['base']}"><span class="mark"><span>{E(c['ini'])}</span></span><span>{E(c['name'])}<small>{E(c['trade_label'])} · {E(c['town'])}</small></span></a>
 <nav class="nav" id="nav">{nav}</nav><a class="btn" href="tel:{c['tel']}">{I['phone']}{E(c['phone'])}</a>
@@ -102,16 +108,19 @@ def page(ctx, title, desc, body, active=''):
 </div><div class="base"><span>© {E(c['name'])}</span><span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. {'Sample photos shown until your own are added.' if c['stock'] else 'Photos and reviews are from this business&#39;s Google profile.'}</span></div></div></footer>
 <div class="mbar"><a class="c" href="tel:{c['tel']}">{I['phone']}Call</a><a class="k" href="{c['base']}contact/">Free quote</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
-<script src="/demo/_/site.js?v=2" defer></script></body></html>'''
+<a class="fcta" href="{c['base']}contact/">Get a free quote {I['arr']}</a><script src="/demo/_/site.js?v=3" defer></script></body></html>'''
 
+URG = {'urgent': ["Urgent, today", "This week", "Just planning"], 'craft': ["As soon as possible", "In the next month", "Just planning"],
+       'outdoor': ["As soon as possible", "In the next month", "Just planning"], 'service': ["This week", "Next few weeks", "Just looking"]}
 def quote_form(c):
-    opts = ''.join(f'<option>{E(s["name"])}</option>' for s in c['services'])
-    return f'''<form class="qf" action="#" novalidate>
-<div class="two"><label>Name<input name="n" autocomplete="name" required></label><label>Phone<input name="p" type="tel" autocomplete="tel" required></label></div>
-<label>Suburb<input name="s" placeholder="{E(c['town'])}"></label>
-<label>What do you need?<select name="j">{opts}<option>Something else</option></select></label>
-<label>Details<textarea name="d" rows="3" placeholder="A short description, and the best time to call"></textarea></label>
-<button class="btn" type="submit">Get my free quote {I['arr']}</button>
+    svc = ''.join(f'<label class="opt"><input type="radio" name="j" value="{E(s["name"])}"{" checked" if i == 0 else ""}><span>{E(s["name"])}</span></label>' for i, s in enumerate(c['services']))
+    urg = ''.join(f'<label class="opt"><input type="radio" name="u" value="{E(u)}"{" checked" if i == 1 else ""}><span>{E(u)}</span></label>' for i, u in enumerate(URG[c['group']]))
+    return f'''<form class="qf wiz" action="#" novalidate data-step="1">
+<div class="prog"><i></i></div><p class="stepno"><b>1</b> of 3</p>
+<fieldset data-s="1"><legend>What do you need?</legend><div class="opts">{svc}<label class="opt"><input type="radio" name="j" value="Something else"><span>Something else</span></label></div></fieldset>
+<fieldset data-s="2" hidden><legend>When do you need it?</legend><div class="opts">{urg}</div><label>Suburb<input name="s" placeholder="{E(c['town'])}"></label><label>Anything we should know?<textarea name="d" rows="2" placeholder="A short description helps us quote faster"></textarea></label></fieldset>
+<fieldset data-s="3" hidden><legend>Where can we reach you?</legend><label>Name<input name="n" autocomplete="name"></label><label>Phone<input name="p" type="tel" autocomplete="tel" inputmode="tel"></label></fieldset>
+<div class="navs"><button class="btn ghost2" type="button" data-back hidden>Back</button><button class="btn" type="button" data-next>Next {I['arr']}</button><button class="btn" type="submit" hidden>Get my free quote {I['arr']}</button></div>
 <p class="note">On the live site this goes straight to {E(c['name'])} by SMS and email.</p>
 <div class="ok"><div class="tickc">{I['check']}</div><h3>Thanks, request sent.</h3><p class="note" style="margin-top:8px">This is a preview, so nothing was sent. On the live site {E(c['first_word'])} gets it instantly.</p></div></form>'''
 
@@ -169,12 +178,13 @@ def build(lead, g, outdir, idx=None):
     trade_label = pk['noun'][0].upper() + pk['noun'][1:]
     c = dict(slug=slug, base=f'/demo/{slug}/', name=name, ini=initials(name), first_word=name.split()[0], town=town, state=state,
              phone=lead['Phone'], tel=tel(lead['Phone']), abn=lead.get('ABN', ''), accent=pk['accent'], ink=pk['ink'], sub=pk['sub'],
-             services=services, ph=ph, quotes=quotes, trade_label=trade_label, stock=is_stock)
+             services=services, ph=ph, quotes=quotes, trade_label=trade_label, stock=is_stock, group=pk['group'], rating=rating, reviews=reviews)
     if rating < 4.5 or reviews < 3:
         notes.append(f'Rating {rating} from {reviews} reviews kept off the headline')
         rating_ok = False
     else: rating_ok = True
     if not rating_ok: rating, reviews = 0.0, 0
+    c['rating'], c['reviews'] = rating, reviews
     d = dict(rating=rating if rating_ok else 0, reviews=reviews if rating_ok else 0, town=town)
     h1 = H1(name, pk, d, seed)
     topics = [t for t in (g.get('tp') or []) if 4 < len(t) < 40 and ' ' in t][:6]
@@ -211,13 +221,18 @@ def build(lead, g, outdir, idx=None):
 <div class="score" style="margin-top:20px">{f'<span data-count="{rating:.1f}">{rating:.1f}</span>' if rating else '★'}<small>{f"Average from {reviews} Google reviews." if reviews else "From Google reviews."}<br>{STARS}</small></div>
 {('<div class="tags">' + ''.join(f'<span class="tag">{E(t)}</span>' for t in topics) + '</div>') if topics else ''}</div>
 <div class="qs">{quotes_html(dict(c, quotes=c['quotes'][1:] if len(c['quotes']) > 3 else c['quotes']), 3)}</div></div></section>'''
+    rail = ''
+    if len(quotes) >= 4:
+        items = ''.join(f'<div class="q"><p>“{E(t)}”</p><cite><span class="av">{E((n or "G")[:1].upper())}</span>{E(n or "Google review")}</cite></div>' for n, t in quotes)
+        rail = f'<section class="s soft" style="padding:64px 0"><div class="wrap"><div class="sh r" style="margin-bottom:28px"><div><span class="eyebrow">Google reviews</span><h2 style="font-size:clamp(28px,3.4vw,40px)">More from happy customers.</h2></div></div></div><div class="rail" aria-label="Customer reviews"><div class="rail-in">{items}{items}</div></div></section>'
     home = f'''<section class="hero{'' if ph else ' nophoto'}"><div class="bg" {hero_bg}></div><div class="wrap"><div>
 <span class="eyebrow">{E(trade_label)} · {E(town)} & surrounds</span><h1>{h1}</h1><p class="sub">{E(pk['sub'])}</p>
-<div class="ctas"><a class="btn" href="{c['base']}contact/">Get a free quote {I['arr']}</a><a class="btn ghost" href="tel:{c['tel']}">{I['phone']}{E(c['phone'])}</a></div></div>{proof}</div></section>
+<div class="ctas"><a class="btn" href="{c['base']}contact/">Get a free quote {I['arr']}</a><a class="btn ghost" href="tel:{c['tel']}">{I['phone']}{E(c['phone'])}</a></div></div>{proof}</div><span class="cue" aria-hidden="true"></span></section>
 <div class="tick" aria-hidden="true"><div>{tick}{tick}</div></div>
 <section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">Services</span><h2>{E(pk['head'])}</h2></div><a class="btn dark" href="{c['base']}services/">All services {I['arr']}</a></div><div class="cards">{cards}</div></div></section>
 {bigq}
-<section class="s soft"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How it works</span><h2>Simple from the first call.</h2></div></div><div class="steps">{steps}</div></div></section>
+{rail}
+<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How it works</span><h2>Simple from the first call.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>{steps}</div></div></section>
 {gal}
 <section class="s{' soft' if gal else ''}"><div class="wrap split"><div class="r"><span class="eyebrow">Service area</span><h2 style="margin-top:14px">Local to {E(town)}.</h2><p class="lead" style="margin-top:16px">Based in {E(town)}, {E(state)}, and working across the surrounding suburbs. Not sure if you're in the area? Just ask.</p><div class="facts">{facts_html}</div></div>
 <div class="map r"><iframe loading="lazy" title="Map of {E(town)}" src="https://www.google.com/maps?q={mapq}&output=embed"></iframe></div></div></section>
@@ -247,7 +262,7 @@ def build(lead, g, outdir, idx=None):
 <p class="lead" style="margin-top:18px">{E(name)} is a {E(pk['noun'])} based in {E(town)}, {E(state)}. {E(pk['sub'])}</p>
 <p class="lead" style="margin-top:14px">You deal with the people doing the work, get a clear price up front, and the job is finished the way it was promised.</p>
 <div class="facts">{facts_html}</div></div><div class="r">{f'<div class="photo"><img src="{ph[-1]}" alt="{E(name)}"></div>' if ph else ''}</div></div></section>
-<section class="s soft"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How we work</span><h2>What you can expect.</h2></div></div><div class="steps">{steps}</div></div></section>{cta(c)}'''
+<section class="s soft"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How we work</span><h2>What you can expect.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>{steps}</div></div></section>{cta(c)}'''
     pages['about/'] = page(c, f'About | {name}', f'{name}, {pk["noun"]} in {town}.', ph_hero(3, '', f'About {E(name)}', E(pk['sub']), ' / About') + about, 'about')
     contact = f'''<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Contact</span><h2 style="margin-top:14px">Get a free quote.</h2><p class="lead" style="margin-top:16px">Send the form and we'll get back to you, or call now for a faster answer.</p>
 <div class="facts"><div class="fact"><b><a href="tel:{c['tel']}">{E(c['phone'])}</a></b><span>Call or text</span></div><div class="fact"><b>{E(town)}</b><span>{E(state)} &amp; surrounds</span></div></div>
