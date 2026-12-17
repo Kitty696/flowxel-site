@@ -1,6 +1,9 @@
 import re
 CAT = [  # (regex on Google category, pack)
- (r'electric|solar', 'Electrician'), (r'paint(?!.*protect)|painting|decorator', 'Painter'),
+ (r'solar', 'Solar'), (r'locksmith|lock ?smith', 'Locksmith'), (r'\btree|arbor|stump', 'Tree services'),
+ (r'carpet clean|upholster', 'Carpet cleaning'), (r'paving|paver', 'Paving and driveways'), (r'rubbish|junk|skip bin|waste removal', 'Rubbish removal'),
+ (r'glass|glaz|shower screen', 'Glazier'), (r'\bpools?\b|pool clean|pool contractor', 'Pools'),
+ (r'electric', 'Electrician'), (r'paint(?!.*protect)|painting|decorator', 'Painter'),
  (r'plumb|gas ?fitt|drainage|septic|wastewater', 'Plumber'), (r'roof|gutter', 'Roofing'),
  (r'cabinet|joiner|kitchen (remodel|supply|furniture)|wardrobe', 'Cabinet maker'),
  (r'air condition|hvac|heating|refrigerat', 'Air conditioning'),

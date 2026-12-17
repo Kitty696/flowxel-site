@@ -1,0 +1,707 @@
+[
+ {
+  "trade": "Air conditioning",
+  "label": "Aircon technician",
+  "group": "urgent",
+  "accent": "#0FA3B1",
+  "ink": "#0B2227",
+  "head": "Cool in summer. Warm in winter.",
+  "sub": "Split system and ducted air conditioning supplied, installed, serviced and repaired.",
+  "services": [
+   "Split system installs",
+   "Ducted air conditioning",
+   "Servicing & cleaning",
+   "Repairs & breakdowns",
+   "Heating"
+  ],
+  "aliases": [
+   "Aircon",
+   "HVAC"
+  ],
+  "sample": "/demo/ironbark-aircon-techs-dubbo/",
+  "photo": "https://images.unsplash.com/photo-1759772238012-9d5ad59ae637?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Bathroom and tiling",
+  "label": "Tiler",
+  "group": "craft",
+  "accent": "#2A9D8F",
+  "ink": "#102522",
+  "head": "Clean lines. Watertight. Built to last.",
+  "sub": "Tiling, waterproofing and bathroom renovations, finished to a high standard.",
+  "services": [
+   "Bathroom renovations",
+   "Floor & wall tiling",
+   "Waterproofing",
+   "Regrouting & repairs",
+   "Outdoor & alfresco tiling"
+  ],
+  "aliases": [
+   "Bathroom renovations",
+   "Tiler",
+   "Tiling"
+  ],
+  "sample": "/demo/redgum-tilers-ballarat/",
+  "photo": "https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Builder and carpenter",
+  "label": "Builder",
+  "group": "craft",
+  "accent": "#D9822B",
+  "ink": "#1E1A16",
+  "head": "Built right the first time.",
+  "sub": "Renovations, extensions, decks and carpentry, managed from first quote to final clean.",
+  "services": [
+   "Renovations & extensions",
+   "Bathroom & kitchen renovations",
+   "Decks, pergolas & patios",
+   "Carpentry & framing",
+   "Repairs & maintenance"
+  ],
+  "aliases": [
+   "Builder",
+   "Carpenter",
+   "Decking and patios"
+  ],
+  "sample": "/demo/blue-gum-builders-toowoomba/",
+  "photo": "https://images.unsplash.com/photo-1505798577917-a65157d3320a?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Cabinet maker",
+  "label": "Cabinet maker",
+  "group": "craft",
+  "accent": "#B07D4F",
+  "ink": "#1F1A15",
+  "head": "Joinery made to fit your home.",
+  "sub": "Custom kitchens, wardrobes, vanities and storage, designed, built and installed.",
+  "services": [
+   "Custom kitchens",
+   "Wardrobes & walk-in robes",
+   "Bathroom vanities",
+   "Laundries & storage",
+   "Entertainment & study units"
+  ],
+  "aliases": [
+   "Joiner"
+  ],
+  "sample": "/demo/coastline-cabinet-makers-bunbury/",
+  "photo": "https://images.unsplash.com/photo-1771888703722-ee7ad9143a67?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Car detailing",
+  "label": "Car detailer",
+  "group": "service",
+  "accent": "#8E44AD",
+  "ink": "#1A1224",
+  "head": "Showroom shine, at your place.",
+  "sub": "Interior and exterior detailing, paint correction and protection.",
+  "services": [
+   "Full detail",
+   "Interior detail",
+   "Paint correction",
+   "Ceramic coating",
+   "Maintenance washes"
+  ],
+  "aliases": [
+   "Detailing"
+  ],
+  "sample": "/demo/ridgeway-detailers-mount-gambier/",
+  "photo": "https://images.unsplash.com/photo-1780558852670-3f49298ecc1f?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Carpet cleaning",
+  "label": "Carpet cleaner",
+  "group": "service",
+  "accent": "#2BA6A0",
+  "ink": "#0E2524",
+  "head": "Carpets that look and smell like new.",
+  "sub": "Steam cleaning for carpets, rugs, upholstery and tile, plus end-of-lease cleans.",
+  "services": [
+   "Carpet steam cleaning",
+   "Stain & odour removal",
+   "Rugs & upholstery",
+   "End-of-lease carpet cleaning",
+   "Tile & grout cleaning"
+  ],
+  "aliases": [
+   "Carpet cleaner"
+  ],
+  "sample": "/demo/southern-cross-carpet-cleaners-tamworth/",
+  "photo": "https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Cleaner",
+  "label": "Cleaner",
+  "group": "service",
+  "accent": "#14A3B8",
+  "ink": "#0E2329",
+  "head": "Come home to a clean house.",
+  "sub": "Regular, deep and end-of-lease cleaning by a team that turns up and does it right.",
+  "services": [
+   "Regular house cleaning",
+   "End-of-lease cleaning",
+   "Deep cleaning",
+   "Office & commercial cleaning",
+   "Windows, ovens & carpets"
+  ],
+  "aliases": [
+   "Cleaning",
+   "House cleaning"
+  ],
+  "sample": "/demo/wattle-cleaners-bendigo/",
+  "photo": "https://images.unsplash.com/photo-1758273238415-01ec03d9ef27?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Concreter",
+  "label": "Concreter",
+  "group": "craft",
+  "accent": "#6C7A89",
+  "ink": "#17191C",
+  "head": "Concrete that's level, strong and looks good.",
+  "sub": "Driveways, slabs, paths and decorative concrete, formed and finished properly.",
+  "services": [
+   "Driveways",
+   "House & shed slabs",
+   "Paths & patios",
+   "Exposed aggregate & decorative",
+   "Removal & repairs"
+  ],
+  "aliases": [
+   "Concreting"
+  ],
+  "sample": "/demo/banksia-concreters-mackay/",
+  "photo": "https://images.unsplash.com/photo-1771366260867-7e07094579d7?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Dog groomer",
+  "label": "Dog groomer",
+  "group": "service",
+  "accent": "#E06C9F",
+  "ink": "#2A1621",
+  "head": "Happy dogs. Fresh cuts.",
+  "sub": "Gentle, patient grooming for dogs of every size and coat.",
+  "services": [
+   "Full groom",
+   "Bath & tidy",
+   "Puppy introductions",
+   "De-shedding treatments",
+   "Nails & extras"
+  ],
+  "aliases": [
+   "Dog grooming"
+  ],
+  "sample": "/demo/northline-groomers-geraldton/",
+  "photo": "https://images.unsplash.com/photo-1772437883387-8076cf660c65?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Earthmoving",
+  "label": "Earthmover",
+  "group": "outdoor",
+  "accent": "#E1A21B",
+  "ink": "#211A0B",
+  "head": "Site work done right from the ground up.",
+  "sub": "Excavation, site cuts, trenching and machine hire with operator.",
+  "services": [
+   "Site cuts & excavation",
+   "Trenching",
+   "Driveways & access",
+   "Land clearing",
+   "Machine hire with operator"
+  ],
+  "aliases": [
+   "Bobcat",
+   "Excavation"
+  ],
+  "sample": "/demo/saltbush-earthmovers-wagga-wagga/",
+  "photo": "https://images.unsplash.com/photo-1759355787121-eaef014a501d?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Electrician",
+  "label": "Electrician",
+  "group": "urgent",
+  "accent": "#F5A623",
+  "ink": "#0F1B2D",
+  "head": "Power sorted, properly.",
+  "sub": "Licensed electrical work for homes and businesses, from a new power point to a full switchboard upgrade.",
+  "services": [
+   "Switchboard upgrades",
+   "Lighting & downlights",
+   "Power points & data",
+   "Ceiling fans & aircon circuits",
+   "Fault finding & safety checks"
+  ],
+  "aliases": [
+   "Electrical",
+   "Electrical, solar and air con"
+  ],
+  "sample": "/demo/riverbend-sparkies-launceston/",
+  "photo": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Fencing",
+  "label": "Fencer",
+  "group": "outdoor",
+  "accent": "#5A7D3A",
+  "ink": "#18200F",
+  "head": "Fences and gates built straight and strong.",
+  "sub": "Colorbond, timber, aluminium and pool fencing, plus gates and retaining.",
+  "services": [
+   "Colorbond fencing",
+   "Timber fencing",
+   "Aluminium slat & pool fencing",
+   "Gates",
+   "Repairs & storm damage"
+  ],
+  "aliases": [
+   "Fencer"
+  ],
+  "sample": "/demo/granite-fencers-port-macquarie/",
+  "photo": "https://images.unsplash.com/photo-1783002933106-273634f7b33e?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Flooring and coatings",
+  "label": "Flooring specialist",
+  "group": "craft",
+  "accent": "#8D6E63",
+  "ink": "#1F1815",
+  "head": "Floors that make the room.",
+  "sub": "Epoxy, polished concrete, timber and hybrid flooring, laid and finished properly.",
+  "services": [
+   "Epoxy floors",
+   "Polished concrete",
+   "Timber & hybrid flooring",
+   "Floor sanding & polishing",
+   "Repairs"
+  ],
+  "aliases": [
+   "Epoxy flooring"
+  ],
+  "sample": "/demo/bluestone-flooring-specialists-dubbo/",
+  "photo": "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Glazier",
+  "label": "Glazier",
+  "group": "urgent",
+  "accent": "#3A86D4",
+  "ink": "#0E1D2E",
+  "head": "Broken glass fixed. New glass fitted.",
+  "sub": "Glass repairs, shower screens, splashbacks, mirrors and window glazing for homes and shops.",
+  "services": [
+   "Glass repairs",
+   "Shower screens",
+   "Splashbacks",
+   "Mirrors",
+   "Window upgrades"
+  ],
+  "aliases": [
+   "Glass",
+   "Glass and glazing",
+   "Shower screens"
+  ],
+  "sample": "/demo/kookaburra-glaziers-ballarat/",
+  "photo": "https://images.unsplash.com/photo-1771929662486-f793e08f0f16?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Handyman and maintenance",
+  "label": "Handyman",
+  "group": "service",
+  "accent": "#E07A1F",
+  "ink": "#1D1813",
+  "head": "That list of jobs? Sorted.",
+  "sub": "Repairs, maintenance and odd jobs around the home, done in one visit where possible.",
+  "services": [
+   "General repairs",
+   "Flat-pack & installs",
+   "Rental & pre-sale maintenance",
+   "Gutters & outdoor jobs",
+   "Small carpentry jobs"
+  ],
+  "aliases": [
+   "Handyman",
+   "Property maintenance"
+  ],
+  "sample": "/demo/highfield-handymen-toowoomba/",
+  "photo": "https://images.unsplash.com/photo-1513467535987-fd81bc7d62f8?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Landscaping",
+  "label": "Landscaper",
+  "group": "outdoor",
+  "accent": "#3B8C4A",
+  "ink": "#14241A",
+  "head": "Outdoor spaces you'll actually use.",
+  "sub": "Landscape design and construction: gardens, turf, paving, retaining walls and irrigation.",
+  "services": [
+   "Landscape design & construction",
+   "Turf & lawns",
+   "Paving & retaining walls",
+   "Irrigation & reticulation",
+   "Garden clean-ups & maintenance"
+  ],
+  "aliases": [
+   "Landscaper"
+  ],
+  "sample": "/demo/westwind-landscapers-bunbury/",
+  "photo": "https://images.unsplash.com/photo-1784293449032-200db587788c?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Lawn and garden",
+  "label": "Gardener",
+  "group": "outdoor",
+  "accent": "#4CAF50",
+  "ink": "#13230F",
+  "head": "A tidy yard without lifting a finger.",
+  "sub": "Mowing, edging, hedging and garden maintenance on a schedule that suits you.",
+  "services": [
+   "Lawn mowing",
+   "Hedging & pruning",
+   "Garden clean-ups",
+   "Lawn care",
+   "Rental & strata gardens"
+  ],
+  "aliases": [
+   "Gardener",
+   "Lawn mowing"
+  ],
+  "sample": "/demo/ironbark-gardeners-mount-gambier/",
+  "photo": "https://images.unsplash.com/photo-1734303023491-db8037a21f09?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Locksmith",
+  "label": "Locksmith",
+  "group": "urgent",
+  "accent": "#E3A008",
+  "ink": "#17181D",
+  "head": "Locked out? Help is one call away.",
+  "sub": "Lockouts, lock changes, rekeying and security upgrades for homes, cars and businesses.",
+  "services": [
+   "Lockouts",
+   "Lock changes & rekeying",
+   "Key cutting",
+   "Security upgrades",
+   "Safes & commercial"
+  ],
+  "aliases": [
+   "Locksmiths"
+  ],
+  "sample": "/demo/redgum-locksmiths-tamworth/",
+  "photo": "https://images.unsplash.com/photo-1759452003649-552896c8ed63?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Mechanic",
+  "label": "Mechanic",
+  "group": "service",
+  "accent": "#E04E39",
+  "ink": "#16181C",
+  "head": "Honest servicing. Fair prices.",
+  "sub": "Logbook servicing, repairs and diagnostics, explained in plain English.",
+  "services": [
+   "Logbook servicing",
+   "Brakes & suspension",
+   "Diagnostics & repairs",
+   "Roadworthy & pre-purchase checks",
+   "Tyres, batteries & aircon"
+  ],
+  "aliases": [
+   "Auto electrician",
+   "Mechanics",
+   "Mobile mechanic"
+  ],
+  "sample": "/demo/blue-gum-mechanics-bendigo/",
+  "photo": "https://images.unsplash.com/photo-1625047509248-ec889cbff17f?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Painter",
+  "label": "Painter",
+  "group": "craft",
+  "accent": "#2F6FED",
+  "ink": "#13233A",
+  "head": "A finish you'll notice every day.",
+  "sub": "Interior, exterior and roof painting with proper prep, clean lines and a tidy site.",
+  "services": [
+   "Interior painting",
+   "Exterior painting",
+   "Roof painting",
+   "Fences, decks & feature walls",
+   "Pre-sale & rental refresh"
+  ],
+  "aliases": [
+   "Decorator",
+   "Painter and decorator",
+   "Painting"
+  ],
+  "sample": "/demo/coastline-painters-mackay/",
+  "photo": "https://images.unsplash.com/photo-1717281234297-3def5ae3eee1?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Paving and driveways",
+  "label": "Paver",
+  "group": "outdoor",
+  "accent": "#B5651D",
+  "ink": "#231811",
+  "head": "Driveways and paths built to last.",
+  "sub": "Paving, driveways, paths, pool surrounds and outdoor areas, laid on a solid base.",
+  "services": [
+   "Driveways",
+   "Paths & patios",
+   "Pool surrounds",
+   "Repairs & relaying",
+   "Cleaning & sealing"
+  ],
+  "aliases": [
+   "Driveways",
+   "Paver",
+   "Paving"
+  ],
+  "sample": "/demo/ridgeway-pavers-geraldton/",
+  "photo": "https://images.unsplash.com/photo-1761637822930-fb1c1a3df94d?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Pest control",
+  "label": "Pest controller",
+  "group": "urgent",
+  "accent": "#C0392B",
+  "ink": "#220F0D",
+  "head": "Pests gone. Family safe.",
+  "sub": "Termite inspections, general pest treatments and rodent control.",
+  "services": [
+   "General pest control",
+   "Termite inspections",
+   "Termite treatment",
+   "Rodent control",
+   "Wasps, bees & birds"
+  ],
+  "aliases": [
+   "Pest"
+  ],
+  "sample": "/demo/southern-cross-pest-controllers-wagga-wagga/",
+  "photo": "https://images.unsplash.com/photo-1560184897-ae75f418493e?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Plastering and rendering",
+  "label": "Plasterer",
+  "group": "craft",
+  "accent": "#9E7B5B",
+  "ink": "#1F1A14",
+  "head": "Smooth walls. Sharp corners.",
+  "sub": "Plasterboard, cornices, patching and rendering for new builds and renos.",
+  "services": [
+   "Plasterboard installation",
+   "Patching & repairs",
+   "Cornices & ceilings",
+   "Rendering",
+   "Renovations"
+  ],
+  "aliases": [
+   "Plasterer",
+   "Renderer"
+  ],
+  "sample": "/demo/wattle-plasterers-launceston/",
+  "photo": "https://images.unsplash.com/photo-1768839725085-829e6ac7ac26?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Plumber",
+  "label": "Plumber",
+  "group": "urgent",
+  "accent": "#1E88E5",
+  "ink": "#0B1F33",
+  "head": "Leaks fixed. Drains flowing. No mess.",
+  "sub": "Licensed plumbing for blocked drains, hot water, gas and everyday repairs.",
+  "services": [
+   "Blocked drains",
+   "Hot water systems",
+   "Leaking taps & pipes",
+   "Gas fitting",
+   "Bathroom & kitchen plumbing"
+  ],
+  "aliases": [
+   "Bore, pump and tank",
+   "Plumbing"
+  ],
+  "sample": "/demo/banksia-plumbers-port-macquarie/",
+  "photo": "https://images.unsplash.com/photo-1749532125405-70950966b0e5?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Pools",
+  "label": "Pool specialist",
+  "group": "outdoor",
+  "accent": "#0096C7",
+  "ink": "#0A2233",
+  "head": "A pool you'll actually want to swim in.",
+  "sub": "Pool cleaning, maintenance, repairs, equipment and green-pool rescues.",
+  "services": [
+   "Regular pool cleaning",
+   "Green pool rescue",
+   "Equipment & repairs",
+   "Pool inspections",
+   "Pool renovations"
+  ],
+  "aliases": [
+   "Pool",
+   "Pool builder",
+   "Pool cleaning",
+   "Pool maintenance"
+  ],
+  "sample": "/demo/northline-pool-specialists-dubbo/",
+  "photo": "https://images.unsplash.com/photo-1796152478651-7c8ee21ceb00?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Pressure cleaning",
+  "label": "Pressure cleaner",
+  "group": "outdoor",
+  "accent": "#1A73E8",
+  "ink": "#0D1B2E",
+  "head": "Like new again, without the elbow grease.",
+  "sub": "Pressure and soft washing for driveways, houses, roofs and decks.",
+  "services": [
+   "Driveways & paths",
+   "House soft washing",
+   "Roof cleaning",
+   "Decks & patios",
+   "Bins, fences & extras"
+  ],
+  "aliases": [
+   "Gutter and pressure cleaning",
+   "Gutter cleaning"
+  ],
+  "sample": "/demo/saltbush-pressure-cleaners-ballarat/",
+  "photo": "https://images.unsplash.com/photo-1677956787377-a0f32c0974af?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Removalist",
+  "label": "Removalist",
+  "group": "service",
+  "accent": "#F26B1D",
+  "ink": "#22160F",
+  "head": "Moving day, without the stress.",
+  "sub": "Local and interstate removals, packing and storage.",
+  "services": [
+   "Home removals",
+   "Office moves",
+   "Packing & materials",
+   "Small moves & deliveries",
+   "Furniture removal"
+  ],
+  "aliases": [
+   "Movers",
+   "Removals"
+  ],
+  "sample": "/demo/riverbend-removalists-toowoomba/",
+  "photo": "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Roofing",
+  "label": "Roofer",
+  "group": "urgent",
+  "accent": "#C8442F",
+  "ink": "#221614",
+  "head": "A roof you don't have to think about.",
+  "sub": "Roof repairs, restorations, re-roofs and gutters for tile and metal roofs.",
+  "services": [
+   "Roof repairs & leaks",
+   "Roof restorations",
+   "Metal re-roofing",
+   "Gutters & downpipes",
+   "Storm damage"
+  ],
+  "aliases": [
+   "Roof plumber",
+   "Roofer"
+  ],
+  "sample": "/demo/granite-roofers-bunbury/",
+  "photo": "https://images.unsplash.com/photo-1635424824849-1b09bdcc55b1?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Rubbish removal",
+  "label": "Rubbish removalist",
+  "group": "service",
+  "accent": "#2E9E5B",
+  "ink": "#0F2117",
+  "head": "Gone today. You don't lift a thing.",
+  "sub": "House, garden, garage and site clean-outs, with everything loaded, taken away and recycled where possible.",
+  "services": [
+   "House clean-outs",
+   "Garden & green waste",
+   "Garage & shed clean-outs",
+   "Builders' waste",
+   "Single items"
+  ],
+  "aliases": [
+   "Junk removal",
+   "Rubbish",
+   "Skip bins"
+  ],
+  "sample": "/demo/bluestone-rubbish-removalists-mount-gambier/",
+  "photo": "https://images.unsplash.com/photo-1781425009053-2baffa997d8c?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Sheds",
+  "label": "Shed builder",
+  "group": "craft",
+  "accent": "#7A8B99",
+  "ink": "#161C21",
+  "head": "Sheds, garages and patios built to last.",
+  "sub": "Supply and install of steel sheds, garages, carports and patios.",
+  "services": [
+   "Garden sheds",
+   "Garages & workshops",
+   "Carports",
+   "Patios & verandahs",
+   "Approvals & slabs"
+  ],
+  "aliases": [
+   "Carports",
+   "Shed builder"
+  ],
+  "sample": "/demo/kookaburra-shed-builders-tamworth/",
+  "photo": "https://images.unsplash.com/photo-1780445392484-5fb7d5610708?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Solar",
+  "label": "Solar installer",
+  "group": "craft",
+  "accent": "#F2A900",
+  "ink": "#10213A",
+  "head": "Make your own power. Pay less for it.",
+  "sub": "Solar panels, batteries, inverters and EV chargers for homes, farms and businesses.",
+  "services": [
+   "Solar panel systems",
+   "Home batteries",
+   "Inverter replacement",
+   "Solar maintenance & cleaning",
+   "EV chargers"
+  ],
+  "aliases": [
+   "Solar and batteries",
+   "Solar installer"
+  ],
+  "sample": "/demo/highfield-solar-installers-bendigo/",
+  "photo": "https://images.unsplash.com/photo-1624397640148-949b1732bb0a?auto=format&fit=crop&w=640&h=420&q=60"
+ },
+ {
+  "trade": "Tree services",
+  "label": "Arborist",
+  "group": "outdoor",
+  "accent": "#4E8B3A",
+  "ink": "#13210F",
+  "head": "Trees handled safely, start to finish.",
+  "sub": "Tree removal, pruning, stump grinding and green waste clean-up for homes, farms and councils.",
+  "services": [
+   "Tree removal",
+   "Pruning & trimming",
+   "Stump grinding",
+   "Storm damage clean-up",
+   "Mulching & green waste"
+  ],
+  "aliases": [
+   "Arborist",
+   "Stump grinding",
+   "Tree lopper",
+   "Tree removal"
+  ],
+  "sample": "/demo/westwind-arborists-mackay/",
+  "photo": "https://images.unsplash.com/photo-1626828476637-5bd713ef9f22?auto=format&fit=crop&w=640&h=420&q=60"
+ }
+]

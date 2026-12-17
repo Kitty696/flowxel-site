@@ -25,8 +25,16 @@ STOCK = {
  'Removalist': ['photo-1554995207-c18c203602cb','photo-1786053538161-501fbdd89629'],
  'Pest control': ['photo-1560184897-ae75f418493e','photo-1554995207-c18c203602cb'],
  'Earthmoving': ['photo-1759355787121-eaef014a501d','photo-1771366260867-7e07094579d7'],
+ 'Tree services': ['photo-1626828476637-5bd713ef9f22','photo-1754321871548-61bdbc6f1506','photo-1765064519883-651c506ec70d','photo-1754321895426-68b04ba453e3'],
+ 'Locksmith': ['photo-1759452003649-552896c8ed63','photo-1756341782434-3020b9d17372','photo-1773425350177-af4d2249d641','photo-1635237393049-55046279ebb8'],
+ 'Solar': ['photo-1624397640148-949b1732bb0a','photo-1668097613572-40b7c11c8727','photo-1780445392792-556e5609c5ab','photo-1655300256335-beef51a914fe'],
+ 'Carpet cleaning': ['photo-1527515637462-cff94eecc1ac','photo-1742483359033-13315b247c74','photo-1781637590564-01c65dbf2039','photo-1583847268964-b28dc8f51f92'],
+ 'Paving and driveways': ['photo-1761637822930-fb1c1a3df94d','photo-1551394846-d03c5a4bc4bc','photo-1719324923413-ba0a066465c9','photo-1761637824276-a75efae3adcf'],
+ 'Rubbish removal': ['photo-1781425009053-2baffa997d8c','photo-1709831917664-804b57448953','photo-1776018276863-8a8111bbd4a4','photo-1785900976828-9d67c8b24134'],
+ 'Glazier': ['photo-1771929662486-f793e08f0f16','photo-1630699144420-d7bc4e2cee8d','photo-1572739275114-ec3764ba1477','photo-1641432355514-75617e1f7663'],
+ 'Pools': ['photo-1796152478651-7c8ee21ceb00','photo-1564013799919-ab600027ffc6','photo-1742353980377-b8e42932c590','photo-1613152184920-bc1c4ab7fd1d'],
 }
 def stock(trade, w=1600, h=1000):
-    from trades import ALIASES
-    ids = STOCK.get(ALIASES.get(trade, trade)) or STOCK['Handyman and maintenance']
+    from trades import resolve
+    ids = STOCK.get(resolve(trade) or '') or STOCK['Handyman and maintenance']
     return [U(i) + f'?auto=format&fit=crop&w={w}&h={h}&q=70' for i in ids]

@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Check that the on-demand builder (worker/demo.js) makes the same pages as gen.py.
+Run after changing either one:  python3 parity.py   (needs node)."""
+import json, os, sys, subprocess, tempfile, hashlib, filecmp, difflib
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import gen
+from trades import TRADES
+
+G = {'ph': ['~AF1QipTestPhotoA', '~AF1QipTestPhotoB', '~AF1QipTestPhotoC'],
+     'q': ['Great job, very professional and tidy. Would recommend to anyone.'],
+     'rev': [['sam', 'Excellent service from start to finish, on time and friendly.'], ['jo', 'Fantastic work, really happy with the result and the price.'],
+             ['lee', 'Highly recommend, honest and reliable tradie.'], ['kim', 'Was late and it was a bad experience.']],
+     'tp': ['hot water', 'blocked drain']}
+LEADS = []
+for i, t in enumerate(sorted(TRADES)):
+    LEADS.append(({'Business': f'Test {t} Co', 'Trade': t, 'Town': 'Dubbo', 'State': ['NSW', 'QLD', 'VIC', 'WA'][i % 4],
+                   'Phone': '0400 123 456', 'Google rating': ['4.9', '5', '4.2', ''][i % 4], 'Google reviews': ['37', '12', '9', ''][i % 4]},
+                  dict(G, n=f'Test {t} Co') if i % 2 else {}))
+
+for b, t in [('ACE PRO PAINTING GROUP', 'Painter'), ('mow worries lawns pty ltd', 'Gardener'), ('Watts-Up Electrical REC-12345', 'electrical'),
+             ("Bob's Plumbing & Gas Pty. Ltd.", 'Plumbing & gas'), ('ab tree lopping', 'Tree lopper')]:
+    LEADS.append(({'Business': b, 'Trade': t, 'Town': 'Wagga Wagga', 'State': 'VIC', 'Phone': '02 6921 0000', 'Google rating': '4.8', 'Google reviews': '6'}, {}))
+
+def main():
+    tmp = tempfile.mkdtemp()
+    py, js = os.path.join(tmp, 'py'), os.path.join(tmp, 'js')
+    for lead, g in LEADS: gen.build(lead, g, py)
+    jobs = [{'lead': l, 'g': g, 'seed': int(hashlib.md5(gen.slugify(l['Business'] + ' ' + l['Town']).encode()).hexdigest(), 16) % 3} for l, g in LEADS]
+    worker = os.path.join(HERE, '..', '..', 'worker', 'demo.js')
+    code = ("import {build} from %s; import fs from 'fs'; import path from 'path';"
+            "for (const j of JSON.parse(fs.readFileSync(0,'utf8'))) { const r = build(j.lead, j.g, {seed: j.seed});"
+            " for (const [p, h] of Object.entries(r.pages)) { const d = path.join(%s, 'demo', r.slug, p); fs.mkdirSync(d, {recursive: true}); fs.writeFileSync(path.join(d, 'index.html'), h); } }"
+            ) % (json.dumps('file://' + os.path.abspath(worker)), json.dumps(js))
+    subprocess.run(['node', '--input-type=module', '-e', code], input=json.dumps(jobs).encode(), check=True)
+    bad = 0; n = 0
+    for root, _, files in os.walk(py):
+        for f in files:
+            a = os.path.join(root, f); b = a.replace(py, js, 1); n += 1
+            if not os.path.exists(b): print('missing in JS:', b); bad += 1; continue
+            if not filecmp.cmp(a, b, shallow=False):
+                bad += 1
+                if bad <= 3:
+                    d = difflib.unified_diff(open(a).read().splitlines(), open(b).read().splitlines(), 'gen.py', 'demo.js', n=0, lineterm='')
+                    print('\n'.join(list(d)[:12]))
+    print(f'{n} pages compared, {bad} different')
+    sys.exit(1 if bad else 0)
+
+if __name__ == '__main__': main()

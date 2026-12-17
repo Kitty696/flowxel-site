@@ -1,6 +1,7 @@
 // Demo builds for n8n.
 // POST /api/demo/build   (Authorization: Bearer <DEMO_BUILD_KEY>)
-//   body: { lead: { Business, Trade, Town, State, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'? },
+//   body: { lead: { Business, Trade, Town, State, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'?, Licence? },
+//   Called by n8n and by the Demo Studio page (flowxel.com/studio/), which sends the same key typed in by Evan.
 //           google?: { n?, ph?, q?, rev?, tp? } }
 //   Builds the 10-page demo from the trade masters, stores it in KV (DEMOS) and returns its link.
 // GET /demo/<slug>/...    serves a stored demo. Demos that are static files in this repo are
@@ -39,6 +40,7 @@ function readLead(body) {
     'ABN registered': pick('ABN registered', 'abn_registered'),
     'Google rating': pick('Google rating', 'google_rating', 'rating'),
     'Google reviews': pick('Google reviews', 'google_reviews', 'review_count', 'reviews'),
+    Licence: pick('Licence', 'licence', 'license', 'licence_number'),
   };
 }
 
