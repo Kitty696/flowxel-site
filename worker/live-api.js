@@ -9,7 +9,7 @@
 // POST /api/site-lead             the live sites' quote form. Kept in KV; n8n is pinged and emails the tradie.
 import { build, slugify } from './demo.js';
 
-const LEAD_WEBHOOK = 'https://flowxel.app.n8n.cloud/webhook/flowxel-site-lead';
+const LEAD_WEBHOOK = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-site-lead';
 const OUR_HOSTS = /(^|\.)flowxel\.com$|\.workers\.dev$|^localhost$|^127\.0\.0\.1$/;
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
