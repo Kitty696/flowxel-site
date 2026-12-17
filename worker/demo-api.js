@@ -1,6 +1,7 @@
 // Demo builds for n8n.
-// POST /api/demo/build   (Authorization: Bearer <DEMO_BUILD_KEY>)
-//   body: { lead: { Business, Trade, Town, State, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'? },
+// POST /api/demo/build   (Authorization: Bearer <DEMO_BUILD_KEY or STUDIO_KEY>)
+//   body: { lead: { Business, Trade, Town, State, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'?, Licence? },
+//   Called by n8n and by the Demo Studio page (flowxel.com/studio/), which sends the same key typed in by Evan.
 //           google?: { n?, ph?, q?, rev?, tp? } }
 //   Builds the 10-page demo from the trade masters, stores it in KV (DEMOS) and returns its link.
 // GET /demo/<slug>/...    serves a stored demo. Demos that are static files in this repo are
@@ -39,14 +40,17 @@ function readLead(body) {
     'ABN registered': pick('ABN registered', 'abn_registered'),
     'Google rating': pick('Google rating', 'google_rating', 'rating'),
     'Google reviews': pick('Google reviews', 'google_reviews', 'review_count', 'reviews'),
+    Licence: pick('Licence', 'licence', 'license', 'licence_number'),
   };
 }
 
 export async function handleDemoBuild(request, env) {
   if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
-  if (!env.DEMO_BUILD_KEY) return json({ error: 'DEMO_BUILD_KEY is not set on the worker.' }, 503);
-  const auth = request.headers.get('Authorization') || '';
-  if (!sameKey(auth.replace(/^Bearer\s+/i, ''), env.DEMO_BUILD_KEY)) return json({ error: 'Not allowed.' }, 401);
+  // n8n uses DEMO_BUILD_KEY; Demo Studio can use its own STUDIO_KEY so either can be changed alone.
+  const keys = [env.DEMO_BUILD_KEY, env.STUDIO_KEY].filter(Boolean);
+  if (!keys.length) return json({ error: 'No build key is set on the worker (DEMO_BUILD_KEY or STUDIO_KEY).' }, 503);
+  const given = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!keys.some((k) => sameKey(given, k))) return json({ error: 'Not allowed.' }, 401);
   if (!env.DEMOS) return json({ error: 'The DEMOS storage is not connected to the worker.' }, 503);
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: 'Send JSON.' }, 400); }

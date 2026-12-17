@@ -194,10 +194,97 @@ TRADES = {
     S("Land clearing","Blocks cleared and ready to build.",["Vegetation clearing","Stump removal","Rock breaking"]),
     S("Machine hire with operator","Excavators and bobcats by the hour.",["Excavator hire","Bobcat hire","Tipper hire"])],
   faq=[("Do you supply an operator?","Yes, machines come with an experienced operator."),("Do you remove the spoil?","Spoil can be removed or spread on site."),("Can you work on a slope?","Yes, we'll assess access first.")]),
+"Tree services": dict(noun="arborist", plural="arborists", accent="#4E8B3A", ink="#13210F", group="outdoor", emoji="tree",
+  head="Trees handled safely, start to finish.", sub="Tree removal, pruning, stump grinding and green waste clean-up for homes, farms and councils.",
+  services=[S("Tree removal","Whole trees taken down in sections, even in tight backyards.",["Climbing and rigging in tight spaces","Sectional dismantling","Site cleaned up after"]),
+    S("Pruning & trimming","Crown lifts, deadwooding and clearance from roofs and powerlines.",["Deadwood removal","Crown lifting and thinning","Roof and gutter clearance"]),
+    S("Stump grinding","Stumps ground below ground level so the area can be used again.",["Stumps of any size","Roots chased out","Mulch left or removed"]),
+    S("Storm damage clean-up","Fallen trees and hanging limbs made safe and cleared.",["Fallen tree removal","Hanging limbs brought down","Insurance photos and quotes"]),
+    S("Mulching & green waste","Branches chipped on site and green waste taken away.",["On-site wood chipping","Green waste removal","Mulch for your garden on request"])],
+  faq=[("Do I need council approval to remove a tree?","It depends on your council and the tree. We can tell you what usually applies and help with the paperwork."),("Can you get to trees in a tight backyard?","Yes. Trees can be climbed and taken down in small sections without heavy machinery."),("What happens to the wood?","We can chip it, cut it into firewood or take it all away. Just tell us what you'd like.")]),
+"Locksmith": dict(noun="locksmith", plural="locksmiths", accent="#E3A008", ink="#17181D", group="urgent", emoji="key",
+  head="Locked out? Help is one call away.", sub="Lockouts, lock changes, rekeying and security upgrades for homes, cars and businesses.",
+  services=[S("Lockouts","House, car and business lockouts opened without the damage.",["Home and unit lockouts","Car lockouts","Business lockouts"]),
+    S("Lock changes & rekeying","New locks fitted, or old ones rekeyed so old keys stop working.",["Rekeying after moving in","Lock replacement","Keyed-alike locks"]),
+    S("Key cutting","Spare keys, car keys and restricted keys.",["House and padlock keys","Car keys and remotes","Restricted key systems"]),
+    S("Security upgrades","Deadlocks, digital locks and window locks for peace of mind.",["Deadlocks and deadbolts","Digital and keyless locks","Window and sliding door locks"]),
+    S("Safes & commercial","Safes, master key systems and access control for businesses.",["Safe opening and installs","Master key systems","Access control"])],
+  faq=[("How fast can you get here for a lockout?","Call and we'll tell you straight away when we can be there."),("Should I rekey or replace my locks?","If the locks are in good shape, rekeying is usually cheaper. We'll tell you which makes sense."),("Can you make a spare car key?","Most car keys and remotes can be cut and programmed. Tell us the make and model when you call.")]),
+"Solar": dict(noun="solar installer", plural="solar installers", accent="#F2A900", ink="#10213A", group="craft", emoji="sun",
+  head="Make your own power. Pay less for it.", sub="Solar panels, batteries, inverters and EV chargers for homes, farms and businesses.",
+  services=[S("Solar panel systems","Systems sized to your roof, your usage and your budget.",["Usage and roof assessment","Panel and inverter supply","Installation and connection"]),
+    S("Home batteries","Store daytime solar for the evening and for blackouts.",["Battery sizing","Backup power options","App monitoring"]),
+    S("Inverter replacement","Old or faulty inverters swapped so the system works again.",["Fault finding","Inverter upgrades","Warranty claims help"]),
+    S("Solar maintenance & cleaning","Checks and panel cleaning to keep output up.",["System health check","Panel cleaning","Output report"]),
+    S("EV chargers","Home car chargers, wired to work with your solar.",["Charger supply and install","Solar-aware charging","Switchboard checks"])],
+  faq=[("How big a system do I need?","It depends on your power bills and roof space. We'll look at both and recommend a size."),("Is a battery worth it?","For some homes, yes. We'll run the numbers with you before you decide."),("Can you fix a system someone else installed?","Usually, yes. We'll check it over and tell you what's wrong.")]),
+"Carpet cleaning": dict(noun="carpet cleaner", plural="carpet cleaners", accent="#2BA6A0", ink="#0E2524", group="service", emoji="sparkle",
+  head="Carpets that look and smell like new.", sub="Steam cleaning for carpets, rugs, upholstery and tile, plus end-of-lease cleans.",
+  services=[S("Carpet steam cleaning","Deep hot-water extraction that lifts dirt out of the fibres.",["Pre-treatment of high-traffic areas","Hot-water extraction","Fast drying"]),
+    S("Stain & odour removal","Wine, coffee and pet stains and smells treated properly.",["Spot treatments","Pet odour treatment","Deodorising"]),
+    S("Rugs & upholstery","Lounges, chairs, mattresses and rugs cleaned on site.",["Fabric lounges","Mattresses","Rugs"]),
+    S("End-of-lease carpet cleaning","The carpet clean agents ask for at move-out.",["Agent-ready finish","Receipt for your agent","Quick turnaround"]),
+    S("Tile & grout cleaning","Grout lines scrubbed back to their original colour.",["High-pressure tile cleaning","Grout restoration","Sealing"])],
+  faq=[("How long until the carpet is dry?","Usually a few hours, depending on the weather and airflow."),("Do I need to move furniture?","We'll move light furniture. Clear small items and breakables before we arrive."),("Can every stain come out?","Most do. We'll tell you honestly if one is likely to stay.")]),
+"Paving and driveways": dict(noun="paver", plural="pavers", accent="#B5651D", ink="#231811", group="outdoor", emoji="pave",
+  head="Driveways and paths built to last.", sub="Paving, driveways, paths, pool surrounds and outdoor areas, laid on a solid base.",
+  services=[S("Driveways","Paved and resurfaced driveways that drain properly.",["Excavation and road base","Compaction","Edge restraints"]),
+    S("Paths & patios","Paths, courtyards and entertaining areas.",["Brick and concrete pavers","Natural stone","Steps and edging"]),
+    S("Pool surrounds","Non-slip, cool-underfoot pavers around the pool.",["Pool coping","Non-slip finishes","Drainage"]),
+    S("Repairs & relaying","Sunken, cracked or lifted pavers fixed.",["Relaying sunken areas","Tree root damage","Replacing broken pavers"]),
+    S("Cleaning & sealing","Pavers cleaned and sealed to keep them looking new.",["High-pressure cleaning","Re-sanding joints","Sealing"])],
+  faq=[("How long does a driveway take?","Most driveways take a few days, depending on size and the base needed."),("Can you match my existing pavers?","Often, yes. Bring a photo and we'll help find the closest match."),("Why do pavers sink?","Usually a poor base or water. We fix the base, not just the top.")]),
+"Rubbish removal": dict(noun="rubbish removalist", plural="rubbish removalists", accent="#2E9E5B", ink="#0F2117", group="service", emoji="truck",
+  head="Gone today. You don't lift a thing.", sub="House, garden, garage and site clean-outs, with everything loaded, taken away and recycled where possible.",
+  services=[S("House clean-outs","Whole houses and units cleared for moving, selling or renting.",["Furniture and whitegoods","Deceased estates","Hoarder clean-ups"]),
+    S("Garden & green waste","Branches, cuttings and garden waste taken away.",["Green waste","Soil and rocks","Old garden structures"]),
+    S("Garage & shed clean-outs","Years of stored junk gone in one visit.",["Sorting what goes","Loading and removal","Sweep-out"]),
+    S("Builders' waste","Renovation and site rubbish cleared.",["Renovation waste","Site clean-ups","Timber, plaster and tiles"]),
+    S("Single items","Mattresses, couches, fridges and the odd big item.",["Mattresses","Fridges and washers","Furniture"])],
+  faq=[("Do I need to put it all out the front?","No. We load from wherever it is: inside, the backyard or the shed."),("What happens to the rubbish?","We recycle and donate what we can, and take the rest to licensed tips."),("How is it priced?","Mostly by how much space it takes on the truck. Send a photo for a quick price.")]),
+"Glazier": dict(noun="glazier", plural="glaziers", accent="#3A86D4", ink="#0E1D2E", group="urgent", emoji="glass",
+  head="Broken glass fixed. New glass fitted.", sub="Glass repairs, shower screens, splashbacks, mirrors and window glazing for homes and shops.",
+  services=[S("Glass repairs","Broken windows and doors boarded up and reglazed.",["Board-ups","Window and door reglazing","Safety glass"]),
+    S("Shower screens","Frameless and semi-frameless screens measured and fitted.",["Frameless screens","Semi-frameless screens","Seals and hardware replaced"]),
+    S("Splashbacks","Coloured glass splashbacks for kitchens and laundries.",["Colour matching","Cut-outs for power points","Heat-safe glass"]),
+    S("Mirrors","Bathroom, wardrobe and feature mirrors cut to size.",["Bathroom mirrors","Wardrobe mirrors","Gym and feature mirrors"]),
+    S("Window upgrades","Double glazing and security glass for comfort and safety.",["Double glazing","Laminated security glass","Tinted and frosted glass"])],
+  faq=[("Can you board up a broken window today?","Call and we'll tell you how soon we can get there to make it safe."),("Do you measure first?","Yes, shower screens, splashbacks and mirrors are measured on site before they're made."),("What glass is safest for homes?","Toughened or laminated safety glass. We'll explain where each is needed.")]),
+"Pools": dict(noun="pool specialist", plural="pool specialists", accent="#0096C7", ink="#0A2233", group="outdoor", emoji="pool",
+  head="A pool you'll actually want to swim in.", sub="Pool cleaning, maintenance, repairs, equipment and green-pool rescues.",
+  services=[S("Regular pool cleaning","Weekly or fortnightly visits so the water stays clear.",["Skimming, brushing and vacuuming","Water testing and balancing","Baskets and filters cleaned"]),
+    S("Green pool rescue","Green or cloudy water brought back to clear.",["Shock treatment","Filter clean","Follow-up visit"]),
+    S("Equipment & repairs","Pumps, filters, chlorinators and heaters repaired or replaced.",["Pump and filter repairs","Salt chlorinators","Pool heating"]),
+    S("Pool inspections","Checks for buyers, landlords and fence compliance.",["Equipment checks","Leak signs","Fence and gate check"]),
+    S("Pool renovations","Resurfacing, tiling and upgrades for tired pools.",["Resurfacing","Waterline tiles","LED lighting"])],
+  faq=[("How often should my pool be serviced?","Most pools do well with a visit every week or two in summer, less in winter."),("Why is my pool green?","Usually low chlorine or a dirty filter. We'll fix the water and the cause."),("Do you service salt-water pools?","Yes, salt, chlorine and mineral pools.")]),
 }
-ALIASES = {"Gardener":"Lawn and garden","Mobile mechanic":"Mechanic","Builder":"Builder and carpenter","Tiler":"Bathroom and tiling","Fencer":"Fencing","Roofer":"Roofing"}
-def pack(trade): return TRADES.get(ALIASES.get(trade, trade)) or TRADES["Handyman and maintenance"]
+ALIASES = {"Gardener":"Lawn and garden","Mobile mechanic":"Mechanic","Builder":"Builder and carpenter","Tiler":"Bathroom and tiling","Fencer":"Fencing","Roofer":"Roofing",
+  # Trade names used in the lead lists and by n8n. Matching ignores upper/lower case.
+  "Arborist":"Tree services","Tree lopper":"Tree services","Tree removal":"Tree services","Stump grinding":"Tree services",
+  "Locksmiths":"Locksmith","Solar installer":"Solar","Solar and batteries":"Solar","Carpet cleaner":"Carpet cleaning",
+  "Paving":"Paving and driveways","Paver":"Paving and driveways","Driveways":"Paving and driveways","Rubbish":"Rubbish removal","Junk removal":"Rubbish removal",
+  "Skip bins":"Rubbish removal","Glass":"Glazier","Glass and glazing":"Glazier","Shower screens":"Glazier","Pool":"Pools","Pool builder":"Pools",
+  "Pool maintenance":"Pools","Pool cleaning":"Pools","Painter and decorator":"Painter","Painting":"Painter","Decorator":"Painter",
+  "Handyman":"Handyman and maintenance","Property maintenance":"Handyman and maintenance","Carpenter":"Builder and carpenter","Joiner":"Cabinet maker",
+  "Landscaper":"Landscaping","Plasterer":"Plastering and rendering","Renderer":"Plastering and rendering","Aircon":"Air conditioning","HVAC":"Air conditioning",
+  "Removals":"Removalist","Movers":"Removalist","Pest":"Pest control","Cleaning":"Cleaner","House cleaning":"Cleaner","Concreting":"Concreter",
+  "Tiling":"Bathroom and tiling","Bathroom renovations":"Bathroom and tiling","Electrical":"Electrician","Plumbing":"Plumber","Roof plumber":"Roofing",
+  "Gutter and pressure cleaning":"Pressure cleaning","Gutter cleaning":"Pressure cleaning","Decking and patios":"Builder and carpenter",
+  "Electrical, solar and air con":"Electrician","Bore, pump and tank":"Plumber","Excavation":"Earthmoving","Bobcat":"Earthmoving","Lawn mowing":"Lawn and garden",
+  "Dog grooming":"Dog groomer","Detailing":"Car detailing","Mechanics":"Mechanic","Auto electrician":"Mechanic","Epoxy flooring":"Flooring and coatings",
+  "Shed builder":"Sheds","Carports":"Sheds"}
+_LOWER = {k.lower(): k for k in TRADES}
+_LOWER.update({a.lower(): v for a, v in ALIASES.items()})
+def resolve(trade):
+    """The pack name for a trade as typed anywhere (sheet, n8n, Demo Studio), or None if unknown. Case is ignored."""
+    t = ' '.join(str(trade or '').split()).lower()
+    if not t: return None
+    hit = _LOWER.get(t) or _LOWER.get(t.rstrip('s'))
+    if hit: return hit
+    from audit import cat_pack   # e.g. "Plumbing & Gas" -> Plumber
+    return cat_pack(t)
+def pack(trade): return TRADES[resolve(trade) or "Handyman and maintenance"]
 
 def pack_key(trade):
-    k = ALIASES.get(trade, trade)
-    return k if k in TRADES else 'Handyman and maintenance'
+    return resolve(trade) or 'Handyman and maintenance'

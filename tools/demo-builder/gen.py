@@ -136,11 +136,13 @@ def quotes_html(c, k=3, dark=True):
         out.append(f'<div class="q r"><p>“{E(text)}”</p><cite><span class="av">{E(ini)}</span>{E(name) if name else "Google review"} · {I["g"].replace("<svg", "<svg width=16 height=16")}</cite></div>')
     return ''.join(out)
 
-LIC_TRADES = {'Electrician','Plumber','Builder and carpenter','Air conditioning','Roofing','Bathroom and tiling','Concreter','Pest control','Fencing','Painter','Cabinet maker','Plastering and rendering'}
+LIC_TRADES = {'Electrician','Plumber','Builder and carpenter','Air conditioning','Roofing','Bathroom and tiling','Concreter','Pest control','Fencing','Painter','Cabinet maker','Plastering and rendering','Locksmith','Solar','Glazier'}
 def lic_label(key, state):
     if key == 'Electrician':
         return {'VIC': 'REC', 'WA': 'EC', 'QLD': 'Electrical Contractor Licence', 'SA': 'Licence No.', 'TAS': 'Electrical Contractor Licence'}.get(state, 'Licence No.')
     if key == 'Air conditioning': return 'ARCtick Licence'
+    if key == 'Locksmith': return 'Security Licence'
+    if key == 'Solar': return 'Electrical Licence'
     if state == 'QLD': return 'QBCC Licence'
     return 'Licence No.'
 def lic_from_name(n):
@@ -202,6 +204,7 @@ def build(lead, g, outdir, idx=None):
     if c['lic_needed'] and not c['lic']: notes.append('Licence number needed before going live')
     d = dict(rating=rating if rating_ok else 0, reviews=reviews if rating_ok else 0, town=town)
     h1 = H1(name, pk, d, seed)
+    svc_h2 = E(pk['head']) if h1 != E(pk['head']) else f'Everything we do around {E(town)}.'  # never repeat the hero line
     topics = [t for t in (g.get('tp') or []) if 4 < len(t) < 40 and ' ' in t][:6]
     hero_bg = f'style="background-image:url(\'{ph[0]}\')"' if ph else ''
     top_q = quotes[0] if quotes else None
@@ -244,7 +247,7 @@ def build(lead, g, outdir, idx=None):
 <span class="eyebrow">{E(trade_label)} · {E(town)} & surrounds</span><h1>{h1}</h1><p class="sub">{E(pk['sub'])}</p>
 <div class="ctas"><a class="btn" href="{c['base']}contact/">Get a free quote {I['arr']}</a><a class="btn ghost" href="tel:{c['tel']}">{I['phone']}{E(c['phone'])}</a></div></div>{proof}</div><span class="cue" aria-hidden="true"></span></section>
 <div class="tick" aria-hidden="true"><div>{tick}{tick}</div></div>
-<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">Services</span><h2>{E(pk['head'])}</h2></div><a class="btn dark" href="{c['base']}services/">All services {I['arr']}</a></div><div class="cards">{cards}</div></div></section>
+<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">Services</span><h2>{svc_h2}</h2></div><a class="btn dark" href="{c['base']}services/">All services {I['arr']}</a></div><div class="cards">{cards}</div></div></section>
 {bigq}
 {rail}
 <section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How it works</span><h2>Simple from the first call.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>{steps}</div></div></section>

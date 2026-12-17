@@ -1,16 +1,21 @@
-// Demo site builder: a JavaScript port of tools/demo-builder/gen.py (v2, Australian masters).
+// Demo site builder: a JavaScript port of tools/demo-builder/gen.py (v3 design, Australian masters).
+// The wording, trades and photos come from tools/demo-builder (trades.py, stock.py, audit.py) via demo-packs.js.
+// After changing gen.py, change this file to match and run `node tools/demo-builder/parity.mjs` to check they agree.
 // build(lead, g) returns { slug, pages: { '': html, 'services/': html, ... }, photos, reviews }.
-// lead: { Business, Trade, Town, State, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'? }
+// lead: { Business, Trade, Town, State, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'?, Licence? }
 // g (optional Google profile data): { n?, ph?: [photo ids], q?: [quote], rev?: [[name, text]], tp?: [topic] }
 import { PACKS } from './demo-packs.js';
 
-const { TRADES, ALIASES, STOCK, STEPS, I } = PACKS;
+const { TRADES, ALIASES, STOCK, STEPS, I, URG } = PACKS;
+const LIC_TRADES = new Set(PACKS.LIC_TRADES);
+const CAT = PACKS.CAT.map(([rx, p]) => [new RegExp(rx), p]);
+const POS = new RegExp(PACKS.POS, 'i');
+const NEG = new RegExp(PACKS.NEG, 'i');
 
 const E = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 
-const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
 const f1 = (x) => Number(x).toFixed(1);
 
 export function slugify(s) {
@@ -20,23 +25,70 @@ export function slugify(s) {
   return s.replace(/-+/g, '-');
 }
 
-function isUpper(s) { return /[A-Z]/.test(s) && s === s.toUpperCase(); }
+// ---- Trades: the same lookup as trades.resolve() in Python, plus the Google-category patterns from audit.py
+const LOWER = {};
+for (const k of Object.keys(TRADES)) LOWER[k.toLowerCase()] = k;
+for (const [a, v] of Object.entries(ALIASES)) LOWER[a.toLowerCase()] = v;
+export function resolveTrade(trade) {
+  const t = String(trade == null ? '' : trade).split(/\s+/).filter(Boolean).join(' ').toLowerCase();
+  if (!t) return null;
+  const hit = LOWER[t] || LOWER[t.replace(/s+$/, '')];
+  if (hit) return hit;
+  for (const [rx, p] of CAT) if (rx.test(t)) return p;   // e.g. "Plumbing & Gas" -> Plumber
+  return null;
+}
+export const pack = (trade) => TRADES[resolveTrade(trade) || 'Handyman and maintenance'];
+export const knownTrade = (trade) => !!resolveTrade(trade);
+export const TRADE_NAMES = Object.keys(TRADES).sort();
 
-function tidyName(n) {
-  n = String(n).trim();
-  if (isUpper(n) && n.length > 4) {
-    n = n.split(/\s+/).map((w) => (w.length <= 3 && /^[A-Za-z]+$/.test(w) && !['AND', 'THE', 'OF'].includes(w)) ? w : cap(w)).join(' ');
-    n = n.replace(/ And /g, ' and ');
+// ---- Names and text (ports of audit.clean_name, cap_name, good_quote)
+const SMALL = new Set(['and', 'of', 'the', '&', 'n']);
+const isUp = (w) => /[A-Za-z]/.test(w) && w === w.toUpperCase();
+const isLow = (w) => /[A-Za-z]/.test(w) && w === w.toLowerCase();
+const isAlpha = (w) => /^[A-Za-z]+$/.test(w);
+export function cleanName(n) {
+  n = String(n || '').replace(/麓/g, "'").replace(/’/g, "'").trim();
+  n = n.replace(/\s*\((EC|REC)[^)]*\)/gi, '');
+  n = n.replace(/\s+REC-?\d+/gi, '');
+  n = n.replace(/\s*\((Sam|mobile mechanics?|mobile mechanic)\)/gi, '');
+  n = n.replace(/\s+-\s+(by appointment only|electrician|concrete pumping|first rate roofing|carpentry,.*)$/i, '');
+  n = n.replace(/\.com(\.au)?$/i, '');
+  n = n.replace(/\s+(pty\.?\s*ltd\.?|pty|ltd|pvt\s+ltd|co\.?\s*ltd)\.?$/i, '').trim();
+  n = n.replace(/\s+(pty\.?\s*ltd\.?)$/i, '').trim();
+  n = n.replace(/(\w)&(\s)/g, '$1 &$2');
+  const words = n.split(/\s+/).filter(Boolean);
+  const fix = (w, i) => {
+    if (SMALL.has(w.toLowerCase()) && i > 0) return w !== '&' ? w.toLowerCase() : w;
+    if (isUp(w) && (w.length <= 3 || /[:.0-9]/.test(w))) return w;
+    if (isUp(w) || isLow(w)) return w.slice(0, 1).toUpperCase() + w.slice(1).toLowerCase();
+    return w;
+  };
+  const allcaps = isUp(n), alllow = isLow(n);
+  const out = [];
+  if (allcaps || alllow) {
+    words.forEach((w, i) => {
+      if (allcaps && w.length <= 3 && isAlpha(w) && !SMALL.has(w.toLowerCase()) && i === 0) out.push(w);
+      else if (alllow && i === 0 && w.length <= 3 && isAlpha(w) && !['aj', 'my'].includes(w)) out.push(w.toUpperCase());
+      else out.push(fix(w, i));
+    });
+  } else {
+    words.forEach((w, i) => {
+      if (isUp(w) && w.length > 3 && !/[:.0-9]/.test(w)) w = w.slice(0, 1) + w.slice(1).toLowerCase();
+      else if (isLow(w.slice(0, 1)) && (i === 0 || !SMALL.has(w.toLowerCase()))) w = w.slice(0, 1).toUpperCase() + w.slice(1);
+      out.push(w);
+    });
   }
-  n = n.replace(/\s+(pty\.?\s*ltd\.?|pty|ltd|pvt\s+ltd)\.?$/i, '').trim();
-  n = n.replace(/\s*\((EC|REC)[^)]*\)\s*/g, ' ').trim();
+  n = out.join(' ').replace(/\s+/g, ' ').trim();
+  n = n.replace(/^([A-Z][a-z])(?= )/, (m, g1) => (['my', 'me', 'we', 'go', 'up', 'on'].includes(g1.toLowerCase()) ? g1 : g1.toUpperCase()));
   return n;
 }
+const capName = (n) => { n = String(n || '').trim(); return n ? n[0].toUpperCase() + n.slice(1) : n; };
+const goodQuote = (t) => { t = String(t || '').trim(); return t.length >= 25 && POS.test(t) && !NEG.test(t); };
 
 function initials(n) {
   const w = n.split(/[^A-Za-z0-9]+/).filter((x) => x && !['and', 'the', 'of', 'co', 'services', 'pty', 'ltd', 'group'].includes(x.toLowerCase()));
   if (!w.length) return n.slice(0, 2).toUpperCase();
-  if (w.length === 1) return (!isUpper(w[0]) || w[0].length > 3) ? w[0].slice(0, 2).toUpperCase() : w[0].slice(0, 3);
+  if (w.length === 1) return (!isUp(w[0]) || w[0].length > 3) ? w[0].slice(0, 2).toUpperCase() : w[0].slice(0, 3);
   return (w[0][0] + w[1][0]).toUpperCase();
 }
 
@@ -47,15 +99,9 @@ function photo(p, w = 1600, h = 1000) {
 }
 
 function stock(trade, w = 1600, h = 1000) {
-  const ids = STOCK[ALIASES[trade] || trade] || STOCK['Handyman and maintenance'];
+  const ids = STOCK[resolveTrade(trade) || ''] || STOCK['Handyman and maintenance'];
   return ids.map((i) => `https://images.unsplash.com/${i}?auto=format&fit=crop&w=${w}&h=${h}&q=70`);
 }
-
-export function pack(trade) {
-  return TRADES[ALIASES[trade] || trade] || TRADES['Handyman and maintenance'];
-}
-export function knownTrade(trade) { return !!TRADES[ALIASES[trade] || trade]; }
-export const TRADE_NAMES = Object.keys(TRADES);
 
 function cleanReview(t) {
   t = String(t).replace(/\s+/g, ' ').trim().replace(/…+$/, '').trim();
@@ -74,7 +120,7 @@ function tel(p) {
   return d.startsWith('0') ? '+61' + d.slice(1) : '+' + d;
 }
 
-// Small deterministic hash, standing in for md5(slug) % 3 in the Python version.
+// Small deterministic hash, standing in for md5(slug) % 3 in the Python version (the API passes the real one).
 function seedOf(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 
 const STARS = '<span class="stars" aria-hidden="true">' + I.star.repeat(5) + '</span>';
@@ -90,18 +136,34 @@ function H1(pk, d, seed) {
   return E(pk.head);
 }
 
-const ASSET = 'https://flowxel.com/demo/_/';
+// json.dumps as Python writes it (", " and ": " separators, non-ASCII escaped), so both builders give the same page.
+function pyJson(v) {
+  if (v && v.__float != null) return Number.isInteger(v.__float) ? v.__float.toFixed(1) : String(v.__float);
+  if (Array.isArray(v)) return '[' + v.map(pyJson).join(', ') + ']';
+  if (v && typeof v === 'object') return '{' + Object.entries(v).map(([k, x]) => pyJson(k) + ': ' + pyJson(x)).join(', ') + '}';
+  if (typeof v === 'string') return JSON.stringify(v).replace(/[\u007f-\uffff]/g, (ch) => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0'));
+  return JSON.stringify(v);
+}
+function ld(c) {
+  const d = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: c.name, telephone: c.phone,
+    address: { '@type': 'PostalAddress', addressLocality: c.town, addressRegion: c.state, addressCountry: 'AU' }, areaServed: c.town };
+  if (c.rating && c.reviews) d.aggregateRating = { '@type': 'AggregateRating', ratingValue: { __float: c.rating }, reviewCount: c.reviews };
+  return '<script type="application/ld+json">' + pyJson(d).replace(/<\//g, '<\\/') + '</script>';
+}
+
+const ASSET = '/demo/_/';
 
 function page(c, title, desc, body, active = '') {
   const nav = [['services', 'services/', 'Services'], ['reviews', 'reviews/', 'Reviews'], ['about', 'about/', 'About'], ['contact', 'contact/', 'Contact']]
     .map(([k, href, lab]) => `<a href="${c.base}${href}"${k === active ? ' aria-current=page' : ''}>${lab}</a>`).join('');
   const svcLinks = c.services.map((s) => `<li><a href="${c.base}services/${s.slug}/">${E(s.name)}</a></li>`).join('');
+  const licLine = c.lic ? `<li>${E(c.lic)}</li>` : (c.licNeeded ? '<li class="licph">Licence no. added before going live</li>' : '');
   return `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${E(title)}</title><meta name="description" content="${E(desc)}"><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="${c.ink}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23${c.ink.slice(1)}'/%3E%3Ccircle cx='52' cy='52' r='16' fill='%23${c.accent.slice(1)}'/%3E%3C/svg%3E">
 <meta property="og:title" content="${E(c.name)}"><meta property="og:description" content="${E(desc)}">${c.ph.length ? `<meta property="og:image" content="${c.ph[0]}">` : ''}
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${ASSET}site.css?v=2">
-<style>:root{--a:${c.accent};--ink:${c.ink}}</style></head><body>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${ASSET}site.css?v=3">
+<style>:root{--a:${c.accent};--ink:${c.ink}}</style>${ld(c)}</head><body>
 <div class="fx"><div class="wrap"><span><b>Preview built for ${E(c.name)}</b> <span class="t2">by Flowxel${!c.stock ? ', using your public Google profile' : ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site=${c.slug}">Make it yours →</a></div></div>
 <header class="hd"><div class="wrap"><a class="brand" href="${c.base}"><span class="mark"><span>${E(c.ini)}</span></span><span>${E(c.name)}<small>${E(c.tradeLabel)} · ${E(c.town)}</small></span></a>
 <nav class="nav" id="nav">${nav}</nav><a class="btn" href="tel:${c.tel}">${I.phone}${E(c.phone)}</a>
@@ -111,21 +173,22 @@ function page(c, title, desc, body, active = '') {
 <div><a class="brand" href="${c.base}" style="color:#fff"><span class="mark"><span>${E(c.ini)}</span></span><span>${E(c.name)}</span></a><p style="margin-top:16px;max-width:320px">${E(c.sub)}</p></div>
 <div><h4>Services</h4><ul>${svcLinks}</ul></div>
 <div><h4>Company</h4><ul><li><a href="${c.base}about/">About</a></li><li><a href="${c.base}reviews/">Reviews</a></li><li><a href="${c.base}contact/">Free quote</a></li></ul></div>
-<div><h4>Contact</h4><ul><li><a href="tel:${c.tel}">${E(c.phone)}</a></li><li>${E(c.townState)} &amp; surrounds</li>${c.abn ? `<li>ABN ${E(c.abn)}</li>` : ''}</ul></div>
+<div><h4>Contact</h4><ul><li><a href="tel:${c.tel}">${E(c.phone)}</a></li><li>${E(c.townState)} &amp; surrounds</li>${c.abn ? `<li>ABN ${E(c.abn)}</li>` : ''}${licLine}</ul></div>
 </div><div class="base"><span>© ${E(c.name)}</span><span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. ${c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.'}</span></div></div></footer>
 <div class="mbar"><a class="c" href="tel:${c.tel}">${I.phone}Call</a><a class="k" href="${c.base}contact/">Free quote</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
-<script src="${ASSET}site.js?v=2" defer></script></body></html>`;
+<a class="fcta" href="${c.base}contact/">Get a free quote ${I.arr}</a><script src="${ASSET}site.js?v=3" defer></script></body></html>`;
 }
 
 function quoteForm(c) {
-  const opts = c.services.map((s) => `<option>${E(s.name)}</option>`).join('');
-  return `<form class="qf" action="#" novalidate>
-<div class="two"><label>Name<input name="n" autocomplete="name" required></label><label>Phone<input name="p" type="tel" autocomplete="tel" required></label></div>
-<label>Suburb<input name="s" placeholder="${E(c.town)}"></label>
-<label>What do you need?<select name="j">${opts}<option>Something else</option></select></label>
-<label>Details<textarea name="d" rows="3" placeholder="A short description, and the best time to call"></textarea></label>
-<button class="btn" type="submit">Get my free quote ${I.arr}</button>
+  const svc = c.services.map((s, i) => `<label class="opt"><input type="radio" name="j" value="${E(s.name)}"${i === 0 ? ' checked' : ''}><span>${E(s.name)}</span></label>`).join('');
+  const urg = URG[c.group].map((u, i) => `<label class="opt"><input type="radio" name="u" value="${E(u)}"${i === 1 ? ' checked' : ''}><span>${E(u)}</span></label>`).join('');
+  return `<form class="qf wiz" action="#" novalidate data-step="1">
+<div class="prog"><i></i></div><p class="stepno"><b>1</b> of 3</p>
+<fieldset data-s="1"><legend>What do you need?</legend><div class="opts">${svc}<label class="opt"><input type="radio" name="j" value="Something else"><span>Something else</span></label></div></fieldset>
+<fieldset data-s="2" hidden><legend>When do you need it?</legend><div class="opts">${urg}</div><label>Suburb<input name="s" placeholder="${E(c.town)}"></label><label>Anything we should know?<textarea name="d" rows="2" placeholder="A short description helps us quote faster"></textarea></label></fieldset>
+<fieldset data-s="3" hidden><legend>Where can we reach you?</legend><label>Name<input name="n" autocomplete="name"></label><label>Phone<input name="p" type="tel" autocomplete="tel" inputmode="tel"></label></fieldset>
+<div class="navs"><button class="btn ghost2" type="button" data-back hidden>Back</button><button class="btn" type="button" data-next>Next ${I.arr}</button><button class="btn" type="submit" hidden>Get my free quote ${I.arr}</button></div>
 <p class="note">On the live site this goes straight to ${E(c.name)} by SMS and email.</p>
 <div class="ok"><div class="tickc">${I.check}</div><h3>Thanks, request sent.</h3><p class="note" style="margin-top:8px">This is a preview, so nothing was sent. On the live site ${E(c.firstWord)} gets it instantly.</p></div></form>`;
 }
@@ -143,11 +206,24 @@ function quotesHtml(quotes, k = 3) {
   }).join('');
 }
 
+function licLabel(key, state) {
+  if (key === 'Electrician') return { VIC: 'REC', WA: 'EC', QLD: 'Electrical Contractor Licence', SA: 'Licence No.', TAS: 'Electrical Contractor Licence' }[state] || 'Licence No.';
+  if (key === 'Air conditioning') return 'ARCtick Licence';
+  if (key === 'Locksmith') return 'Security Licence';
+  if (key === 'Solar') return 'Electrical Licence';
+  if (state === 'QLD') return 'QBCC Licence';
+  return 'Licence No.';
+}
+function licFromName(n) {
+  const m = String(n).match(/\b(REC|EC)[\s-]?(\d{4,6})\b/i);
+  return m ? [m[1].toUpperCase(), m[2]] : null;
+}
+
 export function build(lead, g = {}, opts = {}) {
   g = g || {};
-  const pk = pack(lead.Trade);
-  const gName = g.n && g.n !== 'Results' && g.n.length < 70 ? g.n : lead.Business;
-  const name = tidyName(gName);
+  const key = resolveTrade(lead.Trade) || 'Handyman and maintenance';
+  const pk = TRADES[key];
+  const name = cleanName(lead.Business);
   const town = String(lead.Town || '').trim(), state = String(lead.State || '').trim();
   const slug = slugify(lead.Business + ' ' + town);
   let rating = parseFloat(lead['Google rating']); if (!isFinite(rating)) rating = 0;
@@ -155,12 +231,12 @@ export function build(lead, g = {}, opts = {}) {
   const raw = Array.isArray(g.ph) ? g.ph.slice() : [];
   let ph = raw.map((p) => photo(p));
   const isStock = !ph.length;
-  if (isStock) ph = stock(lead.Trade);
-  let quotes = (g.q || []).filter((q) => String(q).length > 20).map((q) => ['', cleanReview(q)]);
+  if (isStock) ph = stock(key);
+  let quotes = (g.q || []).filter(goodQuote).map((q) => ['', cleanReview(q)]);
   for (const r of g.rev || []) {
     const [n, t0] = Array.isArray(r) ? r : [r.n, r.t];
     const t = cleanReview(t0 || '');
-    if (t.length > 30 && quotes.every((x) => t.slice(0, 40) !== x[1].slice(0, 40))) quotes.push([n || '', t]);
+    if (goodQuote(t) && quotes.every((x) => t.slice(0, 40) !== x[1].slice(0, 40))) quotes.push([capName(n), t]);
   }
   quotes = quotes.filter((q) => q[0]).concat(quotes.filter((q) => !q[0]));
   const abnYear = String(lead['ABN registered'] || '').slice(0, 4);
@@ -169,15 +245,20 @@ export function build(lead, g = {}, opts = {}) {
   const tradeLabel = pk.noun[0].toUpperCase() + pk.noun.slice(1);
   const phone = String(lead.Phone || '').trim();
   const townState = state ? `${town}, ${state}` : town;
+  const ratingOk = rating >= 4.5 && reviews >= 3;
+  if (!ratingOk) { rating = 0; reviews = 0; }
+  const ln = licFromName(lead.Business) || (String(lead.Licence || '').trim() ? [null, String(lead.Licence).trim()] : null);
   const c = { slug, base: `/demo/${slug}/`, name, ini: initials(name), firstWord: name.split(/\s+/)[0], town, state,
     phone, tel: tel(phone), abn: String(lead.ABN || '').trim(), accent: pk.accent, ink: pk.ink, sub: pk.sub,
-    services, ph, quotes, tradeLabel, stock: isStock, townState };
+    services, ph, quotes, tradeLabel, stock: isStock, townState, group: pk.group, rating, reviews,
+    lic: ln ? (ln[0] || licLabel(key, state)) + ' ' + ln[1] : '', licNeeded: LIC_TRADES.has(key) };
   const h1 = H1(pk, { rating, reviews, town }, seed);
+  const svcH2 = h1 !== E(pk.head) ? E(pk.head) : `Everything we do around ${E(town)}.`;   // never repeat the hero line
   const topics = (g.tp || []).filter((t) => t.length > 4 && t.length < 40 && t.includes(' ')).slice(0, 6);
   const heroBg = ph.length ? `style="background-image:url('${ph[0]}')"` : '';
   const topQ = quotes[0] || null;
   let proof = '';
-  if (rating && reviews) {
+  if (ratingOk) {
     proof = `<div class="proof r"><div class="top"><span class="num">${f1(rating)}</span><div>${STARS}<div class="cnt">${reviews} Google review${reviews !== 1 ? 's' : ''}</div></div></div>
 ${topQ ? `<blockquote>“${E(topQ[1].slice(0, 170))}${topQ[1].length > 170 ? '…' : ''}”<cite>${E(topQ[0] || 'Google review')}</cite></blockquote>` : ''}</div>`;
   }
@@ -202,7 +283,7 @@ ${topQ ? `<blockquote>“${E(topQ[1].slice(0, 170))}${topQ[1].length > 170 ? '�
   if (/^\d{4}$/.test(abnYear) && +abnYear <= 2024) facts.push([abnYear, 'In business since']);
   facts.push([E(town), state ? `Based locally, ${E(state)}` : 'Based locally']);
   const factsHtml = facts.slice(0, 4).map(([a, b]) => `<div class="fact"><b>${a}</b><span>${b}</span></div>`).join('');
-  const mapq = E(`${lead.Business} ${town} ${state}`.trim()).replace(/ /g, '+');
+  const mapq = E(`${lead.Business} ${town} ${state}`).replace(/ /g, '+');
   const faq = pk.faq.map(([q, a]) => `<details><summary>${E(q)}</summary><p>${E(a)}</p></details>`).join('');
   let bigq = '';
   if (quotes.length) {
@@ -211,13 +292,19 @@ ${topQ ? `<blockquote>“${E(topQ[1].slice(0, 170))}${topQ[1].length > 170 ? '�
 ${topics.length ? '<div class="tags">' + topics.map((t) => `<span class="tag">${E(t)}</span>`).join('') + '</div>' : ''}</div>
 <div class="qs">${quotesHtml(quotes.length > 3 ? quotes.slice(1) : quotes, 3)}</div></div></section>`;
   }
+  let rail = '';
+  if (quotes.length >= 4) {
+    const items = quotes.map(([n, t]) => `<div class="q"><p>“${E(t)}”</p><cite><span class="av">${E((n || 'G').slice(0, 1).toUpperCase())}</span>${E(n || 'Google review')}</cite></div>`).join('');
+    rail = `<section class="s soft" style="padding:64px 0"><div class="wrap"><div class="sh r" style="margin-bottom:28px"><div><span class="eyebrow">Google reviews</span><h2 style="font-size:clamp(28px,3.4vw,40px)">More from happy customers.</h2></div></div></div><div class="rail" aria-label="Customer reviews"><div class="rail-in">${items}${items}</div></div></section>`;
+  }
   const home = `<section class="hero${ph.length ? '' : ' nophoto'}"><div class="bg" ${heroBg}></div><div class="wrap"><div>
 <span class="eyebrow">${E(tradeLabel)} · ${E(town)} & surrounds</span><h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
-<div class="ctas"><a class="btn" href="${c.base}contact/">Get a free quote ${I.arr}</a><a class="btn ghost" href="tel:${c.tel}">${I.phone}${E(phone)}</a></div></div>${proof}</div></section>
+<div class="ctas"><a class="btn" href="${c.base}contact/">Get a free quote ${I.arr}</a><a class="btn ghost" href="tel:${c.tel}">${I.phone}${E(phone)}</a></div></div>${proof}</div><span class="cue" aria-hidden="true"></span></section>
 <div class="tick" aria-hidden="true"><div>${tick}${tick}</div></div>
-<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">Services</span><h2>${E(pk.head)}</h2></div><a class="btn dark" href="${c.base}services/">All services ${I.arr}</a></div><div class="cards">${cards}</div></div></section>
+<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">Services</span><h2>${svcH2}</h2></div><a class="btn dark" href="${c.base}services/">All services ${I.arr}</a></div><div class="cards">${cards}</div></div></section>
 ${bigq}
-<section class="s soft"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How it works</span><h2>Simple from the first call.</h2></div></div><div class="steps">${steps}</div></div></section>
+${rail}
+<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How it works</span><h2>Simple from the first call.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>${steps}</div></div></section>
 ${gal}
 <section class="s${gal ? ' soft' : ''}"><div class="wrap split"><div class="r"><span class="eyebrow">Service area</span><h2 style="margin-top:14px">Local to ${E(town)}.</h2><p class="lead" style="margin-top:16px">Based in ${E(townState)}, and working across the surrounding suburbs. Not sure if you're in the area? Just ask.</p><div class="facts">${factsHtml}</div></div>
 <div class="map r"><iframe loading="lazy" title="Map of ${E(town)}" src="https://www.google.com/maps?q=${mapq}&output=embed"></iframe></div></div></section>
@@ -247,11 +334,12 @@ ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" sty
 <p class="lead" style="margin-top:18px">${E(name)} is a ${E(pk.noun)} based in ${E(townState)}. ${E(pk.sub)}</p>
 <p class="lead" style="margin-top:14px">You deal with the people doing the work, get a clear price up front, and the job is finished the way it was promised.</p>
 <div class="facts">${factsHtml}</div></div><div class="r">${ph.length ? `<div class="photo"><img src="${ph[ph.length - 1]}" alt="${E(name)}"></div>` : ''}</div></div></section>
-<section class="s soft"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How we work</span><h2>What you can expect.</h2></div></div><div class="steps">${steps}</div></div></section>${cta(c)}`;
+<section class="s soft"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How we work</span><h2>What you can expect.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>${steps}</div></div></section>${cta(c)}`;
   pages['about/'] = page(c, `About | ${name}`, `${name}, ${pk.noun} in ${town}.`, phHero(3, '', `About ${E(name)}`, E(pk.sub), ' / About') + about, 'about');
+  const licFact = c.lic ? `<div class="fact"><b>${E(c.lic.split(' ').slice(-1)[0])}</b><span>${E(c.lic.split(' ').slice(0, -1).join(' '))}</span></div>` : '';
   const contact = `<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Contact</span><h2 style="margin-top:14px">Get a free quote.</h2><p class="lead" style="margin-top:16px">Send the form and we'll get back to you, or call now for a faster answer.</p>
-<div class="facts"><div class="fact"><b><a href="tel:${c.tel}">${E(phone)}</a></b><span>Call or text</span></div><div class="fact"><b>${E(town)}</b><span>${state ? E(state) + ' &amp; surrounds' : 'And surrounding suburbs'}</span></div></div>
+<div class="facts"><div class="fact"><b><a href="tel:${c.tel}">${E(phone)}</a></b><span>Call or text</span></div><div class="fact"><b>${E(town)}</b><span>${state ? E(state) + ' &amp; surrounds' : 'And surrounds'}</span></div>${licFact}</div>
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q=${mapq}&output=embed"></iframe></div></div><div class="r">${quoteForm(c)}</div></div></section>`;
   pages['contact/'] = page(c, `Free quote | ${name}`, `Get a free quote from ${name}.`, phHero(4, '', 'Free quote', 'Usually a reply the same day.', ' / Contact') + contact, 'contact');
-  return { slug, name, trade: ALIASES[lead.Trade] || lead.Trade, knownTrade: knownTrade(lead.Trade), pages, photos: raw.length, reviews: quotes.length, stock: isStock };
+  return { slug, name, trade: key, knownTrade: knownTrade(lead.Trade), pages, photos: raw.length, reviews: quotes.length, stock: isStock };
 }
