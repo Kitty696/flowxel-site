@@ -52,9 +52,19 @@ textarea.in{height:auto;padding:12px 14px;resize:vertical}
 .row.three{grid-template-columns:1.4fr .8fr 1fr}
 @media(max-width:560px){.row,.row.three{grid-template-columns:1fr}}
 @media(max-width:560px){.top nav a{display:none}.chip{white-space:nowrap}}
-.paste{margin-top:18px;background:var(--soft);border:1.5px dashed var(--line);border-radius:14px;padding:14px}
-.paste p{font-size:13px;color:var(--mute);margin-top:4px}
-.paste .found{font-size:13px;color:var(--ok);font-weight:600;margin-top:8px;min-height:1em}
+.drop{background:linear-gradient(180deg,#F4F7FF,#fff);border:1.5px dashed #B9C8F5;border-radius:16px;padding:16px;margin-bottom:18px;transition:border-color .2s,box-shadow .2s}
+.drop.hot{border-color:var(--a);box-shadow:0 0 0 4px rgba(47,111,237,.12)}
+.drop .top2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.drop b{font-size:14px}
+.drop textarea.in{min-height:86px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips:empty{display:none}
+.chips span{font-size:12px;font-weight:600;padding:5px 9px;border-radius:999px;background:#E8F6EE;color:#13804B}
+.chips span.miss{background:#FDECEC;color:#B42318}
+.auto-go{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:10px;cursor:pointer;font-weight:500}
+.auto-go input{width:16px;height:16px;accent-color:var(--a)}
+.in.filled{animation:fill .9s ease}
+@keyframes fill{0%{background:#E8F0FF;border-color:var(--a)}100%{background:#fff}}
 .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;font-weight:600;background:var(--ink);color:#fff;text-decoration:none;transition:transform .15s,box-shadow .15s,background .15s;white-space:nowrap}
 .btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px -14px rgba(11,13,18,.7)}
@@ -161,7 +171,7 @@ dialog p{font-size:14px;color:var(--mute)}
   <section class="intro">
     <span class="step">On the call</span>
     <h1>Their website, before you hang up.</h1>
-    <p>Type the business, pick the trade, hit build. You get a live, 10-page site at flowxel.com/demo/… in a few seconds, ready to text while they're still on the line.</p>
+    <p>Paste whatever they sent you, or type the business and pick the trade, then hit build. You get a live, 10-page site at flowxel.com/demo/… in a few seconds, ready to text while they're still on the line.</p>
   </section>
 
   <div class="grid" id="build">
@@ -169,7 +179,16 @@ dialog p{font-size:14px;color:var(--mute)}
       <form class="card" id="f" autocomplete="off" novalidate>
         <div class="hd"><h2>Build a demo</h2><span class="kbd"><kbd>⌘</kbd> <kbd>Enter</kbd> to build</span></div>
         <div class="bd">
-          <label class="f">Business name<input class="in" name="Business" placeholder="e.g. Harbourline Plumbing" required autofocus></label>
+          <div class="drop" id="drop">
+            <div class="top2"><b>Paste their details</b><button class="btn sm pri" type="button" id="pasteGo">Paste &amp; build</button></div>
+            <textarea class="in" id="paste" rows="3" placeholder="Paste anything with their details: their text or email, email signature, Google listing, or a row from your leads sheet. Everything below fills itself in." autofocus></textarea>
+            <div class="chips" id="found" aria-live="polite"></div>
+            <label class="auto-go"><input type="checkbox" id="autoGo"> Build as soon as everything needed is there</label>
+          </div>
+          <div class="row" style="margin-top:0">
+            <label class="f">Business name<input class="in" name="Business" placeholder="e.g. Harbourline Plumbing" required></label>
+            <label class="f">Email <span class="o">(optional)</span><input class="in" name="Email" type="email" placeholder="owner@business.com.au"></label>
+          </div>
           <div class="row">
             <label class="f">Trade
               <div class="tp" id="tp"><span class="sw" id="sw"></span><input class="in" id="trade" name="Trade" placeholder="Start typing: plumber, arborist…" role="combobox" aria-expanded="false" aria-controls="tpl" required><ul id="tpl" role="listbox"></ul></div>
@@ -185,11 +204,6 @@ dialog p{font-size:14px;color:var(--mute)}
             <label class="f">Google rating <span class="o">(optional)</span><input class="in" name="Google rating" inputmode="decimal" placeholder="4.9"></label>
             <label class="f">Google reviews <span class="o">(optional)</span><input class="in" name="Google reviews" inputmode="numeric" placeholder="37"></label>
           </div>
-          <div class="paste">
-            <label class="f">Quick fill <span class="o">(optional)</span>
-              <textarea class="in" id="paste" rows="2" placeholder="Paste their Google listing text here and the rating, reviews and phone fill themselves in"></textarea></label>
-            <div class="found" id="found"></div>
-          </div>
           <div class="acts">
             <button class="btn pri" id="go" type="submit">Build demo →</button>
             <button class="btn line" id="clear" type="button">Clear</button>
@@ -201,6 +215,7 @@ dialog p{font-size:14px;color:var(--mute)}
             <div class="url"><input id="url" readonly aria-label="Demo link"><button class="btn sm" type="button" id="copy">Copy link</button></div>
             <div class="acts" style="margin-top:12px">
               <a class="btn sm pri" id="sms" href="#">Text it</a>
+              <a class="btn sm line" id="mail" href="#" hidden>Email it</a>
               <button class="btn sm line" type="button" id="copyMsg">Copy message</button>
               <a class="btn sm line" id="open" href="#" target="_blank" rel="noopener">Open</a>
             </div>
@@ -282,6 +297,7 @@ dialog p{font-size:14px;color:var(--mute)}
 </form></dialog>
 <div class="toast" id="toast"></div>
 
+<script src="/studio/lead-parse.js?v=1"></script>
 <script>
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -341,18 +357,62 @@ dialog p{font-size:14px;color:var(--mute)}
   });
   list.addEventListener('mousedown', (e) => { const li = e.target.closest('li[data-t]'); if (li) { e.preventDefault(); pick(li.dataset.t); f.Phone.focus(); } });
 
-  // ---- quick fill from pasted Google listing text
-  $('#paste').addEventListener('input', (e) => {
-    const t = e.target.value, got = [];
-    const m = t.match(/\b([1-5][.,]\d)\s*(?:★+|stars?)?\s*(?:\(\s*([\d,]+)\s*\)|([\d,]+)\s*(?:Google\s+)?reviews?)/i);
-    if (m) m[2] = m[2] || m[3];
-    if (m) { f['Google rating'].value = m[1].replace(',', '.'); f['Google reviews'].value = m[2].replace(/,/g, ''); got.push(`${m[1]}★ from ${m[2]} reviews`); }
-    const p = t.match(/(?:\+61\s?|\b0)[2-478](?:[\s-]?\d){8}\b/);
-    if (p && !f.Phone.value) { f.Phone.value = p[0].trim(); got.push('phone'); }
-    const st = t.match(/\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b\s*\d{4}/);
-    if (st && !f.State.value) { f.State.value = st[1]; got.push(st[1]); }
-    $('#found').textContent = got.length ? 'Filled in: ' + got.join(', ') : (t.trim() ? 'Nothing found to fill in.' : '');
-  });
+  // ---- paste anything: their text, email signature, Google listing or a sheet row
+  const FIELDS = ['Business', 'Email', 'Trade', 'Phone', 'Town', 'State', 'Licence', 'Google rating', 'Google reviews'];
+  const NEED = ['Business', 'Trade', 'Phone', 'Town'];
+  const NAMES = { Business: 'business', Email: 'email', Trade: 'trade', Phone: 'phone', Town: 'suburb', State: 'state', Licence: 'licence', 'Google rating': 'rating', 'Google reviews': 'reviews' };
+  const auto = new Set();   // fields filled from a paste: a new paste may replace them, never what you typed
+  function setField(k, v) {
+    const el = f[k]; if (!v || !el) return false;
+    if (el.value.trim() && !auto.has(k)) return false;
+    if (k === 'Trade') { if (!TRADES.some((t) => t.trade === v)) return false; pick(v); } else el.value = v;
+    auto.add(k); el.classList.remove('filled'); void el.offsetWidth; el.classList.add('filled'); el.classList.remove('err');
+    return true;
+  }
+  function fillFrom(text, opts = {}) {
+    const r = window.parseLead(text, TRADES), got = [];
+    FIELDS.forEach((k) => { if (setField(k, r[k])) got.push(k === 'Trade' ? r.Trade : k === 'Google rating' ? r[k] + '★' : NAMES[k]); });
+    const miss = NEED.filter((k) => !f[k].value.trim());
+    $('#found').innerHTML = text.trim() ? got.map((g) => `<span>✓ ${esc(g)}</span>`).join('') + miss.map((k) => `<span class="miss">Need ${NAMES[k]}</span>`).join('') : '';
+    if (miss.length) { if (got.length) f[miss[0]].focus(); }
+    else if (opts.go || $('#autoGo').checked) build();
+    return r;
+  }
+  let pasteT;
+  $('#paste').addEventListener('input', (e) => { clearTimeout(pasteT); pasteT = setTimeout(() => fillFrom(e.target.value), 300); });
+  $('#paste').addEventListener('paste', () => { clearTimeout(pasteT); setTimeout(() => fillFrom($('#paste').value), 0); });
+  $('#autoGo').checked = localStorage.getItem('fx.studio.autogo') === '1';
+  $('#autoGo').addEventListener('change', (e) => localStorage.setItem('fx.studio.autogo', e.target.checked ? '1' : '0'));
+  $('#pasteGo').onclick = async () => {
+    let t = '';
+    try { t = await navigator.clipboard.readText(); } catch (x) { /* the browser said no: use the box instead */ }
+    if (!t || !t.trim()) { $('#paste').focus(); toast('Paste into the box with ⌘V'); return; }
+    clear(true); $('#paste').value = t; fillFrom(t, { go: true });
+  };
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('hot'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('hot')));
+  drop.addEventListener('drop', (e) => { e.preventDefault(); const t = e.dataTransfer.getData('text'); if (t) { $('#paste').value = t; fillFrom(t); } });
+  FIELDS.forEach((k) => f[k] && f[k].addEventListener('input', () => auto.delete(k)));
+
+  // ---- links from your leads sheet or CRM open the studio filled in:
+  // /studio/?business=…&trade=…&phone=…&email=…&suburb=…&state=…  (add &go=1 to build straight away)
+  function fromLink() {
+    const q = new URLSearchParams(location.search); if (![...q.keys()].length) return;
+    const g = (...ks) => { for (const k of ks) if (q.get(k)) return q.get(k).trim(); return ''; };
+    const text = g('paste', 'details');
+    if (text) { $('#paste').value = text; fillFrom(text); }
+    const map = { Business: g('business', 'name', 'b'), Email: g('email', 'e'), Phone: g('phone', 'mobile', 'p'), Town: g('suburb', 'town', 'city'),
+      State: g('state').toUpperCase(), Licence: g('licence', 'license'), 'Google rating': g('rating'), 'Google reviews': g('reviews') };
+    const tr = g('trade', 't');
+    if (tr) { const r = window.parseLead('Trade: ' + tr, TRADES); map.Trade = r.Trade || (TRADES.find((t) => t.trade.toLowerCase() === tr.toLowerCase()) || {}).trade; }
+    const got = [];
+    Object.entries(map).forEach(([k, v]) => { if (v && setField(k, v)) got.push(k === 'Trade' ? v : NAMES[k]); });
+    const miss = NEED.filter((k) => !f[k].value.trim());
+    $('#found').innerHTML = got.map((x) => `<span>✓ ${esc(x)}</span>`).join('') + miss.map((k) => `<span class="miss">Need ${NAMES[k]}</span>`).join('');
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (!miss.length && q.get('go') === '1') build();
+  }
 
   // ---- build
   const msg = (t, bad) => { const m = $('#msg'); m.textContent = t; m.className = 'msg' + (bad ? ' bad' : ''); };
@@ -363,7 +423,7 @@ dialog p{font-size:14px;color:var(--mute)}
     f.querySelectorAll('.in').forEach((i) => i.classList.remove('err'));
     need.forEach((k) => f[k].classList.add('err'));
     if (need.length) { msg('Fill in: ' + need.map((k) => k === 'Town' ? 'suburb' : k.toLowerCase()).join(', '), true); f[need[0]].focus(); return; }
-    const lead = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'State', 'Licence', 'Google rating', 'Google reviews']) lead[k] = f[k].value.trim();
+    const lead = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'State', 'Licence', 'Google rating', 'Google reviews', 'Email']) lead[k] = f[k].value.trim();
     const go = $('#go'); go.disabled = true; go.textContent = 'Building…'; phone.classList.add('busy'); msg('');
     try {
       const r = await fetch('/api/demo/build', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify({ lead }) });
@@ -381,6 +441,9 @@ dialog p{font-size:14px;color:var(--mute)}
     const body = fillTpl(j.name, j.url);
     const num = lead.Phone.replace(/[^\d+]/g, '');
     $('#sms').href = `sms:${num}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(body)}`;
+    $('#mail').hidden = !lead.Email;
+    if (lead.Email) $('#mail').href = `mailto:${encodeURIComponent(lead.Email).replace('%40', '@')}?subject=${encodeURIComponent('Your new website, ' + j.name)}&body=${encodeURIComponent(body)}`;
+    const le = document.querySelector('#live [name=email]'); if (lead.Email && le && !le.value) le.value = lead.Email;
     $('#rnote').textContent = [j.note, j.trade_known === false ? `"${lead.Trade}" isn't a trade we know yet, so the Handyman design was used.` : '',
       `${j.pages} pages · ${j.stock_photos ? 'sample photos (their own go in before it goes live)' : 'their Google photos'}`].filter(Boolean).join(' ');
     $('#result').classList.add('on');
@@ -392,7 +455,8 @@ dialog p{font-size:14px;color:var(--mute)}
   }
   f.addEventListener('submit', build);
   addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) build(e); });
-  $('#clear').onclick = () => { f.reset(); chosen = null; $('#paste').value = ''; $('#found').textContent = ''; $('#result').classList.remove('on'); msg(''); f.Business.focus(); };
+  function clear(keepFocus) { const ag = $('#autoGo').checked; f.reset(); $('#autoGo').checked = ag; auto.clear(); chosen = null; $('#sw').style.removeProperty('--sw'); $('#paste').value = ''; $('#found').textContent = ''; $('#result').classList.remove('on'); msg(''); if (!keepFocus) $('#paste').focus(); }
+  $('#clear').onclick = () => clear();
   $('#copy').onclick = () => navigator.clipboard.writeText($('#url').value).then(() => toast('Link copied'));
   $('#copyMsg').onclick = () => navigator.clipboard.writeText(fillTpl(($('#url').value && JSON.parse(localStorage.getItem(LS.recent) || '[]')[0] || {}).name || f.Business.value, $('#url').value)).then(() => toast('Message copied'));
   $('#msgTpl').value = localStorage.getItem(LS.tpl) || DEF_TPL;
@@ -420,12 +484,9 @@ dialog p{font-size:14px;color:var(--mute)}
 
   // ---- start: prefill from the address (?business=&trade=&town=&state=&phone=&rating=&reviews=), so a call sheet can link straight here
   fetch('/studio/trades.json').then((r) => r.json()).then((d) => {
-    TRADES = d; paintTiles();
-    const p = new URLSearchParams(location.search), map = { business: 'Business', town: 'Town', state: 'State', phone: 'Phone', rating: 'Google rating', reviews: 'Google reviews', licence: 'Licence' };
-    for (const [k, n] of Object.entries(map)) if (p.get(k)) f[n].value = p.get(k);
-    const t = p.get('trade');
-    if (t) { tradeIn.value = t; renderList(); const first = list.querySelector('li[data-t]'); if (first) pick(first.dataset.t); }
-    else pick(TRADES.find((x) => x.trade === 'Plumber') ? 'Plumber' : TRADES[0].trade), tradeIn.value = '', chosen = null, $('#sw').style.removeProperty('--sw');
+    TRADES = d; paintTiles(); fromLink();
+    // show a sample in the phone until a trade is picked
+    if (!chosen) { pick(TRADES.find((x) => x.trade === 'Plumber') ? 'Plumber' : TRADES[0].trade); tradeIn.value = ''; chosen = null; $('#sw').style.removeProperty('--sw'); }
   });
 
   // ---- go live
@@ -454,7 +515,7 @@ dialog p{font-size:14px;color:var(--mute)}
     const need = ['Business', 'Trade', 'Phone', 'Town'].filter((k) => !f[k].value.trim());
     if (need.length) { lmsg('Fill in the business details above first: ' + need.map((k) => k === 'Town' ? 'suburb' : k.toLowerCase()).join(', '), true); f[need[0]].focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lf.email.value.trim())) { lmsg('Add the email their quote requests should go to.', true); lf.email.focus(); return; }
-    const lead = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'State', 'Licence', 'Google rating', 'Google reviews']) lead[k] = f[k].value.trim();
+    const lead = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'State', 'Licence', 'Google rating', 'Google reviews', 'Email']) lead[k] = f[k].value.trim();
     lead.ABN = lf.abn.value.trim();
     const b = $('#goLive'); b.disabled = true; b.textContent = 'Uploading…'; lmsg('');
     try {

@@ -40,3 +40,10 @@ gen.py makes demos only, and parity.py checks demo output.
    Areas, hours, service changes and notes are listed for you to handle by hand.
 
 Code: `worker/onboard-api.js` and `start/index.html`. Answers are kept in KV for a year (`obreq:`, `obans:`).
+
+## Plug and play from a lead's details (Demo Studio)
+- **Paste their details** at the top of flowxel.com/studio/ reads business, trade, phone, email, suburb, state, licence, ABN and Google rating out of whatever you paste: their text or email, an email signature, a Google listing, or a row copied from the leads sheet. The parser is `studio/lead-parse.js`; test it with node (`require('./studio/lead-parse.js').parseLead(text, trades)`).
+- **Paste & build** reads the clipboard and builds straight away when business, trade, phone and suburb are all there. Tick "Build as soon as everything needed is there" to build on any paste.
+- **Links from the sheet or CRM**: `/studio/?business=…&trade=…&phone=…&email=…&suburb=…&state=…` opens the studio filled in; add `&go=1` to build at once. Google Sheets example:
+  `=HYPERLINK("https://flowxel.com/studio/?business="&ENCODEURL(A2)&"&trade="&ENCODEURL(B2)&"&phone="&ENCODEURL(C2)&"&suburb="&ENCODEURL(D2)&"&state="&E2&"&go=1","Build demo")`
+- If you have their email, it shows on their demo's contact page, "Email it" sends the demo link, and it fills the Go live quote email.

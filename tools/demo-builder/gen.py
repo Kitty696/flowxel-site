@@ -206,6 +206,8 @@ def build(lead, g, outdir, idx=None):
     ln = lic_from_name(lead['Business']) or ((None, lead.get('Licence', '').strip()) if lead.get('Licence', '').strip() else None)
     c['lic'] = (ln[0] or lic_label(key, state)) + ' ' + ln[1] if ln else ''
     c['lic_needed'] = key in LIC_TRADES
+    em = (lead.get('Email') or '').strip()
+    c['email'] = em if re.fullmatch(r'[^\s@<>"]+@[^\s@<>"]+\.[a-zA-Z]{2,}', em) else ''
     if c['lic_needed'] and not c['lic']: notes.append('Licence number needed before going live')
     d = dict(rating=rating if rating_ok else 0, reviews=reviews if rating_ok else 0, town=town)
     h1 = H1(name, pk, d, seed)
@@ -342,7 +344,7 @@ def build(lead, g, outdir, idx=None):
 <section class="s soft"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How we work</span><h2>What you can expect.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>{steps}</div></div></section>{cta(c)}'''
     pages['about/'] = page(c, f'About | {name}', f'{name}, {pk["noun"]} in {town}.', ph_hero(3, '', f'About {E(name)}', E(pk['sub']), ' / About') + about, 'about')
     contact = f'''<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Contact</span><h2 style="margin-top:14px">Get a free quote.</h2><p class="lead" style="margin-top:16px">Send the form and we'll get back to you, or call now for a faster answer.</p>
-<div class="facts">{fact(f'<a href="tel:{c["tel"]}">{E(c["phone"])}</a>', 'Call or text', 'call')}{fact(E(town), f'{E(state)} &amp; surrounds', 'area')}{fact(E(c["lic"].split(" ")[-1]), E(" ".join(c["lic"].split(" ")[:-1])), 'lic') if c.get('lic') else ''}</div>
+<div class="facts">{fact(f'<a href="tel:{c["tel"]}">{E(c["phone"])}</a>', 'Call or text', 'call')}{fact(E(town), f'{E(state)} &amp; surrounds', 'area')}{fact(E(c["lic"].split(" ")[-1]), E(" ".join(c["lic"].split(" ")[:-1])), 'lic') if c.get('lic') else ''}{fact(f'<a href="mailto:{E(c["email"])}">{E(c["email"])}</a>', 'Email', 'mail') if c['email'] else ''}</div>
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q={mapq}&output=embed"></iframe></div></div><div class="r">{quote_form(c)}</div></div></section>'''
     pages['contact/'] = page(c, f'Free quote | {name}', f'Get a free quote from {name}.', ph_hero(4, '', 'Free quote', 'Usually a reply the same day.', ' / Contact') + contact, 'contact')
     root = os.path.join(outdir, 'demo', slug)

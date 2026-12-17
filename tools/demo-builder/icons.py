@@ -68,7 +68,7 @@ STEP_ICONS = {
 
 # Small icons used across the page (key -> Lucide name).
 UI = {'phone': 'phone', 'arr': 'arrow-right', 'check': 'check', 'rating': 'star', 'reviews': 'messages-square',
-      'since': 'calendar', 'area': 'map-pin', 'lic': 'shield-check', 'call': 'phone-call'}
+      'since': 'calendar', 'area': 'map-pin', 'lic': 'shield-check', 'call': 'phone-call', 'mail': 'mail'}
 
 def all_names():
     names = set(TRADE_ICON.values()) | {n for _, n in SVC_RULES} | {n for v in STEP_ICONS.values() for n in v} | set(UI.values())

@@ -510,3 +510,4 @@ section.strip{overflow:hidden}
 .ig .ic,.prob .ic,.ti .ic{transition:transform .35s cubic-bezier(.2,1.4,.4,1),background .2s,color .2s}
 .ig:hover .ic,.prob:hover .ic{transform:translateY(-2px) rotate(-6deg);background:var(--a);color:#fff}
 @media (prefers-reduced-motion:reduce){.hw .w>span{transform:none}.draw *{stroke-dashoffset:0!important}.clip,.clip.in{clip-path:none!important;opacity:1!important;transform:none!important}.bento .b{translate:none}}
+.fact b{overflow-wrap:anywhere}
