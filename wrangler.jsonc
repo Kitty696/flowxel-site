@@ -11,6 +11,12 @@
   "kv_namespaces": [
     { "binding": "DEMOS", "id": "d6ba4a7e1b68414c8abd4f712cd89bae" }
   ],
+  // Branch previews (npx wrangler preview) use their own empty KV, never the live demos.
+  "previews": {
+    "kv_namespaces": [
+      { "binding": "DEMOS", "id": "9b2eeb1a545d44caa4af99dbf86c276e" }
+    ]
+  },
   "assets": {
     "directory": ".",
     "binding": "ASSETS"
