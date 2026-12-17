@@ -19,3 +19,13 @@ After changing trades.py or stock.py, run `python3 export_packs.py` so the worke
   staggered reveals, the FAQ accordion and quote-form steps. Without it, or with reduced motion, the CSS versions run.
 - After changing icons.py, run export_packs.py too. parity.py must still show 0 differences.
 - migrate_v4.py upgraded the pages built before v4 in place (no lead data needed).
+
+## Going live (worker/live-api.js)
+Demo Studio's "Go live" panel posts to `/api/site/live` (same studio key). It builds the site with `build(lead, g, { live })`
+in worker/demo.js: no preview banner or "Make it yours" link, `index,follow`, a privacy page, their logo, photos and prices,
+and a quote form that posts to `/api/site-lead`. Live sites are kept in KV under `live:<slug>/` and served at
+`flowxel.com/site/<slug>/`; with a domain, also at that domain's root (KV `host:<domain>` -> slug), with canonical links,
+sitemap.xml and robots.txt. The domain must be added as a Custom Domain on the flowxel-site worker in Cloudflare.
+Quote requests are stored in KV (`lead:<id>`); n8n "Flowxel - Live site quote requests" is pinged with the id,
+fetches the lead from `/api/site-lead/<id>` (once) and emails the tradie. Live mode only exists in the JS builder;
+gen.py makes demos only, and parity.py checks demo output.

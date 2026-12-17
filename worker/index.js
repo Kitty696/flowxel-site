@@ -1,18 +1,30 @@
-// The Worker behind flowxel.com.
-// The site is static files, which Cloudflare serves without running this at all.
-// This only answers the requests that need code: the "Connect your domain" page, and demos built by n8n
-// (POST /api/demo/build, served from KV at /demo/<slug>/).
+// The Worker behind flowxel.com, and behind clients' own domains once their site is live.
+// It runs first for every request (wrangler.jsonc: run_worker_first), then hands anything that is a
+// static file in this repo to Cloudflare's asset server. Code only answers: the "Connect your domain" page,
+// demos built by n8n or Demo Studio (POST /api/demo/build, served from KV at /demo/<slug>/),
+// and live client sites (POST /api/site/live, served at /site/<slug>/ and on the client's domain).
 import { handleGet, handlePost, PHONE } from './domain-access.js';
-import { handleDemoBuild, serveDemo } from './demo-api.js';
+import { handleDemoBuild, serveDemo, authorised } from './demo-api.js';
+import { handleGoLive, handleSiteLead, fetchSiteLead, serveLivePath, serveCustomHost } from './live-api.js';
 
 const json = (data, status, extra) => new Response(JSON.stringify(data), {
   status,
   headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }, extra || {}),
 });
 
+const guard = (tag, fn, msg) => fn().catch((e) => { console.log(`[${tag}] ` + (e && e.stack ? e.stack : e)); return json({ error: msg }, 500); });
+
 export default {
-  async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const { pathname } = url;
+    // Quote forms on live sites post here, from flowxel.com or the client's domain.
+    if (pathname === '/api/site-lead') return guard('site-lead', () => handleSiteLead(request, env, ctx), 'Could not send.');
+    if (pathname.startsWith('/api/site-lead/')) return guard('site-lead', () => fetchSiteLead(request, env, pathname.slice(15)), 'Could not load.');
+    // Shared demo files (CSS, JS) are the same on every host.
+    if (pathname.startsWith('/demo/_/')) return env.ASSETS.fetch(request);
+    const own = await serveCustomHost(request, env, url).catch((e) => { console.log('[host] ' + e); return null; });
+    if (own) return own;
     if (pathname === '/api/domain-access') {
       try {
         if (request.method === 'GET') return await handleGet(request);
@@ -23,16 +35,20 @@ export default {
         return json({ error: 'Something went wrong on our side. Text or call ' + PHONE + '.' }, 500);
       }
     }
-    if (pathname === '/api/demo/build') {
-      try { return await handleDemoBuild(request, env); }
-      catch (e) { console.log('[demo-build] ' + (e && e.stack ? e.stack : e)); return json({ error: 'The demo could not be built.' }, 500); }
-    }
+    if (pathname === '/api/demo/build') return guard('demo-build', () => handleDemoBuild(request, env), 'The demo could not be built.');
+    if (pathname === '/api/site/live') return guard('go-live', () => handleGoLive(request, env, authorised(request, env)), 'The site could not be built.');
     if (pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
+    // Static files in the repo win (including hand-built demos).
+    const asset = await env.ASSETS.fetch(request);
+    if (asset.status !== 404) return asset;
     if (pathname.startsWith('/demo/')) {
       const res = await serveDemo(request, env, pathname).catch((e) => { console.log('[demo] ' + e); return null; });
       if (res) return res;
     }
-    // Anything else that is not a file: let the static site answer (a 404).
-    return env.ASSETS.fetch(request);
+    if (pathname.startsWith('/site/')) {
+      const res = await serveLivePath(request, env, pathname).catch((e) => { console.log('[site] ' + e); return null; });
+      if (res) return res;
+    }
+    return asset;
   },
 };

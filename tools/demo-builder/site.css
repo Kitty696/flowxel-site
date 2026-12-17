@@ -347,3 +347,14 @@ details summary:hover{text-decoration:underline;text-decoration-thickness:1px;te
 .fact{min-width:0}
 .fact b{overflow-wrap:anywhere}
 @media (max-width:560px){.facts{grid-template-columns:1fr}.fact b{font-size:22px}}
+/* live sites: logo, prices, privacy page, form spam trap */
+.mark.logo{background:#fff;overflow:hidden;padding:4px;width:auto;min-width:40px;max-width:132px}
+.mark.logo img{height:100%;width:auto;max-width:124px;object-fit:contain;display:block}
+.mark.logo:after{display:none}
+.price{display:inline-flex;align-items:center;margin-top:10px;padding:5px 10px;border-radius:999px;font:600 13px/1 var(--body);background:color-mix(in srgb,var(--a) 12%,#fff);color:var(--ink);border:1px solid color-mix(in srgb,var(--a) 25%,#fff)}
+.card .price{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.prose h2{font-size:clamp(30px,4vw,44px)}
+.prose h3{margin-top:28px;font-size:20px}
+.prose p{margin-top:10px;color:var(--mute);font-size:17px;line-height:1.65}
+.prose a{text-decoration:underline}
+.qf .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
