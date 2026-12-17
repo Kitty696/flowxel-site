@@ -26,6 +26,12 @@ function sameKey(a, b) {
   return x === 0;
 }
 
+// n8n uses DEMO_BUILD_KEY; Demo Studio can use its own STUDIO_KEY so either can be changed alone.
+export function authorised(request, env) {
+  const given = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  return [env.DEMO_BUILD_KEY, env.STUDIO_KEY].filter(Boolean).some((k) => sameKey(given, k));
+}
+
 // Accept the lead's fields under the sheet's names or simple lowercase ones.
 function readLead(body) {
   const src = Object.assign({}, body.lead || body);
@@ -46,11 +52,8 @@ function readLead(body) {
 
 export async function handleDemoBuild(request, env) {
   if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
-  // n8n uses DEMO_BUILD_KEY; Demo Studio can use its own STUDIO_KEY so either can be changed alone.
-  const keys = [env.DEMO_BUILD_KEY, env.STUDIO_KEY].filter(Boolean);
-  if (!keys.length) return json({ error: 'No build key is set on the worker (DEMO_BUILD_KEY or STUDIO_KEY).' }, 503);
-  const given = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!keys.some((k) => sameKey(given, k))) return json({ error: 'Not allowed.' }, 401);
+  if (![env.DEMO_BUILD_KEY, env.STUDIO_KEY].some(Boolean)) return json({ error: 'No build key is set on the worker (DEMO_BUILD_KEY or STUDIO_KEY).' }, 503);
+  if (!authorised(request, env)) return json({ error: 'Not allowed.' }, 401);
   if (!env.DEMOS) return json({ error: 'The DEMOS storage is not connected to the worker.' }, 503);
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: 'Send JSON.' }, 400); }

@@ -77,6 +77,13 @@ textarea.in{height:auto;padding:12px 14px;resize:vertical}
 .tp li i{width:12px;height:12px;border-radius:4px;flex:none}
 .tp li[aria-selected=true],.tp li:hover{background:var(--soft)}
 /* result */
+.hd .o{font-size:13px;color:var(--mute)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.in.file{padding:10px;height:auto}
+#prices .pr{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;margin-top:8px;font-size:14px}
+#prices h3{font-size:14px;margin:18px 0 2px}
+#liveNote ol{margin:8px 0 0 18px;display:grid;gap:4px}
 .result{display:none;margin-top:22px;border-radius:16px;background:linear-gradient(180deg,#F2F7FF,#fff);border:1.5px solid #CFE0FF;padding:18px}
 .result.on{display:block;animation:up .35s ease}
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -195,6 +202,31 @@ dialog p{font-size:14px;color:var(--mute)}
         </div>
       </form>
 
+      <form class="card" id="live" style="margin-top:20px" autocomplete="off" novalidate>
+        <div class="hd"><h2>Go live</h2><span class="o">once they've said yes</span></div>
+        <div class="bd">
+          <p class="note" style="margin:0 0 14px">Uses the business details above. Turns the demo into their real site: no preview banner, a quote form that emails them, their logo, photos and prices, a privacy page and Google indexing.</p>
+          <div class="row">
+            <label class="f">Email for quote requests<input class="in" name="email" type="email" placeholder="owner@theirbusiness.com.au" required></label>
+            <label class="f">ABN <span class="o">(optional)</span><input class="in" name="abn" inputmode="numeric" placeholder="12 345 678 901"></label>
+          </div>
+          <label class="f" style="margin-top:14px">Their domain <span class="o">(optional, add later if they don't have one)</span><input class="in" name="domain" placeholder="smithplumbing.com.au"></label>
+          <div class="row">
+            <label class="f">Logo <span class="o">(optional)</span><input class="in file" name="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+            <label class="f">Their photos <span class="o">(up to 8, replace the samples)</span><input class="in file" name="photos" type="file" accept="image/*" multiple></label>
+          </div>
+          <div class="thumbs" id="thumbs"></div>
+          <div id="prices"></div>
+          <div class="acts"><button class="btn pri" id="goLive" type="submit">Make it live →</button></div>
+          <div class="msg" id="liveMsg" role="status"></div>
+          <div class="result" id="liveRes">
+            <span class="step">Live</span>
+            <div class="url"><input id="liveUrl" readonly aria-label="Live site link"><button class="btn sm" type="button" id="liveCopy">Copy link</button><a class="btn sm line" id="liveOpen" href="#" target="_blank" rel="noopener">Open</a></div>
+            <div class="note" id="liveNote"></div>
+          </div>
+        </div>
+      </form>
+
       <div class="card" style="margin-top:20px">
         <div class="hd"><h2>Recent demos</h2><button class="btn sm line" type="button" id="forget">Clear list</button></div>
         <div class="bd"><ul class="recent" id="recent"></ul></div>
@@ -277,6 +309,7 @@ dialog p{font-size:14px;color:var(--mute)}
     const t = TRADES.find((x) => x.trade === name); if (!t) return;
     chosen = t; tradeIn.value = t.trade; $('#sw').style.setProperty('--sw', t.accent); tp.classList.remove('open');
     tradeIn.classList.remove('err');
+    setTimeout(() => typeof paintPrices === 'function' && paintPrices(), 0);
     show(t.sample, `Sample: <b>${esc(t.trade)}</b> · <a href="${t.sample}" target="_blank" rel="noopener">open</a>`);
   }
   tradeIn.addEventListener('focus', () => { renderList(); tp.classList.add('open'); });
@@ -375,6 +408,61 @@ dialog p{font-size:14px;color:var(--mute)}
     if (t) { tradeIn.value = t; renderList(); const first = list.querySelector('li[data-t]'); if (first) pick(first.dataset.t); }
     else pick(TRADES.find((x) => x.trade === 'Plumber') ? 'Plumber' : TRADES[0].trade), tradeIn.value = '', chosen = null, $('#sw').style.removeProperty('--sw');
   });
+
+  // ---- go live
+  const lf = $('#live');
+  const lmsg = (t, bad) => { const m = $('#liveMsg'); m.textContent = t; m.className = 'msg' + (bad ? ' bad' : ''); };
+  function paintPrices() {
+    const t = chosen || TRADES.find((x) => x.trade === tradeIn.value);
+    const old = [...document.querySelectorAll('#prices input')].map((i) => i.value);
+    $('#prices').innerHTML = t ? '<h3>Prices <span class="o">(optional, shown as written, e.g. "From $150")</span></h3>' +
+      t.services.map((n, i) => `<label class="pr">${esc(n)}<input class="in" data-i="${i}" placeholder="From $…" value="${esc(old[i] || '')}"></label>`).join('') : '';
+  }
+  // Shrink photos in the browser so uploads are quick on a phone connection.
+  const shrink = (file, max, type) => new Promise((ok, bad) => {
+    const img = new Image(); img.onerror = () => bad(new Error('Could not read ' + file.name));
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src); ok(c.toDataURL(type, 0.82)); };
+    img.src = URL.createObjectURL(file);
+  });
+  const paintThumbs = () => { $('#thumbs').innerHTML = ''; [...(lf.logo.files || []), ...[...(lf.photos.files || [])].slice(0, 8)].forEach((fl) => {
+    const i = document.createElement('img'); i.src = URL.createObjectURL(fl); i.alt = fl.name; $('#thumbs').appendChild(i); }); };
+  lf.logo.addEventListener('change', paintThumbs); lf.photos.addEventListener('change', paintThumbs);
+  lf.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!key()) { $('#keyChip').click(); return; }
+    const need = ['Business', 'Trade', 'Phone', 'Town'].filter((k) => !f[k].value.trim());
+    if (need.length) { lmsg('Fill in the business details above first: ' + need.map((k) => k === 'Town' ? 'suburb' : k.toLowerCase()).join(', '), true); f[need[0]].focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lf.email.value.trim())) { lmsg('Add the email their quote requests should go to.', true); lf.email.focus(); return; }
+    const lead = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'State', 'Licence', 'Google rating', 'Google reviews']) lead[k] = f[k].value.trim();
+    lead.ABN = lf.abn.value.trim();
+    const b = $('#goLive'); b.disabled = true; b.textContent = 'Uploading…'; lmsg('');
+    try {
+      const logo = lf.logo.files[0] ? await shrink(lf.logo.files[0], 400, 'image/png') : '';
+      const photos = [];
+      for (const fl of [...lf.photos.files].slice(0, 8)) photos.push(await shrink(fl, 1600, 'image/jpeg'));
+      const prices = [...document.querySelectorAll('#prices input')].map((i) => i.value.trim());
+      b.textContent = 'Building…';
+      const r = await fetch('/api/site/live', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lead, live: { email: lf.email.value.trim(), domain: lf.domain.value.trim(), logo, photos, prices } }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401) { localStorage.removeItem(LS.key); paintKey(); throw new Error('The studio key was not accepted. Add it again.'); }
+      if (!r.ok || !j.ok) throw new Error(j.error || 'The site could not be built.');
+      $('#liveUrl').value = j.live_url || j.url; $('#liveOpen').href = j.url;
+      $('#liveNote').innerHTML = `${j.pages} pages${j.photos ? `, ${j.photos} of their photos` : ', sample photos'}${j.logo ? ', their logo' : ''}. Quote requests email <b>${esc(lf.email.value.trim())}</b>.` +
+        (j.domain ? `<br>Works now at <a href="${j.url}" target="_blank" rel="noopener">${esc(j.url)}</a>. To switch on <b>${esc(j.domain)}</b>:<ol>
+<li>The domain must use Cloudflare for its DNS (add it to your Cloudflare account and change the nameservers where they bought it).</li>
+<li>Cloudflare → Workers → flowxel-site → Settings → Domains &amp; Routes → Add → Custom domain: <b>${esc(j.domain)}</b>, then again for <b>www.${esc(j.domain)}</b>.</li>
+<li>Give it a few minutes, open https://${esc(j.domain)}, then add it in Google Search Console with the sitemap ${esc(j.live_url)}sitemap.xml.</li></ol>`
+        : '<br>No domain yet. Rebuild here with their domain when they have one; the link above keeps working.');
+      $('#liveRes').classList.add('on');
+      show(j.url + '?v=' + Date.now(), `Live: <b>${esc(j.name)}</b> · <a href="${j.url}" target="_blank" rel="noopener">open</a>`);
+      toast('Site is live.');
+    } catch (x) { lmsg(x.message || String(x), true); }
+    finally { b.disabled = false; b.textContent = 'Make it live →'; }
+  });
+  $('#liveCopy').onclick = () => navigator.clipboard.writeText($('#liveUrl').value).then(() => toast('Link copied'));
   paintKey(); paintRecent(); fit();
 })();
 </script>
