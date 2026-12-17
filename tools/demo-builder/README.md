@@ -29,3 +29,14 @@ sitemap.xml and robots.txt. The domain must be added as a Custom Domain on the f
 Quote requests are stored in KV (`lead:<id>`); n8n "Flowxel - Live site quote requests" is pinged with the id,
 fetches the lead from `/api/site-lead/<id>` (once) and emails the tradie. Live mode only exists in the JS builder;
 gen.py makes demos only, and parity.py checks demo output.
+
+## After they pay: the details form
+
+1. In Demo Studio, fill in the business details, then Go live → **Make form link**, and text or email it to them.
+   The "Flowxel - After payment" n8n workflow also puts this link in its welcome email.
+2. They open `flowxel.com/start/<code>` on their phone and add their logo, photos, prices, areas, hours and domain.
+   You get an email ("Flowxel - Details form answers" in n8n).
+3. In the studio, Go live → **Load** next to their name fills everything in. Check it and press **Make it live**.
+   Areas, hours, service changes and notes are listed for you to handle by hand.
+
+Code: `worker/onboard-api.js` and `start/index.html`. Answers are kept in KV for a year (`obreq:`, `obans:`).

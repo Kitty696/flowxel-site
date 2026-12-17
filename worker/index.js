@@ -2,9 +2,11 @@
 // It runs first for every request (wrangler.jsonc: run_worker_first), then hands anything that is a
 // static file in this repo to Cloudflare's asset server. Code only answers: the "Connect your domain" page,
 // demos built by n8n or Demo Studio (POST /api/demo/build, served from KV at /demo/<slug>/),
-// and live client sites (POST /api/site/live, served at /site/<slug>/ and on the client's domain).
+// live client sites (POST /api/site/live, served at /site/<slug>/ and on the client's domain),
+// and the onboarding form tradies fill after paying (/start/<token>, see onboard-api.js).
 import { handleGet, handlePost, PHONE } from './domain-access.js';
 import { handleDemoBuild, serveDemo, authorised } from './demo-api.js';
+import { makeLink, handleForm, listAnswers, getAnswers } from './onboard-api.js';
 import { handleGoLive, handleSiteLead, fetchSiteLead, serveLivePath, serveCustomHost } from './live-api.js';
 
 const json = (data, status, extra) => new Response(JSON.stringify(data), {
@@ -37,7 +39,20 @@ export default {
     }
     if (pathname === '/api/demo/build') return guard('demo-build', () => handleDemoBuild(request, env), 'The demo could not be built.');
     if (pathname === '/api/site/live') return guard('go-live', () => handleGoLive(request, env, authorised(request, env)), 'The site could not be built.');
+    // Onboarding form (after payment): link for the tradie, their answers back into Demo Studio.
+    if (pathname === '/api/onboard/link') return guard('onboard', () => makeLink(request, env, authorised(request, env)), 'The link could not be made.');
+    if (pathname === '/api/onboard') return guard('onboard', () => listAnswers(request, env, authorised(request, env)), 'Could not load.');
+    let ob = pathname.match(/^\/api\/onboard\/([A-Za-z0-9_-]+)\/answers$/);
+    if (ob) return guard('onboard', () => getAnswers(request, env, authorised(request, env), ob[1]), 'Could not load.');
+    ob = pathname.match(/^\/api\/onboard\/([A-Za-z0-9_-]+)$/);
+    if (ob) return guard('onboard', () => handleForm(request, env, ctx, ob[1]), 'Something went wrong. Please try again.');
     if (pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
+    if (/^\/start\/[A-Za-z0-9_-]{22}\/?$/.test(pathname)) {
+      const page = await env.ASSETS.fetch(new Request(new URL('/start/', url)));
+      const res = new Response(page.body, page);
+      res.headers.set('X-Robots-Tag', 'noindex'); res.headers.set('Cache-Control', 'no-store');
+      return res;
+    }
     // Static files in the repo win (including hand-built demos).
     const asset = await env.ASSETS.fetch(request);
     if (asset.status !== 404) return asset;

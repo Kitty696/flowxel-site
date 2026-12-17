@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your website details · Flowxel</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.svg">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+:root{--ink:#0B0D12;--body:#3B4350;--mute:#6B7380;--line:#E4E7EC;--soft:#F5F6F8;--a:#2F6FED;--ok:#1F9D55;--bad:#D93F3F;--r:18px;--disp:'Inter Tight',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.55 var(--sans);color:var(--body);background:var(--soft);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px;border-radius:8px}
+h1,h2{font-family:var(--disp);color:var(--ink);letter-spacing:-.03em;line-height:1.1}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:10px;height:60px;font:700 17px/1 var(--disp);color:var(--ink);letter-spacing:-.02em}
+header img{width:26px;height:26px}
+.intro{padding:36px 0 20px}
+.intro .k{display:inline-block;font-size:13px;font-weight:600;color:var(--a);background:#EAF1FE;border-radius:999px;padding:5px 11px;margin-bottom:12px}
+.intro h1{font-size:clamp(28px,6vw,40px)}
+.intro p{margin-top:10px;color:var(--mute);max-width:560px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 2px rgba(16,24,40,.04),0 18px 40px -28px rgba(16,24,40,.25);margin-bottom:18px}
+.card .hd{padding:18px 22px 0;display:flex;gap:12px;align-items:baseline}
+.card .hd b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font:600 13px/26px var(--sans);text-align:center}
+.card h2{font-size:20px}
+.card .bd{padding:14px 22px 22px;display:grid;gap:14px}
+.hint{font-size:14px;color:var(--mute)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--ink)}
+label.f .o{font-weight:400;color:var(--mute)}
+.in{width:100%;min-height:48px;padding:11px 14px;border:1px solid #D0D5DD;border-radius:12px;background:#fff;font-size:16px}
+textarea.in{min-height:88px;resize:vertical}
+.in:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 4px rgba(47,111,237,.15)}
+.in.err{border-color:var(--bad);box-shadow:0 0 0 4px rgba(217,63,63,.12)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.drop{display:grid;place-items:center;gap:6px;min-height:110px;border:1.5px dashed #C3CAD5;border-radius:14px;background:var(--soft);text-align:center;padding:16px;cursor:pointer;font-weight:600;color:var(--ink)}
+.drop:hover{border-color:var(--a)}
+.drop small{font-weight:400;color:var(--mute)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.thumbs figure{position:relative}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;background:#fff}
+.thumbs img.logo{object-fit:contain;padding:6px}
+.thumbs button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:14px;line-height:1;cursor:pointer}
+.pr{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;font-size:15px;color:var(--ink)}
+@media(max-width:420px){.pr{grid-template-columns:1fr 120px}}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink)}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--a)}
+.send{position:sticky;bottom:0;background:linear-gradient(transparent,var(--soft) 30%);padding:18px 0 22px}
+.btn{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--ink);color:#fff;font:600 17px/1 var(--sans);cursor:pointer}
+.btn:disabled{opacity:.6;cursor:wait}
+.msg{margin-top:10px;font-size:14px;text-align:center;min-height:1.2em}
+.msg.bad{color:var(--bad)}
+.done{text-align:center;padding:56px 20px}
+.done i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 18px;border-radius:50%;background:#E7F6EE;color:var(--ok);font:700 30px/1 var(--sans);font-style:normal}
+.done h1{font-size:30px}
+.done p{color:var(--mute);margin:10px auto 0;max-width:460px}
+.note{background:#FFF7E6;border:1px solid #F5D9A8;color:#7A5200;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="/favicon.svg" alt="">Flowxel</div></header>
+
+<main class="wrap">
+  <div id="bad" class="done" hidden><h1>This link isn't working</h1><p id="badMsg"></p></div>
+
+  <form id="f" novalidate hidden>
+    <section class="intro">
+      <span class="k">Takes about 5 minutes</span>
+      <h1>Let's finish your website, <span id="biz">your business</span>.</h1>
+      <p>Send us your logo, photos and a few details. We'll put them on your site and send it to you to check before it goes live.</p>
+    </section>
+    <div class="note" id="again" hidden></div>
+
+    <div class="card"><div class="hd"><b>1</b><h2>Your details</h2></div><div class="bd">
+      <label class="f">Business name, as you want it on the site<input class="in" name="business" autocomplete="organization"></label>
+      <div class="row">
+        <label class="f">Phone customers call<input class="in" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0412 345 678"></label>
+        <label class="f">Your email<input class="in" name="email" type="email" autocomplete="email" placeholder="you@yourbusiness.com.au"></label>
+      </div>
+      <label class="f">Where should quote requests go? <span class="o">Leave blank to use the email above.</span><input class="in" name="quote_email" type="email" placeholder="jobs@yourbusiness.com.au"></label>
+      <div class="row">
+        <label class="f">ABN <span class="o">(optional)</span><input class="in" name="abn" inputmode="numeric" placeholder="12 345 678 901"></label>
+        <label class="f">Licence number <span class="o">(optional)</span><input class="in" name="licence" placeholder="If your trade needs one"></label>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="hd"><b>2</b><h2>Logo and photos</h2></div><div class="bd">
+      <p class="hint">Photos of your own work look far better than stock photos. Phone photos are fine; we shrink them for you.</p>
+      <label class="drop">Add your logo<small>PNG or JPG. Skip it if you don't have one.</small><input type="file" id="logo" accept="image/png,image/jpeg,image/webp"></label>
+      <label class="drop">Add photos of your work<small>Up to 8. Jobs, your van, your team.</small><input type="file" id="photos" accept="image/*" multiple></label>
+      <div class="thumbs" id="thumbs"></div>
+    </div></div>
+
+    <div class="card"><div class="hd"><b>3</b><h2>Services and prices</h2></div><div class="bd">
+      <p class="hint">Add a starting price if you're happy to show one, like "From $150". Leave it blank and the site just says to ask for a quote.</p>
+      <div id="prices" style="display:grid;gap:10px"></div>
+      <label class="f">Anything to add, remove or rename? <span class="o">(optional)</span><textarea class="in" name="extra_services" placeholder="e.g. We don't do gas. Add solar hot water."></textarea></label>
+    </div></div>
+
+    <div class="card"><div class="hd"><b>4</b><h2>Where and when you work</h2></div><div class="bd">
+      <label class="f">Suburbs or towns you cover<textarea class="in" name="areas" rows="2" placeholder="e.g. Dubbo, Wellington, Narromine and 50km around"></textarea></label>
+      <label class="f">Opening hours <span class="o">(optional)</span><input class="in" name="hours" placeholder="e.g. Mon–Fri 7am–5pm, 24/7 emergencies"></label>
+    </div></div>
+
+    <div class="card"><div class="hd"><b>5</b><h2>Your web address</h2></div><div class="bd">
+      <label class="f">Do you already own a domain? <span class="o">Type it if you do.</span><input class="in" name="domain" placeholder="e.g. smithplumbing.com.au" autocapitalize="off"></label>
+      <label class="check"><input type="checkbox" name="domain_help"> I don't have one. Please help me register one in my name.</label>
+      <label class="f">Anything else we should know? <span class="o">(optional)</span><textarea class="in" name="notes" placeholder="Awards, years in business, things you want customers to know"></textarea></label>
+    </div></div>
+
+    <div class="send"><button class="btn" id="go" type="submit">Send my details</button><div class="msg" id="msg" role="status"></div></div>
+  </form>
+
+  <div id="ok" class="done" hidden><i>✓</i><h1>Thanks, got it.</h1><p>We'll put your details on the site and send it to you to check before it goes live. Questions? Call or text Evan on 0473 953 853.</p></div>
+</main>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const token = (location.pathname.match(/^\/start\/([A-Za-z0-9_-]{22})/) || [])[1];
+  const api = '/api/onboard/' + token;
+  const f = $('#f');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fail = (t) => { $('#badMsg').textContent = t; $('#bad').hidden = false; };
+  let logo = '', photos = [];
+
+  if (!token) return fail('Check the link in your email or text, or call Evan on 0473 953 853 for a new one.');
+  fetch(api).then((r) => r.json().then((j) => [r.ok, j])).then(([ok, j]) => {
+    if (!ok) return fail(j.error || 'Call Evan on 0473 953 853 for a new link.');
+    $('#biz').textContent = j.business || 'your business';
+    f.business.value = j.business || ''; f.phone.value = j.phone || ''; f.licence.value = j.licence || '';
+    if (j.town) f.areas.placeholder = `e.g. ${j.town} and 30km around`;
+    $('#prices').innerHTML = (j.services || []).map((n, i) => `<label class="pr">${esc(n)}<input class="in" data-i="${i}" placeholder="From $…"></label>`).join('');
+    if (j.sent) { const a = $('#again'); a.hidden = false; a.textContent = `You sent your details on ${new Date(j.sent).toLocaleDateString('en-AU', { day: 'numeric', month: 'long' })}. Sending again replaces them.`; }
+    f.hidden = false;
+  }).catch(() => fail('We could not load your form. Check your connection and try again.'));
+
+  // Shrink pictures in the browser so the upload is quick on a phone.
+  const shrink = (file, max, type) => new Promise((ok, bad) => {
+    const img = new Image(); img.onerror = () => bad(new Error(`We couldn't read ${file.name}. Try a JPG or PNG.`));
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext('2d'); if (type === 'image/jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+      g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); ok(c.toDataURL(type, 0.82)); };
+    img.src = URL.createObjectURL(file);
+  });
+  function paint() {
+    $('#thumbs').innerHTML = (logo ? `<figure><img class="logo" src="${logo}" alt="Your logo"><button type="button" data-x="logo" aria-label="Remove logo">×</button></figure>` : '') +
+      photos.map((p, i) => `<figure><img src="${p}" alt="Photo ${i + 1}"><button type="button" data-x="${i}" aria-label="Remove photo ${i + 1}">×</button></figure>`).join('');
+  }
+  $('#thumbs').addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === 'logo') logo = ''; else photos.splice(+b.dataset.x, 1); paint(); });
+  const msg = (t, bad) => { const m = $('#msg'); m.textContent = t; m.className = 'msg' + (bad ? ' bad' : ''); };
+  $('#logo').addEventListener('change', async (e) => { const fl = e.target.files[0]; e.target.value = ''; if (!fl) return;
+    try { logo = await shrink(fl, 600, 'image/png'); paint(); } catch (x) { msg(x.message, true); } });
+  $('#photos').addEventListener('change', async (e) => { const fls = [...e.target.files]; e.target.value = '';
+    msg('Adding photos…');
+    try { for (const fl of fls) { if (photos.length >= 8) { msg('That\'s 8 photos, the most the site uses.'); break; } photos.push(await shrink(fl, 1600, 'image/jpeg')); paint(); } if (photos.length < 8) msg(''); }
+    catch (x) { msg(x.message, true); } });
+
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    f.querySelectorAll('.in').forEach((i) => i.classList.remove('err'));
+    const bad = [];
+    if (f.phone.value.replace(/\D/g, '').length < 8) bad.push(f.phone);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) bad.push(f.email);
+    if (f.quote_email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.quote_email.value.trim())) bad.push(f.quote_email);
+    if (bad.length) { bad.forEach((i) => i.classList.add('err')); bad[0].focus(); msg('Please check the highlighted boxes.', true); return; }
+    const body = { logo, photos, domain_help: f.domain_help.checked, prices: [...document.querySelectorAll('#prices input')].map((i) => i.value.trim()) };
+    for (const k of ['business', 'phone', 'email', 'quote_email', 'abn', 'licence', 'areas', 'hours', 'domain', 'extra_services', 'notes']) body[k] = f[k].value.trim();
+    const go = $('#go'); go.disabled = true; go.textContent = 'Sending…'; msg('');
+    try {
+      const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || 'That didn\'t send. Please try again.');
+      f.hidden = true; $('#ok').hidden = false; scrollTo(0, 0);
+    } catch (x) { msg(x.message || 'That didn\'t send. Please try again.', true); go.disabled = false; go.textContent = 'Send my details'; }
+  });
+})();
+</script>
+</body>
+</html>
