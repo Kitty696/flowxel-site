@@ -83,6 +83,15 @@ textarea.in{height:auto;padding:12px 14px;resize:vertical}
 .in.file{padding:10px;height:auto}
 #prices .pr{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;margin-top:8px;font-size:14px}
 #prices h3{font-size:14px;margin:18px 0 2px}
+#live h3{font-size:15px}
+.ob h3{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+[hidden]{display:none!important}
+.ob{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.ob .url{display:flex;gap:8px;align-items:center}
+.ob .url input{flex:1;min-width:0;height:42px;border:1.5px solid #CFE0FF;border-radius:12px;padding:0 12px;font-weight:600;color:var(--ink);background:#fff}
+.ob .recent{margin-top:8px}
+#obNotes{margin-top:10px;background:var(--soft);border-radius:12px;padding:10px 12px}
+#obNotes ul{margin:6px 0 0 18px}
 #liveNote ol{margin:8px 0 0 18px;display:grid;gap:4px}
 .result{display:none;margin-top:22px;border-radius:16px;background:linear-gradient(180deg,#F2F7FF,#fff);border:1.5px solid #CFE0FF;padding:18px}
 .result.on{display:block;animation:up .35s ease}
@@ -205,6 +214,16 @@ dialog p{font-size:14px;color:var(--mute)}
       <form class="card" id="live" style="margin-top:20px" autocomplete="off" novalidate>
         <div class="hd"><h2>Go live</h2><span class="o">once they've said yes</span></div>
         <div class="bd">
+          <div class="ob">
+            <h3>1. Send them the details form</h3>
+            <p class="note">After they pay, text or email them this link. They add their logo, photos, prices, areas and domain from their phone. Uses the business details above.</p>
+            <div class="acts" style="margin-top:10px"><button class="btn sm" type="button" id="obMake">Make form link</button></div>
+            <div class="url" id="obLink" hidden style="margin-top:10px"><input id="obUrl" readonly aria-label="Form link"><button class="btn sm" type="button" id="obCopy">Copy</button><a class="btn sm line" id="obSms" href="#">Text it</a></div>
+            <h3 style="margin-top:18px">2. Load what they sent <button class="btn sm line" type="button" id="obRefresh">Refresh</button></h3>
+            <ul class="recent" id="obList"><li class="empty" style="border:0;padding:0">Forms they send back show up here.</li></ul>
+            <div class="note" id="obNotes" hidden></div>
+          </div>
+          <h3 style="margin:18px 0 6px">3. Check and make it live</h3>
           <p class="note" style="margin:0 0 14px">Uses the business details above. Turns the demo into their real site: no preview banner, a quote form that emails them, their logo, photos and prices, a privacy page and Google indexing.</p>
           <div class="row">
             <label class="f">Email for quote requests<input class="in" name="email" type="email" placeholder="owner@theirbusiness.com.au" required></label>
@@ -439,8 +458,8 @@ dialog p{font-size:14px;color:var(--mute)}
     lead.ABN = lf.abn.value.trim();
     const b = $('#goLive'); b.disabled = true; b.textContent = 'Uploading…'; lmsg('');
     try {
-      const logo = lf.logo.files[0] ? await shrink(lf.logo.files[0], 400, 'image/png') : '';
-      const photos = [];
+      const logo = lf.logo.files[0] ? await shrink(lf.logo.files[0], 400, 'image/png') : loaded.logo;
+      const photos = lf.photos.files.length ? [] : loaded.photos.slice(0, 8);
       for (const fl of [...lf.photos.files].slice(0, 8)) photos.push(await shrink(fl, 1600, 'image/jpeg'));
       const prices = [...document.querySelectorAll('#prices input')].map((i) => i.value.trim());
       b.textContent = 'Building…';
@@ -462,8 +481,63 @@ dialog p{font-size:14px;color:var(--mute)}
     } catch (x) { lmsg(x.message || String(x), true); }
     finally { b.disabled = false; b.textContent = 'Make it live →'; }
   });
+  // ---- onboarding form: link for the tradie, and their answers loaded into Go live
+  let loaded = { logo: '', photos: [] };
+  const lead5 = () => { const l = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'State', 'Licence']) l[k] = f[k].value.trim(); return l; };
+  $('#obMake').onclick = async () => {
+    if (!key()) { $('#keyChip').click(); return; }
+    const l = lead5();
+    if (!l.Business || !l.Trade) { lmsg('Fill in the business name and trade above first.', true); f.Business.focus(); return; }
+    try {
+      const r = await fetch('/api/onboard/link', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify({ lead: l }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || 'The link could not be made.');
+      $('#obUrl').value = j.url; $('#obLink').hidden = false; lmsg(j.sent ? 'They already sent this form once; it is in the list below.' : '');
+      const text = `Thanks for coming on board with Flowxel! To finish your website, add your logo, photos and a few details here (about 5 minutes): ${j.url}`;
+      const num = l.Phone.replace(/[^\d+]/g, '');
+      $('#obSms').href = `sms:${num}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(text)}`;
+      navigator.clipboard && navigator.clipboard.writeText(j.url).then(() => toast('Form link copied'));
+    } catch (x) { lmsg(x.message || String(x), true); }
+  };
+  $('#obCopy').onclick = () => navigator.clipboard.writeText($('#obUrl').value).then(() => toast('Link copied'));
+  async function obList() {
+    if (!key()) return;
+    const r = await fetch('/api/onboard', { headers: { Authorization: 'Bearer ' + key() } }).catch(() => null);
+    const j = r && r.ok ? await r.json().catch(() => ({})) : {};
+    const forms = j.forms || [];
+    $('#obList').innerHTML = forms.length ? forms.map((x) => `<li><i style="background:${esc((TRADES.find((t) => t.trade === x.trade) || {}).accent || '#999')}"></i><div><b>${esc(x.business || x.slug)}</b><small>${esc(x.trade || '')} · sent ${new Date(x.sent).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · ${x.photos || 0} photos${x.logo ? ', logo' : ''}</small></div>
+      <button class="btn sm" type="button" data-load="${esc(x.token)}">Load</button></li>`).join('')
+      : '<li class="empty" style="border:0;padding:0">Forms they send back show up here.</li>';
+  }
+  $('#obRefresh').onclick = obList;
+  $('#obList').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-load]'); if (!b) return;
+    b.disabled = true; b.textContent = 'Loading…';
+    try {
+      const r = await fetch('/api/onboard/' + b.dataset.load + '/answers', { headers: { Authorization: 'Bearer ' + key() } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || 'Could not load their answers.');
+      const q = j.request, a = j.answers;
+      f.Business.value = a.business || q.business; f.Phone.value = a.phone || q.phone || '';
+      if (q.town) f.Town.value = q.town; if (q.state) f.State.value = q.state;
+      f.Licence.value = a.licence || q.licence || '';
+      pick(q.trade);
+      lf.email.value = a.quote_email || a.email; lf.abn.value = a.abn || ''; lf.domain.value = a.domain || '';
+      lf.logo.value = ''; lf.photos.value = '';
+      loaded = { logo: a.logo || '', photos: a.photos || [] };
+      setTimeout(() => { document.querySelectorAll('#prices input').forEach((i) => { i.value = (a.prices || [])[+i.dataset.i] || ''; }); }, 10);
+      $('#thumbs').innerHTML = [loaded.logo, ...loaded.photos].filter(Boolean).map((src) => `<img src="${src}" alt="">`).join('');
+      const extra = [['Areas they cover', a.areas], ['Hours', a.hours], ['Service changes', a.extra_services], ['Notes', a.notes], ['Their email', a.email],
+        ['Domain', a.domain_help ? 'They need help registering one' : '']].filter(([, v]) => v);
+      $('#obNotes').innerHTML = `<b>Loaded ${esc(a.business || q.business)}.</b> Check the details, then make it live.` + (q.town ? '' : ' <b>Add their suburb above.</b>') +
+        (extra.length ? '<br>Not on the site automatically, so sort these by hand:<ul>' + extra.map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('') + '</ul>' : '');
+      $('#obNotes').hidden = false; toast('Their answers are loaded');
+    } catch (x) { lmsg(x.message || String(x), true); }
+    finally { b.disabled = false; b.textContent = 'Load'; }
+  });
+  lf.logo.addEventListener('change', () => { loaded.logo = ''; }); lf.photos.addEventListener('change', () => { loaded.photos = []; });
   $('#liveCopy').onclick = () => navigator.clipboard.writeText($('#liveUrl').value).then(() => toast('Link copied'));
-  paintKey(); paintRecent(); fit();
+  paintKey(); paintRecent(); fit(); setTimeout(obList, 300);
 })();
 </script>
 </body>
