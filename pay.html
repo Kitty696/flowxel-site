@@ -375,6 +375,7 @@ footer :focus-visible { outline-color: var(--linen); }
 (function () {
   var here = "/pay", to = {"AU": "/pay", "US": "/pay/us", "GB": "/pay/uk"}, h = document.documentElement, done = false;
   try { if (sessionStorage.getItem('fxMarket')) return; } catch (e) {}
+  if (!/[?&]site=/.test(location.search)) return;   // only demo pay buttons are routed to the lead's country page
   if (!window.fetch) return;
   h.className += ' routing';
   var show = function () { if (!done) { done = true; h.className = h.className.replace(' routing', ''); } };
@@ -403,7 +404,6 @@ footer :focus-visible { outline-color: var(--linen); }
         <h1>Pay for your website</h1>
         <p>Choose your website and monthly plan, then pay by card. Checkout is handled by Stripe, and we start on your site as soon as the payment comes through.</p>
         <p class="payfor" data-pay-for hidden></p>
-        <nav class="markets" aria-label="Country"><span aria-current="page">Australia</span><a href="/pay/us">United States</a><a href="/pay/uk">United Kingdom</a></nav>
       </div>
       <form class="pay" id="pay">
         <div>
