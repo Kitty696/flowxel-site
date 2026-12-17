@@ -76,3 +76,25 @@
   // hide broken photos
   d.querySelectorAll('img').forEach(function(i){i.addEventListener('error',function(){var p=i.closest('.gal button,.photo');if(p)p.style.display='none'})});
 })();
+
+// Demo view alerts: tells Flowxel when a lead looks at their demo, so Evan can call while it is open.
+// Only runs on demo pages. Open any demo with ?me=1 once to stop counting your own views on that browser.
+(function(){
+  var w=window,d=document,l=location;
+  var m=l.hostname==='demo.flowxel.com'?l.pathname.match(/^\/([a-z0-9-]+)/):((/(^|\.)flowxel\.com$/.test(l.hostname))?l.pathname.match(/^\/demo\/([a-z0-9-]+)/):null);
+  if(!m||m[1]==='_')return;
+  var slug=m[1],END='https://flowxel.app.n8n.cloud/webhook/flowxel-demo-event';
+  try{if(/[?&]me=1\b/.test(l.search))localStorage.setItem('fx_me','1');if(localStorage.getItem('fx_me'))return}catch(x){}
+  function send(e){var b=new URLSearchParams({s:slug,e:e,u:l.href,t:String(Math.round(shown/1000))});
+    try{if(!(navigator.sendBeacon&&navigator.sendBeacon(END,b)))fetch(END,{method:'POST',body:b,mode:'no-cors',keepalive:true}).catch(function(){})}catch(x){}}
+  // A view counts once the page has been on screen for 6 seconds or they scroll, once per visit.
+  var shown=0,last=d.visibilityState==='visible'?Date.now():0,sent=false,key='fx_v_'+slug;
+  try{sent=!!sessionStorage.getItem(key)}catch(x){}
+  function view(){if(sent)return;sent=true;try{sessionStorage.setItem(key,'1')}catch(x){}send('view')}
+  var tick=setInterval(function(){if(d.visibilityState==='visible'){var n=Date.now();if(last)shown+=n-last;last=n}else last=0;
+    if(shown>=6000){view();clearInterval(tick)}},1000);
+  w.addEventListener('scroll',function s(){if(w.scrollY>300){if(shown>=1500)view();w.removeEventListener('scroll',s)}},{passive:true});
+  // Clicks that show they are close to buying.
+  d.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a,button');if(!a)return;var h=a.getAttribute('href')||'';
+    if(/flowxel\.com\/pay/.test(h))send('pay_click');else if(/^tel:/.test(h))send('call_click');else if(/\/contact\/?$/.test(h)||a.closest('form'))send('quote_click')},true);
+})();
