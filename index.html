@@ -547,7 +547,7 @@ footer :focus-visible { outline-color: var(--linen); }
   try { if (ref) sessionStorage.setItem('fxSite', ref); } catch (e) {}
 
   // The enquiry form sends the details straight to the Flowxel inbox. If that fails, it says so and offers the phone and email.
-  var form = d.getElementById('lead'), ENDPOINT = 'https://flowxel.app.n8n.cloud/webhook/flowxel-enquiry';
+  var form = d.getElementById('lead'), ENDPOINT = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-enquiry';
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var button = form.querySelector('button'), status = form.querySelector('.status'), data = new URLSearchParams(), f = form.elements, stop = null;
@@ -952,7 +952,7 @@ footer :focus-visible { outline-color: var(--linen); }
     if (busy) return; if (q.length < 3) { input.focus(); return; }
     busy = true; input.disabled = true; go.disabled = true; put(q, 'Looking that up', true);
     var stop = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (stop) stop.abort(); }, 30000);
-    fetch('https://flowxel.app.n8n.cloud/webhook/flowxel-ask', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'q=' + encodeURIComponent(q.slice(0, 300)) + '&page=' + encodeURIComponent('https://flowxel.com/'), signal: stop ? stop.signal : undefined })
+    fetch('https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-ask', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'q=' + encodeURIComponent(q.slice(0, 300)) + '&page=' + encodeURIComponent('https://flowxel.com/'), signal: stop ? stop.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (d) { put(q, (d && d.answer) || 'No answer came back. Call 0473 953 853 instead.'); })
       .catch(function () { put(q, 'The question box could not be reached. Call 0473 953 853 instead.'); })

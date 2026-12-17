@@ -11,7 +11,7 @@ export const BUSINESS_NAME = 'Flowxel';
 export const INVITE_EMAIL = 'team@flowxel.com';
 export const PHONE = '0473 953 853';
 
-const NOTIFY_URL = 'https://flowxel.app.n8n.cloud/webhook/flowxel-domain-access';
+const NOTIFY_URL = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-domain-access';
 const LIVE_HOSTS = ['flowxel.com', 'www.flowxel.com'];   // only these send a real notification
 const LOOKUP_TIMEOUT_MS = 4000;
 const NOTIFY_TIMEOUT_MS = 12000;

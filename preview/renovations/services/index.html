@@ -484,7 +484,7 @@ main{display:flex;flex-direction:column}
     show(q, 'Looking that up', false);
     var stop = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (stop) stop.abort(); }, 30000);
-    fetch('https://flowxel.app.n8n.cloud/webhook/flowxel-ask', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    fetch('https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-ask', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: 'q=' + encodeURIComponent(q.slice(0, 300)) + '&site=' + encodeURIComponent(ask.getAttribute('data-site')) + '&page=' + encodeURIComponent(location.origin + location.pathname), signal: stop ? stop.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (d) { show(q, (d && d.answer) || 'No answer came back. Please call or text instead.', true); })
