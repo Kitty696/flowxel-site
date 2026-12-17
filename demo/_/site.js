@@ -83,7 +83,7 @@
   var w=window,d=document,l=location;
   var m=l.hostname==='demo.flowxel.com'?l.pathname.match(/^\/([a-z0-9-]+)/):((/(^|\.)flowxel\.com$/.test(l.hostname))?l.pathname.match(/^\/demo\/([a-z0-9-]+)/):null);
   if(!m||m[1]==='_')return;
-  var slug=m[1],END='https://flowxel.app.n8n.cloud/webhook/flowxel-demo-event';
+  var slug=m[1],END='https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-demo-event';
   try{if(/[?&]me=1\b/.test(l.search))localStorage.setItem('fx_me','1');if(localStorage.getItem('fx_me'))return}catch(x){}
   function send(e){var b=new URLSearchParams({s:slug,e:e,u:l.href,t:String(Math.round(shown/1000))});
     try{if(!(navigator.sendBeacon&&navigator.sendBeacon(END,b)))fetch(END,{method:'POST',body:b,mode:'no-cors',keepalive:true}).catch(function(){})}catch(x){}}
