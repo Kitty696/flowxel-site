@@ -8,7 +8,7 @@
 // GET  /api/onboard/<token>/answers (Bearer key)  everything they sent, for the studio's Go live panel.
 import { slugify, pack, resolveTrade, cleanName } from './demo.js';
 
-const HOOK = 'https://flowxel.app.n8n.cloud/webhook/flowxel-onboarded';
+const HOOK = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-onboarded';
 const KEEP = { expirationTtl: 60 * 60 * 24 * 365 };
 const TOKEN = /^[A-Za-z0-9_-]{22}$/;
 
