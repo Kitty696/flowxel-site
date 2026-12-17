@@ -85,6 +85,11 @@
     nx.addEventListener('click',function(){go(+f.dataset.step+1)});
     bk.addEventListener('click',function(){go(+f.dataset.step-1)});
     f.querySelectorAll('.opt input').forEach(function(r){r.addEventListener('change',function(){if(f.dataset.step==1)setTimeout(function(){go(2)},220)})});
+    // prefill from the home page's problem picker or booking card (?j=&d=&s=&u=)
+    var q=new URLSearchParams(location.search);
+    if(q.get('j')){var pick=function(n,v){var hit=null;f.querySelectorAll('[name='+n+']').forEach(function(r){if(r.value==v)hit=r});if(hit)hit.checked=true;return hit};
+      var dj=q.get('d')||'';if(!pick('j',q.get('j'))){pick('j','Something else');dj=q.get('j')+(dj?': '+dj:'')}
+      if(q.get('u'))pick('u',q.get('u'));['s','d'].forEach(function(n){var v=n=='d'?dj:q.get(n),el=f.querySelector('[name='+n+']');if(v&&el)el.value=v});go(2)}
     f.addEventListener('submit',function(e){e.preventDefault();var ok=true;
       ['n','p'].forEach(function(nm){var el=f.querySelector('[name='+nm+']');var bad=!el.value.trim()||(nm=='p'&&el.value.replace(/\D/g,'').length<8);
         el.classList.toggle('bad',bad);if(bad)ok=false});
