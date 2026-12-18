@@ -1,4 +1,4 @@
-# Free-licence Unsplash photos (hotlinked, per Unsplash licence) used only when a business has no Google photos.
+# Free-licence Unsplash and Pexels photos (hotlinked, per their licences) used only when a business has no Google photos.
 U = lambda i: 'https://images.unsplash.com/' + i
 STOCK = {
  'Electrician': ['photo-1621905251189-08b45d6a269e','photo-1758101755915-462eddc23f57','photo-1660330589693-99889d60181e','photo-1682345262055-8f95f3c513ea'],
@@ -34,7 +34,46 @@ STOCK = {
  'Glazier': ['photo-1771929662486-f793e08f0f16','photo-1630699144420-d7bc4e2cee8d','photo-1572739275114-ec3764ba1477','photo-1641432355514-75617e1f7663'],
  'Pools': ['photo-1796152478651-7c8ee21ceb00','photo-1564013799919-ab600027ffc6','photo-1742353980377-b8e42932c590','photo-1613152184920-bc1c4ab7fd1d'],
 }
-def stock(trade, w=1600, h=1000):
+# Market photos: where the AU photo would look wrong elsewhere (roofs, houses, vans, boilers), US and UK get their own.
+# A trade missing here uses the AU photos.
+# 'px:<id>' is a Pexels photo (pexels.com/license: free for commercial use, no attribution needed); the rest are Unsplash IDs.
+_A = lambda t, n: STOCK[t][n:]
+MSTOCK = {
+ 'US': {
+  'Roofing': ['px:37677476', 'px:33404248', 'px:37677394', 'px:33404080'],
+  'Builder and carpenter': ['px:39367475', 'px:33043390', 'px:33405084', 'px:5587941'],
+  'Lawn and garden': ['px:12087398', 'px:20727438', 'px:30649599', 'px:11364122'],
+  'Landscaping': ['px:5587941', 'px:30649599', 'px:11693890', 'px:12087398'],
+  'Fencing': ['px:11693890', 'px:5587941', 'px:39743616', 'px:18832449'],
+  'Painter': ['px:39743616', 'px:1917849', 'px:5587941', 'px:4044784'],
+  'Paving and driveways': ['px:4044784', 'px:15267098', 'px:28272345', 'px:5587941'],
+  'Concreter': ['px:15267098'] + _A('Concreter', 0),
+  'Electrician': ['px:32497160'] + _A('Electrician', 1),
+  'Air conditioning': ['px:32497161', 'px:5463575'] + _A('Air conditioning', 2),
+  'Removalist': ['px:20706511'] + _A('Removalist', 0),
+  'Pressure cleaning': ['px:4044784'] + _A('Pressure cleaning', 0),
+ },
+ 'UK': {
+  'Roofing': ['px:11210095', 'px:26707536', 'px:12375097', 'px:17160711'],
+  'Builder and carpenter': ['px:28885519', 'px:4692281', 'px:28885512', 'px:17160711'],
+  'Lawn and garden': ['px:37441096', 'px:40504940', 'px:14281484', 'px:29389433'],
+  'Landscaping': ['px:29389433', 'px:37441096', 'px:40504940', 'px:14281484'],
+  'Painter': ['px:17160711', 'px:12375097'] + _A('Painter', 0)[:2],
+  'Fencing': ['px:1131573', 'px:40504940'] + _A('Fencing', 1)[:2],
+  'Paving and driveways': ['px:28272345'] + _A('Paving and driveways', 0)[:3],
+  'Plumber': ['px:12644994'] + _A('Plumber', 1),
+  'Electrician': ['px:257736'] + _A('Electrician', 1),
+ },
+}
+
+def photo_url(i, w, h):
+    if i.startswith('px:'):
+        n = i[3:]
+        return f'https://images.pexels.com/photos/{n}/pexels-photo-{n}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w={w}&h={h}'
+    return U(i) + f'?auto=format&fit=crop&w={w}&h={h}&q=70'
+
+def stock(trade, w=1600, h=1000, m='AU'):
     from trades import resolve
-    ids = STOCK.get(resolve(trade) or '') or STOCK['Handyman and maintenance']
-    return [U(i) + f'?auto=format&fit=crop&w={w}&h={h}&q=70' for i in ids]
+    k = resolve(trade) or ''
+    ids = MSTOCK.get(m, {}).get(k) or STOCK.get(k) or STOCK['Handyman and maintenance']
+    return [photo_url(i, w, h) for i in ids]

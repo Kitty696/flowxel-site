@@ -273,7 +273,17 @@ ALIASES = {"Gardener":"Lawn and garden","Mobile mechanic":"Mechanic","Builder":"
   "Gutter and pressure cleaning":"Pressure cleaning","Gutter cleaning":"Pressure cleaning","Decking and patios":"Builder and carpenter",
   "Electrical, solar and air con":"Electrician","Bore, pump and tank":"Plumber","Excavation":"Earthmoving","Bobcat":"Earthmoving","Lawn mowing":"Lawn and garden",
   "Dog grooming":"Dog groomer","Detailing":"Car detailing","Mechanics":"Mechanic","Auto electrician":"Mechanic","Epoxy flooring":"Flooring and coatings",
-  "Shed builder":"Sheds","Carports":"Sheds"}
+  "Shed builder":"Sheds","Carports":"Sheds",
+  # US and UK names for the same trades (markets.py gives them their local wording).
+  "Heating engineer":"Plumber","Gas engineer":"Plumber","Plumbing and heating":"Plumber","Plumbing and heating engineer":"Plumber","Boiler repair":"Plumber",
+  "Tree surgeon":"Tree services","Tree service":"Tree services","Groundworks":"Earthmoving","Groundworker":"Earthmoving","Excavation contractor":"Earthmoving",
+  "Drywall":"Plastering and rendering","Drywall contractor":"Plastering and rendering","Moving company":"Removalist","Removal company":"Removalist",
+  "Removals company":"Removalist","Exterminator":"Pest control","Auto repair":"Mechanic","Auto repair shop":"Mechanic","Car valeting":"Car detailing",
+  "Valeting":"Car detailing","Lawn care":"Lawn and garden","Yard care":"Lawn and garden","Junk hauling":"Rubbish removal","Waste clearance":"Rubbish removal",
+  "General contractor":"Builder and carpenter","Remodeling":"Builder and carpenter","Pressure washing":"Pressure cleaning","Power washing":"Pressure cleaning",
+  "Paving contractor":"Paving and driveways","Concrete contractor":"Concreter","Fence company":"Fencing","Pool service":"Pools","Glass company":"Glazier",
+  "Double glazing":"Glazier","Electrical contractor":"Electrician","Air conditioning engineer":"Air conditioning","Heat pumps":"Air conditioning",
+  "Kitchen fitter":"Cabinet maker","Joinery":"Cabinet maker","Garden buildings":"Sheds","Tile contractor":"Bathroom and tiling","House cleaner":"Cleaner"}
 _LOWER = {k.lower(): k for k in TRADES}
 _LOWER.update({a.lower(): v for a, v in ALIASES.items()})
 def resolve(trade):
