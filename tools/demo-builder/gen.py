@@ -14,6 +14,7 @@ NOT_FIT = {127:'Car body restorer, not a house painter', 209:'Hardware store, no
  212:'Landscape supply yard, not a landscaper', 256:'Tile shop, not a tiler'}
 NOTES = {}
 from stock import stock
+from films import film, FILM_FRAMES
 from icons import ic, svc_icon, TRADE_ICON, STEP_ICONS, UI
 
 E = html.escape
@@ -95,7 +96,7 @@ def page(ctx, title, desc, body, active=''):
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="{c['ink']}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23{c['ink'][1:]}'/%3E%3Ccircle cx='52' cy='52' r='16' fill='%23{c['accent'][1:]}'/%3E%3C/svg%3E">
 <meta property="og:title" content="{E(c['name'])}"><meta property="og:description" content="{E(desc)}">{f'<meta property="og:image" content="{c["ph"][0]}">' if c['ph'] else ''}
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/demo/_/site.css?v=5">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/demo/_/site.css?v=6">
 <style>:root{{--a:{c['accent']};--ink:{c['ink']}}}</style>{ld(c)}</head><body class="g-{c['group']}">
 <div class="fx"><div class="wrap"><span><b>Preview built for {E(c['name'])}</b> <span class="t2">by Flowxel{', using your public Google profile' if not c['stock'] else ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site={c['slug']}">Make it yours →</a></div></div>
 <header class="hd"><div class="wrap"><a class="brand" href="{c['base']}"><span class="mark"><span>{E(c['ini'])}</span></span><span>{E(c['name'])}<small>{E(c['trade_label'])} · {E(c['town'])}</small></span></a>
@@ -110,7 +111,7 @@ def page(ctx, title, desc, body, active=''):
 </div><div class="base"><span>© {E(c['name'])}</span><span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. {'Sample photos shown until your own are added.' if c['stock'] else 'Photos and reviews are from this business&#39;s Google profile.'}</span></div></div></footer>
 <div class="mbar"><a class="c" href="tel:{c['tel']}">{I['phone']}Call</a><a class="k" href="{c['base']}contact/">Free quote</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
-<a class="fcta" href="{c['base']}contact/">Get a free quote {I['arr']}</a><script src="/demo/_/site.js?v=5" defer></script></body></html>'''
+<a class="fcta" href="{c['base']}contact/">Get a free quote {I['arr']}</a><script src="/demo/_/site.js?v=6" defer></script></body></html>'''
 
 URG = {'urgent': ["Urgent, today", "This week", "Just planning"], 'craft': ["As soon as possible", "In the next month", "Just planning"],
        'outdoor': ["As soon as possible", "In the next month", "Just planning"], 'service': ["This week", "Next few weeks", "Just looking"]}
@@ -271,6 +272,14 @@ def build(lead, g, outdir, idx=None):
 {area_sec}
 {faq_sec}
 {cta(c)}'''
+    # Cinematic layer: a stock video loop in the hero and a scroll film of how it works. Only on previews that use stock
+    # photos; a live site with its own photos gets a photo film made from them instead.
+    FV = film(key) if is_stock else ''
+    vid = f'<video class="bgv" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="{FV}hero.mp4" type="video/mp4"></video>' if FV else ''
+    chapters = ''.join(f'<li><span class="n">0{k+1}</span><span class="ic">{ic(STEP_ICONS[grp][k])}</span><h3>{E(a)}</h3><p>{E(b)}</p></li>' for k, (a, b) in enumerate(STEPS[grp]))
+    film_src = f'data-src="{FV}" data-n="{FILM_FRAMES}"' if FV else f'data-ph="{E("|".join(ph[:4]))}"'
+    film_sec = f'<section class="film" {film_src}><div class="film-stage"><canvas class="film-cv" aria-hidden="true"></canvas><div class="film-shade"></div><div class="wrap film-ui"><div class="film-head"><span class="eyebrow">How it works</span><h2>Simple from the <em>first call.</em></h2></div><ol class="film-ch">{chapters}</ol><div class="film-bar" aria-hidden="true"><i></i></div></div></div></section>' if (FV or ph) else steps_sec
+    tail = tail.replace(steps_sec, film_sec)
     pick = lambda k: ph[k % len(ph)] if ph else ''
     enc = lambda s: quote(s, safe="!'()*-._~")
     if grp == 'urgent':
@@ -279,7 +288,7 @@ def build(lead, g, outdir, idx=None):
                else ('<div class="ti licph"><span class="ic">' + ic(UI['lic']) + '</span><b>Licence no.</b><span>Shown here once it&#39;s added</span></div>' if c['lic_needed'] else ''))
         last = (f'<div class="ti"><span class="ic">{ic(UI["rating"])}</span><b>{rating:.1f} on Google</b><span>From {reviews} reviews</span></div>' if rating
                 else f'<div class="ti"><span class="ic">{ic(UI["area"])}</span><b>Local to {E(town)}</b><span>And the surrounding suburbs</span></div>')
-        home = f'''<section class="hero hu{'' if ph else ' nophoto'}"><div class="bg" {hero_bg}></div><div class="wrap"><div>
+        home = f'''<section class="hero hu{'' if ph else ' nophoto'}"><div class="bg" {hero_bg}>{vid}</div><div class="wrap"><div>
 {badge}<h1>{h1}</h1><p class="sub">{E(pk['sub'])}</p>
 <div class="ctas">{call_btn('call')}{quote_btn.replace('class="btn"', 'class="btn ghost"')}</div></div>
 <div class="sos r"><span class="k">Tell us what&#39;s wrong</span><h2>What do you need help with?</h2><div class="probs">{probs}</div><p class="fine">Not on the list? <a href="{c['base']}contact/">Send a quick request</a> or call <a href="tel:{c['tel']}">{E(c['phone'])}</a>.</p></div></div></section>
@@ -287,7 +296,7 @@ def build(lead, g, outdir, idx=None):
 {svc_sec}
 {tail}'''
     elif grp == 'craft':
-        bento = ''.join(f'<div class="b b{k}"' + (f' style="background-image:url(\'{pick(k)}\')"' if pick(k) else '') + '></div>' for k in range(3))
+        bento = ''.join(f'<div class="b b{k}"' + (f' style="background-image:url(\'{pick(k)}\')"' if pick(k) else '') + f'>{vid if k == 0 else ""}</div>' for k in range(3))
         home = f'''<section class="hero hc"><div class="wrap"><div class="hc-t">
 {badge}<h1>{h1}</h1><p class="sub">{E(pk['sub'])}</p>
 <div class="ctas">{quote_btn}{call_btn('line')}</div>{proof}</div>
@@ -301,7 +310,7 @@ def build(lead, g, outdir, idx=None):
         opts = ''.join(f'<option>{E(s["name"])}</option>' for s in services)
         when = ''.join(f'<label class="opt"><input type="radio" name="u" value="{E(u)}"{" checked" if i == 0 else ""}><span>{E(u)}</span></label>' for i, u in enumerate(URG['service']))
         inc = ''.join(f'<a class="ig r" href="{c["base"]}services/{s["slug"]}/"><span class="ic">{ic(s["icon"])}</span><h3>{E(s["name"])}</h3><ul>' + ''.join(f'<li>{I["check"]}{E(x)}</li>' for x in s['inc']) + f'</ul>{price(s)}<span class="more">Details {I["arr"]}</span></a>' for s in services)
-        home = f'''<section class="hero hs"><div class="bg" {hero_bg}></div><div class="wrap"><div class="hs-t">
+        home = f'''<section class="hero hs"><div class="bg" {hero_bg}>{vid}</div><div class="wrap"><div class="hs-t">
 {badge}<h1>{h1}</h1><p class="sub">{E(pk['sub'])}</p>
 <div class="ctas">{call_btn('line')}</div>{proof}</div>
 <form class="book r" action="{c['base']}contact/" method="get"><span class="k">Book in</span><h2>Find a time that suits.</h2>
@@ -312,7 +321,7 @@ def build(lead, g, outdir, idx=None):
 {tail}'''
     else:
         strip = ''.join(f'<a class="st r" href="{c["base"]}services/{s["slug"]}/"><div class="ph"' + (f' style="background-image:url(\'{pick(i + 1)}\')"' if pick(i + 1) else '') + f'></div><div class="in"><span class="n">0{i+1}</span><h3>{E(s["name"])}</h3><p>{E(s["blurb"])}</p>{price(s)}</div></a>' for i, s in enumerate(services))
-        home = f'''<section class="hero ho{'' if ph else ' nophoto'}"><div class="bg" {hero_bg}></div><div class="wrap"><div>
+        home = f'''<section class="hero ho{'' if ph else ' nophoto'}"><div class="bg" {hero_bg}>{vid}</div><div class="wrap"><div>
 {badge}<h1>{h1}</h1><p class="sub">{E(pk['sub'])}</p>
 <div class="ctas">{quote_btn}{call_btn('ghost')}</div></div>{proof}</div><span class="cue" aria-hidden="true"></span></section>
 <section class="s strip"><div class="wrap">{svc_head}</div><div class="strip-in">{strip}</div></section>

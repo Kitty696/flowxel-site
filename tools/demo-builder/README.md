@@ -47,3 +47,12 @@ Code: `worker/onboard-api.js` and `start/index.html`. Answers are kept in KV for
 - **Links from the sheet or CRM**: `/studio/?business=…&trade=…&phone=…&email=…&suburb=…&state=…` opens the studio filled in; add `&go=1` to build at once. Google Sheets example:
   `=HYPERLINK("https://flowxel.com/studio/?business="&ENCODEURL(A2)&"&trade="&ENCODEURL(B2)&"&phone="&ENCODEURL(C2)&"&suburb="&ENCODEURL(D2)&"&state="&E2&"&go=1","Build demo")`
 - If you have their email, it shows on their demo's contact page, "Email it" sends the demo link, and it fills the Go live quote email.
+
+## Cinematic layer (v6)
+
+Every home page now has a hero video loop and a scroll film for "How it works": the section pins and plays as you scroll, one chapter at a time.
+
+- `films.py` maps a trade to its clip folder in `demo/_/film/<slug>/` (`hero.mp4` plus 48 `.webp` frames). 13 trades have a clip; every other trade, and every live site with its own photos, gets a "photo film" that drifts through its photos instead. Stock video is only used on sites that use stock photos.
+- `make_films.py` downloads the clips and cuts the video and frames with ffmpeg. Only use clips licensed for client websites: Coverr, or Mixkit clips under the "Stock Video Free License" (never "Restricted").
+- To add a trade or swap a clip: edit `films.py`, run `python3 make_films.py`, then the usual export / samples / parity steps.
+- Reduced motion and data saver get a still frame and no video.

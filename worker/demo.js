@@ -6,7 +6,7 @@
 // g (optional Google profile data): { n?, ph?: [photo ids], q?: [quote], rev?: [[name, text]], tp?: [topic] }
 import { PACKS } from './demo-packs.js';
 
-const { TRADES, ALIASES, PROBLEMS, STOCK, STEPS, I, URG, ICONS, SVC_ICONS, TRADE_ICON, STEP_ICONS, UI } = PACKS;
+const { FILM, FILM_FRAMES, TRADES, ALIASES, PROBLEMS, STOCK, STEPS, I, URG, ICONS, SVC_ICONS, TRADE_ICON, STEP_ICONS, UI } = PACKS;
 const LIC_TRADES = new Set(PACKS.LIC_TRADES);
 const CAT = PACKS.CAT.map(([rx, p]) => [new RegExp(rx), p]);
 const POS = new RegExp(PACKS.POS, 'i');
@@ -163,7 +163,7 @@ function page(c, title, desc, body, active = '') {
 <title>${E(title)}</title><meta name="description" content="${E(desc)}"><meta name="robots" content="${c.live ? 'index,follow' : 'noindex,nofollow'}">
 <meta name="theme-color" content="${c.ink}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23${c.ink.slice(1)}'/%3E%3Ccircle cx='52' cy='52' r='16' fill='%23${c.accent.slice(1)}'/%3E%3C/svg%3E">
 <meta property="og:title" content="${E(c.name)}"><meta property="og:description" content="${E(desc)}">${c.ph.length ? `<meta property="og:image" content="${c.ph[0]}">` : ''}
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${ASSET}site.css?v=5">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${ASSET}site.css?v=6">
 <style>:root{--a:${c.accent};--ink:${c.ink}}</style>${ld(c)}</head><body class="g-${c.group}">
 ${c.live ? '' : `<div class="fx"><div class="wrap"><span><b>Preview built for ${E(c.name)}</b> <span class="t2">by Flowxel${!c.stock ? ', using your public Google profile' : ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site=${c.slug}">Make it yours →</a></div></div>`}
 <header class="hd"><div class="wrap"><a class="brand" href="${c.base}">${mark}<span>${E(c.name)}<small>${E(c.tradeLabel)} · ${E(c.town)}</small></span></a>
@@ -178,7 +178,7 @@ ${c.live ? '' : `<div class="fx"><div class="wrap"><span><b>Preview built for ${
 </div><div class="base"><span>© ${E(c.name)}</span>${c.live ? '<span>Website by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a></span>' : `<span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. ${c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.'}</span>`}</div></div></footer>
 <div class="mbar"><a class="c" href="tel:${c.tel}">${I.phone}Call</a><a class="k" href="${c.base}contact/">Free quote</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
-<a class="fcta" href="${c.base}contact/">Get a free quote ${I.arr}</a><script src="${ASSET}site.js?v=5" defer></script></body></html>`;
+<a class="fcta" href="${c.base}contact/">Get a free quote ${I.arr}</a><script src="${ASSET}site.js?v=6" defer></script></body></html>`;
 }
 
 function quoteForm(c) {
@@ -333,6 +333,14 @@ ${areaSec}
 ${faqSec}
 ${cta(c)}`;
   const pick = (k) => ph.length ? ph[k % ph.length] : '';
+  // Cinematic layer: a stock video loop in the hero and a scroll film of how it works. Only on previews that use stock
+  // photos; once their own photos are in, the film is made from those instead.
+  const FV = isStock && FILM[key] ? FILM[key] : '';
+  const vid = FV ? `<video class="bgv" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="${FV}hero.mp4" type="video/mp4"></video>` : '';
+  const chapters = STEPS[grp].map(([a, b], k) => `<li><span class="n">0${k + 1}</span><span class="ic">${ICONS[STEP_ICONS[grp][k]]}</span><h3>${E(a)}</h3><p>${E(b)}</p></li>`).join('');
+  const filmSrc = FV ? `data-src="${FV}" data-n="${FILM_FRAMES}"` : `data-ph="${E(ph.slice(0, 4).join('|'))}"`;
+  const filmSec = (FV || ph.length) ? `<section class="film" ${filmSrc}><div class="film-stage"><canvas class="film-cv" aria-hidden="true"></canvas><div class="film-shade"></div><div class="wrap film-ui"><div class="film-head"><span class="eyebrow">How it works</span><h2>Simple from the <em>first call.</em></h2></div><ol class="film-ch">${chapters}</ol><div class="film-bar" aria-hidden="true"><i></i></div></div></div></section>` : stepsSec;
+  const tailF = tail.replace(stepsSec, filmSec);
   let home;
   if (grp === 'urgent') {
     const probs = (PROBLEMS[key] || []).map(([lab, si]) => `<a class="prob" href="${c.base}contact/?j=${encodeURIComponent(services[si].name)}&amp;d=${encodeURIComponent(lab)}"><span class="ic">${ICONS[services[si].icon]}</span><span>${E(lab)}</span>${I.arr}</a>`).join('');
@@ -340,15 +348,15 @@ ${cta(c)}`;
       : (c.licNeeded && !c.live ? `<div class="ti licph"><span class="ic">${ICONS[UI.lic]}</span><b>Licence no.</b><span>Shown here once it&#39;s added</span></div>` : '');
     const last = rating ? `<div class="ti"><span class="ic">${ICONS[UI.rating]}</span><b>${f1(rating)} on Google</b><span>From ${reviews} reviews</span></div>`
       : `<div class="ti"><span class="ic">${ICONS[UI.area]}</span><b>Local to ${E(town)}</b><span>And the surrounding suburbs</span></div>`;
-    home = `<section class="hero hu${ph.length ? '' : ' nophoto'}"><div class="bg" ${heroBg}></div><div class="wrap"><div>
+    home = `<section class="hero hu${ph.length ? '' : ' nophoto'}"><div class="bg" ${heroBg}>${vid}</div><div class="wrap"><div>
 ${badge}<h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
 <div class="ctas">${callBtn('call')}${quoteBtn.replace('class="btn"', 'class="btn ghost"')}</div></div>
 <div class="sos r"><span class="k">Tell us what&#39;s wrong</span><h2>What do you need help with?</h2><div class="probs">${probs}</div><p class="fine">Not on the list? <a href="${c.base}contact/">Send a quick request</a> or call <a href="tel:${c.tel}">${E(phone)}</a>.</p></div></div></section>
 <section class="trust"><div class="wrap">${lic}<div class="ti"><span class="ic">${ICONS[STEP_ICONS.urgent[1]]}</span><b>Price agreed first</b><span>Before any work starts</span></div><div class="ti"><span class="ic">${ICONS[STEP_ICONS.urgent[3]]}</span><b>Left clean and tidy</b><span>We clean up after ourselves</span></div>${last}</div></section>
 ${svcSec}
-${tail}`;
+${tailF}`;
   } else if (grp === 'craft') {
-    const bento = [0, 1, 2].map((k) => `<div class="b b${k}"${pick(k) ? ` style="background-image:url('${pick(k)}')"` : ''}></div>`).join('');
+    const bento = [0, 1, 2].map((k) => `<div class="b b${k}"${pick(k) ? ` style="background-image:url('${pick(k)}')"` : ''}>${k === 0 ? vid : ''}</div>`).join('');
     home = `<section class="hero hc"><div class="wrap"><div class="hc-t">
 ${badge}<h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
 <div class="ctas">${quoteBtn}${callBtn('line')}</div>${proof}</div>
@@ -357,12 +365,12 @@ ${tickRow}
 ${svcSec}
 <section class="s soft"><div class="wrap split"><div class="r"><span class="eyebrow">Your quote</span><h2 style="margin-top:14px">No guesswork. No surprises.</h2><p class="lead" style="margin-top:16px">Every quote is written down and itemised, so you know exactly what you&#39;re paying for before we start.</p><div class="ctas" style="margin-top:28px">${quoteBtn}</div></div>
 <ul class="qinc r"><li>${I.check}<span><b>Itemised price</b>Materials and labour, line by line.</span></li><li>${I.check}<span><b>Start date and timeframe</b>When we can start and how long it takes.</span></li><li>${I.check}<span><b>Exactly what&#39;s included</b>And what isn&#39;t, in plain English.</span></li><li>${I.check}<span><b>${c.licNeeded ? 'Licence and insurance' : 'Insurance'}</b>Details on the quote, ready to check.</span></li></ul></div></section>
-${tail}`;
+${tailF}`;
   } else if (grp === 'service') {
     const opts = services.map((s) => `<option>${E(s.name)}</option>`).join('');
     const when = URG.service.map((u, i) => `<label class="opt"><input type="radio" name="u" value="${E(u)}"${i === 0 ? ' checked' : ''}><span>${E(u)}</span></label>`).join('');
     const inc = services.map((s) => `<a class="ig r" href="${c.base}services/${s.slug}/"><span class="ic">${ICONS[s.icon]}</span><h3>${E(s.name)}</h3><ul>${s.inc.map((x) => `<li>${I.check}${E(x)}</li>`).join('')}</ul>${price(s)}<span class="more">Details ${I.arr}</span></a>`).join('');
-    home = `<section class="hero hs"><div class="bg" ${heroBg}></div><div class="wrap"><div class="hs-t">
+    home = `<section class="hero hs"><div class="bg" ${heroBg}>${vid}</div><div class="wrap"><div class="hs-t">
 ${badge}<h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
 <div class="ctas">${callBtn('line')}</div>${proof}</div>
 <form class="book r" action="${c.base}contact/" method="get"><span class="k">Book in</span><h2>Find a time that suits.</h2>
@@ -370,14 +378,14 @@ ${badge}<h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
 <fieldset><legend>When?</legend><div class="opts">${when}</div></fieldset><button class="btn" type="submit">Check a time ${I.arr}</button><p class="fine">Or call <a href="tel:${c.tel}">${E(phone)}</a></p></form></div></section>
 ${tickRow}
 <section class="s"><div class="wrap">${svcHead}<div class="incg">${inc}</div></div></section>
-${tail}`;
+${tailF}`;
   } else {
     const strip = services.map((s, i) => `<a class="st r" href="${c.base}services/${s.slug}/"><div class="ph"${pick(i + 1) ? ` style="background-image:url('${pick(i + 1)}')"` : ''}></div><div class="in"><span class="n">0${i + 1}</span><h3>${E(s.name)}</h3><p>${E(s.blurb)}</p>${price(s)}</div></a>`).join('');
-    home = `<section class="hero ho${ph.length ? '' : ' nophoto'}"><div class="bg" ${heroBg}></div><div class="wrap"><div>
+    home = `<section class="hero ho${ph.length ? '' : ' nophoto'}"><div class="bg" ${heroBg}>${vid}</div><div class="wrap"><div>
 ${badge}<h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
 <div class="ctas">${quoteBtn}${callBtn('ghost')}</div></div>${proof}</div><span class="cue" aria-hidden="true"></span></section>
 <section class="s strip"><div class="wrap">${svcHead}</div><div class="strip-in">${strip}</div></section>
-${tail}`;
+${tailF}`;
   }
   const pages = {};
   pages[''] = page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home);

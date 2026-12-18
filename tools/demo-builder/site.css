@@ -1,5 +1,5 @@
 /* Flowxel trade demo sites. One stylesheet, themed per site with --a (accent) and --ink. */
-@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap');
 :root{--a:#2F6FED;--ink:#0F1B2D;--bg:#fff;--soft:#F5F6F8;--line:#E6E8EC;--mute:#5B6573;--r:18px;--max:1180px;--disp:'Inter Tight',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -511,3 +511,45 @@ section.strip{overflow:hidden}
 .ig:hover .ic,.prob:hover .ic{transform:translateY(-2px) rotate(-6deg);background:var(--a);color:#fff}
 @media (prefers-reduced-motion:reduce){.hw .w>span{transform:none}.draw *{stroke-dashoffset:0!important}.clip,.clip.in{clip-path:none!important;opacity:1!important;transform:none!important}.bento .b{translate:none}}
 .fact b{overflow-wrap:anywhere}
+
+/* ---- v6 cinematic layer: serif accent words, hero video loop, scroll film ---- */
+:root{--serif:'Instrument Serif',Georgia,serif}
+.hero h1 em,.film h2 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.02em;padding-right:.06em}
+.hero.hc h1 em{color:var(--a)}
+video.bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+video.bgv.on{opacity:1}
+.bento .b0{position:relative;overflow:hidden}
+.bento .b0 video.bgv{border-radius:inherit}
+.film{position:relative;background:#06080c;color:#fff}
+.film-stage{position:relative;overflow:hidden;min-height:100vh;min-height:100svh}
+.film-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.film-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,8,12,.55) 0%,rgba(6,8,12,.15) 35%,rgba(6,8,12,.35) 60%,rgba(6,8,12,.92) 100%),linear-gradient(90deg,rgba(6,8,12,.55),transparent 65%)}
+.film-ui{position:relative;z-index:2;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding-top:clamp(96px,14vh,150px);padding-bottom:40px;gap:28px}
+.film .eyebrow{color:#fff}
+.film .eyebrow:before{background:var(--a)}
+.film h2{font-size:clamp(40px,6vw,88px);font-weight:800;letter-spacing:-.045em;line-height:.95;margin-top:16px;max-width:12ch}
+.film h2 em{color:var(--a)}
+.film-ch{list-style:none;align-self:end;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.film-ch li{position:relative;padding:22px 22px 24px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.film-ch .n{font:400 italic 22px/1 var(--serif);color:var(--a)}
+.film-ch .ic{position:absolute;top:18px;right:18px;width:22px;height:22px;opacity:.7}
+.film-ch .ic svg{width:100%;height:100%}
+.film-ch h3{font-size:22px;margin:14px 0 8px;letter-spacing:-.02em}
+.film-ch p{color:rgba(255,255,255,.78);font-size:15px;line-height:1.5}
+.film-bar{height:2px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden}
+.film-bar i{display:block;height:100%;background:var(--a);transform:scaleX(0);transform-origin:left}
+.film.still .film-bar{display:none}
+/* live: the stage pins while the section scrolls past, and chapters take turns */
+.film.live{height:calc((var(--n,4) + 1.4) * 100vh)}
+.film.live .film-stage{position:sticky;top:0;height:100vh;height:100svh}
+.film.live .film-ch{grid-template-columns:minmax(0,520px);grid-template-areas:"c";gap:0}
+.film.live .film-ch li{grid-area:c;opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.film.live .film-ch li.done{transform:translateY(-28px)}
+.film.live .film-ch li.on{opacity:1;transform:none;pointer-events:auto}
+.film.live .film-ch li{padding:28px 30px 30px}
+.film.live .film-ch .n{font-size:30px}
+.film.live .film-ch h3{font-size:clamp(26px,2.6vw,34px)}
+.film.live .film-ch p{font-size:17px}
+@media (max-width:900px){.film-ch{grid-template-columns:1fr 1fr}.film-ui{padding-bottom:104px}.film h2{font-size:clamp(38px,9vw,60px)}}
+@media (max-width:560px){.film-ch{grid-template-columns:1fr}.film.live .film-ch li{padding:22px}.film-ui{padding-bottom:104px}}
+@media (prefers-reduced-motion:reduce){video.bgv{display:none}}

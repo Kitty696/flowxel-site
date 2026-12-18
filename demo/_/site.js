@@ -5,6 +5,9 @@
 
   // kinetic headline: split hero h1 into words, keep <em> colour
   var h1=d.querySelector('.hero h1');
+  // no highlighted word? set the last one in the serif accent
+  if(h1&&!h1.querySelector('em')){var tn=h1.lastChild;if(tn&&tn.nodeType===3){var mm=tn.textContent.match(/^([\s\S]*?)(\S+?)([.!?]?)\s*$/);
+    if(mm&&mm[2]){var em=d.createElement('em');em.textContent=mm[2];tn.textContent=mm[1];em.textContent=mm[2]+mm[3];h1.appendChild(em)}}}
   if(h1&&!reduce){var i=0;
     (function split(node){[].slice.call(node.childNodes).forEach(function(c){
       if(c.nodeType===3){var f=d.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(function(t){
@@ -142,6 +145,46 @@
     if(fine)d.querySelectorAll('.ig,.st,.prob,.qinc li,.ti,.fact').forEach(function(el){el.classList.add('spot');
       el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px')})});
   }
+
+  // ---- v6 cinematic layer: hero video and the scroll film. ----
+  var save=!!(navigator.connection&&navigator.connection.saveData),still=reduce||save;
+  // hero video loop: fades in over the photo once it plays, pauses off screen, skipped for reduce motion or data saver
+  d.querySelectorAll('video.bgv').forEach(function(v){
+    if(still){v.parentNode.removeChild(v);return}
+    var lit=function(){v.classList.add('on')};v.addEventListener('playing',lit);v.addEventListener('timeupdate',lit);if(!v.paused&&v.readyState>2)lit();
+    var p=v.play();p&&p.catch&&p.catch(function(){});
+    if('IntersectionObserver' in w)new IntersectionObserver(function(es){es[0].isIntersecting?(v.play()||{catch:function(){}}).catch(function(){}):v.pause()}).observe(v)});
+  // scroll film: the section pins and plays frames (or drifts through photos) as you scroll, one chapter at a time
+  d.querySelectorAll('section.film').forEach(function(f){
+    var cv=f.querySelector('canvas'),cx=cv&&cv.getContext('2d'),lis=[].slice.call(f.querySelectorAll('.film-ch li')),bar=f.querySelector('.film-bar i');
+    if(!cx)return;
+    var src=f.getAttribute('data-src'),phs=(f.getAttribute('data-ph')||'').split('|').filter(Boolean),n=src?(+f.getAttribute('data-n')||0):phs.length;
+    if(!n)return;
+    var imgs=[],cw=0,ch=0,raf=0,p=0,on=false,started=false;
+    function url(i){return src?src+'f'+(i<9?'0':'')+(i+1)+'.webp':phs[i]}
+    function load(i){if(imgs[i])return;var im=new Image();im.decoding='async';im.onload=function(){im.ok=1;req()};im.src=url(i);imgs[i]=im}
+    function size(){var r=cv.getBoundingClientRect(),dp=Math.min(w.devicePixelRatio||1,1.5);cw=cv.width=Math.round(r.width*dp);ch=cv.height=Math.round(r.height*dp);req()}
+    function cover(im,z,dx,dy,a){if(!im||!im.ok)return false;var s=Math.max(cw/im.naturalWidth,ch/im.naturalHeight)*z,iw=im.naturalWidth*s,ih=im.naturalHeight*s;
+      cx.globalAlpha=a;cx.drawImage(im,(cw-iw)/2+dx*cw,(ch-ih)/2+dy*ch,iw,ih);cx.globalAlpha=1;return true}
+    function near(i){for(var k=0;k<n;k++){if(imgs[i-k]&&imgs[i-k].ok)return imgs[i-k];if(imgs[i+k]&&imgs[i+k].ok)return imgs[i+k]}return null}
+    function draw(){raf=0;if(!cw)return;
+      if(src){var im=near(Math.round(p*(n-1)));if(im){cx.clearRect(0,0,cw,ch);cover(im,1.02+p*.06,0,0,1)}}
+      else{var x=p*n,i=Math.min(Math.floor(x),n-1),t=x-i,z=1.06+t*.12;cx.clearRect(0,0,cw,ch);
+        cover(imgs[i],z,(i%2?-1:1)*t*.03,-t*.02,1);if(t>.7&&i<n-1)cover(imgs[i+1],1.06,0,0,(t-.7)/.3)}
+      var k=Math.min(Math.floor(p*lis.length*1.02),lis.length-1);
+      lis.forEach(function(li,j){li.classList.toggle('on',j===k);li.classList.toggle('done',j<k)});
+      if(bar)bar.style.transform='scaleX('+p+')'}
+    function req(){if(!raf)raf=requestAnimationFrame(draw)}
+    function prog(){var r=f.getBoundingClientRect(),run=r.height-w.innerHeight;p=run>0?Math.min(Math.max(-r.top/run,0),1):0;req()}
+    function start(){if(started)return;started=true;
+      // first and last frames, then fill in coarse to fine so scrubbing works before everything has loaded
+      var order=[0,n-1];[8,4,2,1].forEach(function(st){for(var i=0;i<n;i+=st)if(order.indexOf(i)<0)order.push(i)});
+      var q=0;(function next(){var b=Math.min(q+6,order.length);for(;q<b;q++)load(order[q]);if(q<order.length)setTimeout(next,120)})()}
+    lis.length&&lis[0].classList.add('on');
+    if(still){f.classList.add('still');load(src?Math.floor(n/2):0);size();addEventListener('resize',size);return}
+    f.classList.add('live');f.style.setProperty('--n',lis.length||4);size();
+    if('IntersectionObserver' in w)new IntersectionObserver(function(es){es.forEach(function(e){on=e.isIntersecting;if(on){start();prog()}})},{rootMargin:'120% 0px'}).observe(f);else{start();on=true}
+    addEventListener('scroll',function(){if(on)prog()},{passive:true});addEventListener('resize',function(){size();prog()});prog()});
 
   // hide broken photos
   d.querySelectorAll('img').forEach(function(i){i.addEventListener('error',function(){var p=i.closest('.gal button,.photo');if(p)p.style.display='none'})});
