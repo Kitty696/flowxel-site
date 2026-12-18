@@ -13,6 +13,7 @@ NOT_FIT = {127:'Car body restorer, not a house painter', 209:'Hardware store, no
  212:'Landscape supply yard, not a landscaper', 256:'Tile shop, not a tiler'}
 NOTES = {}
 from stock import stock
+from icons import ic, svc_icon, TRADE_ICON, STEP_ICONS, UI
 
 E = html.escape
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -54,11 +55,11 @@ def tel(p):
     return '+61' + d[1:] if d.startswith('0') else '+' + d
 
 I = {
- 'phone': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
- 'arr': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
- 'star': '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>',
+ 'phone': ic('phone'),
+ 'arr': ic('arrow-right'),
+ 'star': ic('star').replace('fill="none"', 'fill="currentColor"'),
  'g': '<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>',
- 'check': '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+ 'check': ic('check'),
 }
 STARS = '<span class="stars" aria-hidden="true">' + I['star'] * 5 + '</span>'
 
@@ -93,7 +94,7 @@ def page(ctx, title, desc, body, active=''):
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="{c['ink']}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23{c['ink'][1:]}'/%3E%3Ccircle cx='52' cy='52' r='16' fill='%23{c['accent'][1:]}'/%3E%3C/svg%3E">
 <meta property="og:title" content="{E(c['name'])}"><meta property="og:description" content="{E(desc)}">{f'<meta property="og:image" content="{c["ph"][0]}">' if c['ph'] else ''}
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/demo/_/site.css?v=3">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/demo/_/site.css?v=4">
 <style>:root{{--a:{c['accent']};--ink:{c['ink']}}}</style>{ld(c)}</head><body>
 <div class="fx"><div class="wrap"><span><b>Preview built for {E(c['name'])}</b> <span class="t2">by Flowxel{', using your public Google profile' if not c['stock'] else ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site={c['slug']}">Make it yours →</a></div></div>
 <header class="hd"><div class="wrap"><a class="brand" href="{c['base']}"><span class="mark"><span>{E(c['ini'])}</span></span><span>{E(c['name'])}<small>{E(c['trade_label'])} · {E(c['town'])}</small></span></a>
@@ -108,7 +109,7 @@ def page(ctx, title, desc, body, active=''):
 </div><div class="base"><span>© {E(c['name'])}</span><span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. {'Sample photos shown until your own are added.' if c['stock'] else 'Photos and reviews are from this business&#39;s Google profile.'}</span></div></div></footer>
 <div class="mbar"><a class="c" href="tel:{c['tel']}">{I['phone']}Call</a><a class="k" href="{c['base']}contact/">Free quote</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
-<a class="fcta" href="{c['base']}contact/">Get a free quote {I['arr']}</a><script src="/demo/_/site.js?v=3" defer></script></body></html>'''
+<a class="fcta" href="{c['base']}contact/">Get a free quote {I['arr']}</a><script src="/demo/_/site.js?v=4" defer></script></body></html>'''
 
 URG = {'urgent': ["Urgent, today", "This week", "Just planning"], 'craft': ["As soon as possible", "In the next month", "Just planning"],
        'outdoor': ["As soon as possible", "In the next month", "Just planning"], 'service': ["This week", "Next few weeks", "Just looking"]}
@@ -149,6 +150,9 @@ def lic_from_name(n):
     m = re.search(r'\b(REC|EC)[\s-]?(\d{4,6})\b', n, re.I)
     return (m.group(1).upper(), m.group(2)) if m else None
 
+def fact(a, b, k):
+    return f'<div class="fact"><span class="ic">{ic(UI[k])}</span><b>{a}</b><span>{b}</span></div>'
+
 def norm(s): return re.sub(r'[^a-z0-9 ]', '', clean_name(s).lower().replace('&', 'and'))
 def sim(a, b): return difflib.SequenceMatcher(None, norm(a), norm(b)).ratio()
 
@@ -187,7 +191,7 @@ def build(lead, g, outdir, idx=None):
     quotes = [q for q in quotes if q[0]] + [q for q in quotes if not q[0]]
     abn_year = (lead.get('ABN registered') or '')[:4] if sim(lead.get('Name on register', ''), lead['Business']) >= 0.6 else ''
     seed = int(hashlib.md5(slug.encode()).hexdigest(), 16)
-    services = [dict(s, slug=slugify(s['name'])) for s in pk['services']]
+    services = [dict(s, slug=slugify(s['name']), icon=svc_icon(s['name'], pk['emoji'])) for s in pk['services']]
     trade_label = pk['noun'][0].upper() + pk['noun'][1:]
     c = dict(slug=slug, base=f'/demo/{slug}/', name=name, ini=initials(name), first_word=name.split()[0], town=town, state=state,
              phone=lead['Phone'], tel=tel(lead['Phone']), abn=lead.get('ABN', ''), accent=pk['accent'], ink=pk['ink'], sub=pk['sub'],
@@ -217,20 +221,20 @@ def build(lead, g, outdir, idx=None):
     def card(i, s):
         pimg = ph[(i + 1) % len(ph)] if ph else ''
         cls = 'card r' + (' w' if i < 2 else '') + ('' if pimg else ' np')
-        return f'<a class="{cls}" href="{c["base"]}services/{s["slug"]}/"><div class="ph" {f"style=\"background-image:url({chr(39)}{pimg}{chr(39)})\"" if pimg else ""}></div><span class="arr">{I["arr"]}</span><div class="in"><span class="n">0{i+1}</span><h3>{E(s["name"])}</h3><p>{E(s["blurb"])}</p></div></a>'
+        return f'<a class="{cls}" href="{c["base"]}services/{s["slug"]}/"><div class="ph" {f"style=\"background-image:url({chr(39)}{pimg}{chr(39)})\"" if pimg else ""}></div><span class="arr">{I["arr"]}</span><div class="in"><span class="ic">{ic(s["icon"])}</span><span class="n">0{i+1}</span><h3>{E(s["name"])}</h3><p>{E(s["blurb"])}</p></div></a>'
     cards = ''.join(card(i, s) for i, s in enumerate(services[:5]))
-    steps = ''.join(f'<div class="step r"><h3>{E(a)}</h3><p>{E(b)}</p></div>' for a, b in STEPS[pk['group']])
+    steps = ''.join(f'<div class="step r"><span class="ic">{ic(STEP_ICONS[pk["group"]][k])}</span><h3>{E(a)}</h3><p>{E(b)}</p></div>' for k, (a, b) in enumerate(STEPS[pk['group']]))
     gal = ''
     if len(raw) >= 3:
         gal = '<section class="s"><div class="wrap"><div class="sh"><div><span class="eyebrow">Recent work</span><h2>Real jobs. Real photos.</h2></div><p class="lead">From ' + E(name) + "'s own Google profile.</p></div><div class=\"gal r\">" + ''.join(
             f'<button data-full="{photo(p, 2000, 1400)}" aria-label="Open photo {i+1}"><img src="{photo(p, 900, 700)}" alt="Job photo {i+1} by {E(name)}" loading="lazy"></button>'
             for i, p in enumerate(raw[:5])) + '</div></div></section>'
     facts = []
-    if rating: facts.append((f'<span data-count="{rating:.1f}">{rating:.1f}</span>★', 'Google rating'))
-    if reviews: facts.append((f'<span data-count="{reviews}">{reviews}</span>', 'Google reviews'))
-    if abn_year and abn_year.isdigit() and int(abn_year) <= 2024: facts.append((abn_year, 'In business since'))
-    facts.append((E(town), f'Based locally, {E(state)}'))
-    facts_html = ''.join(f'<div class="fact"><b>{a}</b><span>{b}</span></div>' for a, b in facts[:4])
+    if rating: facts.append((f'<span data-count="{rating:.1f}">{rating:.1f}</span>★', 'Google rating', 'rating'))
+    if reviews: facts.append((f'<span data-count="{reviews}">{reviews}</span>', 'Google reviews', 'reviews'))
+    if abn_year and abn_year.isdigit() and int(abn_year) <= 2024: facts.append((abn_year, 'In business since', 'since'))
+    facts.append((E(town), f'Based locally, {E(state)}', 'area'))
+    facts_html = ''.join(fact(a, b, k) for a, b, k in facts[:4])
     mapq = E(f'{lead["Business"]} {town} {state}').replace(' ', '+')
     faq = ''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in pk['faq'])
     bigq = ''
@@ -244,7 +248,7 @@ def build(lead, g, outdir, idx=None):
         items = ''.join(f'<div class="q"><p>“{E(t)}”</p><cite><span class="av">{E((n or "G")[:1].upper())}</span>{E(n or "Google review")}</cite></div>' for n, t in quotes)
         rail = f'<section class="s soft" style="padding:64px 0"><div class="wrap"><div class="sh r" style="margin-bottom:28px"><div><span class="eyebrow">Google reviews</span><h2 style="font-size:clamp(28px,3.4vw,40px)">More from happy customers.</h2></div></div></div><div class="rail" aria-label="Customer reviews"><div class="rail-in">{items}{items}</div></div></section>'
     home = f'''<section class="hero{'' if ph else ' nophoto'}"><div class="bg" {hero_bg}></div><div class="wrap"><div>
-<span class="eyebrow">{E(trade_label)} · {E(town)} & surrounds</span><h1>{h1}</h1><p class="sub">{E(pk['sub'])}</p>
+<span class="eyebrow badge">{ic(TRADE_ICON[pk['emoji']])}{E(trade_label)} · {E(town)} & surrounds</span><h1>{h1}</h1><p class="sub">{E(pk['sub'])}</p>
 <div class="ctas"><a class="btn" href="{c['base']}contact/">Get a free quote {I['arr']}</a><a class="btn ghost" href="tel:{c['tel']}">{I['phone']}{E(c['phone'])}</a></div></div>{proof}</div><span class="cue" aria-hidden="true"></span></section>
 <div class="tick" aria-hidden="true"><div>{tick}{tick}</div></div>
 <section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">Services</span><h2>{svc_h2}</h2></div><a class="btn dark" href="{c['base']}services/">All services {I['arr']}</a></div><div class="cards">{cards}</div></div></section>
@@ -262,7 +266,7 @@ def build(lead, g, outdir, idx=None):
     inner_bg = lambda k: f'style="background-image:url(\'{ph[k % len(ph)]}\')"' if ph else ''
     def ph_hero(k, eyebrow, h, lead_txt, crumb=''):
         return f'<section class="ph-hero"><div class="bg" {inner_bg(k)}></div><div class="wrap"><div class="crumb"><a href="{c["base"]}">Home</a>{crumb}</div><h1>{h}</h1><p class="lead" style="color:rgba(255,255,255,.8)">{lead_txt}</p></div></section>'
-    lst = ''.join(f'<a href="{c["base"]}services/{s["slug"]}/" class="r"><span class="k">0{i+1}</span><div><h3>{E(s["name"])}</h3><p>{E(s["blurb"])}</p></div><span class="arr" style="background:var(--soft);color:var(--ink);position:static">{I["arr"]}</span></a>' for i, s in enumerate(services))
+    lst = ''.join(f'<a href="{c["base"]}services/{s["slug"]}/" class="r"><span class="k">{ic(s["icon"])}</span><div><h3>{E(s["name"])}</h3><p>{E(s["blurb"])}</p></div><span class="arr" style="background:var(--soft);color:var(--ink);position:static">{I["arr"]}</span></a>' for i, s in enumerate(services))
     pages['services/'] = page(c, f'Services | {name}', pk['sub'], ph_hero(1, 'Services', 'Services', E(pk['sub']), ' / Services') + f'<section class="s"><div class="wrap"><div class="list">{lst}</div></div></section>' + cta(c), 'services')
     for i, s in enumerate(services):
         others = ''.join(f'<li><a href="{c["base"]}services/{o["slug"]}/" style="text-decoration:underline">{E(o["name"])}</a></li>' for o in services if o is not s)
@@ -283,7 +287,7 @@ def build(lead, g, outdir, idx=None):
 <section class="s soft"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How we work</span><h2>What you can expect.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>{steps}</div></div></section>{cta(c)}'''
     pages['about/'] = page(c, f'About | {name}', f'{name}, {pk["noun"]} in {town}.', ph_hero(3, '', f'About {E(name)}', E(pk['sub']), ' / About') + about, 'about')
     contact = f'''<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Contact</span><h2 style="margin-top:14px">Get a free quote.</h2><p class="lead" style="margin-top:16px">Send the form and we'll get back to you, or call now for a faster answer.</p>
-<div class="facts"><div class="fact"><b><a href="tel:{c['tel']}">{E(c['phone'])}</a></b><span>Call or text</span></div><div class="fact"><b>{E(town)}</b><span>{E(state)} &amp; surrounds</span></div>{f'<div class="fact"><b>{E(c["lic"].split(" ")[-1])}</b><span>{E(" ".join(c["lic"].split(" ")[:-1]))}</span></div>' if c.get('lic') else ''}</div>
+<div class="facts">{fact(f'<a href="tel:{c["tel"]}">{E(c["phone"])}</a>', 'Call or text', 'call')}{fact(E(town), f'{E(state)} &amp; surrounds', 'area')}{fact(E(c["lic"].split(" ")[-1]), E(" ".join(c["lic"].split(" ")[:-1])), 'lic') if c.get('lic') else ''}</div>
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q={mapq}&output=embed"></iframe></div></div><div class="r">{quote_form(c)}</div></div></section>'''
     pages['contact/'] = page(c, f'Free quote | {name}', f'Get a free quote from {name}.', ph_hero(4, '', 'Free quote', 'Usually a reply the same day.', ' / Contact') + contact, 'contact')
     root = os.path.join(outdir, 'demo', slug)
@@ -300,6 +304,7 @@ if __name__ == '__main__':
     os.makedirs(os.path.join(out, 'demo', '_'), exist_ok=True)
     shutil.copy(os.path.join(HERE, 'site.css'), os.path.join(out, 'demo', '_', 'site.css'))
     shutil.copy(os.path.join(HERE, 'site.js'), os.path.join(out, 'demo', '_', 'site.js'))
+    shutil.copy(os.path.join(HERE, 'motion.js'), os.path.join(out, 'demo', '_', 'motion.js'))
     res = []
     for i, lead in enumerate(L):
         g = G.get(str(i)) or {}

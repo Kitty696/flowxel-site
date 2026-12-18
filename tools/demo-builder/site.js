@@ -12,10 +12,32 @@
         var o=d.createElement('span');o.className='w';var s=d.createElement('span');s.style.setProperty('--i',i++);s.textContent=t;o.appendChild(s);f.appendChild(o)});
         node.replaceChild(f,c)}else if(c.nodeType===1)split(c)})})(h1)}
 
-  // reveal on scroll
+  // Motion (motion.dev) for smoother reveals, accordions and form steps. Loaded beside this file;
+  // everything still works with plain CSS if it is slow or blocked.
+  var M=function(){return !reduce&&w.Motion&&w.Motion.animate?w.Motion:null};
+  if(!reduce&&!w.Motion){var me=d.currentScript&&d.currentScript.src,ms=d.createElement('script');
+    ms.src=(me?me.replace(/site\.js(\?.*)?$/,''):'/demo/_/')+'motion.js?v=1';ms.async=true;
+    ms.onload=function(){d.documentElement.classList.add('mo')};d.head.appendChild(ms)}
+  var EASE=[.22,1,.36,1];
+  function settle(els){els.forEach(function(el){el.style.transition='none';el.classList.add('in');el.style.removeProperty('opacity');el.style.removeProperty('transform');
+    el.getAnimations&&el.getAnimations().forEach(function(a){a.cancel()});void el.offsetWidth;el.style.removeProperty('transition')})}
+
+  // reveal on scroll: things that come into view together arrive one after another
   if('IntersectionObserver' in w){d.documentElement.classList.add('rv-on');
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+    var io=new IntersectionObserver(function(es){var batch=[];es.forEach(function(e){if(e.isIntersecting){batch.push(e.target);io.unobserve(e.target)}});
+      if(!batch.length)return;var m=M();
+      if(!m){batch.forEach(function(el){el.classList.add('in')});return}
+      m.animate(batch,{opacity:[0,1],transform:['translateY(28px) scale(.985)','none']},{duration:.8,ease:EASE,delay:m.stagger(.09)})
+        .then(function(){settle(batch)},function(){settle(batch)})},{rootMargin:'0px 0px -8% 0px'});
     d.querySelectorAll('.r').forEach(function(el){io.observe(el)})}
+
+  // FAQ: open and close smoothly
+  d.querySelectorAll('details').forEach(function(dt){var sm=dt.querySelector('summary'),bd=dt.querySelector('summary~*');if(!sm||!bd)return;
+    sm.addEventListener('click',function(e){var m=M();if(!m||dt.dataset.busy)return;e.preventDefault();dt.dataset.busy=1;
+      var done=function(){delete dt.dataset.busy;bd.style.removeProperty('height');bd.style.removeProperty('opacity');bd.style.removeProperty('overflow')};
+      bd.style.overflow='hidden';
+      if(!dt.open){dt.open=true;m.animate(bd,{height:['0px',bd.scrollHeight+'px'],opacity:[0,1]},{duration:.35,ease:EASE}).then(done,done)}
+      else m.animate(bd,{height:[bd.offsetHeight+'px','0px'],opacity:[1,0]},{duration:.25,ease:EASE}).then(function(){dt.open=false;done()},function(){dt.open=false;done()})})});
 
   // count up
   d.querySelectorAll('[data-count]').forEach(function(el){var t=parseFloat(el.dataset.count),dec=(el.dataset.count.split('.')[1]||'').length,s=null;
@@ -57,7 +79,8 @@
   // quote wizard
   d.querySelectorAll('form.wiz').forEach(function(f){
     var sets=f.querySelectorAll('fieldset'),nx=f.querySelector('[data-next]'),bk=f.querySelector('[data-back]'),sb=f.querySelector('[type=submit]'),no=f.querySelector('.stepno b');
-    function go(k){f.dataset.step=k;[].forEach.call(sets,function(s){s.hidden=s.dataset.s!=k});bk.hidden=k==1;nx.hidden=k==3;sb.hidden=k!=3;no.textContent=k;
+    function go(k){var dir=k>+f.dataset.step?1:-1;f.dataset.step=k;[].forEach.call(sets,function(s){s.hidden=s.dataset.s!=k});bk.hidden=k==1;nx.hidden=k==3;sb.hidden=k!=3;no.textContent=k;
+      var m=M(),cur=f.querySelector('fieldset[data-s="'+k+'"]');if(m&&cur)m.animate(cur,{opacity:[0,1],transform:['translateX('+(dir*24)+'px)','none']},{duration:.45,ease:EASE});
       var first=f.querySelector('fieldset[data-s="'+k+'"] input');first&&k>1&&first.focus({preventScroll:true})}
     nx.addEventListener('click',function(){go(+f.dataset.step+1)});
     bk.addEventListener('click',function(){go(+f.dataset.step-1)});
@@ -70,7 +93,7 @@
         try{fetch(f.dataset.action,{method:'POST',mode:'no-cors',body:b}).catch(function(){})}catch(x){}}
       else if(f.dataset.sms){var v=function(n){var el=f.querySelector('[name='+n+']:checked')||f.querySelector('[name='+n+']');return el?el.value:''};
         location.href='sms:'+f.dataset.sms+'?&body='+encodeURIComponent('Quote request: '+v('j')+' ('+v('u')+'), '+v('s')+'. '+v('d')+' - '+v('n')+' '+v('p'))}
-      f.classList.add('done')});
+      f.classList.add('done');var m=M();if(m)m.animate(f.querySelectorAll('.ok h3,.ok p'),{opacity:[0,1],transform:['translateY(10px)','none']},{duration:.5,ease:EASE,delay:m.stagger(.08,{startDelay:.2})})});
   });
 
   // hide broken photos
