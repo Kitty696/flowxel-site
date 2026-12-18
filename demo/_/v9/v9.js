@@ -271,7 +271,8 @@
     }
     var io = new IntersectionObserver(function (es) {
       if (!es[0].isIntersecting) return; io.disconnect();
-      v.src = v.dataset.scrub;
+      // fetched whole and played from memory, so every frame can be reached instantly (the host doesn't serve byte ranges)
+      fetch(v.dataset.scrub).then(function (r) { return r.blob(); }).then(function (b) { v.src = URL.createObjectURL(b); }).catch(function () { v.src = v.dataset.scrub; });
       v.addEventListener('loadeddata', function () { got = 0; v.previousElementSibling && (v.previousElementSibling.style.opacity = 0); st && st.update(); if (!raf) raf = requestAnimationFrame(step); }, { once: true });
     }, { rootMargin: '600px 0px' });
     io.observe(box);
