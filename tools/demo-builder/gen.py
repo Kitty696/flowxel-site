@@ -14,7 +14,7 @@ NOT_FIT = {127:'Car body restorer, not a house painter', 209:'Hardware store, no
  212:'Landscape supply yard, not a landscaper', 256:'Tile shop, not a tiler'}
 NOTES = {}
 from stock import stock
-from films import film, FILM_FRAMES
+from films import film, film_ch, FILM_FRAMES
 from icons import ic, svc_icon, TRADE_ICON, STEP_ICONS, UI
 
 E = html.escape
@@ -65,6 +65,9 @@ I = {
 }
 STARS = '<span class="stars" aria-hidden="true">' + I['star'] * 5 + '</span>'
 
+# The heading of the second screen when the page opens on the scroll film (the film carries the H1).
+CUR = {'drop': 'wrench', 'brush': 'paint-roller'}   # desktop cursor icon where the trade badge icon isn't the clearest tool
+KICK = {'urgent': 'Need it sorted <em>today?</em>', 'craft': 'Built to <em>last.</em>', 'service': 'Booked in <em>minutes.</em>', 'outdoor': 'Outside, <em>done right.</em>'}
 STEPS = {
  'urgent': [("Call or send a request", "Tell us what's going on. Photos help."), ("We confirm a time", "A clear arrival window and a price before we start."), ("Fixed properly", "The job done safely, the right way, first time."), ("Cleaned up", "We leave the place the way we found it.")],
  'craft': [("Free quote", "We visit, measure and listen to what you want."), ("Clear written price", "An itemised quote, with no surprises later."), ("Quality work", "Done carefully, with updates as we go."), ("Final walk-through", "We check every detail with you before we finish.")],
@@ -96,8 +99,8 @@ def page(ctx, title, desc, body, active=''):
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="{c['ink']}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23{c['ink'][1:]}'/%3E%3Ccircle cx='52' cy='52' r='16' fill='%23{c['accent'][1:]}'/%3E%3C/svg%3E">
 <meta property="og:title" content="{E(c['name'])}"><meta property="og:description" content="{E(desc)}">{f'<meta property="og:image" content="{c["ph"][0]}">' if c['ph'] else ''}
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/demo/_/site.css?v=6">
-<style>:root{{--a:{c['accent']};--ink:{c['ink']}}}</style>{ld(c)}</head><body class="g-{c['group']}">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/demo/_/site.css?v=9">
+<style>:root{{--a:{c['accent']};--ink:{c['ink']}}}</style>{ld(c)}</head><body class="g-{c['group']}{' has-open' if '<section class="open"' in body else ''}">
 <div class="fx"><div class="wrap"><span><b>Preview built for {E(c['name'])}</b> <span class="t2">by Flowxel{', using your public Google profile' if not c['stock'] else ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site={c['slug']}">Make it yours →</a></div></div>
 <header class="hd"><div class="wrap"><a class="brand" href="{c['base']}"><span class="mark"><span>{E(c['ini'])}</span></span><span>{E(c['name'])}<small>{E(c['trade_label'])} · {E(c['town'])}</small></span></a>
 <nav class="nav" id="nav">{nav}</nav><a class="btn" href="tel:{c['tel']}">{I['phone']}{E(c['phone'])}</a>
@@ -111,7 +114,7 @@ def page(ctx, title, desc, body, active=''):
 </div><div class="base"><span>© {E(c['name'])}</span><span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. {'Sample photos shown until your own are added.' if c['stock'] else 'Photos and reviews are from this business&#39;s Google profile.'}</span></div></div></footer>
 <div class="mbar"><a class="c" href="tel:{c['tel']}">{I['phone']}Call</a><a class="k" href="{c['base']}contact/">Free quote</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
-<a class="fcta" href="{c['base']}contact/">Get a free quote {I['arr']}</a><script src="/demo/_/site.js?v=6" defer></script></body></html>'''
+<i class="cur" aria-hidden="true">{c['cur']}</i><a class="fcta" href="{c['base']}contact/">Get a free quote {I['arr']}</a><script src="/demo/_/site.js?v=9" defer></script></body></html>'''
 
 URG = {'urgent': ["Urgent, today", "This week", "Just planning"], 'craft': ["As soon as possible", "In the next month", "Just planning"],
        'outdoor': ["As soon as possible", "In the next month", "Just planning"], 'service': ["This week", "Next few weeks", "Just looking"]}
@@ -197,7 +200,8 @@ def build(lead, g, outdir, idx=None):
     trade_label = pk['noun'][0].upper() + pk['noun'][1:]
     c = dict(slug=slug, base=f'/demo/{slug}/', name=name, ini=initials(name), first_word=name.split()[0], town=town, state=state,
              phone=lead['Phone'], tel=tel(lead['Phone']), abn=lead.get('ABN', ''), accent=pk['accent'], ink=pk['ink'], sub=pk['sub'],
-             services=services, ph=ph, quotes=quotes, trade_label=trade_label, stock=is_stock, group=pk['group'], rating=rating, reviews=reviews)
+             services=services, ph=ph, quotes=quotes, trade_label=trade_label, stock=is_stock, group=pk['group'], rating=rating, reviews=reviews,
+             cur=ic(CUR.get(pk['emoji'], TRADE_ICON[pk['emoji']])))
     if rating < 4.5 or reviews < 3:
         notes.append(f'Rating {rating} from {reviews} reviews kept off the headline')
         rating_ok = False
@@ -272,14 +276,27 @@ def build(lead, g, outdir, idx=None):
 {area_sec}
 {faq_sec}
 {cta(c)}'''
-    # Cinematic layer: a stock video loop in the hero and a scroll film of how it works. Only on previews that use stock
-    # photos; a live site with its own photos gets a photo film made from them instead.
+    # Cinematic layer (v7). Previews that use stock photos open on a full-screen film that plays as you scroll: the trade's
+    # job going from before to after, with four chapter captions, like a showreel. A video band with the trade's loop sits
+    # further down. A live site with its own photos keeps the photo hero and a photo film of how it works instead.
     FV = film(key) if is_stock else ''
-    vid = f'<video class="bgv" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="{FV}hero.mp4" type="video/mp4"></video>' if FV else ''
+    vid = ''
     chapters = ''.join(f'<li><span class="n">0{k+1}</span><span class="ic">{ic(STEP_ICONS[grp][k])}</span><h3>{E(a)}</h3><p>{E(b)}</p></li>' for k, (a, b) in enumerate(STEPS[grp]))
     film_src = f'data-src="{FV}" data-n="{FILM_FRAMES}"' if FV else f'data-ph="{E("|".join(ph[:4]))}"'
     film_sec = f'<section class="film" {film_src}><div class="film-stage"><canvas class="film-cv" aria-hidden="true"></canvas><div class="film-shade"></div><div class="wrap film-ui"><div class="film-head"><span class="eyebrow">How it works</span><h2>Simple from the <em>first call.</em></h2></div><ol class="film-ch">{chapters}</ol><div class="film-bar" aria-hidden="true"><i></i></div></div></div></section>' if (FV or ph) else steps_sec
-    tail = tail.replace(steps_sec, film_sec)
+    if FV:
+        chs = film_ch(key)
+        ch_li = ''.join(f'<li><span class="n">0{k+1} <i>/ 0{len(chs)}</i></span><h2>{E(a)} <em>{E(b)}</em></h2><p>{E(t)}</p></li>' for k, (a, b, t) in enumerate(chs))
+        opener = (f'<section class="open" data-src="{FV}" data-n="{FILM_FRAMES}"><div class="open-stage" style="background-image:url(\'{FV}f01.webp\')">'
+                  f'<canvas class="open-cv" aria-hidden="true"></canvas><div class="open-shade"></div><div class="wrap open-ui">'
+                  f'<div class="open-t"><span class="open-k">{E(trade_label)} · {E(town)}</span><h1>{h1}</h1><p class="sub">{E(pk["sub"])}</p>'
+                  f'<div class="ctas">{quote_btn}{call_btn("ghost")}</div></div><ol class="open-ch">{ch_li}</ol></div>'
+                  f'<div class="open-rail" aria-hidden="true"><span>Scroll</span><b><i></i></b></div><span class="open-cue" aria-hidden="true">Scroll to watch</span></div></section>')
+        band = (f'<section class="band"><video class="bgv" autoplay muted loop playsinline preload="none" aria-hidden="true"><source src="{FV}hero.mp4" type="video/mp4"></video>'
+                f'<div class="wrap"><p class="band-q r">Local to {E(town)}. <em>Proud of every job.</em></p><a class="btn" href="{c["base"]}contact/">Get a free quote {I["arr"]}</a></div></section>')
+        tail = tail.replace(steps_sec, band + steps_sec)
+    else:
+        tail = tail.replace(steps_sec, film_sec)
     pick = lambda k: ph[k % len(ph)] if ph else ''
     enc = lambda s: quote(s, safe="!'()*-._~")
     if grp == 'urgent':
@@ -326,13 +343,17 @@ def build(lead, g, outdir, idx=None):
 <div class="ctas">{quote_btn}{call_btn('ghost')}</div></div>{proof}</div><span class="cue" aria-hidden="true"></span></section>
 <section class="s strip"><div class="wrap">{svc_head}</div><div class="strip-in">{strip}</div></section>
 {tail}'''
+    if FV:
+        home = opener + home.replace(f'<h1>{h1}</h1>', f'<h2 class="kick">{KICK[grp]}</h2>', 1).replace('<section class="hero ', '<section class="hero after ', 1)
     pages = {}
     title_base = f'{name} | {trade_label} in {town}, {state}'
     pages[''] = page(c, title_base, f'{pk["sub"]} Call {c["phone"]}.', home)
     inner_bg = lambda k: f'style="background-image:url(\'{ph[k % len(ph)]}\')"' if ph else ''
+    pv = f' data-v="{FV}hero.mp4"' if FV else ''   # inner page heroes play the trade's film loop
+    li_img = lambda i: f' data-img="{ph[(i + 2) % len(ph)]}"' if ph else ''
     def ph_hero(k, eyebrow, h, lead_txt, crumb=''):
-        return f'<section class="ph-hero"><div class="bg" {inner_bg(k)}></div><div class="wrap"><div class="crumb"><a href="{c["base"]}">Home</a>{crumb}</div><h1>{h}</h1><p class="lead" style="color:rgba(255,255,255,.8)">{lead_txt}</p></div></section>'
-    lst = ''.join(f'<a href="{c["base"]}services/{s["slug"]}/" class="r"><span class="k">{ic(s["icon"])}</span><div><h3>{E(s["name"])}</h3><p>{E(s["blurb"])}</p></div><span class="arr" style="background:var(--soft);color:var(--ink);position:static">{I["arr"]}</span></a>' for i, s in enumerate(services))
+        return f'<section class="ph-hero"{pv}><div class="bg" {inner_bg(k)}></div><div class="wrap"><div class="crumb"><a href="{c["base"]}">Home</a>{crumb}</div><h1>{h}</h1><p class="lead" style="color:rgba(255,255,255,.8)">{lead_txt}</p></div></section>'
+    lst = ''.join(f'<a href="{c["base"]}services/{s["slug"]}/" class="r"{li_img(i)}><span class="k">{ic(s["icon"])}</span><div><h3>{E(s["name"])}</h3><p>{E(s["blurb"])}</p></div><span class="arr" style="background:var(--soft);color:var(--ink);position:static">{I["arr"]}</span></a>' for i, s in enumerate(services))
     pages['services/'] = page(c, f'Services | {name}', pk['sub'], ph_hero(1, 'Services', 'Services', E(pk['sub']), ' / Services') + f'<section class="s"><div class="wrap"><div class="list">{lst}</div></div></section>' + cta(c), 'services')
     for i, s in enumerate(services):
         others = ''.join(f'<li><a href="{c["base"]}services/{o["slug"]}/" style="text-decoration:underline">{E(o["name"])}</a></li>' for o in services if o is not s)
