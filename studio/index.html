@@ -338,7 +338,9 @@ dialog p{font-size:14px;color:var(--mute)}
     localStorage.setItem(LS.recent, JSON.stringify(rec.slice(0, 30))); paintRecent();
     // opened from the Flowxel CRM: hand the link back so it is saved on the lead (only to a *.crm.flowxel.com window)
     const cp = new URLSearchParams(location.search), crm = cp.get('crm') || '';
-    if (window.opener && cp.get('opp') && /^https:\/\/[a-z0-9-]+\.crm\.flowxel\.com$/.test(crm)) { try { window.opener.postMessage({ fxDemo: j.url, opp: cp.get('opp') }, crm); toast('Built. Saved to the lead in the CRM.'); } catch (_) {} }
+    if (cp.get('fxt')) fetch('https://push.srv2284570.hstgr.cloud/studio/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ticket: cp.get('fxt'), url: j.url }) })
+      .then((r) => r.json().then((x) => toast(r.ok ? 'Built. Saved to the lead in the CRM.' : (x.error || 'Built, but not saved to the CRM. Paste the link there.')))).catch(() => toast('Built, but not saved to the CRM. Paste the link there.'));
+    else if (window.opener && cp.get('opp') && /^https:\/\/[a-z0-9-]+\.crm\.flowxel\.com$/.test(crm)) { try { window.opener.postMessage({ fxDemo: j.url, opp: cp.get('opp') }, crm); toast('Built. Saved to the lead in the CRM.'); } catch (_) {} }
     navigator.clipboard && navigator.clipboard.writeText(j.url).then(() => toast('Built. Link copied.'), () => toast('Built.'));
   }
   f.addEventListener('submit', build);
@@ -375,8 +377,13 @@ dialog p{font-size:14px;color:var(--mute)}
     const p = new URLSearchParams(location.search), map = { business: 'Business', town: 'Town', state: 'State', phone: 'Phone', rating: 'Google rating', reviews: 'Google reviews', licence: 'Licence' };
     for (const [k, n] of Object.entries(map)) if (p.get(k)) f[n].value = p.get(k);
     const t = p.get('trade');
-    if (t) { tradeIn.value = t; renderList(); const first = list.querySelector('li[data-t]'); if (first) pick(first.dataset.t); }
-    else pick(TRADES.find((x) => x.trade === 'Plumber') ? 'Plumber' : TRADES[0].trade), tradeIn.value = '', chosen = null, $('#sw').style.removeProperty('--sw');
+    const exact = t && TRADES.find((x) => norm(x.trade) === norm(t));
+    if (exact) { tradeIn.value = exact.trade; pick(exact.trade); }
+    else if (t) { tradeIn.value = t; renderList(); const first = list.querySelector('li[data-t]'); if (first) pick(first.dataset.t); }
+    // opened from the CRM with everything needed: build straight away (the rep already chose to build from the call screen)
+    if (p.get('fxt') && key() && ['Business', 'Trade', 'Phone', 'Town'].every((k) => f[k].value.trim())) setTimeout(() => build(), 300);
+    else if (p.get('fxt')) { const miss = ['Business', 'Trade', 'Phone', 'Town'].find((k) => !f[k].value.trim()); if (miss) f[miss].focus(); }
+    if (!t) pick(TRADES.find((x) => x.trade === 'Plumber') ? 'Plumber' : TRADES[0].trade), tradeIn.value = '', chosen = null, $('#sw').style.removeProperty('--sw');
   });
   paintKey(); paintRecent(); fit();
 })();
