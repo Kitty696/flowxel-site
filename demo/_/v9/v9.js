@@ -293,6 +293,25 @@
     d.querySelectorAll('video[data-src]').forEach(function (v) { vio.observe(v.parentNode); });
   }
 
+  /* ---------- trade cursor ---------- */
+  var cur = d.querySelector('i.cur');
+  if (cur && FINE) (function () {
+    var seen = false, px = 0, py = 0, q = 0;
+    function put() { q = 0; cur.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)'; }
+    d.addEventListener('pointermove', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      px = e.clientX; py = e.clientY; if (!q) q = requestAnimationFrame(put);
+      if (!seen) { seen = true; root.classList.add('has-cur'); put(); cur.classList.add('on'); }
+      var t = e.target, c = cur.classList;
+      c.toggle('drag', !!(t.closest && t.closest('.panel,.scrub input')));
+      c.toggle('hot', !!(t.closest && t.closest('a,button,summary,.scrub li')));
+      c.toggle('dark', !!(t.closest && t.closest('.how,.dive,.ft,.q-in>div:first-of-type+div,.fx')));
+    }, { passive: true });
+    d.addEventListener('pointerdown', function () { cur.classList.add('down'); });
+    d.addEventListener('pointerup', function () { cur.classList.remove('down'); });
+    d.documentElement.addEventListener('pointerleave', function () { cur.classList.remove('on'); seen = false; });
+  })();
+
   /* ---------- 3. services: floating photo ---------- */
   var fl = d.querySelector('.float');
   if (fl && FINE && !RM) (function () {
@@ -308,7 +327,7 @@
     var ims = [].slice.call(fl.querySelectorAll('img')), x = 0, y = 0, fx = 0, fy = 0, vx = 0, on = false, raf = 0;
     function tick() {
       raf = 0; var nx = fx + (x - fx) * 0.14, ny = fy + (y - fy) * 0.14; vx = nx - fx; fx = nx; fy = ny;
-      fl.style.transform = 'translate3d(' + (fx - fl.offsetWidth / 2) + 'px,' + (fy - fl.offsetHeight / 2) + 'px,0) rotate(' + clamp(vx * .35, -8, 8).toFixed(2) + 'deg) scale(' + (on ? 1 : .6) + ')';
+      fl.style.transform = 'translate3d(' + (fx + 70 + fl.offsetWidth > W.innerWidth - 16 ? fx - 70 - fl.offsetWidth : fx + 70) + 'px,' + (fy - fl.offsetHeight / 2) + 'px,0) rotate(' + clamp(vx * .35, -8, 8).toFixed(2) + 'deg) scale(' + (on ? 1 : .6) + ')';
       if (on || Math.abs(x - fx) > .5) raf = requestAnimationFrame(tick);
     }
     d.querySelectorAll('.row').forEach(function (r) {
