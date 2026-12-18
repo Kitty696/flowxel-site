@@ -233,7 +233,7 @@
       if (mk) ST.create({ trigger: sp, start: 'bottom 52%', once: true, onEnter: function () { G.to(mk, { '--hl': '100%', duration: .7, ease: 'expo.out', onStart: function () { mk.classList.add('on'); } }); } });
     }
     // section headings rise word by word when they arrive
-    if (SPLIT) d.querySelectorAll('.sv-h h2,.how-h h2,.faq h2,.q h2').forEach(function (h) {
+    if (SPLIT) d.querySelectorAll('.sv-h h2,.how-h h2,.faq h2,.q h2,.dive h2').forEach(function (h) {
       var s = new SPLIT(h, { type: 'lines,words', linesClass: 'split-line', mask: 'lines' });
       G.from(s.words, { yPercent: 110, duration: 1, ease: 'expo.out', stagger: .04, scrollTrigger: { trigger: h, start: 'top 85%', once: true } });
     });
@@ -259,6 +259,24 @@
     G.from('.pick', { y: 40, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.q-in', start: 'top 80%', once: true } });
     if (d.readyState === 'complete') ST.refresh(); else W.addEventListener('load', function () { ST.refresh(); });
   });
+  // on desktop some films follow the scrollbar instead of just playing (all-keyframe encodes, so seeking is instant)
+  if (MOTION && FINE) d.querySelectorAll('video[data-scrub]').forEach(function (v) {
+    var box = v.parentNode, want = 0, got = -1, raf = 0, st = null;
+    v.removeAttribute('data-src'); v.removeAttribute('loop'); v.preload = 'auto';
+    function step() {
+      raf = 0; if (!v.duration) return;
+      var t = got + (want - got) * .22; if (Math.abs(want - t) < .01) t = want;
+      if (!v.seeking && Math.abs(t - got) > .008) { got = t; v.currentTime = t; }
+      if (Math.abs(want - got) > .008) raf = requestAnimationFrame(step);
+    }
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return; io.disconnect();
+      v.src = v.dataset.scrub;
+      v.addEventListener('loadeddata', function () { got = 0; v.previousElementSibling && (v.previousElementSibling.style.opacity = 0); st && st.update(); if (!raf) raf = requestAnimationFrame(step); }, { once: true });
+    }, { rootMargin: '600px 0px' });
+    io.observe(box);
+    st = ST.create({ trigger: box, start: 'top 85%', end: 'bottom 35%', onUpdate: function (s) { want = s.progress * ((v.duration || 5) - .05); if (!raf) raf = requestAnimationFrame(step); } });
+  });
   // videos play only while on screen (also without GSAP)
   if (!RM && 'IntersectionObserver' in W) {
     var vio = new IntersectionObserver(function (es) {
@@ -277,6 +295,15 @@
   /* ---------- 3. services: floating photo ---------- */
   var fl = d.querySelector('.float');
   if (fl && FINE && !RM) (function () {
+    var vids = [].slice.call(fl.querySelectorAll('video'));
+    function film(k) {
+      vids.forEach(function (v, j) {
+        if (j !== k) { v.classList.remove('on'); v.pause(); return; }
+        if (!v.src) { v.src = v.dataset.v; v.addEventListener('playing', function () { if (v._want) v.classList.add('on'); }); }
+        v._want = true; var p = v.play(); p && p.catch(function () {}); if (!v.paused && v.readyState > 2) v.classList.add('on');
+      });
+      vids.forEach(function (v, j) { if (j !== k) v._want = false; });
+    }
     var ims = [].slice.call(fl.querySelectorAll('img')), x = 0, y = 0, fx = 0, fy = 0, vx = 0, on = false, raf = 0;
     function tick() {
       raf = 0; var nx = fx + (x - fx) * 0.14, ny = fy + (y - fy) * 0.14; vx = nx - fx; fx = nx; fy = ny;
@@ -288,10 +315,11 @@
         if (!on) { fx = x = e.clientX; fy = y = e.clientY; }
         on = true; fl.classList.add('on');
         ims.forEach(function (im, k) { im.classList.toggle('on', k === +r.dataset.img); });
+        film(+r.dataset.img);
         if (!raf) raf = requestAnimationFrame(tick);
       });
       r.addEventListener('mousemove', function (e) { x = e.clientX; y = e.clientY; });
-      r.addEventListener('mouseleave', function () { on = false; fl.classList.remove('on'); });
+      r.addEventListener('mouseleave', function () { on = false; fl.classList.remove('on'); film(-1); });
     });
   })();
 })();

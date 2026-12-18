@@ -112,8 +112,18 @@ h2{font-size:clamp(40px,5.4vw,76px)}
 .float.on{opacity:1}
 .float img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
 .float img.on{opacity:1}
+.float video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+.float video.on{opacity:1}
 
 /* HOW: deep water. The film loop sits in a wide frame that opens up as it reaches you */
+.dive{position:relative;height:min(92vh,900px);min-height:520px;overflow:hidden;background:#0b6f86;color:#fff;display:flex;align-items:flex-end}
+.dive-m{position:absolute;inset:0}
+.dive-m img,.dive-m video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dive-m img{transition:opacity .5s}
+.dive-m:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,42,58,0) 45%,rgba(6,42,58,.55))}
+.dive .w{position:relative;padding-bottom:clamp(36px,6vw,84px)}
+.dive h2{font-size:clamp(54px,9vw,150px);line-height:.92;max-width:none;color:#fff}
+.dive p{margin-top:18px;max-width:36ch;font-size:clamp(17px,1.5vw,21px);line-height:1.5;color:rgba(255,255,255,.9)}
 .how{background:var(--deep);color:#fff;padding:clamp(80px,11vw,150px) 0;overflow:hidden}
 .how .lede{color:rgba(255,255,255,.66)}
 .how-h{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:end;margin-bottom:clamp(36px,5vw,60px)}
@@ -131,7 +141,8 @@ h2{font-size:clamp(40px,5.4vw,76px)}
 .lc{padding:clamp(80px,11vw,150px) 0}
 .lc .w{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,5vw,80px);align-items:start}
 .aerial{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/11}
-.aerial img{width:100%;height:100%;object-fit:cover;transform:scale(1.08) translateY(var(--ay,0px));will-change:transform}
+.aerial video{position:absolute;inset:0}
+.aerial img,.aerial video{width:100%;height:100%;object-fit:cover;transform:scale(1.08) translateY(var(--ay,0px));will-change:transform}
 .aerial figcaption{position:absolute;left:20px;bottom:20px;right:20px;display:flex;justify-content:space-between;align-items:end;gap:16px;color:#fff}
 .aerial figcaption b{font-family:var(--d);font-size:clamp(34px,3.6vw,52px);font-weight:700;line-height:1;text-shadow:0 2px 24px rgba(0,0,0,.35)}
 .aerial figcaption span{font-size:14px;font-weight:600;padding:8px 12px;border-radius:6px;background:#fff;color:var(--ink)}
@@ -238,6 +249,7 @@ h2{font-size:clamp(40px,5.4vw,76px)}
   .steps{grid-template-columns:1fr 1fr;row-gap:32px}
   .lc .w,.q-in{grid-template-columns:1fr}
   .st-row{grid-template-columns:1fr}
+  .dive{height:78vh;min-height:460px}
   .st-v{aspect-ratio:4/3}
   .reel-tag{font-size:12px;padding:6px 10px}
   .ft .cols{grid-template-columns:1fr 1fr}
