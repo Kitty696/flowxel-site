@@ -1,24 +1,47 @@
-/* Flowxel demo v9 "flagship". No libraries. Normal scrolling, normal cursor.
-   1. The floating film: a tilted panel that plays the job from before to after. Move across it (or drag, or use the slider) to scrub.
-   2. Services: a photo floats under the cursor as you move down the list.
-   3. Small scroll-linked touches (reel opens up, aerial drifts), only while on screen. */
+/* Flowxel demo v9 "flagship". Normal scrolling, normal cursor.
+   1. The floating film: a tilted panel that plays the job from before to after. Drag it (or use the slider) to build it.
+      Once the pool is full, a WebGL layer makes the water ripple under your cursor or finger.
+   2. Motion with GSAP (ScrollTrigger + SplitText, self-hosted in vendor/): headline line reveals, a rotating word,
+      a sentence that lights up as you read it, and a video frame that opens to full width as it passes.
+   3. Services: a photo floats under the cursor.
+   Everything falls back to a still, readable page without JS, without WebGL, or with reduced motion. */
 (function () {
   var d = document, W = window, root = d.documentElement;
   var RM = W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var FINE = W.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+  var G = W.gsap, ST = W.ScrollTrigger, SPLIT = W.SplitText;
+  if (G && ST) G.registerPlugin(ST);
+  if (G && SPLIT) G.registerPlugin(SPLIT);
+  var MOTION = !!(G && ST && !RM);
 
   // header turns solid once you scroll
   var hd = d.querySelector('.hd');
   var onHd = function () { hd && hd.classList.toggle('on', W.scrollY > 8); };
-  onHd();
+  onHd(); W.addEventListener('scroll', onHd, { passive: true });
 
-  /* ---------- 1. floating film ---------- */
-  var stage = d.querySelector('.stage');
+  // hero headline: lines rise out of a mask (one orchestrated moment on load)
+  var h1 = d.querySelector('.hx h1'), h1split = null;
+  // split only once the web fonts are in, so the line breaks are measured with the real type
+  var fontsReady = (d.fonts && d.fonts.ready) ? d.fonts.ready : Promise.resolve();
   var started = false;
-  function reveal() { if (!started) { started = true; root.classList.add('in'); } }
+  function rise() { G.to(h1split.lines, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: .09, delay: .05 }); }
+  if (MOTION && SPLIT && h1) {
+    G.set(h1, { autoAlpha: 0 });
+    fontsReady.then(function () {
+      h1split = new SPLIT(h1, { type: 'lines', linesClass: 'split-line', mask: 'lines' });
+      G.set(h1split.lines, { yPercent: 105 }); G.set(h1, { autoAlpha: 1 });
+      if (started) rise();
+    });
+  }
+  function reveal() {
+    if (started) return; started = true; root.classList.add('in');
+    if (h1split) rise();
+  }
   setTimeout(reveal, 900);
 
+  /* ---------- 1. floating film + water ---------- */
+  var stage = d.querySelector('.stage');
   if (stage) (function () {
     var panel = stage.querySelector('.panel'), cv = panel.querySelector('canvas'), cx = cv.getContext('2d'),
       poster = panel.querySelector('.poster'), range = d.querySelector('.scrub input'),
@@ -28,11 +51,38 @@
     var stages = []; try { stages = JSON.parse(d.querySelector('.stages').textContent); } catch (e) {}
     var N = +stage.dataset.n || 72, small = W.innerWidth <= 960;
     var base = stage.dataset.src + (small ? 'm/' : '');
-    var imgs = new Array(N), ok = new Array(N), cur = N - 1, tgt = N - 1, drawn = -1, touched = false, intro = null, raf = 0;
+    var imgs = new Array(N), ok = new Array(N), cur = N - 1, tgt = N - 1, drawn = -1, touched = false, intro = null, raf = 0, dirty = true;
+
+    // --- WebGL water: the 2D frame is uploaded as a texture and drawn through a ripple shader ---
+    var gl = null, glc = null, prog, uDrops, uTime, uAmp, uRes, drops = [], dropI = 0, lastDrop = 0, t0 = performance.now();
+    if (!RM) try {
+      glc = d.createElement('canvas'); glc.className = 'gl'; glc.setAttribute('aria-hidden', 'true');
+      gl = glc.getContext('webgl', { premultipliedAlpha: false, antialias: false });
+      if (gl) {
+        var vs = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+        var fs = 'precision mediump float;uniform sampler2D t;uniform vec2 res;uniform float time,amp;uniform vec3 dr[10];varying vec2 v;' +
+          'void main(){vec2 asp=vec2(res.x/res.y,1.);vec2 off=vec2(0.);float li=0.;' +
+          'for(int i=0;i<10;i++){vec3 q=dr[i];float a=time-q.z;if(a<0.||a>3.)continue;vec2 pp=(v-q.xy)*asp;float r=length(pp);' +
+          'float front=a*.32;float env=smoothstep(front+.02,front-.12,r)*exp(-a*1.3)*exp(-r*4.);float w=sin(r*70.-a*10.)*env;' +
+          'off+=(pp/(r+1e-4))*w*.010;li+=w;}' +
+          'vec4 c=texture2D(t,v+off*amp);c.rgb+=li*.09*amp;c.rgb+=max(li,0.)*.06*amp*vec3(.6,.9,1.);gl_FragColor=c;}';
+        var sh = function (type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; };
+        prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog);
+        var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        var loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        var tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        uDrops = gl.getUniformLocation(prog, 'dr'); uTime = gl.getUniformLocation(prog, 'time'); uAmp = gl.getUniformLocation(prog, 'amp'); uRes = gl.getUniformLocation(prog, 'res');
+        for (var k = 0; k < 10; k++) drops.push(0, 0, -99);
+        cv.after(glc);
+      }
+    } catch (e) { gl = null; if (glc) glc.remove(); }
 
     function size() {
       var r = panel.getBoundingClientRect(), k = Math.min(W.devicePixelRatio || 1, 2);
       cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); drawn = -1;
+      if (gl) { glc.width = cv.width; glc.height = cv.height; gl.viewport(0, 0, glc.width, glc.height); }
     }
     function nearest(i) {
       if (ok[i]) return i;
@@ -43,16 +93,34 @@
       var j = nearest(i); if (j < 0 || j === drawn) return;
       var im = imgs[j], cw = cv.width, ch = cv.height, s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight),
         w = im.naturalWidth * s, h = im.naturalHeight * s;
-      cx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h); drawn = j;
+      cx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h); drawn = j; dirty = true;
       if (poster.style.opacity !== '0') poster.style.opacity = '0';
+    }
+    var waterAmp = function () { return clamp((cur - (N - 1) * .82) / ((N - 1) * .18), 0, 1); };
+    function render(now) {
+      if (!gl) return false;
+      var t = (now - t0) / 1000, alive = false;
+      for (var k = 0; k < 10; k++) if (t - drops[k * 3 + 2] < 3) alive = true;
+      if (!dirty && !alive) return false;
+      if (dirty) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); dirty = false; }
+      gl.uniform3fv(uDrops, drops); gl.uniform1f(uTime, t); gl.uniform1f(uAmp, waterAmp()); gl.uniform2f(uRes, glc.width, glc.height);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      return alive;
+    }
+    function drop(e, force) {
+      if (!gl || waterAmp() < .05) return;
+      var now = performance.now(); if (!force && now - lastDrop < 70) return; lastDrop = now;
+      var pr = panel.getBoundingClientRect();
+      drops[dropI * 3] = (e.clientX - pr.left) / pr.width; drops[dropI * 3 + 1] = (e.clientY - pr.top) / pr.height; drops[dropI * 3 + 2] = (now - t0) / 1000;
+      dropI = (dropI + 1) % 10; go();
     }
     function load(i, cb) {
       if (imgs[i]) return;
       var im = new Image(); im.decoding = 'async';
-      im.onload = function () { ok[i] = true; cb && cb(); if (Math.round(cur) === i || drawn < 0) draw(Math.round(cur)); };
+      im.onload = function () { ok[i] = true; cb && cb(); if (Math.round(cur) === i || drawn < 0) { draw(Math.round(cur)); go(); } };
       im.src = base + 'f' + (i < 9 ? '0' : '') + (i + 1) + '.webp'; imgs[i] = im;
     }
-    // load coarse frames first, then fill in, so scrubbing works early and gets smoother as more arrive
+    // coarse frames first, then fill in, so dragging works early and gets smoother as more arrive
     var order = [0, N - 1], seen = {}; order.forEach(function (i) { seen[i] = 1; });
     [12, 6, 3, 1].forEach(function (st) { for (var i = 0; i < N; i += st) if (!seen[i]) { seen[i] = 1; order.push(i); } });
     var q = 0, busy = 0;
@@ -66,8 +134,7 @@
       if (s !== stageIx && stages[s]) {
         stageIx = s;
         labels.forEach(function (l, k) { l.classList.toggle('on', k === s); });
-        now.classList.add('out');
-        clearTimeout(now._t);
+        now.classList.add('out'); clearTimeout(now._t);
         now._t = setTimeout(function () {
           now.querySelector('.n').textContent = 'Stage ' + (s + 1) + ' of ' + stages.length;
           now.querySelector('h3').textContent = stages[s][0];
@@ -78,7 +145,7 @@
     }
 
     // tilt + light follow the mouse across the hero
-    var tx = 0.5, ty = 0.5, ex = 0.5, ey = 0.5, py = 0, mx = 70, my = 20;
+    var tx = 0.5, ty = 0.5, ex = 0.5, ey = 0.5, mx = 70, my = 20, card = stage.querySelector('.now');
     function frame(t) {
       raf = 0;
       var moving = false;
@@ -93,54 +160,121 @@
         panel.style.setProperty('--ry', (-8 + (ex - 0.5) * 12).toFixed(2) + 'deg');
         panel.style.setProperty('--rx', (4 - (ey - 0.5) * 8).toFixed(2) + 'deg');
         panel.style.setProperty('--mx', mx.toFixed(1) + '%'); panel.style.setProperty('--my', my.toFixed(1) + '%');
-        var card = stage.querySelector('.now');
         card.style.setProperty('--cx', ((ex - 0.5) * -14).toFixed(1) + 'px'); card.style.setProperty('--cy', ((ey - 0.5) * -10).toFixed(1) + 'px');
       }
+      if (render(t)) moving = true;
       if (moving) go();
     }
     function go() { if (!raf) raf = requestAnimationFrame(frame); }
     function user() { touched = true; intro = null; if (hint) hint.classList.add('gone'); }
 
-    if (FINE) {
-      hero.addEventListener('mousemove', function (e) {
-        var r = hero.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height;
-        var pr = panel.getBoundingClientRect();
-        mx = (e.clientX - pr.left) / pr.width * 100; my = (e.clientY - pr.top) / pr.height * 100;
-        go();
-      });
-      panel.addEventListener('mousemove', function (e) {
-        var pr = panel.getBoundingClientRect();
-        user(); clearTimeout(panel._b); tgt = clamp((e.clientX - pr.left - pr.width * .06) / (pr.width * .88), 0, 1) * (N - 1); go();
-      });
-      // when the mouse leaves, the film settles back on the finished job
-      panel.addEventListener('mouseleave', function () { clearTimeout(panel._b); panel._b = setTimeout(function () { tgt = N - 1; go(); }, 900); });
-    }
-    // touch: drag sideways on the film; vertical swipes still scroll the page
-    var sx = 0, st0 = 0, dragging = false;
-    panel.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; dragging = true; sx = e.clientX; st0 = tgt; });
-    panel.addEventListener('pointermove', function (e) {
-      if (!dragging) return;
-      var dx = e.clientX - sx; if (Math.abs(dx) < 4) return;
-      user(); tgt = clamp(st0 + dx / panel.clientWidth * (N - 1) * 1.4, 0, N - 1); go();
+    if (FINE) hero.addEventListener('mousemove', function (e) {
+      var r = hero.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height;
+      var pr = panel.getBoundingClientRect(); mx = (e.clientX - pr.left) / pr.width * 100; my = (e.clientY - pr.top) / pr.height * 100;
+      go();
     });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { panel.addEventListener(ev, function () { dragging = false; }); });
+    // drag sideways on the film to build it (mouse or finger); just moving over it, or tapping, ripples the water
+    var sx = 0, sy = 0, st0 = 0, down = false, dragging = false;
+    panel.classList.add('grab');
+    panel.addEventListener('pointerdown', function (e) { down = true; dragging = false; sx = e.clientX; sy = e.clientY; st0 = tgt; if (e.pointerType === 'mouse') { panel.setPointerCapture(e.pointerId); e.preventDefault(); } });
+    panel.addEventListener('pointermove', function (e) {
+      if (down) {
+        var dx = e.clientX - sx;
+        if (!dragging && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - sy)) { dragging = true; panel.classList.add('grabbing'); }
+        if (dragging) { user(); tgt = clamp(st0 + dx / panel.clientWidth * (N - 1) * 1.3, 0, N - 1); go(); return; }
+      }
+      if (e.pointerType === 'mouse') drop(e);
+    });
+    var up = function (e) { if (down && !dragging) drop(e, true); down = dragging = false; panel.classList.remove('grabbing'); };
+    panel.addEventListener('pointerup', up); panel.addEventListener('pointercancel', function () { down = dragging = false; panel.classList.remove('grabbing'); });
     range.addEventListener('input', function () { user(); tgt = +range.value; go(); });
     labels.forEach(function (l) { l.addEventListener('click', function () { user(); tgt = +l.dataset.f; go(); }); });
 
-    size(); W.addEventListener('resize', function () { size(); draw(Math.round(cur)); });
-    // start: show the bare yard, reveal the hero, then build the pool once in front of you
+    size(); W.addEventListener('resize', function () { size(); draw(Math.round(cur)); go(); });
+    // start: show the bare yard, reveal the hero, then build the pool once in front of you; a first drop lands when it fills
     load(0, function () {
       if (!RM) { cur = tgt = 0; draw(0); }
-      reveal();
-      pump();
-      if (!RM) setTimeout(function () { if (!touched) { intro = { t0: performance.now(), dur: 4200 }; go(); } }, 1300);
+      reveal(); pump(); go();
+      if (!RM) setTimeout(function () {
+        if (touched) return;
+        intro = { t0: performance.now(), dur: 4200 }; go();
+        setTimeout(function () { if (!touched) { var pr = panel.getBoundingClientRect(); drop({ clientX: pr.left + pr.width * .55, clientY: pr.top + pr.height * .6 }, true); } }, 4400);
+      }, 1300);
     });
     load(N - 1);
     ui();
   })();
   else reveal();
 
-  /* ---------- 2. services: floating photo ---------- */
+  /* ---------- 2. GSAP motion ---------- */
+  if (MOTION) fontsReady.then(function () {
+    // rotating word in the statement
+    var rot = d.querySelector('.rot');
+    if (rot) {
+      var words = [].slice.call(rot.children);
+      G.set(words, { clearProps: 'transform' }); G.set(words, { y: 0, yPercent: 0 }); G.set(words.slice(1), { yPercent: 110 });
+      var pad = parseFloat(getComputedStyle(rot).paddingLeft) * 2, wid = function (w) { return w.offsetWidth + pad; };
+      G.set(rot, { width: wid(words[0]) });
+      var tl = G.timeline({ repeat: -1, paused: true });
+      words.forEach(function (w, k) {
+        var nx = words[(k + 1) % words.length];
+        tl.to(w, { yPercent: -110, duration: .6, ease: 'expo.inOut' }, '+=1.6')
+          .fromTo(nx, { yPercent: 110 }, { yPercent: 0, duration: .6, ease: 'expo.inOut', immediateRender: false }, '<')
+          .to(rot, { width: function () { return wid(nx); }, duration: .6, ease: 'expo.inOut' }, '<');
+      });
+      ST.create({ trigger: rot, start: 'top bottom', end: 'bottom top', onToggle: function (s) { s.isActive ? tl.play() : tl.pause(); } });
+    }
+    // the sentence lights up word by word as you scroll through it, then the key phrase gets highlighted
+    var sp = d.querySelector('.st-p');
+    if (sp && SPLIT) {
+      var ws = new SPLIT(sp, { type: 'words', wordsClass: 'wd' }).words;
+      G.to(ws, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: sp, start: 'top 82%', end: 'bottom 48%', scrub: true } });
+      var mk = sp.querySelector('mark');
+      if (mk) ST.create({ trigger: sp, start: 'bottom 52%', once: true, onEnter: function () { G.to(mk, { '--hl': '100%', duration: .7, ease: 'expo.out', onStart: function () { mk.classList.add('on'); } }); } });
+    }
+    // section headings rise word by word when they arrive
+    if (SPLIT) d.querySelectorAll('.sv-h h2,.how-h h2,.faq h2,.q h2').forEach(function (h) {
+      var s = new SPLIT(h, { type: 'lines,words', linesClass: 'split-line', mask: 'lines' });
+      G.from(s.words, { yPercent: 110, duration: 1, ease: 'expo.out', stagger: .04, scrollTrigger: { trigger: h, start: 'top 85%', once: true } });
+    });
+    // service rows slide in, one after another
+    G.from('.row', { y: 36, opacity: 0, duration: .9, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: '.rows', start: 'top 80%', once: true } });
+    // the video frame opens from an inset card to the full width as it passes, and the steps draw their lines
+    var stv = d.querySelector('.st-v');
+    if (stv) G.fromTo(stv, { clipPath: 'inset(18% 0% 0% 0% round 16px)' }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', ease: 'none',
+      scrollTrigger: { trigger: stv, start: 'top 95%', end: 'top 45%', scrub: true } });
+    var reel = d.querySelector('.reel');
+    if (reel) G.fromTo(reel, { clipPath: 'inset(8% 10% 8% 10% round 16px)', scale: 1.06 }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', scale: 1, ease: 'none',
+      scrollTrigger: { trigger: reel, start: 'top 95%', end: 'center 55%', scrub: true } });
+    var steps = d.querySelectorAll('.steps li');
+    if (steps.length) ST.create({ trigger: '.steps', start: 'top 85%', once: true, onEnter: function () { steps.forEach(function (li, k) { setTimeout(function () { li.style.setProperty('--l', '100%'); }, k * 180); }); } });
+    G.from('.steps li', { y: 24, opacity: 0, duration: .8, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: '.steps', start: 'top 85%', once: true } });
+    // aerial photo uncovers from the bottom, then drifts slightly as you pass
+    var aer = d.querySelector('.aerial');
+    if (aer) {
+      G.fromTo(aer, { clipPath: 'inset(100% 0% 0% 0% round 16px)' }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', duration: 1.3, ease: 'expo.inOut', scrollTrigger: { trigger: aer, start: 'top 80%', once: true } });
+      G.fromTo(aer.querySelector('img'), { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: aer, start: 'top bottom', end: 'bottom top', scrub: true } });
+    }
+    G.from('.faq details', { y: 20, opacity: 0, duration: .7, ease: 'expo.out', stagger: .06, scrollTrigger: { trigger: '.faq', start: 'top 80%', once: true } });
+    G.from('.pick', { y: 40, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.q-in', start: 'top 80%', once: true } });
+    if (d.readyState === 'complete') ST.refresh(); else W.addEventListener('load', function () { ST.refresh(); });
+  });
+  // videos play only while on screen (also without GSAP)
+  if (!RM && 'IntersectionObserver' in W) {
+    var vio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target.querySelector('video'); if (!v) return;
+        if (e.isIntersecting && !(navigator.connection && navigator.connection.saveData)) {
+          if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', function () { v.previousElementSibling && (v.previousElementSibling.style.opacity = 0); }, { once: true }); }
+          if (v.hasAttribute('data-once') && v.ended) v.currentTime = 0;
+          var p = v.play(); p && p.catch(function () {});
+        } else v.pause();
+      });
+    }, { rootMargin: '200px 0px' });
+    d.querySelectorAll('video[data-src]').forEach(function (v) { vio.observe(v.parentNode); });
+  }
+
+  /* ---------- 3. services: floating photo ---------- */
   var fl = d.querySelector('.float');
   if (fl && FINE && !RM) (function () {
     var ims = [].slice.call(fl.querySelectorAll('img')), x = 0, y = 0, fx = 0, fy = 0, vx = 0, on = false, raf = 0;
@@ -160,31 +294,4 @@
       r.addEventListener('mouseleave', function () { on = false; fl.classList.remove('on'); });
     });
   })();
-
-  /* ---------- 3. scroll-linked touches, only while on screen ---------- */
-  var reel = d.querySelector('.reel'), aerial = d.querySelector('.aerial img'), vis = new Set(), sraf = 0;
-  var io = 'IntersectionObserver' in W ? new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      if (e.isIntersecting) vis.add(e.target); else vis.delete(e.target);
-      var v = e.target.querySelector && e.target.querySelector('video');
-      if (v) {
-        if (e.isIntersecting && !RM && !(navigator.connection && navigator.connection.saveData)) {
-          if (!v.src) v.src = v.dataset.src; var p = v.play(); p && p.catch(function () {});
-          v.addEventListener('playing', function () { v.previousElementSibling && (v.previousElementSibling.style.opacity = 0); }, { once: true });
-        } else v.pause();
-      }
-      if (e.target.classList.contains('steps') && e.isIntersecting) [].forEach.call(e.target.children, function (li, k) { setTimeout(function () { li.style.setProperty('--l', '100%'); }, k * 180); });
-    });
-    scroll();
-  }, { rootMargin: '200px 0px' }) : null;
-  if (io) { reel && io.observe(reel); aerial && io.observe(aerial.parentNode); var stp = d.querySelector('.steps'); stp && io.observe(stp); }
-  function scroll() {
-    sraf = 0; onHd();
-    if (RM) return;
-    var vh = W.innerHeight;
-    if (reel && vis.has(reel)) { var r = reel.getBoundingClientRect(), k = clamp((vh - r.top) / (vh * .9), 0, 1); reel.style.setProperty('--s', (.9 + .1 * k).toFixed(4)); }
-    if (aerial && vis.has(aerial.parentNode)) { var a = aerial.parentNode.getBoundingClientRect(); aerial.style.setProperty('--ay', (((a.top + a.height / 2) - vh / 2) * -0.06).toFixed(1) + 'px'); }
-  }
-  W.addEventListener('scroll', function () { if (!sraf) sraf = requestAnimationFrame(scroll); }, { passive: true });
-  scroll();
 })();
