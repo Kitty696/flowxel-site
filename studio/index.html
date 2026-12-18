@@ -336,6 +336,9 @@ dialog p{font-size:14px;color:var(--mute)}
     const rec = JSON.parse(localStorage.getItem(LS.recent) || '[]').filter((x) => x.url !== j.url);
     rec.unshift({ name: j.name, url: j.url, trade: j.trade, phone: lead.Phone, accent: t.accent || '#999', at: Date.now() });
     localStorage.setItem(LS.recent, JSON.stringify(rec.slice(0, 30))); paintRecent();
+    // opened from the Flowxel CRM: hand the link back so it is saved on the lead (only to a *.crm.flowxel.com window)
+    const cp = new URLSearchParams(location.search), crm = cp.get('crm') || '';
+    if (window.opener && cp.get('opp') && /^https:\/\/[a-z0-9-]+\.crm\.flowxel\.com$/.test(crm)) { try { window.opener.postMessage({ fxDemo: j.url, opp: cp.get('opp') }, crm); toast('Built. Saved to the lead in the CRM.'); } catch (_) {} }
     navigator.clipboard && navigator.clipboard.writeText(j.url).then(() => toast('Built. Link copied.'), () => toast('Built.'));
   }
   f.addEventListener('submit', build);
