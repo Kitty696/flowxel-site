@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Write demo/_/film/<slug>/hero.mp4 (seamless loop) + f01..fNN.webp (scroll film) for each trade in films.py.
-Higgsfield masters are read from hf/<id>.mp4; stock kinds (cv, mk) are downloaded. Add --force to rebuild existing ones."""
+Higgsfield masters are read from hf/<id>.mp4; stock kinds (cv, mk) are downloaded. Add --force to rebuild existing ones, and slugs to do only those."""
 import os, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from films import FILMS, FILM_FRAMES
@@ -35,10 +35,12 @@ def hero(src, dst):
 def frames(src, d):
     length = min(duration(src), 9.0)
     run('ffmpeg', '-v', 'error', '-y', '-i', src, '-t', f'{length:.2f}', '-an',
-        '-vf', f'fps={FILM_FRAMES / length:.4f},scale=960:540:force_original_aspect_ratio=increase,crop=960:540', '-frames:v', str(FILM_FRAMES),
-        '-c:v', 'libwebp', '-quality', '58', os.path.join(d, 'f%02d.webp'))
+        '-vf', f'fps={FILM_FRAMES / length:.4f},scale=1024:576:force_original_aspect_ratio=increase,crop=1024:576', '-frames:v', str(FILM_FRAMES),
+        '-c:v', 'libwebp', '-quality', '45', os.path.join(d, 'f%02d.webp'))
 
+only = [a for a in sys.argv[1:] if not a.startswith('--')]   # optional slugs to rebuild, e.g. make_films.py --force builder
 for trade, (slug, kind, ident, *rest) in FILMS.items():
+    if only and slug not in only: continue
     d = os.path.join(OUT, slug)
     if os.path.exists(os.path.join(d, f'f{FILM_FRAMES:02d}.webp')) and '--force' not in sys.argv: continue
     os.makedirs(d, exist_ok=True)

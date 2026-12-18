@@ -6,7 +6,9 @@
 // g (optional Google profile data): { n?, ph?: [photo ids], q?: [quote], rev?: [[name, text]], tp?: [topic] }
 import { PACKS } from './demo-packs.js';
 
-const { FILM, FILM_FRAMES, TRADES, ALIASES, PROBLEMS, STOCK, STEPS, I, URG, ICONS, SVC_ICONS, TRADE_ICON, STEP_ICONS, UI } = PACKS;
+// The heading of the second screen when the page opens on the scroll film (the film carries the H1). Same as gen.py.
+const KICK = { urgent: 'Need it sorted <em>today?</em>', craft: 'Built to <em>last.</em>', service: 'Booked in <em>minutes.</em>', outdoor: 'Outside, <em>done right.</em>' };
+const { FILM, FILM_CH, FILM_FRAMES, TRADES, ALIASES, PROBLEMS, STOCK, STEPS, I, URG, ICONS, SVC_ICONS, TRADE_ICON, STEP_ICONS, UI } = PACKS;
 const LIC_TRADES = new Set(PACKS.LIC_TRADES);
 const CAT = PACKS.CAT.map(([rx, p]) => [new RegExp(rx), p]);
 const POS = new RegExp(PACKS.POS, 'i');
@@ -163,8 +165,8 @@ function page(c, title, desc, body, active = '') {
 <title>${E(title)}</title><meta name="description" content="${E(desc)}"><meta name="robots" content="${c.live ? 'index,follow' : 'noindex,nofollow'}">
 <meta name="theme-color" content="${c.ink}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23${c.ink.slice(1)}'/%3E%3Ccircle cx='52' cy='52' r='16' fill='%23${c.accent.slice(1)}'/%3E%3C/svg%3E">
 <meta property="og:title" content="${E(c.name)}"><meta property="og:description" content="${E(desc)}">${c.ph.length ? `<meta property="og:image" content="${c.ph[0]}">` : ''}
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${ASSET}site.css?v=6">
-<style>:root{--a:${c.accent};--ink:${c.ink}}</style>${ld(c)}</head><body class="g-${c.group}">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${ASSET}site.css?v=7">
+<style>:root{--a:${c.accent};--ink:${c.ink}}</style>${ld(c)}</head><body class="g-${c.group}${body.includes('<section class="open"') ? ' has-open' : ''}">
 ${c.live ? '' : `<div class="fx"><div class="wrap"><span><b>Preview built for ${E(c.name)}</b> <span class="t2">by Flowxel${!c.stock ? ', using your public Google profile' : ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site=${c.slug}">Make it yours →</a></div></div>`}
 <header class="hd"><div class="wrap"><a class="brand" href="${c.base}">${mark}<span>${E(c.name)}<small>${E(c.tradeLabel)} · ${E(c.town)}</small></span></a>
 <nav class="nav" id="nav">${nav}</nav><a class="btn" href="tel:${c.tel}">${I.phone}${E(c.phone)}</a>
@@ -178,7 +180,7 @@ ${c.live ? '' : `<div class="fx"><div class="wrap"><span><b>Preview built for ${
 </div><div class="base"><span>© ${E(c.name)}</span>${c.live ? '<span>Website by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a></span>' : `<span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. ${c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.'}</span>`}</div></div></footer>
 <div class="mbar"><a class="c" href="tel:${c.tel}">${I.phone}Call</a><a class="k" href="${c.base}contact/">Free quote</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
-<a class="fcta" href="${c.base}contact/">Get a free quote ${I.arr}</a><script src="${ASSET}site.js?v=6" defer></script></body></html>`;
+<a class="fcta" href="${c.base}contact/">Get a free quote ${I.arr}</a><script src="${ASSET}site.js?v=7" defer></script></body></html>`;
 }
 
 function quoteForm(c) {
@@ -333,14 +335,26 @@ ${areaSec}
 ${faqSec}
 ${cta(c)}`;
   const pick = (k) => ph.length ? ph[k % ph.length] : '';
-  // Cinematic layer: a stock video loop in the hero and a scroll film of how it works. Only on previews that use stock
-  // photos; once their own photos are in, the film is made from those instead.
+  // Cinematic layer (v7), same as gen.py: stock-photo previews open on a full-screen scroll film of the job going from
+  // before to after, with a video band further down. Live sites with their own photos keep the photo hero and photo film.
   const FV = isStock && FILM[key] ? FILM[key] : '';
-  const vid = FV ? `<video class="bgv" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="${FV}hero.mp4" type="video/mp4"></video>` : '';
+  const vid = '';
   const chapters = STEPS[grp].map(([a, b], k) => `<li><span class="n">0${k + 1}</span><span class="ic">${ICONS[STEP_ICONS[grp][k]]}</span><h3>${E(a)}</h3><p>${E(b)}</p></li>`).join('');
   const filmSrc = FV ? `data-src="${FV}" data-n="${FILM_FRAMES}"` : `data-ph="${E(ph.slice(0, 4).join('|'))}"`;
   const filmSec = (FV || ph.length) ? `<section class="film" ${filmSrc}><div class="film-stage"><canvas class="film-cv" aria-hidden="true"></canvas><div class="film-shade"></div><div class="wrap film-ui"><div class="film-head"><span class="eyebrow">How it works</span><h2>Simple from the <em>first call.</em></h2></div><ol class="film-ch">${chapters}</ol><div class="film-bar" aria-hidden="true"><i></i></div></div></div></section>` : stepsSec;
-  const tailF = tail.replace(stepsSec, filmSec);
+  let tailF, opener = '';
+  if (FV) {
+    const chs = FILM_CH[key] || [];
+    const chLi = chs.map(([a, b, t], k) => `<li><span class="n">0${k + 1} <i>/ 0${chs.length}</i></span><h2>${E(a)} <em>${E(b)}</em></h2><p>${E(t)}</p></li>`).join('');
+    opener = `<section class="open" data-src="${FV}" data-n="${FILM_FRAMES}"><div class="open-stage" style="background-image:url('${FV}f01.webp')">`
+      + `<canvas class="open-cv" aria-hidden="true"></canvas><div class="open-shade"></div><div class="wrap open-ui">`
+      + `<div class="open-t"><span class="open-k">${E(tradeLabel)} · ${E(town)}</span><h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>`
+      + `<div class="ctas">${quoteBtn}${callBtn('ghost')}</div></div><ol class="open-ch">${chLi}</ol></div>`
+      + `<div class="open-rail" aria-hidden="true"><span>Scroll</span><b><i></i></b></div><span class="open-cue" aria-hidden="true">Scroll to watch</span></div></section>`;
+    const band = `<section class="band"><video class="bgv" autoplay muted loop playsinline preload="none" aria-hidden="true"><source src="${FV}hero.mp4" type="video/mp4"></video>`
+      + `<div class="wrap"><p class="band-q r">Local to ${E(town)}. <em>Proud of every job.</em></p><a class="btn" href="${c.base}contact/">Get a free quote ${I.arr}</a></div></section>`;
+    tailF = tail.replace(stepsSec, band + stepsSec);
+  } else tailF = tail.replace(stepsSec, filmSec);
   let home;
   if (grp === 'urgent') {
     const probs = (PROBLEMS[key] || []).map(([lab, si]) => `<a class="prob" href="${c.base}contact/?j=${encodeURIComponent(services[si].name)}&amp;d=${encodeURIComponent(lab)}"><span class="ic">${ICONS[services[si].icon]}</span><span>${E(lab)}</span>${I.arr}</a>`).join('');
@@ -387,6 +401,7 @@ ${badge}<h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
 <section class="s strip"><div class="wrap">${svcHead}</div><div class="strip-in">${strip}</div></section>
 ${tailF}`;
   }
+  if (FV) home = opener + home.replace(`<h1>${h1}</h1>`, `<h2 class="kick">${KICK[grp]}</h2>`).replace('<section class="hero ', '<section class="hero after ');
   const pages = {};
   pages[''] = page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home);
   const innerBg = (k) => ph.length ? `style="background-image:url('${ph[k % ph.length]}')"` : '';

@@ -152,7 +152,7 @@
   d.querySelectorAll('video.bgv').forEach(function(v){
     if(still){v.parentNode.removeChild(v);return}
     var lit=function(){v.classList.add('on')};v.addEventListener('playing',lit);v.addEventListener('timeupdate',lit);if(!v.paused&&v.readyState>2)lit();
-    var p=v.play();p&&p.catch&&p.catch(function(){});
+    if(!v.closest('.band')){var p=v.play();p&&p.catch&&p.catch(function(){})}
     if('IntersectionObserver' in w)new IntersectionObserver(function(es){es[0].isIntersecting?(v.play()||{catch:function(){}}).catch(function(){}):v.pause()}).observe(v)});
   // scroll film: the section pins and plays frames (or drifts through photos) as you scroll, one chapter at a time
   d.querySelectorAll('section.film').forEach(function(f){
@@ -185,6 +185,40 @@
     f.classList.add('live');f.style.setProperty('--n',lis.length||4);size();
     if('IntersectionObserver' in w)new IntersectionObserver(function(es){es.forEach(function(e){on=e.isIntersecting;if(on){start();prog()}})},{rootMargin:'120% 0px'}).observe(f);else{start();on=true}
     addEventListener('scroll',function(){if(on)prog()},{passive:true});addEventListener('resize',function(){size();prog()});prog()});
+
+  // v7 showreel opener: the first screen pins and plays the trade's before-to-after film as you scroll. Frames are eased
+  // and cross-faded so the film moves smoothly between them; the title gives way to four chapter captions.
+  d.querySelectorAll('section.open').forEach(function(f){
+    var st=f.querySelector('.open-stage'),cv=f.querySelector('canvas'),cx=cv&&cv.getContext('2d'),tt=f.querySelector('.open-t'),
+      lis=[].slice.call(f.querySelectorAll('.open-ch li')),bar=f.querySelector('.open-rail i'),hd=d.querySelector('.hd');
+    var src=f.getAttribute('data-src'),n=+f.getAttribute('data-n')||0;
+    if(!cx||!src||!n)return;
+    var imgs=[],cw=0,ch=0,raf=0,p=0,sp=0,k0=-2;
+    function url(i){return src+'f'+(i<9?'0':'')+(i+1)+'.webp'}
+    function lit(){if(hd)hd.classList.toggle('lit',f.getBoundingClientRect().bottom<90)}
+    if(still){f.classList.add('still');st.style.backgroundImage='url('+url(n-1)+')';lit();addEventListener('scroll',lit,{passive:true});return}
+    f.classList.add('live');
+    function load(i){if(imgs[i])return;var im=new Image();im.decoding='async';im.onload=function(){im.ok=1;req()};im.src=url(i);imgs[i]=im}
+    var order=[0,n-1];[16,8,4,2,1].forEach(function(s){for(var i=0;i<n;i+=s)if(order.indexOf(i)<0)order.push(i)});
+    var q=0;(function next(){var b=Math.min(q+6,order.length);for(;q<b;q++)load(order[q]);if(q<order.length)setTimeout(next,90)})();
+    function size(){var r=cv.getBoundingClientRect(),dp=Math.min(w.devicePixelRatio||1,1.5);cw=cv.width=Math.round(r.width*dp);ch=cv.height=Math.round(r.height*dp);req()}
+    function cover(im,a){var s=Math.max(cw/im.naturalWidth,ch/im.naturalHeight)*1.02,iw=im.naturalWidth*s,ih=im.naturalHeight*s;
+      cx.globalAlpha=a;cx.drawImage(im,(cw-iw)/2,(ch-ih)/2,iw,ih);cx.globalAlpha=1}
+    function ok(i){return imgs[i]&&imgs[i].ok?imgs[i]:null}
+    function near(i){for(var k=0;k<n;k++){if(ok(i-k))return ok(i-k);if(ok(i+k))return ok(i+k)}return null}
+    function draw(){raf=0;sp+=(p-sp)*.16;if(Math.abs(p-sp)<.0004)sp=p;
+      var fp=Math.min(Math.max((sp-.08)/.9,0),1);
+      if(cw){var x=fp*(n-1),i=Math.floor(x),t=x-i,a=ok(i),b=ok(i+1);
+        if(a){cover(a,1);if(b&&t>.01)cover(b,t)}else{var m=near(Math.round(x));if(m)cover(m,1)}}
+      if(tt){var o=Math.max(0,1-sp/.09);tt.style.opacity=o;tt.style.transform='translateY('+(-sp*260).toFixed(1)+'px)';tt.style.visibility=o?'':'hidden'}
+      var k=sp<.1?-1:Math.min(lis.length-1,Math.floor(fp*lis.length));
+      if(k!==k0){k0=k;lis.forEach(function(li,j){li.classList.toggle('on',j===k);li.classList.toggle('done',j<k)})}
+      if(bar)bar.style.transform='scaleY('+sp.toFixed(4)+')';
+      f.classList.toggle('past',sp>.02);
+      if(sp!==p)req()}
+    function req(){if(!raf)raf=requestAnimationFrame(draw)}
+    function prog(){var r=f.getBoundingClientRect(),run=r.height-w.innerHeight;p=run>0?Math.min(Math.max(-r.top/run,0),1):0;lit();req()}
+    size();addEventListener('scroll',prog,{passive:true});addEventListener('resize',function(){size();prog()});prog()});
 
   // hide broken photos
   d.querySelectorAll('img').forEach(function(i){i.addEventListener('error',function(){var p=i.closest('.gal button,.photo');if(p)p.style.display='none'})});
