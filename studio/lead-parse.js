@@ -1,17 +1,54 @@
 // Reads a lead's details out of whatever was pasted: a Google listing, an email signature,
 // a text message, a CRM card or a row copied from the leads sheet. Used by Demo Studio.
-// parseLead(text, trades) -> { Business, Trade, Phone, Email, Town, State, Postcode, Licence, ABN, 'Google rating', 'Google reviews' }
+// parseLead(text, trades) -> { Business, Trade, Phone, Email, Town, State, Postcode, Licence, ABN, 'Google rating', 'Google reviews', Market }
+// Market is 'AU', 'US' or 'UK' when the phone, state, county or postcode gives it away (marketOf() works it out from a lead).
 (function (root) {
   const STATES = { 'new south wales': 'NSW', victoria: 'VIC', queensland: 'QLD', 'western australia': 'WA', 'south australia': 'SA',
     tasmania: 'TAS', 'australian capital territory': 'ACT', 'northern territory': 'NT' };
   const ST = '(NSW|VIC|QLD|WA|SA|TAS|ACT|NT|Vic|Qld|Tas)';
+  const US = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware',
+    DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas',
+    KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi',
+    MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York',
+    NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina',
+    SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia',
+    WI: 'Wisconsin', WY: 'Wyoming' };
+  const US_BY_NAME = Object.fromEntries(Object.entries(US).map(([k, v]) => [v.toLowerCase(), k]));
+  const UK_COUNTIES = ['Bedfordshire', 'Berkshire', 'Bristol', 'Buckinghamshire', 'Cambridgeshire', 'Cheshire', 'Cornwall', 'Cumbria', 'Derbyshire', 'Devon',
+    'Dorset', 'County Durham', 'Durham', 'East Sussex', 'East Yorkshire', 'Essex', 'Gloucestershire', 'Greater London', 'London', 'Greater Manchester', 'Hampshire',
+    'Herefordshire', 'Hertfordshire', 'Isle of Wight', 'Kent', 'Lancashire', 'Leicestershire', 'Lincolnshire', 'Merseyside', 'Norfolk', 'North Yorkshire',
+    'Northamptonshire', 'Northumberland', 'Nottinghamshire', 'Oxfordshire', 'Rutland', 'Shropshire', 'Somerset', 'South Yorkshire', 'Staffordshire', 'Suffolk',
+    'Surrey', 'Tyne and Wear', 'Warwickshire', 'West Midlands', 'West Sussex', 'West Yorkshire', 'Wiltshire', 'Worcestershire', 'Yorkshire', 'Aberdeenshire',
+    'Fife', 'Lothian', 'Highlands', 'Perthshire', 'Ayrshire', 'Lanarkshire', 'Gwynedd', 'Powys', 'Pembrokeshire', 'Carmarthenshire', 'Glamorgan',
+    'Monmouthshire', 'County Antrim', 'County Down', 'Armagh', 'Tyrone', 'Fermanagh', 'England', 'Scotland', 'Wales', 'Northern Ireland'];
+  const AU_ST = ['NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT'];
+  // 'AU', 'US' or 'UK' for a lead, the same rules as tools/demo-builder/markets.py market_of(). Default AU.
+  function marketOf(lead) {
+    const v = String(lead.Market || '').trim().toLowerCase();
+    if (['au', 'australia'].includes(v)) return 'AU';
+    if (['us', 'usa', 'united states'].includes(v)) return 'US';
+    if (['uk', 'gb', 'united kingdom'].includes(v)) return 'UK';
+    const st = String(lead.State || '').trim(), raw = String(lead.Phone || '').trim(), d = raw.replace(/\D/g, '');
+    if (raw.startsWith('+')) { if (d.startsWith('61')) return 'AU'; if (d.startsWith('44')) return 'UK'; if (d.startsWith('1')) return 'US'; }
+    let byPhone = '';
+    if (d.length === 11 && ['01', '02', '03', '07'].includes(d.slice(0, 2))) byPhone = 'UK';
+    else if (d.length === 10 && d[0] === '0') byPhone = 'AU';
+    else if ((d.length === 10 && '23456789'.includes(d[0])) || (d.length === 11 && d[0] === '1')) byPhone = 'US';
+    const su = st.toUpperCase(), sl = st.toLowerCase();
+    if (su === 'WA') return byPhone || 'AU';
+    if (AU_ST.includes(su)) return 'AU';
+    if (UK_COUNTIES.some((c) => c.toLowerCase() === sl)) return 'UK';
+    if (US[su] || US_BY_NAME[sl]) return 'US';
+    return byPhone || 'AU';
+  }
   // Words that point to a trade, most specific first (so "carpet cleaning" wins over "cleaning").
   const KEYWORDS = [
     [/carpet|upholster/i, 'Carpet cleaning'], [/pressure|soft ?wash|gutter clean/i, 'Pressure cleaning'], [/pool/i, 'Pools'],
     [/rubbish|junk|skip ?bin|waste removal/i, 'Rubbish removal'], [/removal|movers|moving/i, 'Removalist'],
     [/detail/i, 'Car detailing'], [/groom|dog wash|pet salon/i, 'Dog groomer'], [/clean/i, 'Cleaner'],
     [/roof/i, 'Roofing'], [/air ?con|hvac|refrigerat|heating and cooling/i, 'Air conditioning'], [/solar|batter/i, 'Solar'],
-    [/sparky|sparkies|electric/i, 'Electrician'], [/plumb|drain|gas ?fit|hot water/i, 'Plumber'],
+    [/sparky|sparkies|electric/i, 'Electrician'], [/plumb|drain|gas ?fit|hot water|boiler|heating engineer|gas engineer|gas safe/i, 'Plumber'],
+    [/drywall/i, 'Plastering and rendering'], [/groundwork/i, 'Earthmoving'], [/valet/i, 'Car detailing'], [/\bMOTs?\b|auto repair/i, 'Mechanic'],
     [/pest|termite|exterminat/i, 'Pest control'], [/lock/i, 'Locksmith'], [/glass|glaz|shower screen|window repair/i, 'Glazier'],
     [/tiling|tiler|tiles|bathroom/i, 'Bathroom and tiling'], [/cabinet|joiner|kitchens/i, 'Cabinet maker'],
     [/concret/i, 'Concreter'], [/epoxy|floor|coating/i, 'Flooring and coatings'], [/paint|decorat/i, 'Painter'],
@@ -29,9 +66,10 @@
     Phone: /^(phone|mobile|mob|ph|tel|cell|number|phone number)$/i,
     Email: /^(e-?mail|email address)$/i,
     Town: /^(suburb|town|city|location|area|based in)$/i,
-    State: /^(state)$/i,
+    State: /^(state|county|region)$/i,
     Address: /^(address|located in|location address)$/i,
-    Licence: /^(licen[cs]e|lic|licen[cs]e (?:no|number)|contractor licen[cs]e)\.?$/i,
+    Licence: /^(licen[cs]e|lic|licen[cs]e (?:no|number)|contractor licen[cs]e|gas safe(?: (?:no|number|reg))?|niceic(?: no)?)\.?$/i,
+    Postcode: /^(post ?code|zip|zip code)$/i,
     ABN: /^(abn)$/i,
     Website: /^(website|web|site|url)$/i,
   };
@@ -56,13 +94,44 @@
     const all = [];
     const re = /(?:\+?61[\s-]?\(?0?\)?|\(?0)\)?[\s-]?([2-478])\)?(?:[\s-]?\d){8}(?!\d)|\b1[38]00(?:[\s-]?\d){6}\b|\b13(?:[\s-]?\d){4}\b/g;
     let m; while ((m = re.exec(text))) all.push(m[0]);
-    if (!all.length) return '';
+    if (!all.length) return phoneUKUS(text);
     const digits = (p) => { let d = p.replace(/\D/g, ''); if (d.startsWith('61')) d = '0' + d.slice(2).replace(/^0/, ''); return d; };
     const best = all.map(digits).sort((a, b) => (b.startsWith('04') ? 1 : 0) - (a.startsWith('04') ? 1 : 0))[0];
     if (/^04\d{8}$/.test(best)) return best.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
     if (/^0[2378]\d{8}$/.test(best)) return best.replace(/^(\d{2})(\d{4})(\d{4})$/, '$1 $2 $3');
     if (/^1[38]00\d{6}$/.test(best)) return best.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
     return best;
+  }
+  // UK (07700 900123, 01423 555000, +44 20 7946 0000) and US/Canada ((512) 555-0199, +1 512 555 0199) numbers.
+  function phoneUKUS(text) {
+    const uk = /(?:\+44\s?\(?0?\)?\s?|\b0)(\d(?:[\s-]?\d){8,9})(?!\d)/.exec(text);
+    if (uk) {
+      const d = '0' + uk[1].replace(/\D/g, '');
+      if (d.length === 11 && /^07/.test(d)) return d.replace(/^(\d{5})(\d{6})$/, '$1 $2');
+      if (d.length === 11 && /^02/.test(d)) return d.replace(/^(\d{3})(\d{4})(\d{4})$/, '$1 $2 $3');
+      if (d.length === 11 && /^0[13]/.test(d)) return d.replace(/^(\d{5})(\d{6})$/, '$1 $2');
+    }
+    const us = /(?:\+?1[\s.-]?)?\(?\b([2-9]\d{2})\)?[\s.-]?([2-9]\d{2})[\s.-]?(\d{4})\b/.exec(text);
+    if (us) return `(${us[1]}) ${us[2]}-${us[3]}`;
+    return '';
+  }
+  // "Austin, TX 78701", "Austin, Texas", "Harrogate HG1 2AB", "Exeter, Devon"
+  function placeUSUK(text) {
+    const us = /([A-Za-z][A-Za-z'’.\- ]{1,30}?),\s*([A-Z]{2})\s+(\d{5})(?:-\d{4})?\b/.exec(text) || /([A-Za-z][A-Za-z'’.\- ]{1,30}?),\s*([A-Z]{2})\b(?!\s*\d{4}\b)/.exec(text);
+    if (us && US[us[2]] && !AU_ST.includes(us[2])) return { Town: niceTown(us[1].split(/[,\n]/).pop().split(/\s+/).slice(-3).join(' ')), State: us[2], Postcode: us[3] || '', Market: 'US' };
+    const usn = new RegExp("([A-Za-z][A-Za-z'’ ]{1,30}),\\s*(" + Object.values(US).join('|') + ")\\b").exec(text);
+    if (usn) return { Town: niceTown(usn[1].split(/\s+/).slice(-3).join(' ')), State: US_BY_NAME[usn[2].toLowerCase()], Postcode: '', Market: 'US' };
+    const pc = /([A-Za-z][A-Za-z'’.,\- ]{1,45}?)[,\s]+([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b/.exec(text);
+    if (pc) {
+      const parts = pc[1].split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
+      let town = parts.pop() || '', county = '';
+      if (UK_COUNTIES.some((c) => c.toLowerCase() === town.toLowerCase())) { county = town; town = parts.pop() || ''; }
+      const w = town.split(/\s+/); let k = -1; w.forEach((x, i) => { if (STREET.test(x)) k = i; });
+      return { Town: niceTown(w.slice(k + 1).slice(-3).join(' ')), State: county, Postcode: pc[2] + ' ' + pc[3], Market: 'UK' };
+    }
+    const cn = new RegExp("([A-Za-z][A-Za-z'’ ]{1,30}),\\s*(" + UK_COUNTIES.join('|') + ")\\b").exec(text);
+    if (cn) return { Town: niceTown(cn[1].split(/\s+/).slice(-3).join(' ')), State: cn[2], Postcode: '', Market: 'UK' };
+    return null;
   }
   function tradeOf(text, trades) {
     const t = ' ' + text.toLowerCase().replace(/[^a-z&,' ]+/g, ' ') + ' ';
@@ -103,7 +172,7 @@
   }
 
   function parseLead(text, trades) {
-    const out = { Business: '', Trade: '', Phone: '', Email: '', Town: '', State: '', Postcode: '', Licence: '', ABN: '', 'Google rating': '', 'Google reviews': '' };
+    const out = { Business: '', Trade: '', Phone: '', Email: '', Town: '', State: '', Postcode: '', Licence: '', ABN: '', 'Google rating': '', 'Google reviews': '', Market: '' };
     text = String(text || '').replace(/\r/g, '');
     if (!text.trim()) return out;
     // a row copied from a spreadsheet: one line, cells split by tabs
@@ -124,7 +193,8 @@
         else if (field === 'Contact') contact = v;
         else if (field === 'Trade' && !out.Trade) out.Trade = tradeOf(v, trades) || '';
         else if (field === 'Town' && !out.Town) { const p = placeOf(v); if (p && p.Town) Object.assign(out, { Town: p.Town, State: out.State || p.State, Postcode: p.Postcode }); else out.Town = niceTown(v.replace(new RegExp('\\b' + ST + '\\b.*$'), '')); }
-        else if (field === 'State' && !out.State) out.State = stateOf(v);
+        else if (field === 'State' && !out.State) out.State = stateOf(v) || (US[v.toUpperCase()] ? v.toUpperCase() : US_BY_NAME[v.toLowerCase()] || (UK_COUNTIES.find((c) => c.toLowerCase() === v.toLowerCase()) || ''));
+        else if (field === 'Postcode' && !out.Postcode) out.Postcode = v.toUpperCase().slice(0, 10);
         else if (field === 'Licence' && !out.Licence) out.Licence = v.replace(/^(no\.?|number|#)\s*/i, '').slice(0, 30);
         else if (field === 'ABN' && !out.ABN) out.ABN = v.replace(/[^\d ]/g, '').trim();
         else if (field === 'Address') { const p = placeOf(v); if (p) { if (!out.Town) out.Town = p.Town; if (!out.State) out.State = p.State; out.Postcode = out.Postcode || p.Postcode; } }
@@ -152,7 +222,8 @@
     const oo = !out.Town && /\b(?:out of|based in|based out of|located in|servicing)\s+([A-Z][a-zA-Z'’]+(?:\s[A-Z][a-zA-Z'’]+){0,2})/.exec(flat);
     if (oo) out.Town = niceTown(oo[1]);
     if (!out.Town || !out.State) {
-      const p = placeOf(flat);
+      const p = (out.Phone && !/^0[2-478]|^1[38]00|^13/.test(out.Phone.replace(/\D/g, '')) && placeUSUK(flat)) || placeOf(flat) || placeUSUK(flat);
+      if (p && p.Market) out.Market = p.Market;
       if (p) { if (!out.Town) out.Town = p.Town; if (!out.State) out.State = p.State; out.Postcode = out.Postcode || p.Postcode; }
     }
     if (!out.State && out.Postcode) out.State = stateFromPostcode(out.Postcode);
@@ -178,10 +249,14 @@
     out.Business = out.Business.replace(/\s*[|–-]\s*(home|facebook|google maps|instagram).*$/i, '').replace(/^["'“]|["'”]$/g, '').trim();
     if (out.Business && out.Business === out.Business.toUpperCase() && out.Business.length > 4) out.Business = titleCase(out.Business).replace(/\b(Pty|Ltd)\b/g, (w) => w);
     out.Business = out.Business.replace(/[\s,]+(pty\.?\s*ltd\.?|p\/l|ltd\.?|limited|pty)\s*$/i, '').trim();
-    if (out.Town && !out.State && out.Postcode) out.State = stateFromPostcode(out.Postcode);
+    if (out.Town && !out.State && out.Postcode && /^\d{4}$/.test(out.Postcode)) out.State = stateFromPostcode(out.Postcode);
+    if (!out.Market && (out.Phone || out.State)) { const mk = marketOf(out); if (mk !== 'AU' || out.State || /^0[2-478]/.test(out.Phone.replace(/\D/g, ''))) out.Market = mk; }
+    if (out.Market && out.Market !== 'AU') out.ABN = '';
     return out;
   }
 
   root.parseLead = parseLead;
-  if (typeof module === 'object' && module.exports) module.exports = { parseLead };
+  root.marketOf = marketOf;
+  root.LEAD_PLACES = { US, UK_COUNTIES, AU_ST };
+  if (typeof module === 'object' && module.exports) module.exports = { parseLead, marketOf };
 })(typeof window !== 'undefined' ? window : globalThis);

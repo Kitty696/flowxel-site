@@ -1,6 +1,6 @@
 // Demo builds for n8n.
 // POST /api/demo/build   (Authorization: Bearer <DEMO_BUILD_KEY or STUDIO_KEY>)
-//   body: { lead: { Business, Trade, Town, State, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'?, Licence?, Email? },
+//   body: { lead: { Business, Trade, Town, State (or county), Market? (AU, US or UK; worked out from state and phone if left out), Accreditations?, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'?, Licence?, Email? },
 //   Called by n8n and by the Demo Studio page (flowxel.com/studio/), which sends the same key typed in by Evan.
 //           google?: { n?, ph?, q?, rev?, tp? } }
 //   Builds the 10-page demo from the trade masters, stores it in KV (DEMOS) and returns its link.
@@ -40,7 +40,8 @@ function readLead(body) {
     Business: pick('Business', 'business', 'business_name', 'name'),
     Trade: pick('Trade', 'trade', 'category'),
     Town: pick('Town', 'town', 'suburb', 'city'),
-    State: pick('State', 'state'),
+    State: pick('State', 'state', 'County', 'county', 'region'),
+    Market: pick('Market', 'market', 'Country', 'country'),
     Phone: pick('Phone', 'phone', 'mobile', 'phone_number'),
     ABN: pick('ABN', 'abn'),
     'ABN registered': pick('ABN registered', 'abn_registered'),
@@ -48,6 +49,7 @@ function readLead(body) {
     'Google reviews': pick('Google reviews', 'google_reviews', 'review_count', 'reviews'),
     Licence: pick('Licence', 'licence', 'license', 'licence_number'),
     Email: pick('Email', 'email', 'email_address'),
+    Accreditations: pick('Accreditations', 'accreditations', 'badges', 'memberships'),
   };
 }
 
@@ -69,7 +71,7 @@ export async function handleDemoBuild(request, env) {
     env.DEMOS.put(`${r.slug}/${path}`, html, { metadata: meta })));
   const url = `https://flowxel.com/demo/${r.slug}/`;
   const isStatic = await env.ASSETS.fetch(new Request(url)).then((res) => res.ok).catch(() => false);
-  return json({ ok: true, url, slug: r.slug, name: r.name, trade: r.trade, trade_known: r.knownTrade,
+  return json({ ok: true, url, slug: r.slug, name: r.name, trade: r.trade, market: r.market, trade_known: r.knownTrade,
     photos: r.photos, reviews: r.reviews, stock_photos: r.stock, pages: Object.keys(r.pages).length,
     note: isStatic ? 'A hand-built demo already exists at this link, so that version is the one shown.' : undefined,
     trades: r.knownTrade ? undefined : TRADE_NAMES });

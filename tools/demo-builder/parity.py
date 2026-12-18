@@ -21,6 +21,17 @@ for b, t in [('ACE PRO PAINTING GROUP', 'Painter'), ('mow worries lawns pty ltd'
              ("Bob's Plumbing & Gas Pty. Ltd.", 'Plumbing & gas'), ('ab tree lopping', 'Tree lopper')]:
     LEADS.append(({'Business': b, 'Trade': t, 'Town': 'Wagga Wagga', 'State': 'VIC', 'Phone': '02 6921 0000', 'Google rating': '4.8', 'Google reviews': '6'}, {}))
 
+# US and UK leads: every trade in each market, with and without a state/county, licence and accreditations.
+for mk, towns, phones in [('US', [('Boise', 'ID'), ('Austin', 'TX'), ('Spokane', 'WA'), ('Asheville', '')], ['(208) 555-0142', '512-555-0199', '+1 509 555 0100', '828 555 0123']),
+                          ('UK', [('Harrogate', 'North Yorkshire'), ('Exeter', 'Devon'), ('Chester', ''), ('Bath', 'Somerset')], ['07700 900123', '01423 555000', '+44 7700 900456', '020 7946 0000'])]:
+    for i, t in enumerate(sorted(TRADES)):
+        town, st = towns[i % 4]
+        lead = {'Business': f'{mk} {t} Co', 'Trade': t, 'Town': town, 'State': st, 'Phone': phones[i % 4],
+                'Google rating': ['4.9', '', '4.7', '5'][i % 4], 'Google reviews': ['37', '', '8', '12'][i % 4],
+                'Licence': ['', '123456', 'Gas Safe 654321', ''][i % 4], 'Accreditations': ['', 'TrustMark, Checkatrade', '', 'BBB A+; Angi Super Service'][i % 4]}
+        if i % 3 == 0: lead['Market'] = mk
+        LEADS.append((lead, dict(G, n=f'{mk} {t} Co') if i % 2 else {}))
+
 def main():
     tmp = tempfile.mkdtemp()
     py, js = os.path.join(tmp, 'py'), os.path.join(tmp, 'js')

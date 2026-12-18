@@ -61,6 +61,11 @@ textarea.in{height:auto;padding:12px 14px;resize:vertical}
 .chips:empty{display:none}
 .chips span{font-size:12px;font-weight:600;padding:5px 9px;border-radius:999px;background:#E8F6EE;color:#13804B}
 .chips span.miss{background:#FDECEC;color:#B42318}
+.mk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0;font-size:13px}
+.mk b{margin-right:4px}
+.mk button{font:inherit;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.mk button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mk small{color:var(--mute);margin-left:4px}
 .auto-go{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:10px;cursor:pointer;font-weight:500}
 .auto-go input{width:16px;height:16px;accent-color:var(--a)}
 .in.filled{animation:fill .9s ease}
@@ -146,7 +151,7 @@ textarea.in{height:auto;padding:12px 14px;resize:vertical}
 .tile .acc{height:4px;background:var(--acc)}
 .tile .go{display:flex;gap:8px;margin-top:auto}
 .tile .go .btn{flex:1}
-.how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:4px 0 40px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:4px 0 40px}
 @media(max-width:820px){.how{grid-template-columns:1fr}}
 .how div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
 .how b{display:block;color:var(--ink);font:700 16px/1.2 var(--disp);margin-bottom:6px}
@@ -185,24 +190,26 @@ dialog p{font-size:14px;color:var(--mute)}
             <div class="chips" id="found" aria-live="polite"></div>
             <label class="auto-go"><input type="checkbox" id="autoGo"> Build as soon as everything needed is there</label>
           </div>
+          <div class="mk" id="mk" role="group" aria-label="Market"><b>Market</b><button type="button" data-m="" aria-pressed="true">Auto</button><button type="button" data-m="AU" aria-pressed="false">Australia</button><button type="button" data-m="US" aria-pressed="false">USA</button><button type="button" data-m="UK" aria-pressed="false">UK</button><small id="mkNote"></small></div>
           <div class="row" style="margin-top:0">
             <label class="f">Business name<input class="in" name="Business" placeholder="e.g. Harbourline Plumbing" required></label>
-            <label class="f">Email <span class="o">(optional)</span><input class="in" name="Email" type="email" placeholder="owner@business.com.au"></label>
+            <label class="f">Email <span class="o">(optional)</span><input class="in" name="Email" type="email" placeholder="owner@business.com.au" data-ph="email"></label>
           </div>
           <div class="row">
             <label class="f">Trade
               <div class="tp" id="tp"><span class="sw" id="sw"></span><input class="in" id="trade" name="Trade" placeholder="Start typing: plumber, arborist…" role="combobox" aria-expanded="false" aria-controls="tpl" required><ul id="tpl" role="listbox"></ul></div>
             </label>
-            <label class="f">Mobile or phone<input class="in" name="Phone" type="tel" inputmode="tel" placeholder="0412 345 678" required></label>
+            <label class="f">Mobile or phone<input class="in" name="Phone" type="tel" inputmode="tel" placeholder="0412 345 678" data-ph="phone" required></label>
           </div>
           <div class="row three">
-            <label class="f">Suburb or town<input class="in" name="Town" placeholder="e.g. Dubbo" required></label>
-            <label class="f">State<select class="in" name="State"><option value="">–</option><option>NSW</option><option>VIC</option><option>QLD</option><option>WA</option><option>SA</option><option>TAS</option><option>ACT</option><option>NT</option></select></label>
-            <label class="f">Licence no. <span class="o">(optional)</span><input class="in" name="Licence" placeholder="If they tell you"></label>
+            <label class="f"><span data-lab="town">Suburb or town</span><input class="in" name="Town" placeholder="e.g. Dubbo" data-ph="town" required></label>
+            <label class="f"><span data-lab="region">State</span><input class="in" name="State" list="stl" placeholder="NSW" data-ph="region" autocomplete="off"><datalist id="stl"></datalist></label>
+            <label class="f"><span data-lab="lic">Licence no.</span> <span class="o">(optional)</span><input class="in" name="Licence" placeholder="If they tell you" data-ph="lic"></label>
           </div>
-          <div class="row">
+          <div class="row three">
             <label class="f">Google rating <span class="o">(optional)</span><input class="in" name="Google rating" inputmode="decimal" placeholder="4.9"></label>
             <label class="f">Google reviews <span class="o">(optional)</span><input class="in" name="Google reviews" inputmode="numeric" placeholder="37"></label>
+            <label class="f">Accreditations <span class="o">(optional)</span><input class="in" name="Accreditations" placeholder="If they have any" data-ph="accr"></label>
           </div>
           <div class="acts">
             <button class="btn pri" id="go" type="submit">Build demo →</button>
@@ -241,10 +248,10 @@ dialog p{font-size:14px;color:var(--mute)}
           <h3 style="margin:18px 0 6px">3. Check and make it live</h3>
           <p class="note" style="margin:0 0 14px">Uses the business details above. Turns the demo into their real site: no preview banner, a quote form that emails them, their logo, photos and prices, a privacy page and Google indexing.</p>
           <div class="row">
-            <label class="f">Email for quote requests<input class="in" name="email" type="email" placeholder="owner@theirbusiness.com.au" required></label>
-            <label class="f">ABN <span class="o">(optional)</span><input class="in" name="abn" inputmode="numeric" placeholder="12 345 678 901"></label>
+            <label class="f">Email for quote requests<input class="in" name="email" type="email" placeholder="owner@theirbusiness.com.au" data-ph="email" required></label>
+            <label class="f" id="abnF">ABN <span class="o">(optional)</span><input class="in" name="abn" inputmode="numeric" placeholder="12 345 678 901"></label>
           </div>
-          <label class="f" style="margin-top:14px">Their domain <span class="o">(optional, add later if they don't have one)</span><input class="in" name="domain" placeholder="smithplumbing.com.au"></label>
+          <label class="f" style="margin-top:14px">Their domain <span class="o">(optional, add later if they don't have one)</span><input class="in" name="domain" placeholder="smithplumbing.com.au" data-ph="domain"></label>
           <div class="row">
             <label class="f">Logo <span class="o">(optional)</span><input class="in file" name="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
             <label class="f">Their photos <span class="o">(up to 8, replace the samples)</span><input class="in file" name="photos" type="file" accept="image/*" multiple></label>
@@ -276,13 +283,14 @@ dialog p{font-size:14px;color:var(--mute)}
   <section class="lib" id="library">
     <div class="bar">
       <div><span class="step">Trade library</span><h2 style="margin-top:8px">Every trade you call, ready to go.</h2>
-      <p>One master design, themed per trade: colours, services, FAQs, photos and how-it-works steps. Each sample uses a made-up business so you can see the trade on its own.</p></div>
+      <p>One master design, themed per trade: colours, services, FAQs, photos and how-it-works steps, in Australian, US or UK wording (pick the market above). Each sample uses a made-up business so you can see the trade on its own.</p></div>
       <input class="in" id="q" placeholder="Filter trades" aria-label="Filter trades">
     </div>
     <div class="how">
       <div><b>Change a trade's wording</b><p>Edit <code>tools/demo-builder/trades.py</code> in the flowxel-site repo, then run <code>python3 export_packs.py</code> and <code>node samples.mjs</code>.</p></div>
       <div><b>Change the design</b><p>Shared look lives in <code>site.css</code> and <code>site.js</code>. Page layout is in <code>gen.py</code> and <code>worker/demo.js</code>; <code>python3 parity.py</code> checks they match.</p></div>
       <div><b>Add a trade</b><p>Add it to <code>trades.py</code> and give it four photos in <code>stock.py</code>. It shows up here and in the builder automatically.</p></div>
+      <div><b>US and UK wording</b><p>Spelling, local trade names, licences and services per market live in <code>markets.py</code>; US and UK photos in <code>stock.py</code> (MSTOCK).</p></div>
     </div>
     <div class="tiles" id="tiles"></div>
   </section>
@@ -297,7 +305,7 @@ dialog p{font-size:14px;color:var(--mute)}
 </form></dialog>
 <div class="toast" id="toast"></div>
 
-<script src="/studio/lead-parse.js?v=1"></script>
+<script src="/studio/lead-parse.js?v=2"></script>
 <script>
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -330,6 +338,34 @@ dialog p{font-size:14px;color:var(--mute)}
     localStorage.setItem(LS.key, k); paintKey(); $('#keyDlg').close(); toast('Key saved');
   };
 
+  // ---- market: Australia, USA or UK. Auto works it out from the state or county and the phone number.
+  const MK = {
+    AU: { name: 'Australia', town: 'Suburb or town', townPh: 'e.g. Dubbo', region: 'State', regionPh: 'NSW', lic: 'Licence no.', licPh: 'If they tell you', phone: '0412 345 678',
+      email: 'owner@business.com.au', domain: 'smithplumbing.com.au', accr: 'If they have any', sym: '$', abn: true, regions: ['NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT'] },
+    US: { name: 'USA', town: 'City or town', townPh: 'e.g. Boise', region: 'State', regionPh: 'TX', lic: 'License #', licPh: 'State license, if they have one', phone: '(512) 555-0199',
+      email: 'owner@business.com', domain: 'smithplumbing.com', accr: 'e.g. BBB A+, Angi', sym: '$', abn: false, regions: Object.keys(window.LEAD_PLACES.US) },
+    UK: { name: 'UK', town: 'Town or city', townPh: 'e.g. Harrogate', region: 'County (optional)', regionPh: 'North Yorkshire', lic: 'Registration no.', licPh: 'e.g. Gas Safe 123456', phone: '07700 900123',
+      email: 'owner@business.co.uk', domain: 'smithplumbing.co.uk', accr: 'e.g. Gas Safe, NICEIC, Checkatrade', sym: '£', abn: false, regions: window.LEAD_PLACES.UK_COUNTIES },
+  };
+  let mkSel = '', mkHint = '';
+  const mkCur = () => mkSel || window.marketOf({ Market: mkHint, State: f.State.value, Phone: f.Phone.value });
+  function paintMarket() {
+    const m = mkCur(), M = MK[m];
+    document.querySelectorAll('#mk button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === mkSel)));
+    $('#mkNote').textContent = mkSel ? '' : `Building for ${M.name}` + (f.State.value || f.Phone.value || mkHint ? ', from their details' : ' until their details say otherwise');
+    const lab = (k, v) => document.querySelectorAll(`[data-lab="${k}"]`).forEach((el) => { el.textContent = v; });
+    lab('town', M.town); lab('region', M.region); lab('lic', M.lic);
+    const ph = { town: M.townPh, region: M.regionPh, lic: M.licPh, phone: M.phone, email: M.email, domain: M.domain, accr: M.accr };
+    document.querySelectorAll('[data-ph]').forEach((el) => { el.placeholder = ph[el.dataset.ph] || el.placeholder; });
+    $('#stl').innerHTML = M.regions.map((r) => `<option value="${esc(r)}">`).join('');
+    $('#abnF').hidden = !M.abn;
+    if (document.body.dataset.mk !== m) { document.body.dataset.mk = m; paintTiles(); if (chosen) pick(chosen.trade); paintPrices(); }
+  }
+  document.querySelectorAll('#mk button').forEach((b) => b.addEventListener('click', () => { mkSel = b.dataset.m; paintMarket(); }));
+  f.State.addEventListener('input', () => paintMarket()); f.Phone.addEventListener('input', () => paintMarket());
+  const tLabel = (t) => (t.labels && t.labels[mkCur()]) || t.label;
+  const tSample = (t) => (t.samples && t.samples[mkCur()]) || t.sample;
+
   // ---- trade picker
   const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
   const score = (t, q) => { if (!q) return 1; const hay = [t.trade, t.label, ...t.aliases].map(norm); if (hay.some((h) => h.startsWith(q))) return 3; if (hay.some((h) => h.includes(q))) return 2; return 0; };
@@ -337,7 +373,7 @@ dialog p{font-size:14px;color:var(--mute)}
     const q = norm(tradeIn.value);
     const items = TRADES.map((t) => [t, score(t, q)]).filter(([, s]) => s).sort((a, b) => b[1] - a[1]).map(([t]) => t);
     hi = items.length ? 0 : -1;
-    list.innerHTML = items.map((t, i) => `<li role="option" data-t="${esc(t.trade)}" aria-selected="${i === hi}"><i style="background:${t.accent}"></i>${esc(t.trade)}<small>${esc(t.label)}</small></li>`).join('') ||
+    list.innerHTML = items.map((t, i) => `<li role="option" data-t="${esc(t.trade)}" aria-selected="${i === hi}"><i style="background:${t.accent}"></i>${esc(t.trade)}<small>${esc(tLabel(t))}</small></li>`).join('') ||
       '<li aria-disabled="true">No match: Handyman and maintenance is used</li>';
   }
   function pick(name) {
@@ -345,7 +381,7 @@ dialog p{font-size:14px;color:var(--mute)}
     chosen = t; tradeIn.value = t.trade; $('#sw').style.setProperty('--sw', t.accent); tp.classList.remove('open');
     tradeIn.classList.remove('err');
     setTimeout(() => typeof paintPrices === 'function' && paintPrices(), 0);
-    show(t.sample, `Sample: <b>${esc(t.trade)}</b> · <a href="${t.sample}" target="_blank" rel="noopener">open</a>`);
+    show(tSample(t), `Sample: <b>${esc(tLabel(t))}</b> (${esc(MK[mkCur()].name)}) · <a href="${tSample(t)}" target="_blank" rel="noopener">open</a>`);
   }
   tradeIn.addEventListener('focus', () => { renderList(); tp.classList.add('open'); });
   tradeIn.addEventListener('input', () => { chosen = null; $('#sw').style.removeProperty('--sw'); renderList(); tp.classList.add('open'); });
@@ -359,6 +395,8 @@ dialog p{font-size:14px;color:var(--mute)}
 
   // ---- paste anything: their text, email signature, Google listing or a sheet row
   const FIELDS = ['Business', 'Email', 'Trade', 'Phone', 'Town', 'State', 'Licence', 'Google rating', 'Google reviews'];
+  const LEAD_KEYS = ['Business', 'Trade', 'Phone', 'Town', 'State', 'Licence', 'Google rating', 'Google reviews', 'Email', 'Accreditations'];
+  const readLead = () => { const l = {}; for (const k of LEAD_KEYS) l[k] = f[k].value.trim(); l.Market = mkCur(); return l; };
   const NEED = ['Business', 'Trade', 'Phone', 'Town'];
   const NAMES = { Business: 'business', Email: 'email', Trade: 'trade', Phone: 'phone', Town: 'suburb', State: 'state', Licence: 'licence', 'Google rating': 'rating', 'Google reviews': 'reviews' };
   const auto = new Set();   // fields filled from a paste: a new paste may replace them, never what you typed
@@ -372,6 +410,8 @@ dialog p{font-size:14px;color:var(--mute)}
   function fillFrom(text, opts = {}) {
     const r = window.parseLead(text, TRADES), got = [];
     FIELDS.forEach((k) => { if (setField(k, r[k])) got.push(k === 'Trade' ? r.Trade : k === 'Google rating' ? r[k] + '★' : NAMES[k]); });
+    if (r.Market) { mkHint = r.Market; if (!mkSel) got.push(MK[r.Market].name); }
+    paintMarket();
     const miss = NEED.filter((k) => !f[k].value.trim());
     $('#found').innerHTML = text.trim() ? got.map((g) => `<span>✓ ${esc(g)}</span>`).join('') + miss.map((k) => `<span class="miss">Need ${NAMES[k]}</span>`).join('') : '';
     if (miss.length) { if (got.length) f[miss[0]].focus(); }
@@ -403,11 +443,14 @@ dialog p{font-size:14px;color:var(--mute)}
     const text = g('paste', 'details');
     if (text) { $('#paste').value = text; fillFrom(text); }
     const map = { Business: g('business', 'name', 'b'), Email: g('email', 'e'), Phone: g('phone', 'mobile', 'p'), Town: g('suburb', 'town', 'city'),
-      State: g('state').toUpperCase(), Licence: g('licence', 'license'), 'Google rating': g('rating'), 'Google reviews': g('reviews') };
+      State: g('state', 'county').length <= 3 ? g('state', 'county').toUpperCase() : g('state', 'county'), Licence: g('licence', 'license'), Accreditations: g('accreditations', 'badges'), 'Google rating': g('rating'), 'Google reviews': g('reviews') };
+    const mq = g('market', 'country').toUpperCase().replace('GB', 'UK').replace('USA', 'US');
+    if (MK[mq]) mkSel = mq;
     const tr = g('trade', 't');
     if (tr) { const r = window.parseLead('Trade: ' + tr, TRADES); map.Trade = r.Trade || (TRADES.find((t) => t.trade.toLowerCase() === tr.toLowerCase()) || {}).trade; }
     const got = [];
-    Object.entries(map).forEach(([k, v]) => { if (v && setField(k, v)) got.push(k === 'Trade' ? v : NAMES[k]); });
+    Object.entries(map).forEach(([k, v]) => { if (v && setField(k, v)) got.push(k === 'Trade' ? v : NAMES[k] || k.toLowerCase()); });
+    paintMarket();
     const miss = NEED.filter((k) => !f[k].value.trim());
     $('#found').innerHTML = got.map((x) => `<span>✓ ${esc(x)}</span>`).join('') + miss.map((k) => `<span class="miss">Need ${NAMES[k]}</span>`).join('');
     history.replaceState(null, '', location.pathname + location.hash);
@@ -423,7 +466,7 @@ dialog p{font-size:14px;color:var(--mute)}
     f.querySelectorAll('.in').forEach((i) => i.classList.remove('err'));
     need.forEach((k) => f[k].classList.add('err'));
     if (need.length) { msg('Fill in: ' + need.map((k) => k === 'Town' ? 'suburb' : k.toLowerCase()).join(', '), true); f[need[0]].focus(); return; }
-    const lead = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'State', 'Licence', 'Google rating', 'Google reviews', 'Email']) lead[k] = f[k].value.trim();
+    const lead = readLead();
     const go = $('#go'); go.disabled = true; go.textContent = 'Building…'; phone.classList.add('busy'); msg('');
     try {
       const r = await fetch('/api/demo/build', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify({ lead }) });
@@ -455,7 +498,7 @@ dialog p{font-size:14px;color:var(--mute)}
   }
   f.addEventListener('submit', build);
   addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) build(e); });
-  function clear(keepFocus) { const ag = $('#autoGo').checked; f.reset(); $('#autoGo').checked = ag; auto.clear(); chosen = null; $('#sw').style.removeProperty('--sw'); $('#paste').value = ''; $('#found').textContent = ''; $('#result').classList.remove('on'); msg(''); if (!keepFocus) $('#paste').focus(); }
+  function clear(keepFocus) { const ag = $('#autoGo').checked; f.reset(); $('#autoGo').checked = ag; auto.clear(); mkHint = ''; setTimeout(paintMarket, 0); chosen = null; $('#sw').style.removeProperty('--sw'); $('#paste').value = ''; $('#found').textContent = ''; $('#result').classList.remove('on'); msg(''); if (!keepFocus) $('#paste').focus(); }
   $('#clear').onclick = () => clear();
   $('#copy').onclick = () => navigator.clipboard.writeText($('#url').value).then(() => toast('Link copied'));
   $('#copyMsg').onclick = () => navigator.clipboard.writeText(fillTpl(($('#url').value && JSON.parse(localStorage.getItem(LS.recent) || '[]')[0] || {}).name || f.Business.value, $('#url').value)).then(() => toast('Message copied'));
@@ -476,15 +519,15 @@ dialog p{font-size:14px;color:var(--mute)}
   function paintTiles() {
     const q = norm($('#q').value);
     $('#tiles').innerHTML = TRADES.filter((t) => score(t, q)).map((t) => `<article class="tile" style="--acc:${t.accent}">
-      <div class="ph" style="background-image:url('${t.photo}')"><span>${esc(t.trade)}</span><em>${esc(t.group)}</em></div><div class="acc"></div>
-      <div class="bd"><p>${esc(t.sub)}</p><div class="go"><a class="btn sm line" href="${t.sample}" target="_blank" rel="noopener">View sample</a><button class="btn sm" type="button" data-use="${esc(t.trade)}">Use</button></div></div></article>`).join('');
+      <div class="ph" style="background-image:url('${(t.photos && t.photos[mkCur()]) || t.photo}')"><span>${esc(tLabel(t))}</span><em>${esc(t.group)}</em></div><div class="acc"></div>
+      <div class="bd"><p>${esc((t.subs && t.subs[mkCur()]) || t.sub)}</p><div class="go"><a class="btn sm line" href="${tSample(t)}" target="_blank" rel="noopener">View ${esc(MK[mkCur()].name)} sample</a><button class="btn sm" type="button" data-use="${esc(t.trade)}">Use</button></div></div></article>`).join('');
   }
   $('#q').addEventListener('input', paintTiles);
   $('#tiles').addEventListener('click', (e) => { const b = e.target.closest('[data-use]'); if (!b) return; pick(b.dataset.use); location.hash = 'build'; (f.Business.value ? f.Phone : f.Business).focus(); });
 
   // ---- start: prefill from the address (?business=&trade=&town=&state=&phone=&rating=&reviews=), so a call sheet can link straight here
   fetch('/studio/trades.json').then((r) => r.json()).then((d) => {
-    TRADES = d; paintTiles(); fromLink();
+    TRADES = d; paintTiles(); fromLink(); paintMarket();
     // show a sample in the phone until a trade is picked
     if (!chosen) { pick(TRADES.find((x) => x.trade === 'Plumber') ? 'Plumber' : TRADES[0].trade); tradeIn.value = ''; chosen = null; $('#sw').style.removeProperty('--sw'); }
   });
@@ -495,8 +538,9 @@ dialog p{font-size:14px;color:var(--mute)}
   function paintPrices() {
     const t = chosen || TRADES.find((x) => x.trade === tradeIn.value);
     const old = [...document.querySelectorAll('#prices input')].map((i) => i.value);
-    $('#prices').innerHTML = t ? '<h3>Prices <span class="o">(optional, shown as written, e.g. "From $150")</span></h3>' +
-      t.services.map((n, i) => `<label class="pr">${esc(n)}<input class="in" data-i="${i}" placeholder="From $…" value="${esc(old[i] || '')}"></label>`).join('') : '';
+    const sym = MK[mkCur()].sym, names = (t && t.servicesBy && t.servicesBy[mkCur()]) || (t && t.services) || [];
+    $('#prices').innerHTML = t ? `<h3>Prices <span class="o">(optional, shown as written, e.g. "From ${sym}150")</span></h3>` +
+      names.map((n, i) => `<label class="pr">${esc(n)}<input class="in" data-i="${i}" placeholder="From ${sym}…" value="${esc(old[i] || '')}"></label>`).join('') : '';
   }
   // Shrink photos in the browser so uploads are quick on a phone connection.
   const shrink = (file, max, type) => new Promise((ok, bad) => {
@@ -515,8 +559,8 @@ dialog p{font-size:14px;color:var(--mute)}
     const need = ['Business', 'Trade', 'Phone', 'Town'].filter((k) => !f[k].value.trim());
     if (need.length) { lmsg('Fill in the business details above first: ' + need.map((k) => k === 'Town' ? 'suburb' : k.toLowerCase()).join(', '), true); f[need[0]].focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lf.email.value.trim())) { lmsg('Add the email their quote requests should go to.', true); lf.email.focus(); return; }
-    const lead = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'State', 'Licence', 'Google rating', 'Google reviews', 'Email']) lead[k] = f[k].value.trim();
-    lead.ABN = lf.abn.value.trim();
+    const lead = readLead();
+    lead.ABN = MK[lead.Market].abn ? lf.abn.value.trim() : '';
     const b = $('#goLive'); b.disabled = true; b.textContent = 'Uploading…'; lmsg('');
     try {
       const logo = lf.logo.files[0] ? await shrink(lf.logo.files[0], 400, 'image/png') : loaded.logo;
@@ -544,7 +588,7 @@ dialog p{font-size:14px;color:var(--mute)}
   });
   // ---- onboarding form: link for the tradie, and their answers loaded into Go live
   let loaded = { logo: '', photos: [] };
-  const lead5 = () => { const l = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'State', 'Licence']) l[k] = f[k].value.trim(); return l; };
+  const lead5 = () => { const l = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'State', 'Licence']) l[k] = f[k].value.trim(); l.Market = mkCur(); return l; };
   $('#obMake').onclick = async () => {
     if (!key()) { $('#keyChip').click(); return; }
     const l = lead5();

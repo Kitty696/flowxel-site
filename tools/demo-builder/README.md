@@ -56,3 +56,18 @@ Every home page now has a hero video loop and a scroll film for "How it works": 
 - `make_films.py` downloads the clips and cuts the video and frames with ffmpeg. Only use clips licensed for client websites: Coverr, or Mixkit clips under the "Stock Video Free License" (never "Restricted").
 - To add a trade or swap a clip: edit `films.py`, run `python3 make_films.py`, then the usual export / samples / parity steps.
 - Reduced motion and data saver get a still frame and no video.
+
+## Markets: Australia, USA and UK
+
+Every demo is built for one market. `markets.py` holds what changes per market, and both builders use it (gen.py directly, worker/demo.js through demo-packs.js):
+
+- **Words**: US spelling and terms (color, license, free estimate, ZIP code, move-out cleaning, junk removal, HVAC, drywall), UK terms (end-of-tenancy, consumer unit, sockets, tree surgeon, groundworks, painter and decorator). AU is the master and never changes.
+- **Trades that work differently**: per-market services, FAQs and "what's wrong?" problems (UK plumber = Gas Safe boilers and central heating, US roofer = shingles and hail damage, UK mechanic = MOTs, US HVAC = furnaces and heat pumps, and so on).
+- **Phone and address**: tel links in +1 / +44 / +61, "City or ZIP" / "Town or postcode" on forms, no state needed in the UK (county optional), schema.org country, html lang.
+- **Trust**: the licence line uses the market's scheme (US `License #`, with state boards like CSLB; UK `Gas Safe reg.`, `NICEIC reg.`, `F-Gas cert.`, `MCS cert.`). A licence typed with its scheme ("Gas Safe 123456") is shown as given. `Accreditations` (comma separated, e.g. "Gas Safe registered, Checkatrade" or "BBB A+, Angi") show as chips under the hero buttons and in the footer. Nothing is claimed unless it is typed in.
+- **Photos**: `stock.py` MSTOCK gives US and UK houses, roofs, gardens, fences and boilers where the AU photo would look wrong. `px:<id>` entries are Pexels photos (free for commercial use, no attribution).
+- **Privacy page** (live sites): OAIC in AU, ICO in the UK, a general line in the US.
+
+Which market: the lead's `Market` (AU, US or UK) if given, otherwise worked out from the state or county and the phone number (`market_of`), defaulting to AU. Demo Studio has a Market switch (Auto, Australia, USA, UK); Paste reads US and UK phones, states, counties and postcodes. Studio links take `&market=US`.
+
+`samples.mjs` builds a sample per trade for each market; `studio/trades.json` lists them under `samples`, with local trade names (`labels`) and services (`servicesBy`). `parity.py` checks US and UK leads too.
