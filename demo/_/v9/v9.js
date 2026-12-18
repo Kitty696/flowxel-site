@@ -24,6 +24,7 @@
       poster = panel.querySelector('.poster'), range = d.querySelector('.scrub input'),
       labels = [].slice.call(d.querySelectorAll('.scrub li')), now = stage.querySelector('.now .sw'),
       hint = stage.querySelector('.hint'), hero = d.querySelector('.hx');
+    if (!FINE && hint) hint.querySelector('.hint-t').textContent = 'Drag across to build it';
     var stages = []; try { stages = JSON.parse(d.querySelector('.stages').textContent); } catch (e) {}
     var N = +stage.dataset.n || 72, small = W.innerWidth <= 960;
     var base = stage.dataset.src + (small ? 'm/' : '');
@@ -109,8 +110,10 @@
       });
       panel.addEventListener('mousemove', function (e) {
         var pr = panel.getBoundingClientRect();
-        user(); tgt = clamp((e.clientX - pr.left - pr.width * .06) / (pr.width * .88), 0, 1) * (N - 1); go();
+        user(); clearTimeout(panel._b); tgt = clamp((e.clientX - pr.left - pr.width * .06) / (pr.width * .88), 0, 1) * (N - 1); go();
       });
+      // when the mouse leaves, the film settles back on the finished job
+      panel.addEventListener('mouseleave', function () { clearTimeout(panel._b); panel._b = setTimeout(function () { tgt = N - 1; go(); }, 900); });
     }
     // touch: drag sideways on the film; vertical swipes still scroll the page
     var sx = 0, st0 = 0, dragging = false;
