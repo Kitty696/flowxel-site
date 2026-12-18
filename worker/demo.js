@@ -6,7 +6,7 @@
 // g (optional Google profile data): { n?, ph?: [photo ids], q?: [quote], rev?: [[name, text]], tp?: [topic] }
 import { PACKS } from './demo-packs.js';
 
-const { TRADES, ALIASES, STOCK, STEPS, I, URG, ICONS, SVC_ICONS, TRADE_ICON, STEP_ICONS, UI } = PACKS;
+const { FILM, FILM_FRAMES, TRADES, ALIASES, PROBLEMS, STOCK, STEPS, I, URG, ICONS, SVC_ICONS, TRADE_ICON, STEP_ICONS, UI } = PACKS;
 const LIC_TRADES = new Set(PACKS.LIC_TRADES);
 const CAT = PACKS.CAT.map(([rx, p]) => [new RegExp(rx), p]);
 const POS = new RegExp(PACKS.POS, 'i');
@@ -163,8 +163,8 @@ function page(c, title, desc, body, active = '') {
 <title>${E(title)}</title><meta name="description" content="${E(desc)}"><meta name="robots" content="${c.live ? 'index,follow' : 'noindex,nofollow'}">
 <meta name="theme-color" content="${c.ink}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23${c.ink.slice(1)}'/%3E%3Ccircle cx='52' cy='52' r='16' fill='%23${c.accent.slice(1)}'/%3E%3C/svg%3E">
 <meta property="og:title" content="${E(c.name)}"><meta property="og:description" content="${E(desc)}">${c.ph.length ? `<meta property="og:image" content="${c.ph[0]}">` : ''}
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${ASSET}site.css?v=4">
-<style>:root{--a:${c.accent};--ink:${c.ink}}</style>${ld(c)}</head><body>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${ASSET}site.css?v=6">
+<style>:root{--a:${c.accent};--ink:${c.ink}}</style>${ld(c)}</head><body class="g-${c.group}">
 ${c.live ? '' : `<div class="fx"><div class="wrap"><span><b>Preview built for ${E(c.name)}</b> <span class="t2">by Flowxel${!c.stock ? ', using your public Google profile' : ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site=${c.slug}">Make it yours →</a></div></div>`}
 <header class="hd"><div class="wrap"><a class="brand" href="${c.base}">${mark}<span>${E(c.name)}<small>${E(c.tradeLabel)} · ${E(c.town)}</small></span></a>
 <nav class="nav" id="nav">${nav}</nav><a class="btn" href="tel:${c.tel}">${I.phone}${E(c.phone)}</a>
@@ -178,7 +178,7 @@ ${c.live ? '' : `<div class="fx"><div class="wrap"><span><b>Preview built for ${
 </div><div class="base"><span>© ${E(c.name)}</span>${c.live ? '<span>Website by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a></span>' : `<span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. ${c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.'}</span>`}</div></div></footer>
 <div class="mbar"><a class="c" href="tel:${c.tel}">${I.phone}Call</a><a class="k" href="${c.base}contact/">Free quote</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
-<a class="fcta" href="${c.base}contact/">Get a free quote ${I.arr}</a><script src="${ASSET}site.js?v=4" defer></script></body></html>`;
+<a class="fcta" href="${c.base}contact/">Get a free quote ${I.arr}</a><script src="${ASSET}site.js?v=6" defer></script></body></html>`;
 }
 
 function quoteForm(c) {
@@ -261,6 +261,8 @@ export function build(lead, g = {}, opts = {}) {
     phone, tel: tel(phone), abn: String(lead.ABN || '').trim(), accent: pk.accent, ink: pk.ink, sub: pk.sub,
     services, ph, quotes, tradeLabel, stock: isStock, townState, group: pk.group, rating, reviews,
     lic: ln ? (ln[0] || licLabel(key, state)) + ' ' + ln[1] : '', licNeeded: LIC_TRADES.has(key) };
+  const em = String(lead.Email || '').trim();
+  c.email = /^[^\s@<>"]+@[^\s@<>"]+\.[a-zA-Z]{2,}$/.test(em) ? em : '';
   const h1 = H1(pk, { rating, reviews, town }, seed);
   const svcH2 = h1 !== E(pk.head) ? E(pk.head) : `Everything we do around ${E(town)}.`;   // never repeat the hero line
   const topics = (g.tp || []).filter((t) => t.length > 4 && t.length < 40 && t.includes(' ')).slice(0, 6);
@@ -310,19 +312,81 @@ ${topics.length ? '<div class="tags">' + topics.map((t) => `<span class="tag">${
     const items = quotes.map(([n, t]) => `<div class="q"><p>“${E(t)}”</p><cite><span class="av">${E((n || 'G').slice(0, 1).toUpperCase())}</span>${E(n || 'Google review')}</cite></div>`).join('');
     rail = `<section class="s soft" style="padding:64px 0"><div class="wrap"><div class="sh r" style="margin-bottom:28px"><div><span class="eyebrow">Google reviews</span><h2 style="font-size:clamp(28px,3.4vw,40px)">More from happy customers.</h2></div></div></div><div class="rail" aria-label="Customer reviews"><div class="rail-in">${items}${items}</div></div></section>`;
   }
-  const home = `<section class="hero${ph.length ? '' : ' nophoto'}"><div class="bg" ${heroBg}></div><div class="wrap"><div>
-<span class="eyebrow badge">${ICONS[TRADE_ICON[pk.emoji]]}${E(tradeLabel)} · ${E(town)} & surrounds</span><h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
-<div class="ctas"><a class="btn" href="${c.base}contact/">Get a free quote ${I.arr}</a><a class="btn ghost" href="tel:${c.tel}">${I.phone}${E(phone)}</a></div></div>${proof}</div><span class="cue" aria-hidden="true"></span></section>
-<div class="tick" aria-hidden="true"><div>${tick}${tick}</div></div>
-<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">Services</span><h2>${svcH2}</h2></div><a class="btn dark" href="${c.base}services/">All services ${I.arr}</a></div><div class="cards">${cards}</div></div></section>
-${bigq}
+  // Each kind of trade gets its own home page: call-out trades lead with "what's wrong?", craft trades with their work,
+  // booked services with a booking card, outdoor trades with big photos. The inner pages are shared.
+  const grp = pk.group;
+  const badge = `<span class="eyebrow badge">${ICONS[TRADE_ICON[pk.emoji]]}${E(tradeLabel)} · ${E(town)} & surrounds</span>`;
+  const quoteBtn = `<a class="btn" href="${c.base}contact/">Get a free quote ${I.arr}</a>`;
+  const callBtn = (cls) => `<a class="btn ${cls}" href="tel:${c.tel}">${I.phone}${E(phone)}</a>`;
+  const tickRow = `<div class="tick" aria-hidden="true"><div>${tick}${tick}</div></div>`;
+  const svcHead = `<div class="sh r"><div><span class="eyebrow">Services</span><h2>${svcH2}</h2></div><a class="btn dark" href="${c.base}services/">All services ${I.arr}</a></div>`;
+  const svcSec = `<section class="s"><div class="wrap">${svcHead}<div class="cards">${cards}</div></div></section>`;
+  const stepsSec = `<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How it works</span><h2>Simple from the first call.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>${steps}</div></div></section>`;
+  const areaSec = `<section class="s${gal ? ' soft' : ''}"><div class="wrap split"><div class="r"><span class="eyebrow">Service area</span><h2 style="margin-top:14px">Local to ${E(town)}.</h2><p class="lead" style="margin-top:16px">Based in ${E(townState)}, and working across the surrounding suburbs. Not sure if you're in the area? Just ask.</p><div class="facts">${factsHtml}</div></div>
+<div class="map r"><iframe loading="lazy" title="Map of ${E(town)}" src="https://www.google.com/maps?q=${mapq}&output=embed"></iframe></div></div></section>`;
+  const faqSec = `<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Questions</span><h2 style="margin-top:14px">Good to know.</h2></div><div class="r">${faq}</div></div></section>`;
+  const tail = `${bigq}
 ${rail}
-<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How it works</span><h2>Simple from the first call.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>${steps}</div></div></section>
+${stepsSec}
 ${gal}
-<section class="s${gal ? ' soft' : ''}"><div class="wrap split"><div class="r"><span class="eyebrow">Service area</span><h2 style="margin-top:14px">Local to ${E(town)}.</h2><p class="lead" style="margin-top:16px">Based in ${E(townState)}, and working across the surrounding suburbs. Not sure if you're in the area? Just ask.</p><div class="facts">${factsHtml}</div></div>
-<div class="map r"><iframe loading="lazy" title="Map of ${E(town)}" src="https://www.google.com/maps?q=${mapq}&output=embed"></iframe></div></div></section>
-<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Questions</span><h2 style="margin-top:14px">Good to know.</h2></div><div class="r">${faq}</div></div></section>
+${areaSec}
+${faqSec}
 ${cta(c)}`;
+  const pick = (k) => ph.length ? ph[k % ph.length] : '';
+  // Cinematic layer: a stock video loop in the hero and a scroll film of how it works. Only on previews that use stock
+  // photos; once their own photos are in, the film is made from those instead.
+  const FV = isStock && FILM[key] ? FILM[key] : '';
+  const vid = FV ? `<video class="bgv" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="${FV}hero.mp4" type="video/mp4"></video>` : '';
+  const chapters = STEPS[grp].map(([a, b], k) => `<li><span class="n">0${k + 1}</span><span class="ic">${ICONS[STEP_ICONS[grp][k]]}</span><h3>${E(a)}</h3><p>${E(b)}</p></li>`).join('');
+  const filmSrc = FV ? `data-src="${FV}" data-n="${FILM_FRAMES}"` : `data-ph="${E(ph.slice(0, 4).join('|'))}"`;
+  const filmSec = (FV || ph.length) ? `<section class="film" ${filmSrc}><div class="film-stage"><canvas class="film-cv" aria-hidden="true"></canvas><div class="film-shade"></div><div class="wrap film-ui"><div class="film-head"><span class="eyebrow">How it works</span><h2>Simple from the <em>first call.</em></h2></div><ol class="film-ch">${chapters}</ol><div class="film-bar" aria-hidden="true"><i></i></div></div></div></section>` : stepsSec;
+  const tailF = tail.replace(stepsSec, filmSec);
+  let home;
+  if (grp === 'urgent') {
+    const probs = (PROBLEMS[key] || []).map(([lab, si]) => `<a class="prob" href="${c.base}contact/?j=${encodeURIComponent(services[si].name)}&amp;d=${encodeURIComponent(lab)}"><span class="ic">${ICONS[services[si].icon]}</span><span>${E(lab)}</span>${I.arr}</a>`).join('');
+    const lic = c.lic ? `<div class="ti"><span class="ic">${ICONS[UI.lic]}</span><b>${E(c.lic)}</b><span>Licensed ${E(pk.noun)}</span></div>`
+      : (c.licNeeded && !c.live ? `<div class="ti licph"><span class="ic">${ICONS[UI.lic]}</span><b>Licence no.</b><span>Shown here once it&#39;s added</span></div>` : '');
+    const last = rating ? `<div class="ti"><span class="ic">${ICONS[UI.rating]}</span><b>${f1(rating)} on Google</b><span>From ${reviews} reviews</span></div>`
+      : `<div class="ti"><span class="ic">${ICONS[UI.area]}</span><b>Local to ${E(town)}</b><span>And the surrounding suburbs</span></div>`;
+    home = `<section class="hero hu${ph.length ? '' : ' nophoto'}"><div class="bg" ${heroBg}>${vid}</div><div class="wrap"><div>
+${badge}<h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
+<div class="ctas">${callBtn('call')}${quoteBtn.replace('class="btn"', 'class="btn ghost"')}</div></div>
+<div class="sos r"><span class="k">Tell us what&#39;s wrong</span><h2>What do you need help with?</h2><div class="probs">${probs}</div><p class="fine">Not on the list? <a href="${c.base}contact/">Send a quick request</a> or call <a href="tel:${c.tel}">${E(phone)}</a>.</p></div></div></section>
+<section class="trust"><div class="wrap">${lic}<div class="ti"><span class="ic">${ICONS[STEP_ICONS.urgent[1]]}</span><b>Price agreed first</b><span>Before any work starts</span></div><div class="ti"><span class="ic">${ICONS[STEP_ICONS.urgent[3]]}</span><b>Left clean and tidy</b><span>We clean up after ourselves</span></div>${last}</div></section>
+${svcSec}
+${tailF}`;
+  } else if (grp === 'craft') {
+    const bento = [0, 1, 2].map((k) => `<div class="b b${k}"${pick(k) ? ` style="background-image:url('${pick(k)}')"` : ''}>${k === 0 ? vid : ''}</div>`).join('');
+    home = `<section class="hero hc"><div class="wrap"><div class="hc-t">
+${badge}<h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
+<div class="ctas">${quoteBtn}${callBtn('line')}</div>${proof}</div>
+<div class="bento r">${bento}<span class="chip">${ICONS[services[0].icon]}${E(services[0].name)}</span></div></div></section>
+${tickRow}
+${svcSec}
+<section class="s soft"><div class="wrap split"><div class="r"><span class="eyebrow">Your quote</span><h2 style="margin-top:14px">No guesswork. No surprises.</h2><p class="lead" style="margin-top:16px">Every quote is written down and itemised, so you know exactly what you&#39;re paying for before we start.</p><div class="ctas" style="margin-top:28px">${quoteBtn}</div></div>
+<ul class="qinc r"><li>${I.check}<span><b>Itemised price</b>Materials and labour, line by line.</span></li><li>${I.check}<span><b>Start date and timeframe</b>When we can start and how long it takes.</span></li><li>${I.check}<span><b>Exactly what&#39;s included</b>And what isn&#39;t, in plain English.</span></li><li>${I.check}<span><b>${c.licNeeded ? 'Licence and insurance' : 'Insurance'}</b>Details on the quote, ready to check.</span></li></ul></div></section>
+${tailF}`;
+  } else if (grp === 'service') {
+    const opts = services.map((s) => `<option>${E(s.name)}</option>`).join('');
+    const when = URG.service.map((u, i) => `<label class="opt"><input type="radio" name="u" value="${E(u)}"${i === 0 ? ' checked' : ''}><span>${E(u)}</span></label>`).join('');
+    const inc = services.map((s) => `<a class="ig r" href="${c.base}services/${s.slug}/"><span class="ic">${ICONS[s.icon]}</span><h3>${E(s.name)}</h3><ul>${s.inc.map((x) => `<li>${I.check}${E(x)}</li>`).join('')}</ul>${price(s)}<span class="more">Details ${I.arr}</span></a>`).join('');
+    home = `<section class="hero hs"><div class="bg" ${heroBg}>${vid}</div><div class="wrap"><div class="hs-t">
+${badge}<h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
+<div class="ctas">${callBtn('line')}</div>${proof}</div>
+<form class="book r" action="${c.base}contact/" method="get"><span class="k">Book in</span><h2>Find a time that suits.</h2>
+<label>What do you need?<select name="j">${opts}</select></label><label>Your suburb<input name="s" placeholder="${E(town)}"></label>
+<fieldset><legend>When?</legend><div class="opts">${when}</div></fieldset><button class="btn" type="submit">Check a time ${I.arr}</button><p class="fine">Or call <a href="tel:${c.tel}">${E(phone)}</a></p></form></div></section>
+${tickRow}
+<section class="s"><div class="wrap">${svcHead}<div class="incg">${inc}</div></div></section>
+${tailF}`;
+  } else {
+    const strip = services.map((s, i) => `<a class="st r" href="${c.base}services/${s.slug}/"><div class="ph"${pick(i + 1) ? ` style="background-image:url('${pick(i + 1)}')"` : ''}></div><div class="in"><span class="n">0${i + 1}</span><h3>${E(s.name)}</h3><p>${E(s.blurb)}</p>${price(s)}</div></a>`).join('');
+    home = `<section class="hero ho${ph.length ? '' : ' nophoto'}"><div class="bg" ${heroBg}>${vid}</div><div class="wrap"><div>
+${badge}<h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
+<div class="ctas">${quoteBtn}${callBtn('ghost')}</div></div>${proof}</div><span class="cue" aria-hidden="true"></span></section>
+<section class="s strip"><div class="wrap">${svcHead}</div><div class="strip-in">${strip}</div></section>
+${tailF}`;
+  }
   const pages = {};
   pages[''] = page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home);
   const innerBg = (k) => ph.length ? `style="background-image:url('${ph[k % ph.length]}')"` : '';
@@ -351,7 +415,7 @@ ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" sty
   pages['about/'] = page(c, `About | ${name}`, `${name}, ${pk.noun} in ${town}.`, phHero(3, '', `About ${E(name)}`, E(pk.sub), ' / About') + about, 'about');
   const licFact = c.lic ? fact(E(c.lic.split(' ').slice(-1)[0]), E(c.lic.split(' ').slice(0, -1).join(' ')), 'lic') : '';
   const contact = `<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Contact</span><h2 style="margin-top:14px">Get a free quote.</h2><p class="lead" style="margin-top:16px">Send the form and we'll get back to you, or call now for a faster answer.</p>
-<div class="facts">${fact(`<a href="tel:${c.tel}">${E(phone)}</a>`, 'Call or text', 'call')}${fact(E(town), state ? E(state) + ' &amp; surrounds' : 'And surrounds', 'area')}${licFact}</div>
+<div class="facts">${fact(`<a href="tel:${c.tel}">${E(phone)}</a>`, 'Call or text', 'call')}${fact(E(town), state ? E(state) + ' &amp; surrounds' : 'And surrounds', 'area')}${licFact}${c.email ? fact(`<a href="mailto:${E(c.email)}">${E(c.email)}</a>`, 'Email', 'mail') : ''}</div>
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q=${mapq}&output=embed"></iframe></div></div><div class="r">${quoteForm(c)}</div></div></section>`;
   pages['contact/'] = page(c, `Free quote | ${name}`, `Get a free quote from ${name}.`, phHero(4, '', 'Free quote', 'Usually a reply the same day.', ' / Contact') + contact, 'contact');
   if (L) livePages(c, pages, L, { name, phone, townState, abn: c.abn, phHero });

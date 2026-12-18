@@ -288,3 +288,14 @@ def pack(trade): return TRADES[resolve(trade) or "Handyman and maintenance"]
 
 def pack_key(trade):
     return resolve(trade) or 'Handyman and maintenance'
+
+# Call-out trades lead with "what's wrong?": the problems people ring about, each mapped to the service (by index) it falls under.
+PROBLEMS = {
+    "Plumber": [("Blocked drain or toilet", 0), ("No hot water", 1), ("Burst or leaking pipe", 2), ("Dripping tap", 2)],
+    "Electrician": [("Power's out", 4), ("Safety switch keeps tripping", 4), ("Lights not working", 1), ("Need more power points", 2)],
+    "Roofing": [("Roof is leaking", 0), ("Storm damage", 4), ("Gutters overflowing", 3), ("Old roof needs work", 1)],
+    "Air conditioning": [("Aircon not cooling", 3), ("Due for a service", 2), ("Want a new split system", 0), ("Heating not working", 4)],
+    "Pest control": [("Spotted termites", 2), ("Rats or mice", 3), ("Wasp or bee nest", 4), ("General pests", 0)],
+    "Locksmith": [("Locked out", 0), ("Lost my keys", 1), ("Broken lock", 1), ("Need spare keys", 2)],
+    "Glazier": [("Broken window", 0), ("Cracked glass door", 0), ("New shower screen", 1), ("New mirror", 3)],
+}

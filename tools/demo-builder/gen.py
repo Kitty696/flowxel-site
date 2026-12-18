@@ -3,7 +3,8 @@
 Usage: gen.py leads.json google.json OUTDIR
 Writes OUTDIR/demo/_/site.css|js and OUTDIR/demo/<slug>/... (10 pages per business)."""
 import json, re, sys, os, html, hashlib, shutil
-from trades import pack, pack_key, TRADES
+from trades import pack, pack_key, TRADES, PROBLEMS
+from urllib.parse import quote
 from audit import cat_pack, NOT_SERVICE, good_quote, cap_name, clean_name, possessive
 import difflib
 OVERRIDE = {35:'Plumber',37:'Plumber',40:'Plastering and rendering',48:'Lawn and garden',57:'Handyman and maintenance',74:'Mechanic',82:'Concreter',
@@ -13,6 +14,7 @@ NOT_FIT = {127:'Car body restorer, not a house painter', 209:'Hardware store, no
  212:'Landscape supply yard, not a landscaper', 256:'Tile shop, not a tiler'}
 NOTES = {}
 from stock import stock
+from films import film, FILM_FRAMES
 from icons import ic, svc_icon, TRADE_ICON, STEP_ICONS, UI
 
 E = html.escape
@@ -94,8 +96,8 @@ def page(ctx, title, desc, body, active=''):
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="{c['ink']}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23{c['ink'][1:]}'/%3E%3Ccircle cx='52' cy='52' r='16' fill='%23{c['accent'][1:]}'/%3E%3C/svg%3E">
 <meta property="og:title" content="{E(c['name'])}"><meta property="og:description" content="{E(desc)}">{f'<meta property="og:image" content="{c["ph"][0]}">' if c['ph'] else ''}
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/demo/_/site.css?v=4">
-<style>:root{{--a:{c['accent']};--ink:{c['ink']}}}</style>{ld(c)}</head><body>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/demo/_/site.css?v=6">
+<style>:root{{--a:{c['accent']};--ink:{c['ink']}}}</style>{ld(c)}</head><body class="g-{c['group']}">
 <div class="fx"><div class="wrap"><span><b>Preview built for {E(c['name'])}</b> <span class="t2">by Flowxel{', using your public Google profile' if not c['stock'] else ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site={c['slug']}">Make it yours →</a></div></div>
 <header class="hd"><div class="wrap"><a class="brand" href="{c['base']}"><span class="mark"><span>{E(c['ini'])}</span></span><span>{E(c['name'])}<small>{E(c['trade_label'])} · {E(c['town'])}</small></span></a>
 <nav class="nav" id="nav">{nav}</nav><a class="btn" href="tel:{c['tel']}">{I['phone']}{E(c['phone'])}</a>
@@ -109,7 +111,7 @@ def page(ctx, title, desc, body, active=''):
 </div><div class="base"><span>© {E(c['name'])}</span><span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. {'Sample photos shown until your own are added.' if c['stock'] else 'Photos and reviews are from this business&#39;s Google profile.'}</span></div></div></footer>
 <div class="mbar"><a class="c" href="tel:{c['tel']}">{I['phone']}Call</a><a class="k" href="{c['base']}contact/">Free quote</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
-<a class="fcta" href="{c['base']}contact/">Get a free quote {I['arr']}</a><script src="/demo/_/site.js?v=4" defer></script></body></html>'''
+<a class="fcta" href="{c['base']}contact/">Get a free quote {I['arr']}</a><script src="/demo/_/site.js?v=6" defer></script></body></html>'''
 
 URG = {'urgent': ["Urgent, today", "This week", "Just planning"], 'craft': ["As soon as possible", "In the next month", "Just planning"],
        'outdoor': ["As soon as possible", "In the next month", "Just planning"], 'service': ["This week", "Next few weeks", "Just looking"]}
@@ -205,6 +207,8 @@ def build(lead, g, outdir, idx=None):
     ln = lic_from_name(lead['Business']) or ((None, lead.get('Licence', '').strip()) if lead.get('Licence', '').strip() else None)
     c['lic'] = (ln[0] or lic_label(key, state)) + ' ' + ln[1] if ln else ''
     c['lic_needed'] = key in LIC_TRADES
+    em = (lead.get('Email') or '').strip()
+    c['email'] = em if re.fullmatch(r'[^\s@<>"]+@[^\s@<>"]+\.[a-zA-Z]{2,}', em) else ''
     if c['lic_needed'] and not c['lic']: notes.append('Licence number needed before going live')
     d = dict(rating=rating if rating_ok else 0, reviews=reviews if rating_ok else 0, town=town)
     h1 = H1(name, pk, d, seed)
@@ -247,19 +251,81 @@ def build(lead, g, outdir, idx=None):
     if len(quotes) >= 4:
         items = ''.join(f'<div class="q"><p>“{E(t)}”</p><cite><span class="av">{E((n or "G")[:1].upper())}</span>{E(n or "Google review")}</cite></div>' for n, t in quotes)
         rail = f'<section class="s soft" style="padding:64px 0"><div class="wrap"><div class="sh r" style="margin-bottom:28px"><div><span class="eyebrow">Google reviews</span><h2 style="font-size:clamp(28px,3.4vw,40px)">More from happy customers.</h2></div></div></div><div class="rail" aria-label="Customer reviews"><div class="rail-in">{items}{items}</div></div></section>'
-    home = f'''<section class="hero{'' if ph else ' nophoto'}"><div class="bg" {hero_bg}></div><div class="wrap"><div>
-<span class="eyebrow badge">{ic(TRADE_ICON[pk['emoji']])}{E(trade_label)} · {E(town)} & surrounds</span><h1>{h1}</h1><p class="sub">{E(pk['sub'])}</p>
-<div class="ctas"><a class="btn" href="{c['base']}contact/">Get a free quote {I['arr']}</a><a class="btn ghost" href="tel:{c['tel']}">{I['phone']}{E(c['phone'])}</a></div></div>{proof}</div><span class="cue" aria-hidden="true"></span></section>
-<div class="tick" aria-hidden="true"><div>{tick}{tick}</div></div>
-<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">Services</span><h2>{svc_h2}</h2></div><a class="btn dark" href="{c['base']}services/">All services {I['arr']}</a></div><div class="cards">{cards}</div></div></section>
-{bigq}
+    # Each kind of trade gets its own home page: call-out trades lead with "what's wrong?", craft trades with their work,
+    # booked services with a booking card, outdoor trades with big photos. The inner pages are shared.
+    grp = pk['group']
+    price = lambda s: f'<span class="price">{E(s["price"])}</span>' if s.get('price') else ''
+    badge = f'<span class="eyebrow badge">{ic(TRADE_ICON[pk["emoji"]])}{E(trade_label)} · {E(town)} & surrounds</span>'
+    quote_btn = f'<a class="btn" href="{c["base"]}contact/">Get a free quote {I["arr"]}</a>'
+    call_btn = lambda cls: f'<a class="btn {cls}" href="tel:{c["tel"]}">{I["phone"]}{E(c["phone"])}</a>'
+    tick_row = f'<div class="tick" aria-hidden="true"><div>{tick}{tick}</div></div>'
+    svc_head = f'<div class="sh r"><div><span class="eyebrow">Services</span><h2>{svc_h2}</h2></div><a class="btn dark" href="{c["base"]}services/">All services {I["arr"]}</a></div>'
+    svc_sec = f'<section class="s"><div class="wrap">{svc_head}<div class="cards">{cards}</div></div></section>'
+    steps_sec = f'<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How it works</span><h2>Simple from the first call.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>{steps}</div></div></section>'
+    area_sec = f'''<section class="s{' soft' if gal else ''}"><div class="wrap split"><div class="r"><span class="eyebrow">Service area</span><h2 style="margin-top:14px">Local to {E(town)}.</h2><p class="lead" style="margin-top:16px">Based in {E(town)}, {E(state)}, and working across the surrounding suburbs. Not sure if you're in the area? Just ask.</p><div class="facts">{facts_html}</div></div>
+<div class="map r"><iframe loading="lazy" title="Map of {E(town)}" src="https://www.google.com/maps?q={mapq}&output=embed"></iframe></div></div></section>'''
+    faq_sec = f'<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Questions</span><h2 style="margin-top:14px">Good to know.</h2></div><div class="r">{faq}</div></div></section>'
+    tail = f'''{bigq}
 {rail}
-<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How it works</span><h2>Simple from the first call.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>{steps}</div></div></section>
+{steps_sec}
 {gal}
-<section class="s{' soft' if gal else ''}"><div class="wrap split"><div class="r"><span class="eyebrow">Service area</span><h2 style="margin-top:14px">Local to {E(town)}.</h2><p class="lead" style="margin-top:16px">Based in {E(town)}, {E(state)}, and working across the surrounding suburbs. Not sure if you're in the area? Just ask.</p><div class="facts">{facts_html}</div></div>
-<div class="map r"><iframe loading="lazy" title="Map of {E(town)}" src="https://www.google.com/maps?q={mapq}&output=embed"></iframe></div></div></section>
-<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Questions</span><h2 style="margin-top:14px">Good to know.</h2></div><div class="r">{faq}</div></div></section>
+{area_sec}
+{faq_sec}
 {cta(c)}'''
+    # Cinematic layer: a stock video loop in the hero and a scroll film of how it works. Only on previews that use stock
+    # photos; a live site with its own photos gets a photo film made from them instead.
+    FV = film(key) if is_stock else ''
+    vid = f'<video class="bgv" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="{FV}hero.mp4" type="video/mp4"></video>' if FV else ''
+    chapters = ''.join(f'<li><span class="n">0{k+1}</span><span class="ic">{ic(STEP_ICONS[grp][k])}</span><h3>{E(a)}</h3><p>{E(b)}</p></li>' for k, (a, b) in enumerate(STEPS[grp]))
+    film_src = f'data-src="{FV}" data-n="{FILM_FRAMES}"' if FV else f'data-ph="{E("|".join(ph[:4]))}"'
+    film_sec = f'<section class="film" {film_src}><div class="film-stage"><canvas class="film-cv" aria-hidden="true"></canvas><div class="film-shade"></div><div class="wrap film-ui"><div class="film-head"><span class="eyebrow">How it works</span><h2>Simple from the <em>first call.</em></h2></div><ol class="film-ch">{chapters}</ol><div class="film-bar" aria-hidden="true"><i></i></div></div></div></section>' if (FV or ph) else steps_sec
+    tail = tail.replace(steps_sec, film_sec)
+    pick = lambda k: ph[k % len(ph)] if ph else ''
+    enc = lambda s: quote(s, safe="!'()*-._~")
+    if grp == 'urgent':
+        probs = ''.join(f'<a class="prob" href="{c["base"]}contact/?j={enc(services[si]["name"])}&amp;d={enc(lab)}"><span class="ic">{ic(services[si]["icon"])}</span><span>{E(lab)}</span>{I["arr"]}</a>' for lab, si in PROBLEMS.get(key, []))
+        lic = (f'<div class="ti"><span class="ic">{ic(UI["lic"])}</span><b>{E(c["lic"])}</b><span>Licensed {E(pk["noun"])}</span></div>' if c['lic']
+               else ('<div class="ti licph"><span class="ic">' + ic(UI['lic']) + '</span><b>Licence no.</b><span>Shown here once it&#39;s added</span></div>' if c['lic_needed'] else ''))
+        last = (f'<div class="ti"><span class="ic">{ic(UI["rating"])}</span><b>{rating:.1f} on Google</b><span>From {reviews} reviews</span></div>' if rating
+                else f'<div class="ti"><span class="ic">{ic(UI["area"])}</span><b>Local to {E(town)}</b><span>And the surrounding suburbs</span></div>')
+        home = f'''<section class="hero hu{'' if ph else ' nophoto'}"><div class="bg" {hero_bg}>{vid}</div><div class="wrap"><div>
+{badge}<h1>{h1}</h1><p class="sub">{E(pk['sub'])}</p>
+<div class="ctas">{call_btn('call')}{quote_btn.replace('class="btn"', 'class="btn ghost"')}</div></div>
+<div class="sos r"><span class="k">Tell us what&#39;s wrong</span><h2>What do you need help with?</h2><div class="probs">{probs}</div><p class="fine">Not on the list? <a href="{c['base']}contact/">Send a quick request</a> or call <a href="tel:{c['tel']}">{E(c['phone'])}</a>.</p></div></div></section>
+<section class="trust"><div class="wrap">{lic}<div class="ti"><span class="ic">{ic(STEP_ICONS['urgent'][1])}</span><b>Price agreed first</b><span>Before any work starts</span></div><div class="ti"><span class="ic">{ic(STEP_ICONS['urgent'][3])}</span><b>Left clean and tidy</b><span>We clean up after ourselves</span></div>{last}</div></section>
+{svc_sec}
+{tail}'''
+    elif grp == 'craft':
+        bento = ''.join(f'<div class="b b{k}"' + (f' style="background-image:url(\'{pick(k)}\')"' if pick(k) else '') + f'>{vid if k == 0 else ""}</div>' for k in range(3))
+        home = f'''<section class="hero hc"><div class="wrap"><div class="hc-t">
+{badge}<h1>{h1}</h1><p class="sub">{E(pk['sub'])}</p>
+<div class="ctas">{quote_btn}{call_btn('line')}</div>{proof}</div>
+<div class="bento r">{bento}<span class="chip">{ic(services[0]['icon'])}{E(services[0]['name'])}</span></div></div></section>
+{tick_row}
+{svc_sec}
+<section class="s soft"><div class="wrap split"><div class="r"><span class="eyebrow">Your quote</span><h2 style="margin-top:14px">No guesswork. No surprises.</h2><p class="lead" style="margin-top:16px">Every quote is written down and itemised, so you know exactly what you&#39;re paying for before we start.</p><div class="ctas" style="margin-top:28px">{quote_btn}</div></div>
+<ul class="qinc r"><li>{I['check']}<span><b>Itemised price</b>Materials and labour, line by line.</span></li><li>{I['check']}<span><b>Start date and timeframe</b>When we can start and how long it takes.</span></li><li>{I['check']}<span><b>Exactly what&#39;s included</b>And what isn&#39;t, in plain English.</span></li><li>{I['check']}<span><b>{'Licence and insurance' if c['lic_needed'] else 'Insurance'}</b>Details on the quote, ready to check.</span></li></ul></div></section>
+{tail}'''
+    elif grp == 'service':
+        opts = ''.join(f'<option>{E(s["name"])}</option>' for s in services)
+        when = ''.join(f'<label class="opt"><input type="radio" name="u" value="{E(u)}"{" checked" if i == 0 else ""}><span>{E(u)}</span></label>' for i, u in enumerate(URG['service']))
+        inc = ''.join(f'<a class="ig r" href="{c["base"]}services/{s["slug"]}/"><span class="ic">{ic(s["icon"])}</span><h3>{E(s["name"])}</h3><ul>' + ''.join(f'<li>{I["check"]}{E(x)}</li>' for x in s['inc']) + f'</ul>{price(s)}<span class="more">Details {I["arr"]}</span></a>' for s in services)
+        home = f'''<section class="hero hs"><div class="bg" {hero_bg}>{vid}</div><div class="wrap"><div class="hs-t">
+{badge}<h1>{h1}</h1><p class="sub">{E(pk['sub'])}</p>
+<div class="ctas">{call_btn('line')}</div>{proof}</div>
+<form class="book r" action="{c['base']}contact/" method="get"><span class="k">Book in</span><h2>Find a time that suits.</h2>
+<label>What do you need?<select name="j">{opts}</select></label><label>Your suburb<input name="s" placeholder="{E(town)}"></label>
+<fieldset><legend>When?</legend><div class="opts">{when}</div></fieldset><button class="btn" type="submit">Check a time {I['arr']}</button><p class="fine">Or call <a href="tel:{c['tel']}">{E(c['phone'])}</a></p></form></div></section>
+{tick_row}
+<section class="s"><div class="wrap">{svc_head}<div class="incg">{inc}</div></div></section>
+{tail}'''
+    else:
+        strip = ''.join(f'<a class="st r" href="{c["base"]}services/{s["slug"]}/"><div class="ph"' + (f' style="background-image:url(\'{pick(i + 1)}\')"' if pick(i + 1) else '') + f'></div><div class="in"><span class="n">0{i+1}</span><h3>{E(s["name"])}</h3><p>{E(s["blurb"])}</p>{price(s)}</div></a>' for i, s in enumerate(services))
+        home = f'''<section class="hero ho{'' if ph else ' nophoto'}"><div class="bg" {hero_bg}>{vid}</div><div class="wrap"><div>
+{badge}<h1>{h1}</h1><p class="sub">{E(pk['sub'])}</p>
+<div class="ctas">{quote_btn}{call_btn('ghost')}</div></div>{proof}</div><span class="cue" aria-hidden="true"></span></section>
+<section class="s strip"><div class="wrap">{svc_head}</div><div class="strip-in">{strip}</div></section>
+{tail}'''
     pages = {}
     title_base = f'{name} | {trade_label} in {town}, {state}'
     pages[''] = page(c, title_base, f'{pk["sub"]} Call {c["phone"]}.', home)
@@ -287,7 +353,7 @@ def build(lead, g, outdir, idx=None):
 <section class="s soft"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How we work</span><h2>What you can expect.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>{steps}</div></div></section>{cta(c)}'''
     pages['about/'] = page(c, f'About | {name}', f'{name}, {pk["noun"]} in {town}.', ph_hero(3, '', f'About {E(name)}', E(pk['sub']), ' / About') + about, 'about')
     contact = f'''<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Contact</span><h2 style="margin-top:14px">Get a free quote.</h2><p class="lead" style="margin-top:16px">Send the form and we'll get back to you, or call now for a faster answer.</p>
-<div class="facts">{fact(f'<a href="tel:{c["tel"]}">{E(c["phone"])}</a>', 'Call or text', 'call')}{fact(E(town), f'{E(state)} &amp; surrounds', 'area')}{fact(E(c["lic"].split(" ")[-1]), E(" ".join(c["lic"].split(" ")[:-1])), 'lic') if c.get('lic') else ''}</div>
+<div class="facts">{fact(f'<a href="tel:{c["tel"]}">{E(c["phone"])}</a>', 'Call or text', 'call')}{fact(E(town), f'{E(state)} &amp; surrounds', 'area')}{fact(E(c["lic"].split(" ")[-1]), E(" ".join(c["lic"].split(" ")[:-1])), 'lic') if c.get('lic') else ''}{fact(f'<a href="mailto:{E(c["email"])}">{E(c["email"])}</a>', 'Email', 'mail') if c['email'] else ''}</div>
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q={mapq}&output=embed"></iframe></div></div><div class="r">{quote_form(c)}</div></div></section>'''
     pages['contact/'] = page(c, f'Free quote | {name}', f'Get a free quote from {name}.', ph_hero(4, '', 'Free quote', 'Usually a reply the same day.', ' / Contact') + contact, 'contact')
     root = os.path.join(outdir, 'demo', slug)
