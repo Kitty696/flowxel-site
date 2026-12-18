@@ -1,27 +1,45 @@
-"""Stock video per trade for the cinematic demos (hero loop + scroll film frames).
-Only clips whose licence allows use on client websites:
-  cv = Coverr (coverr.co/license: free, commercial and client work, no attribution)
-  mk = Mixkit clips under the "Stock Video Free License" (not the Restricted one).
-  hf = our own AI clips made in Higgsfield (Kling), master at tools/demo-builder/hf/<id>.mp4 (not in git).
-Trades with no clip here use a photo film made from their stock photos instead.
-Build the files with:  python3 make_films.py   (needs ffmpeg and network)"""
+"""Video per trade for the cinematic demos (hero loop + scroll film frames).
+Every trade has its own clip, made for Flowxel in Higgsfield (Kling 4.5, 1080p, Dec 2026). We own these, so no stock licence applies.
+Masters live in tools/demo-builder/hf/<id>.mp4 (not in git; download them from Evan's Higgsfield library).
+An entry is (slug, kind, hero_id[, film_id]): film_id, when given, is a separate clip for the scroll film (the builder's
+"house builds as you scroll" time-lapse). Older kinds still work: cv = Coverr, mk = Mixkit "Stock Video Free License" only.
+Build the files with:  python3 make_films.py --force   (needs ffmpeg)"""
 
 FILM_FRAMES = 48   # frames per scroll film (demo/_/film/<slug>/f01.webp ... f48.webp)
 
 FILMS = {
-    'Plumber':                  ('plumber',   'cv', 'dripping-faucet-5085'),
-    'Bathroom and tiling':      ('bathroom',  'mk', '10342'),
-    'Builder and carpenter':    ('builder',   'cv', 'carpenter-sawing-wood-6348'),
-    'Cabinet maker':            ('cabinet',   'mk', '39698'),
-    'Handyman and maintenance': ('handyman',  'mk', '777'),
-    'Mechanic':                 ('mechanic',  'mk', '4716'),
-    'Painter':                  ('painter',   'cv', 'woman-painting-white-walls-8969'),
-    'Cleaner':                  ('cleaner',   'cv', 'a-sweeping-the-house-with-a-broom-and-dustpan-4106'),
-    'Landscaping':              ('landscape', 'mk', '4776'),
-    'Lawn and garden':          ('lawn',      'mk', '10472'),
-    'Pools':                    ('pools',     'mk', '4045'),
-    'Tree services':            ('tree',      'cv', 'a-trunk-of-a-big-tree-5595'),
-    'Rubbish removal':          ('rubbish',   'cv', 'cleaning-garbage-on-a-construction-site-6057'),
+    'Builder and carpenter':    ('builder', 'hf', 'builder', 'builder-film'),
+    'Electrician':              ('electrician', 'hf', 'electrician'),
+    'Painter':                  ('painter', 'hf', 'painter'),
+    'Plumber':                  ('plumber', 'hf', 'plumber'),
+    'Cabinet maker':            ('cabinet', 'hf', 'cabinet'),
+    'Landscaping':              ('landscape', 'hf', 'landscape'),
+    'Roofing':                  ('roofing', 'hf', 'roofing'),
+    'Mechanic':                 ('mechanic', 'hf', 'mechanic'),
+    'Bathroom and tiling':      ('bathroom', 'hf', 'bathroom'),
+    'Concreter':                ('concreter', 'hf', 'concreter'),
+    'Cleaner':                  ('cleaner', 'hf', 'cleaner'),
+    'Handyman and maintenance': ('handyman', 'hf', 'handyman'),
+    'Fencing':                  ('fencing', 'hf', 'fencing'),
+    'Dog groomer':              ('groomer', 'hf', 'groomer'),
+    'Air conditioning':         ('aircon', 'hf', 'aircon'),
+    'Pressure cleaning':        ('pressure', 'hf', 'pressure'),
+    'Car detailing':            ('detailing', 'hf', 'detailing'),
+    'Lawn and garden':          ('lawn', 'hf', 'lawn'),
+    'Sheds':                    ('sheds', 'hf', 'sheds'),
+    'Removalist':               ('removalist', 'hf', 'removalist'),
+    'Pest control':             ('pest', 'hf', 'pest'),
+    'Flooring and coatings':    ('flooring', 'hf', 'flooring'),
+    'Plastering and rendering': ('plaster', 'hf', 'plaster'),
+    'Earthmoving':              ('earthmoving', 'hf', 'earthmoving'),
+    'Tree services':            ('tree', 'hf', 'tree'),
+    'Locksmith':                ('locksmith', 'hf', 'locksmith'),
+    'Solar':                    ('solar', 'hf', 'solar'),
+    'Carpet cleaning':          ('carpet', 'hf', 'carpet'),
+    'Paving and driveways':     ('paving', 'hf', 'paving'),
+    'Rubbish removal':          ('rubbish', 'hf', 'rubbish'),
+    'Glazier':                  ('glazier', 'hf', 'glazier'),
+    'Pools':                    ('pools', 'hf', 'pools'),
 }
 
 def film(trade):
