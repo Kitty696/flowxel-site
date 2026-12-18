@@ -2,6 +2,7 @@
 Only clips whose licence allows use on client websites:
   cv = Coverr (coverr.co/license: free, commercial and client work, no attribution)
   mk = Mixkit clips under the "Stock Video Free License" (not the Restricted one).
+  hf = our own AI clips made in Higgsfield (Kling), master at tools/demo-builder/hf/<id>.mp4 (not in git).
 Trades with no clip here use a photo film made from their stock photos instead.
 Build the files with:  python3 make_films.py   (needs ffmpeg and network)"""
 
