@@ -66,6 +66,7 @@ I = {
 STARS = '<span class="stars" aria-hidden="true">' + I['star'] * 5 + '</span>'
 
 # The heading of the second screen when the page opens on the scroll film (the film carries the H1).
+CUR = {'drop': 'wrench', 'brush': 'paint-roller'}   # desktop cursor icon where the trade badge icon isn't the clearest tool
 KICK = {'urgent': 'Need it sorted <em>today?</em>', 'craft': 'Built to <em>last.</em>', 'service': 'Booked in <em>minutes.</em>', 'outdoor': 'Outside, <em>done right.</em>'}
 STEPS = {
  'urgent': [("Call or send a request", "Tell us what's going on. Photos help."), ("We confirm a time", "A clear arrival window and a price before we start."), ("Fixed properly", "The job done safely, the right way, first time."), ("Cleaned up", "We leave the place the way we found it.")],
@@ -98,7 +99,7 @@ def page(ctx, title, desc, body, active=''):
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="{c['ink']}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23{c['ink'][1:]}'/%3E%3Ccircle cx='52' cy='52' r='16' fill='%23{c['accent'][1:]}'/%3E%3C/svg%3E">
 <meta property="og:title" content="{E(c['name'])}"><meta property="og:description" content="{E(desc)}">{f'<meta property="og:image" content="{c["ph"][0]}">' if c['ph'] else ''}
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/demo/_/site.css?v=7">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/demo/_/site.css?v=8">
 <style>:root{{--a:{c['accent']};--ink:{c['ink']}}}</style>{ld(c)}</head><body class="g-{c['group']}{' has-open' if '<section class="open"' in body else ''}">
 <div class="fx"><div class="wrap"><span><b>Preview built for {E(c['name'])}</b> <span class="t2">by Flowxel{', using your public Google profile' if not c['stock'] else ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site={c['slug']}">Make it yours →</a></div></div>
 <header class="hd"><div class="wrap"><a class="brand" href="{c['base']}"><span class="mark"><span>{E(c['ini'])}</span></span><span>{E(c['name'])}<small>{E(c['trade_label'])} · {E(c['town'])}</small></span></a>
@@ -113,7 +114,7 @@ def page(ctx, title, desc, body, active=''):
 </div><div class="base"><span>© {E(c['name'])}</span><span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. {'Sample photos shown until your own are added.' if c['stock'] else 'Photos and reviews are from this business&#39;s Google profile.'}</span></div></div></footer>
 <div class="mbar"><a class="c" href="tel:{c['tel']}">{I['phone']}Call</a><a class="k" href="{c['base']}contact/">Free quote</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
-<a class="fcta" href="{c['base']}contact/">Get a free quote {I['arr']}</a><script src="/demo/_/site.js?v=7" defer></script></body></html>'''
+<i class="cur" aria-hidden="true">{c['cur']}</i><a class="fcta" href="{c['base']}contact/">Get a free quote {I['arr']}</a><script src="/demo/_/site.js?v=8" defer></script></body></html>'''
 
 URG = {'urgent': ["Urgent, today", "This week", "Just planning"], 'craft': ["As soon as possible", "In the next month", "Just planning"],
        'outdoor': ["As soon as possible", "In the next month", "Just planning"], 'service': ["This week", "Next few weeks", "Just looking"]}
@@ -199,7 +200,8 @@ def build(lead, g, outdir, idx=None):
     trade_label = pk['noun'][0].upper() + pk['noun'][1:]
     c = dict(slug=slug, base=f'/demo/{slug}/', name=name, ini=initials(name), first_word=name.split()[0], town=town, state=state,
              phone=lead['Phone'], tel=tel(lead['Phone']), abn=lead.get('ABN', ''), accent=pk['accent'], ink=pk['ink'], sub=pk['sub'],
-             services=services, ph=ph, quotes=quotes, trade_label=trade_label, stock=is_stock, group=pk['group'], rating=rating, reviews=reviews)
+             services=services, ph=ph, quotes=quotes, trade_label=trade_label, stock=is_stock, group=pk['group'], rating=rating, reviews=reviews,
+             cur=ic(CUR.get(pk['emoji'], TRADE_ICON[pk['emoji']])))
     if rating < 4.5 or reviews < 3:
         notes.append(f'Rating {rating} from {reviews} reviews kept off the headline')
         rating_ok = False
@@ -347,9 +349,11 @@ def build(lead, g, outdir, idx=None):
     title_base = f'{name} | {trade_label} in {town}, {state}'
     pages[''] = page(c, title_base, f'{pk["sub"]} Call {c["phone"]}.', home)
     inner_bg = lambda k: f'style="background-image:url(\'{ph[k % len(ph)]}\')"' if ph else ''
+    pv = f' data-v="{FV}hero.mp4"' if FV else ''   # inner page heroes play the trade's film loop
+    li_img = lambda i: f' data-img="{ph[(i + 2) % len(ph)]}"' if ph else ''
     def ph_hero(k, eyebrow, h, lead_txt, crumb=''):
-        return f'<section class="ph-hero"><div class="bg" {inner_bg(k)}></div><div class="wrap"><div class="crumb"><a href="{c["base"]}">Home</a>{crumb}</div><h1>{h}</h1><p class="lead" style="color:rgba(255,255,255,.8)">{lead_txt}</p></div></section>'
-    lst = ''.join(f'<a href="{c["base"]}services/{s["slug"]}/" class="r"><span class="k">{ic(s["icon"])}</span><div><h3>{E(s["name"])}</h3><p>{E(s["blurb"])}</p></div><span class="arr" style="background:var(--soft);color:var(--ink);position:static">{I["arr"]}</span></a>' for i, s in enumerate(services))
+        return f'<section class="ph-hero"{pv}><div class="bg" {inner_bg(k)}></div><div class="wrap"><div class="crumb"><a href="{c["base"]}">Home</a>{crumb}</div><h1>{h}</h1><p class="lead" style="color:rgba(255,255,255,.8)">{lead_txt}</p></div></section>'
+    lst = ''.join(f'<a href="{c["base"]}services/{s["slug"]}/" class="r"{li_img(i)}><span class="k">{ic(s["icon"])}</span><div><h3>{E(s["name"])}</h3><p>{E(s["blurb"])}</p></div><span class="arr" style="background:var(--soft);color:var(--ink);position:static">{I["arr"]}</span></a>' for i, s in enumerate(services))
     pages['services/'] = page(c, f'Services | {name}', pk['sub'], ph_hero(1, 'Services', 'Services', E(pk['sub']), ' / Services') + f'<section class="s"><div class="wrap"><div class="list">{lst}</div></div></section>' + cta(c), 'services')
     for i, s in enumerate(services):
         others = ''.join(f'<li><a href="{c["base"]}services/{o["slug"]}/" style="text-decoration:underline">{E(o["name"])}</a></li>' for o in services if o is not s)

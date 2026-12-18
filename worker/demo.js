@@ -7,6 +7,7 @@
 import { PACKS } from './demo-packs.js';
 
 // The heading of the second screen when the page opens on the scroll film (the film carries the H1). Same as gen.py.
+const CUR = { drop: 'wrench', brush: 'paint-roller' };
 const KICK = { urgent: 'Need it sorted <em>today?</em>', craft: 'Built to <em>last.</em>', service: 'Booked in <em>minutes.</em>', outdoor: 'Outside, <em>done right.</em>' };
 const { FILM, FILM_CH, FILM_FRAMES, TRADES, ALIASES, PROBLEMS, STOCK, STEPS, I, URG, ICONS, SVC_ICONS, TRADE_ICON, STEP_ICONS, UI } = PACKS;
 const LIC_TRADES = new Set(PACKS.LIC_TRADES);
@@ -165,7 +166,7 @@ function page(c, title, desc, body, active = '') {
 <title>${E(title)}</title><meta name="description" content="${E(desc)}"><meta name="robots" content="${c.live ? 'index,follow' : 'noindex,nofollow'}">
 <meta name="theme-color" content="${c.ink}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23${c.ink.slice(1)}'/%3E%3Ccircle cx='52' cy='52' r='16' fill='%23${c.accent.slice(1)}'/%3E%3C/svg%3E">
 <meta property="og:title" content="${E(c.name)}"><meta property="og:description" content="${E(desc)}">${c.ph.length ? `<meta property="og:image" content="${c.ph[0]}">` : ''}
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${ASSET}site.css?v=7">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${ASSET}site.css?v=8">
 <style>:root{--a:${c.accent};--ink:${c.ink}}</style>${ld(c)}</head><body class="g-${c.group}${body.includes('<section class="open"') ? ' has-open' : ''}">
 ${c.live ? '' : `<div class="fx"><div class="wrap"><span><b>Preview built for ${E(c.name)}</b> <span class="t2">by Flowxel${!c.stock ? ', using your public Google profile' : ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site=${c.slug}">Make it yours →</a></div></div>`}
 <header class="hd"><div class="wrap"><a class="brand" href="${c.base}">${mark}<span>${E(c.name)}<small>${E(c.tradeLabel)} · ${E(c.town)}</small></span></a>
@@ -180,7 +181,7 @@ ${c.live ? '' : `<div class="fx"><div class="wrap"><span><b>Preview built for ${
 </div><div class="base"><span>© ${E(c.name)}</span>${c.live ? '<span>Website by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a></span>' : `<span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. ${c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.'}</span>`}</div></div></footer>
 <div class="mbar"><a class="c" href="tel:${c.tel}">${I.phone}Call</a><a class="k" href="${c.base}contact/">Free quote</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
-<a class="fcta" href="${c.base}contact/">Get a free quote ${I.arr}</a><script src="${ASSET}site.js?v=7" defer></script></body></html>`;
+<i class="cur" aria-hidden="true">${c.cur}</i><a class="fcta" href="${c.base}contact/">Get a free quote ${I.arr}</a><script src="${ASSET}site.js?v=8" defer></script></body></html>`;
 }
 
 function quoteForm(c) {
@@ -262,6 +263,7 @@ export function build(lead, g = {}, opts = {}) {
   const c = { slug, base: L ? `/site/${slug}/` : `/demo/${slug}/`, live: !!L, logo: L && L.logo || '', name, ini: initials(name), firstWord: name.split(/\s+/)[0], town, state,
     phone, tel: tel(phone), abn: String(lead.ABN || '').trim(), accent: pk.accent, ink: pk.ink, sub: pk.sub,
     services, ph, quotes, tradeLabel, stock: isStock, townState, group: pk.group, rating, reviews,
+    cur: ICONS[CUR[pk.emoji] || TRADE_ICON[pk.emoji]],
     lic: ln ? (ln[0] || licLabel(key, state)) + ' ' + ln[1] : '', licNeeded: LIC_TRADES.has(key) };
   const em = String(lead.Email || '').trim();
   c.email = /^[^\s@<>"]+@[^\s@<>"]+\.[a-zA-Z]{2,}$/.test(em) ? em : '';
@@ -405,9 +407,11 @@ ${tailF}`;
   const pages = {};
   pages[''] = page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home);
   const innerBg = (k) => ph.length ? `style="background-image:url('${ph[k % ph.length]}')"` : '';
+  const pv = FV ? ` data-v="${FV}hero.mp4"` : '';
+  const liImg = (i) => ph.length ? ` data-img="${ph[(i + 2) % ph.length]}"` : '';
   const phHero = (k, eyebrow, h, leadTxt, crumb = '') =>
-    `<section class="ph-hero"><div class="bg" ${innerBg(k)}></div><div class="wrap"><div class="crumb"><a href="${c.base}">Home</a>${crumb}</div><h1>${h}</h1><p class="lead" style="color:rgba(255,255,255,.8)">${leadTxt}</p></div></section>`;
-  const lst = services.map((s, i) => `<a href="${c.base}services/${s.slug}/" class="r"><span class="k">${ICONS[s.icon]}</span><div><h3>${E(s.name)}</h3><p>${E(s.blurb)}</p>${price(s)}</div><span class="arr" style="background:var(--soft);color:var(--ink);position:static">${I.arr}</span></a>`).join('');
+    `<section class="ph-hero"${pv}><div class="bg" ${innerBg(k)}></div><div class="wrap"><div class="crumb"><a href="${c.base}">Home</a>${crumb}</div><h1>${h}</h1><p class="lead" style="color:rgba(255,255,255,.8)">${leadTxt}</p></div></section>`;
+  const lst = services.map((s, i) => `<a href="${c.base}services/${s.slug}/" class="r"${liImg(i)}><span class="k">${ICONS[s.icon]}</span><div><h3>${E(s.name)}</h3><p>${E(s.blurb)}</p>${price(s)}</div><span class="arr" style="background:var(--soft);color:var(--ink);position:static">${I.arr}</span></a>`).join('');
   pages['services/'] = page(c, `Services | ${name}`, pk.sub, phHero(1, 'Services', 'Services', E(pk.sub), ' / Services') + `<section class="s"><div class="wrap"><div class="list">${lst}</div></div></section>` + cta(c), 'services');
   services.forEach((s, i) => {
     const others = services.filter((o) => o !== s).map((o) => `<li><a href="${c.base}services/${o.slug}/" style="text-decoration:underline">${E(o.name)}</a></li>`).join('');
