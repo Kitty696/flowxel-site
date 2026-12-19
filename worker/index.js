@@ -4,6 +4,7 @@
 // (POST /api/demo/build, served from KV at /demo/<slug>/).
 import { handleGet, handlePost, PHONE } from './domain-access.js';
 import { handleDemoBuild, serveDemo } from './demo-api.js';
+import { handleGoogleFind } from './google-api.js';
 
 const json = (data, status, extra) => new Response(JSON.stringify(data), {
   status,
@@ -26,6 +27,10 @@ export default {
     if (pathname === '/api/demo/build') {
       try { return await handleDemoBuild(request, env); }
       catch (e) { console.log('[demo-build] ' + (e && e.stack ? e.stack : e)); return json({ error: 'The demo could not be built.' }, 500); }
+    }
+    if (pathname === '/api/google/find') {
+      try { return await handleGoogleFind(request, env); }
+      catch (e) { console.log('[google-find] ' + (e && e.stack ? e.stack : e)); return json({ error: 'Google could not be reached. Build without it or try again.' }, 502); }
     }
     if (pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
     if (pathname.startsWith('/demo/')) {

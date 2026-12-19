@@ -2,7 +2,7 @@
 // POST /api/demo/build   (Authorization: Bearer <DEMO_BUILD_KEY or STUDIO_KEY>)
 //   body: { lead: { Business, Trade, Town, State, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'?, Licence? },
 //   Called by n8n and by the Demo Studio page (flowxel.com/studio/), which sends the same key typed in by Evan.
-//           google?: { n?, ph?, q?, rev?, tp? } }
+//           google?: { n?, ph?, q?, rev?, tp?, logo? } }
 //   Builds the 10-page demo from the trade masters, stores it in KV (DEMOS) and returns its link.
 // GET /demo/<slug>/...    serves a stored demo. Demos that are static files in this repo are
 //   served by Cloudflare before this code runs, so those always win.
@@ -44,13 +44,16 @@ function readLead(body) {
   };
 }
 
+// n8n uses DEMO_BUILD_KEY; Demo Studio can use its own STUDIO_KEY so either can be changed alone.
+export function authorised(request, env) {
+  const given = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  return [env.DEMO_BUILD_KEY, env.STUDIO_KEY].filter(Boolean).some((k) => sameKey(given, k));
+}
+
 export async function handleDemoBuild(request, env) {
   if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
-  // n8n uses DEMO_BUILD_KEY; Demo Studio can use its own STUDIO_KEY so either can be changed alone.
-  const keys = [env.DEMO_BUILD_KEY, env.STUDIO_KEY].filter(Boolean);
-  if (!keys.length) return json({ error: 'No build key is set on the worker (DEMO_BUILD_KEY or STUDIO_KEY).' }, 503);
-  const given = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!keys.some((k) => sameKey(given, k))) return json({ error: 'Not allowed.' }, 401);
+  if (![env.DEMO_BUILD_KEY, env.STUDIO_KEY].some(Boolean)) return json({ error: 'No build key is set on the worker (DEMO_BUILD_KEY or STUDIO_KEY).' }, 503);
+  if (!authorised(request, env)) return json({ error: 'Not allowed.' }, 401);
   if (!env.DEMOS) return json({ error: 'The DEMOS storage is not connected to the worker.' }, 503);
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: 'Send JSON.' }, 400); }
@@ -66,7 +69,7 @@ export async function handleDemoBuild(request, env) {
   const url = `https://flowxel.com/demo/${r.slug}/`;
   const isStatic = await env.ASSETS.fetch(new Request(url)).then((res) => res.ok).catch(() => false);
   return json({ ok: true, url, slug: r.slug, name: r.name, trade: r.trade, trade_known: r.knownTrade,
-    photos: r.photos, reviews: r.reviews, stock_photos: r.stock, pages: Object.keys(r.pages).length,
+    photos: r.photos, reviews: r.reviews, logo: r.logo, stock_photos: r.stock, pages: Object.keys(r.pages).length,
     note: isStatic ? 'A hand-built demo already exists at this link, so that version is the one shown.' : undefined,
     trades: r.knownTrade ? undefined : TRADE_NAMES });
 }
