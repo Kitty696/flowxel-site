@@ -47,7 +47,7 @@
       poster = panel.querySelector('.poster'), range = d.querySelector('.scrub input'),
       labels = [].slice.call(d.querySelectorAll('.scrub li')), now = stage.querySelector('.now .sw'),
       hint = stage.querySelector('.hint'), hero = d.querySelector('.hx');
-    if (!FINE && hint) hint.querySelector('.hint-t').textContent = 'Drag across to build it';
+    if (!FINE && hint) hint.querySelector('.hint-t').textContent = 'Drag across to watch a pool go in';
     var stages = []; try { stages = JSON.parse(d.querySelector('.stages').textContent); } catch (e) {}
     var N = +stage.dataset.n || 72, small = W.innerWidth <= 960;
     var base = stage.dataset.src + (small ? 'm/' : '');
