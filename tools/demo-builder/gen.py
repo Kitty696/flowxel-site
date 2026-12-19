@@ -54,6 +54,22 @@ def clean_review(t):
         t = t[:m[-1].end()].strip() if m and m[-1].end() > 50 else t.rsplit(' ', 1)[0] + '…'
     return t
 
+from audit import POS, NEG
+def best_part(t):
+    """A long Google review cut down to its best run of sentences (same as bestPart in worker/demo.js)."""
+    if good_quote(t) and len(t) <= 280: return t
+    parts = re.split(r'(?<=[.!?])\s+', t)
+    start = next((i for i, x in enumerate(parts) if POS.search(x) and not NEG.search(x)), -1)
+    if start < 0: return ''
+    out = ''
+    for x in parts[start:]:
+        if NEG.search(x) or (out and len(out) + 1 + len(x) > 280): break
+        out = out + ' ' + x if out else x
+    if len(out) > 280:
+        cut = out[:280]; k = cut.rfind(' ')
+        out = (cut[:k] if k > 0 else cut) + '…'
+    return out if len(out) >= 25 else ''
+
 def tel(p):
     d = re.sub(r'\D', '', p)
     return '+61' + d[1:] if d.startswith('0') else '+' + d
@@ -192,7 +208,7 @@ def build(lead, g, outdir, idx=None):
         ph = stock(lead['Trade'])
     quotes = [('', clean_review(q)) for q in (g.get('q') or []) if good_quote(q)]
     for n, t in (g.get('rev') or []):
-        t = clean_review(t)
+        t = best_part(clean_review(t))
         if good_quote(t) and all(t[:40] != x[1][:40] for x in quotes): quotes.append((cap_name(n), t))
     dropped = len(g.get('q') or []) + len(g.get('rev') or []) - len(quotes)
     # put named reviews first for credibility

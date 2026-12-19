@@ -119,6 +119,22 @@ function cleanReview(t) {
   return t;
 }
 
+// A long Google review is cut down to its best run of sentences, so one stray "but" or "issue" in a five-star
+// review doesn't throw the whole thing out. Short reviews that already read well are left alone.
+function bestPart(t) {
+  if (goodQuote(t) && t.length <= 280) return t;
+  const parts = t.split(/(?<=[.!?])\s+/);
+  const start = parts.findIndex((x) => POS.test(x) && !NEG.test(x));
+  if (start < 0) return '';
+  let out = '';
+  for (const x of parts.slice(start)) {
+    if (NEG.test(x) || (out && out.length + 1 + x.length > 280)) break;
+    out = out ? out + ' ' + x : x;
+  }
+  if (out.length > 280) { const cut = out.slice(0, 280); const k = cut.lastIndexOf(' '); out = (k > 0 ? cut.slice(0, k) : cut) + '…'; }
+  return out.length >= 25 ? out : '';
+}
+
 function tel(p) {
   const d = String(p).replace(/\D/g, '');
   return d.startsWith('0') ? '+61' + d.slice(1) : '+' + d;
@@ -316,7 +332,7 @@ export function build(lead, g = {}, opts = {}) {
   let quotes = (g.q || []).filter(goodQuote).map((q) => ['', cleanReview(q)]);
   for (const r of g.rev || []) {
     const [n, t0] = Array.isArray(r) ? r : [r.n, r.t];
-    const t = cleanReview(t0 || '');
+    const t = bestPart(cleanReview(t0 || ''));
     if (goodQuote(t) && quotes.every((x) => t.slice(0, 40) !== x[1].slice(0, 40))) quotes.push([capName(n), t]);
   }
   quotes = quotes.filter((q) => q[0]).concat(quotes.filter((q) => !q[0]));
