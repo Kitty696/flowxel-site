@@ -40,6 +40,7 @@ def initials(n):
 
 def photo(p, w=1600, h=1000):
     if p.startswith('~'): return f'https://lh3.googleusercontent.com/gps-cs-s/{p[1:]}=w{w}-h{h}-k-no'
+    if re.match(r'https?://', p): return p
     return f'https://lh3.googleusercontent.com/{p}=w{w}-h{h}-k-no'
 
 def clean_review(t):
@@ -89,6 +90,7 @@ def page(ctx, title, desc, body, active=''):
     nav = ''.join(f'<a href="{c["base"]}{href}"{" aria-current=page" if k == active else ""}>{lab}</a>' for k, href, lab in
                   [('services', 'services/', 'Services'), ('reviews', 'reviews/', 'Reviews'), ('about', 'about/', 'About'), ('contact', 'contact/', 'Contact')])
     svc_links = ''.join(f'<li><a href="{c["base"]}services/{s["slug"]}/">{E(s["name"])}</a></li>' for s in c['services'])
+    mark = f'<span class="mark logo"><img src="{E(c["logo"])}" alt=""></span>' if c.get('logo') else f'<span class="mark"><span>{E(c["ini"])}</span></span>'
     return f'''<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="{c['ink']}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23{c['ink'][1:]}'/%3E%3Ccircle cx='52' cy='52' r='16' fill='%23{c['accent'][1:]}'/%3E%3C/svg%3E">
@@ -96,12 +98,12 @@ def page(ctx, title, desc, body, active=''):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/demo/_/site.css?v=3">
 <style>:root{{--a:{c['accent']};--ink:{c['ink']}}}</style>{ld(c)}</head><body>
 <div class="fx"><div class="wrap"><span><b>Preview built for {E(c['name'])}</b> <span class="t2">by Flowxel{', using your public Google profile' if not c['stock'] else ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site={c['slug']}">Make it yours →</a></div></div>
-<header class="hd"><div class="wrap"><a class="brand" href="{c['base']}"><span class="mark"><span>{E(c['ini'])}</span></span><span>{E(c['name'])}<small>{E(c['trade_label'])} · {E(c['town'])}</small></span></a>
+<header class="hd"><div class="wrap"><a class="brand" href="{c['base']}">{mark}<span>{E(c['name'])}<small>{E(c['trade_label'])} · {E(c['town'])}</small></span></a>
 <nav class="nav" id="nav">{nav}</nav><a class="btn" href="tel:{c['tel']}">{I['phone']}{E(c['phone'])}</a>
 <button class="burger" aria-label="Menu" aria-controls="nav" aria-expanded="false"><i></i><i></i><i></i></button></div></header>
 <main>{body}</main>
 <footer class="ft"><div class="wrap"><div class="cols">
-<div><a class="brand" href="{c['base']}" style="color:#fff"><span class="mark"><span>{E(c['ini'])}</span></span><span>{E(c['name'])}</span></a><p style="margin-top:16px;max-width:320px">{E(c['sub'])}</p></div>
+<div><a class="brand" href="{c['base']}" style="color:#fff">{mark}<span>{E(c['name'])}</span></a><p style="margin-top:16px;max-width:320px">{E(c['sub'])}</p></div>
 <div><h4>Services</h4><ul>{svc_links}</ul></div>
 <div><h4>Company</h4><ul><li><a href="{c['base']}about/">About</a></li><li><a href="{c['base']}reviews/">Reviews</a></li><li><a href="{c['base']}contact/">Free quote</a></li></ul></div>
 <div><h4>Contact</h4><ul><li><a href="tel:{c['tel']}">{E(c['phone'])}</a></li><li>{E(c['town'])}, {E(c['state'])} &amp; surrounds</li>{f'<li>ABN {E(c["abn"])}</li>' if c['abn'] else ''}{f'<li>{E(c["lic"])}</li>' if c.get('lic') else ('<li class="licph">Licence no. added before going live</li>' if c.get('lic_needed') else '')}</ul></div>
@@ -189,7 +191,7 @@ def build(lead, g, outdir, idx=None):
     seed = int(hashlib.md5(slug.encode()).hexdigest(), 16)
     services = [dict(s, slug=slugify(s['name'])) for s in pk['services']]
     trade_label = pk['noun'][0].upper() + pk['noun'][1:]
-    c = dict(slug=slug, base=f'/demo/{slug}/', name=name, ini=initials(name), first_word=name.split()[0], town=town, state=state,
+    c = dict(slug=slug, base=f'/demo/{slug}/', logo=g['logo'] if re.fullmatch(r'https://[^\s"\'<>]+', str(g.get('logo') or '')) else '', name=name, ini=initials(name), first_word=name.split()[0], town=town, state=state,
              phone=lead['Phone'], tel=tel(lead['Phone']), abn=lead.get('ABN', ''), accent=pk['accent'], ink=pk['ink'], sub=pk['sub'],
              services=services, ph=ph, quotes=quotes, trade_label=trade_label, stock=is_stock, group=pk['group'], rating=rating, reviews=reviews)
     if rating < 4.5 or reviews < 3:
