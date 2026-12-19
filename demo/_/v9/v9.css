@@ -50,7 +50,7 @@ h2{font-size:calc(clamp(40px,5.4vw,76px)*var(--k,1))}
 .hx-s{position:relative;z-index:2;padding-top:clamp(8px,2vw,28px);grid-column:1;grid-row:2}
 .hx .stage{grid-column:2;grid-row:2/4}
 .hx-s .lede{max-width:26ch}
-.hx h1{font-size:calc(clamp(56px,7.4vw,118px)*var(--k,1));letter-spacing:var(--ls,-.015em);line-height:.9;margin:18px 0 clamp(28px,3vw,44px);max-width:none}
+.hx h1{font-size:calc(clamp(56px,7.4vw,118px)*var(--k,1));letter-spacing:var(--ls,-.015em);line-height:.9;margin:18px 0 clamp(28px,3vw,44px);max-width:none;text-wrap:balance}
 .hx .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .where{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500;color:var(--mute)}
 .where i{width:8px;height:8px;border-radius:2px;background:var(--a)}
