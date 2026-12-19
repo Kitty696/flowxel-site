@@ -252,12 +252,12 @@ TRADES = {
   faq=[("Can you board up a broken window today?","Call and we'll tell you how soon we can get there to make it safe."),("Do you measure first?","Yes, shower screens, splashbacks and mirrors are measured on site before they're made."),("What glass is safest for homes?","Toughened or laminated safety glass. We'll explain where each is needed.")]),
 "Pools": dict(noun="pool specialist", plural="pool specialists", accent="#0096C7", ink="#0A2233", group="outdoor", emoji="pool",
   head="A pool you'll actually want to swim in.", sub="Pool cleaning, maintenance, repairs, equipment and green-pool rescues.",
-  services=[S("Regular pool cleaning","Weekly or fortnightly visits so the water stays clear.",["Skimming, brushing and vacuuming","Water testing and balancing","Baskets and filters cleaned"]),
-    S("Green pool rescue","Green or cloudy water brought back to clear.",["Shock treatment","Filter clean","Follow-up visit"]),
-    S("Equipment & repairs","Pumps, filters, chlorinators and heaters repaired or replaced.",["Pump and filter repairs","Salt chlorinators","Pool heating"]),
-    S("Pool inspections","Checks for buyers, landlords and fence compliance.",["Equipment checks","Leak signs","Fence and gate check"]),
-    S("Pool renovations","Resurfacing, tiling and upgrades for tired pools.",["Resurfacing","Waterline tiles","LED lighting"])],
-  faq=[("How often should my pool be serviced?","Most pools do well with a visit every week or two in summer, less in winter."),("Why is my pool green?","Usually low chlorine or a dirty filter. We'll fix the water and the cause."),("Do you service salt-water pools?","Yes, salt, chlorine and mineral pools.")]),
+  services=[S("Regular pool cleaning","We come weekly or fortnightly. You never touch a leaf scoop again.",["Skimming, brushing and vacuuming","Water testing and balancing","Baskets and filters cleaned"]),
+    S("Green pool rescue","Gone green or cloudy? Usually swimmable again in a few days.",["Shock treatment","Filter clean","Follow-up visit"]),
+    S("Equipment & repairs","Pumps, filters, chlorinators, heaters. Fixed if we can, replaced if we can't.",["Pump and filter repairs","Salt chlorinators","Pool heating"]),
+    S("Pool inspections","Buying, selling or renting? We check the pool and the fence.",["Equipment checks","Leak signs","Fence and gate check"]),
+    S("Pool renovations","New surface, new tiles, new lights for a pool that's looking tired.",["Resurfacing","Waterline tiles","LED lighting"])],
+  faq=[("How often should you come?","Weekly or fortnightly over summer. Most people drop back to monthly in winter."),("Why's my pool gone green?","Not enough chlorine, or the filter's had it. We clear the water and fix whatever caused it."),("Do you do salt pools?","Yep. Salt, chlorine and mineral.")]),
 }
 ALIASES = {"Gardener":"Lawn and garden","Mobile mechanic":"Mechanic","Builder":"Builder and carpenter","Tiler":"Bathroom and tiling","Fencer":"Fencing","Roofer":"Roofing",
   # Trade names used in the lead lists and by n8n. Matching ignores upper/lower case.
@@ -288,3 +288,14 @@ def pack(trade): return TRADES[resolve(trade) or "Handyman and maintenance"]
 
 def pack_key(trade):
     return resolve(trade) or 'Handyman and maintenance'
+
+# Call-out trades lead with "what's wrong?": the problems people ring about, each mapped to the service (by index) it falls under.
+PROBLEMS = {
+    "Plumber": [("Blocked drain or toilet", 0), ("No hot water", 1), ("Burst or leaking pipe", 2), ("Dripping tap", 2)],
+    "Electrician": [("Power's out", 4), ("Safety switch keeps tripping", 4), ("Lights not working", 1), ("Need more power points", 2)],
+    "Roofing": [("Roof is leaking", 0), ("Storm damage", 4), ("Gutters overflowing", 3), ("Old roof needs work", 1)],
+    "Air conditioning": [("Aircon not cooling", 3), ("Due for a service", 2), ("Want a new split system", 0), ("Heating not working", 4)],
+    "Pest control": [("Spotted termites", 2), ("Rats or mice", 3), ("Wasp or bee nest", 4), ("General pests", 0)],
+    "Locksmith": [("Locked out", 0), ("Lost my keys", 1), ("Broken lock", 1), ("Need spare keys", 2)],
+    "Glazier": [("Broken window", 0), ("Cracked glass door", 0), ("New shower screen", 1), ("New mirror", 3)],
+}

@@ -6,8 +6,12 @@
 // g (optional Google profile data): { n?, ph?: [photo ids], q?: [quote], rev?: [[name, text]], tp?: [topic], logo?: https address }
 import { PACKS } from './demo-packs.js';
 
-const { TRADES, ALIASES, STOCK, STEPS, I, URG } = PACKS;
+// The heading of the second screen when the page opens on the scroll film (the film carries the H1). Same as gen.py.
+const CUR = { drop: 'wrench', brush: 'paint-roller' };
+const KICK = { urgent: 'Need it sorted <em>today?</em>', craft: 'Built to <em>last.</em>', service: 'Booked in <em>minutes.</em>', outdoor: 'Outside, <em>done right.</em>' };
+const { FILM, FILM_CH, FILM_FRAMES, TRADES, ALIASES, PROBLEMS, STOCK, STEPS, I, URG, ICONS, SVC_ICONS, TRADE_ICON, STEP_ICONS, UI } = PACKS;
 const LIC_TRADES = new Set(PACKS.LIC_TRADES);
+const V9 = PACKS.V9;
 const CAT = PACKS.CAT.map(([rx, p]) => [new RegExp(rx), p]);
 const POS = new RegExp(PACKS.POS, 'i');
 const NEG = new RegExp(PACKS.NEG, 'i');
@@ -157,15 +161,15 @@ function page(c, title, desc, body, active = '') {
   const nav = [['services', 'services/', 'Services'], ['reviews', 'reviews/', 'Reviews'], ['about', 'about/', 'About'], ['contact', 'contact/', 'Contact']]
     .map(([k, href, lab]) => `<a href="${c.base}${href}"${k === active ? ' aria-current=page' : ''}>${lab}</a>`).join('');
   const svcLinks = c.services.map((s) => `<li><a href="${c.base}services/${s.slug}/">${E(s.name)}</a></li>`).join('');
-  const licLine = c.lic ? `<li>${E(c.lic)}</li>` : (c.licNeeded ? '<li class="licph">Licence no. added before going live</li>' : '');
+  const licLine = c.lic ? `<li>${E(c.lic)}</li>` : (c.licNeeded && !c.live ? '<li class="licph">Licence no. added before going live</li>' : '');
   const mark = c.logo ? `<span class="mark logo"><img src="${E(c.logo)}" alt=""></span>` : `<span class="mark"><span>${E(c.ini)}</span></span>`;
   return `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${E(title)}</title><meta name="description" content="${E(desc)}"><meta name="robots" content="noindex,nofollow">
+<title>${E(title)}</title><meta name="description" content="${E(desc)}"><meta name="robots" content="${c.live ? 'index,follow' : 'noindex,nofollow'}">
 <meta name="theme-color" content="${c.ink}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23${c.ink.slice(1)}'/%3E%3Ccircle cx='52' cy='52' r='16' fill='%23${c.accent.slice(1)}'/%3E%3C/svg%3E">
 <meta property="og:title" content="${E(c.name)}"><meta property="og:description" content="${E(desc)}">${c.ph.length ? `<meta property="og:image" content="${c.ph[0]}">` : ''}
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${ASSET}site.css?v=3">
-<style>:root{--a:${c.accent};--ink:${c.ink}}</style>${ld(c)}</head><body>
-<div class="fx"><div class="wrap"><span><b>Preview built for ${E(c.name)}</b> <span class="t2">by Flowxel${!c.stock ? ', using your public Google profile' : ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site=${c.slug}">Make it yours →</a></div></div>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${ASSET}site.css?v=9">
+<style>:root{--a:${c.accent};--ink:${c.ink}}</style>${ld(c)}</head><body class="g-${c.group}${body.includes('<section class="open"') ? ' has-open' : ''}">
+${c.live ? '' : `<div class="fx"><div class="wrap"><span><b>Preview built for ${E(c.name)}</b> <span class="t2">by Flowxel${!c.stock ? ', using your public Google profile' : ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site=${c.slug}">Make it yours →</a></div></div>`}
 <header class="hd"><div class="wrap"><a class="brand" href="${c.base}">${mark}<span>${E(c.name)}<small>${E(c.tradeLabel)} · ${E(c.town)}</small></span></a>
 <nav class="nav" id="nav">${nav}</nav><a class="btn" href="tel:${c.tel}">${I.phone}${E(c.phone)}</a>
 <button class="burger" aria-label="Menu" aria-controls="nav" aria-expanded="false"><i></i><i></i><i></i></button></div></header>
@@ -173,25 +177,27 @@ function page(c, title, desc, body, active = '') {
 <footer class="ft"><div class="wrap"><div class="cols">
 <div><a class="brand" href="${c.base}" style="color:#fff">${mark}<span>${E(c.name)}</span></a><p style="margin-top:16px;max-width:320px">${E(c.sub)}</p></div>
 <div><h4>Services</h4><ul>${svcLinks}</ul></div>
-<div><h4>Company</h4><ul><li><a href="${c.base}about/">About</a></li><li><a href="${c.base}reviews/">Reviews</a></li><li><a href="${c.base}contact/">Free quote</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="${c.base}about/">About</a></li><li><a href="${c.base}reviews/">Reviews</a></li><li><a href="${c.base}contact/">Free quote</a></li>${c.live ? `<li><a href="${c.base}privacy/">Privacy</a></li>` : ''}</ul></div>
 <div><h4>Contact</h4><ul><li><a href="tel:${c.tel}">${E(c.phone)}</a></li><li>${E(c.townState)} &amp; surrounds</li>${c.abn ? `<li>ABN ${E(c.abn)}</li>` : ''}${licLine}</ul></div>
-</div><div class="base"><span>© ${E(c.name)}</span><span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. ${c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.'}</span></div></div></footer>
+</div><div class="base"><span>© ${E(c.name)}</span>${c.live ? '<span>Website by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a></span>' : `<span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. ${c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.'}</span>`}</div></div></footer>
 <div class="mbar"><a class="c" href="tel:${c.tel}">${I.phone}Call</a><a class="k" href="${c.base}contact/">Free quote</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
-<a class="fcta" href="${c.base}contact/">Get a free quote ${I.arr}</a><script src="${ASSET}site.js?v=3" defer></script></body></html>`;
+<i class="cur" aria-hidden="true">${c.cur}</i><a class="fcta" href="${c.base}contact/">Get a free quote ${I.arr}</a><script src="${ASSET}site.js?v=9" defer></script></body></html>`;
 }
 
 function quoteForm(c) {
   const svc = c.services.map((s, i) => `<label class="opt"><input type="radio" name="j" value="${E(s.name)}"${i === 0 ? ' checked' : ''}><span>${E(s.name)}</span></label>`).join('');
   const urg = URG[c.group].map((u, i) => `<label class="opt"><input type="radio" name="u" value="${E(u)}"${i === 1 ? ' checked' : ''}><span>${E(u)}</span></label>`).join('');
-  return `<form class="qf wiz" action="#" novalidate data-step="1">
+  const live = c.live ? ` data-action="/api/site-lead" data-site="${c.slug}"` : '';
+  return `<form class="qf wiz" action="#" novalidate data-step="1"${live}>
 <div class="prog"><i></i></div><p class="stepno"><b>1</b> of 3</p>
 <fieldset data-s="1"><legend>What do you need?</legend><div class="opts">${svc}<label class="opt"><input type="radio" name="j" value="Something else"><span>Something else</span></label></div></fieldset>
 <fieldset data-s="2" hidden><legend>When do you need it?</legend><div class="opts">${urg}</div><label>Suburb<input name="s" placeholder="${E(c.town)}"></label><label>Anything we should know?<textarea name="d" rows="2" placeholder="A short description helps us quote faster"></textarea></label></fieldset>
-<fieldset data-s="3" hidden><legend>Where can we reach you?</legend><label>Name<input name="n" autocomplete="name"></label><label>Phone<input name="p" type="tel" autocomplete="tel" inputmode="tel"></label></fieldset>
+<fieldset data-s="3" hidden><legend>Where can we reach you?</legend><label>Name<input name="n" autocomplete="name"></label><label>Phone<input name="p" type="tel" autocomplete="tel" inputmode="tel"></label>${c.live ? '<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>' : ''}</fieldset>
 <div class="navs"><button class="btn ghost2" type="button" data-back hidden>Back</button><button class="btn" type="button" data-next>Next ${I.arr}</button><button class="btn" type="submit" hidden>Get my free quote ${I.arr}</button></div>
-<p class="note">On the live site this goes straight to ${E(c.name)} by SMS and email.</p>
-<div class="ok"><div class="tickc">${I.check}</div><h3>Thanks, request sent.</h3><p class="note" style="margin-top:8px">This is a preview, so nothing was sent. On the live site ${E(c.firstWord)} gets it instantly.</p></div></form>`;
+${c.live ? `<p class="note">Goes straight to ${E(c.name)}. Your details are only used to reply to you (<a href="${c.base}privacy/" style="text-decoration:underline">privacy</a>).</p>
+<div class="ok"><div class="tickc">${I.check}</div><h3>Thanks, request sent.</h3><p class="note" style="margin-top:8px">${E(c.firstWord)} will be in touch soon. Need it sooner? Call <a href="tel:${c.tel}" style="text-decoration:underline">${E(c.phone)}</a>.</p></div></form>` : `<p class="note">On the live site this goes straight to ${E(c.name)} by SMS and email.</p>
+<div class="ok"><div class="tickc">${I.check}</div><h3>Thanks, request sent.</h3><p class="note" style="margin-top:8px">This is a preview, so nothing was sent. On the live site ${E(c.firstWord)} gets it instantly.</p></div></form>`}`;
 }
 
 function cta(c) {
@@ -220,6 +226,78 @@ function licFromName(n) {
   return m ? [m[1].toUpperCase(), m[2]] : null;
 }
 
+const fact = (a, b, k) => `<div class="fact"><span class="ic">${ICONS[UI[k]]}</span><b>${a}</b><span>${b}</span></div>`;
+
+// Home page v9. Mirrors home() in tools/demo-builder/v9.py slot for slot; parity.py compares the two.
+const VID9 = (u) => `<video muted loop playsinline preload="none" aria-hidden="true" data-src="${u}"></video>`;
+function v9Home(c, key, pk, x) {
+  const cp = V9.COPY[key], ex = V9.EXTRA[key] || {}, town = c.town;
+  const T = (s) => E(s.replaceAll('{town}', town));
+  const ph = c.ph, base = c.base, film = x.film;
+  const pick = (k) => (ph.length ? ph[k % ph.length] : '');
+  const stages = ex.stages || x.chapters.map(([a, b, t]) => [a + ' ' + b, t]);
+  const ticks = ex.ticks || x.chapters.map(([a]) => a.replace(/[,.]+$/, ''));
+  const last = x.frames - 1;
+  const pos = [0, Math.floor(last / 3) + 1, Math.floor(last * 2 / 3), last];
+  const svc = c.services.slice(0, 5);
+  const simg = svc.map((s, i) => (ex.svc && i < ex.svc.length ? ex.svc[i][0] : pick(i + 1)));
+  const rows = svc.map((s, i) => `    <a class="row" href="${base}services/${s.slug}/" data-img="${i}">` + (simg[i] ? `<img class="th" src="${E(simg[i])}" alt="" loading="lazy">` : '')
+    + `<h3>${E(s.name)}</h3><p>${E(s.blurb)}</p><span class="ar">${V9.ARROW}</span></a>`).join('\n');
+  let flo = simg.every(Boolean) ? simg.map((u) => `<img src="${E(u)}" alt="">`).join('') : '';
+  if (flo && ex.svc) flo += ex.svc.slice(0, svc.length).filter((u) => u[1]).map((u) => `<video muted loop playsinline preload="none" data-v="${u[1]}"></video>`).join('');
+  const [bh, bp] = cp.band;
+  const bm = ex.band
+    ? `<img src="${ex.band[0]}" alt="" loading="lazy"><video muted loop playsinline preload="none" aria-hidden="true" data-src="${ex.band[1]}" data-scrub="${ex.band[2]}"></video>`
+    : `<img src="${film}f72.webp" srcset="${film}m/f72.webp 540w, ${film}f72.webp 1600w" sizes="100vw" alt="" loading="lazy">` + VID9(film + 'hero.mp4');
+  const band = `<section class="dive"><div class="dive-m">${bm}</div>\n  <div class="w"><h2>${T(bh)}</h2><p>${T(bp)}</p></div>\n</section>`;
+  let reel = '';
+  if (ex.reel) {
+    const r = ex.reel;
+    reel = `  <div class="reel"><img src="${r[0]}" alt="" loading="lazy"><video muted playsinline preload="none" aria-hidden="true" data-src="${r[1]}" data-scrub="${r[2]}" data-once></video><span class="reel-tag">${E(r[3])}</span></div>\n`;
+  }
+  let reviews = '';
+  if (x.quotes.length) {
+    const qs = x.quotes.slice(0, 3).map(([n, t]) => `<figure><blockquote>${E(t.slice(0, 260))}${t.length > 260 ? '…' : ''}</blockquote><figcaption>${E(n || 'Google review')}</figcaption></figure>`).join('');
+    const score = c.rating ? `<p class="rv-s"><b>${f1(c.rating)}</b> on Google, from ${c.reviews} reviews</p>` : '<p class="rv-s">From their Google reviews</p>';
+    reviews = `<section class="rv"><div class="w"><div class="rv-h"><h2>What customers say</h2>${score}</div><div class="rv-l">${qs}</div><a class="b o" href="${base}reviews/">All reviews</a></div></section>\n\n`;
+  }
+  let gallery = '';
+  if (x.raw >= 3) gallery = '<section class="gl"><div class="w"><h2>Recent jobs</h2><div class="gl-g">' + x.gal.map(([u, a]) => `<img src="${E(u)}" alt="${E(a)}" loading="lazy">`).join('') + '</div></div></section>\n\n';
+  const mine = ex.own && !c.stock;   // a real business's own photos go in the close-up and wide slots
+  const vid = (u) => (u ? VID9(u) : '');
+  const aerial = ex.aerial && !mine ? `<img src="${ex.aerial[0]}" alt="" loading="lazy">` + vid(ex.aerial[1]) : (ph.length ? `<img src="${E(pick(3))}" alt="" loading="lazy">` : '');
+  const stV = ex.st_v && !mine ? `<img src="${ex.st_v[0]}" alt="" loading="lazy">` + vid(ex.st_v[1]) : (ph.length ? `<img src="${E(pick(0))}" alt="" loading="lazy">` : '');
+  const faqs = pk.faq.concat([V9.TOWN_FAQ]);
+  const night = ex.night;
+  const extraLi = (c.abn ? `<li>ABN ${E(c.abn)}</li>` : '') + (c.lic ? `<li>${E(c.lic)}</li>` : (c.licNeeded ? '<li class="licph">Licence no. added before going live</li>' : ''));
+  const v = {
+    title: E(x.title), desc: E(x.desc), ink6: c.ink.slice(1), accent6: c.accent.slice(1), accent: c.accent, ink: c.ink,
+    deep: key === 'Pools' ? '#062A3A' : c.ink, ld: x.ld, film, frames: String(x.frames), last: String(last),
+    cur: c.cur, name: E(c.name), fx_note: c.stock ? '' : ', using your public Google profile', slug: c.slug, base,
+    mark: c.logo ? `<span class="mark logo"><img src="${E(c.logo)}" alt=""></span>` : `<span class="mark"><span>${E(c.ini)}</span></span>`,
+    tel: c.tel, phone: E(c.phone), where: `${E(c.tradeLabel)} in ${E(x.townState)}`, h1: T(cp.h1), lede: T(cp.lede),
+    proof: c.rating ? `<p class="hx-r"><b>${f1(c.rating)}</b> on Google, from ${c.reviews} reviews</p>` : '',
+    water: ex.water ? ' data-water' : '', hint: E(ex.hint || V9.HINT[0]), hint_m: E(ex.hint_m || V9.HINT[1]),
+    panel_label: E(`${c.tradeLabel} job from start to finish. Drag or use the slider below to move through it.`),
+    now_h: E(stages[stages.length - 1][0]), now_p: E(stages[stages.length - 1][1]),
+    ticks: ticks.map((t, i) => `<li data-f="${pos[i]}">${E(t)}</li>`).join(''),
+    stages: JSON.stringify(stages).replace(/</g, '\\u003c'),
+    st_lead: T(cp.lead), rot: cp.words.map((w) => `<span>${E(w)}</span>`).join(''),
+    rot_sr: E(cp.words.slice(0, -1).map((w) => w.replace(/\.+$/, '')).join(', ') + ' and ' + cp.words[cp.words.length - 1]),
+    st_p: T(cp.st).replaceAll('[[', '<mark>').replaceAll(']]', '</mark>'), st_v: stV, rows, float: flo, band, reviews,
+    reel, steps: x.steps.map(([a, b]) => `    <li><h3>${E(a)}</h3><p>${E(b)}</p></li>`).join('\n'), gallery, aerial, town: E(town),
+    faq: faqs.map(([q, a]) => `    <details><summary>${T(q)}</summary><p>${T(a)}</p></details>`).join('\n'),
+    q_cls: night ? ' bg' : '',
+    q_bg: night ? `  <div class="q-bg" aria-hidden="true"><img src="${night[0]}" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="${night[1]}"></video></div>\n` : '',
+    q_h2: T(cp.q), chips: svc.map((s) => `    <a class="chip" href="${base}contact/?j=${enc9(s.name)}">${E(s.name)}</a>`).join('\n'),
+    sub: E(c.sub), svc_links: c.services.map((s) => `<li><a href="${base}services/${s.slug}/">${E(s.name)}</a></li>`).join(''),
+    town_state: E(x.townState), extra_li: extraLi,
+    base_note: c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.',
+  };
+  return V9.TEMPLATE.replace(/\{\{(\w+)\}\}/g, (m, k) => v[k]);
+}
+const enc9 = (s) => encodeURIComponent(s);
+
 export function build(lead, g = {}, opts = {}) {
   g = g || {};
   const key = resolveTrade(lead.Trade) || 'Handyman and maintenance';
@@ -230,7 +308,9 @@ export function build(lead, g = {}, opts = {}) {
   let rating = parseFloat(lead['Google rating']); if (!isFinite(rating)) rating = 0;
   let reviews = parseInt(parseFloat(lead['Google reviews']), 10); if (!isFinite(reviews)) reviews = 0;
   const raw = Array.isArray(g.ph) ? g.ph.slice() : [];
-  let ph = raw.map((p) => photo(p));
+  const L = opts.live || null;   // go-live build: { domain?, logo?, photos?: [url], prices?: [text per service] }
+  const own = L && Array.isArray(L.photos) ? L.photos.filter(Boolean) : [];
+  let ph = own.length ? own.slice() : raw.map((p) => photo(p));
   const isStock = !ph.length;
   if (isStock) ph = stock(key);
   let quotes = (g.q || []).filter(goodQuote).map((q) => ['', cleanReview(q)]);
@@ -242,17 +322,22 @@ export function build(lead, g = {}, opts = {}) {
   quotes = quotes.filter((q) => q[0]).concat(quotes.filter((q) => !q[0]));
   const abnYear = String(lead['ABN registered'] || '').slice(0, 4);
   const seed = opts.seed != null ? opts.seed : seedOf(slug);
-  const services = pk.services.map((s) => Object.assign({}, s, { slug: slugify(s.name) }));
+  const services = pk.services.map((s, i) => Object.assign({}, s, { slug: slugify(s.name), icon: SVC_ICONS[key][i] },
+    L && L.prices && String(L.prices[i] || '').trim() ? { price: String(L.prices[i]).trim().slice(0, 40) } : {}));
+  const price = (s) => s.price ? `<span class="price">${E(s.price)}</span>` : '';
   const tradeLabel = pk.noun[0].toUpperCase() + pk.noun.slice(1);
   const phone = String(lead.Phone || '').trim();
   const townState = state ? `${town}, ${state}` : town;
   const ratingOk = rating >= 4.5 && reviews >= 3;
   if (!ratingOk) { rating = 0; reviews = 0; }
   const ln = licFromName(lead.Business) || (String(lead.Licence || '').trim() ? [null, String(lead.Licence).trim()] : null);
-  const c = { slug, base: `/demo/${slug}/`, logo: /^https:\/\/[^\s"'<>]+$/.test(String(g.logo || '')) ? String(g.logo) : '', name, ini: initials(name), firstWord: name.split(/\s+/)[0], town, state,
+  const c = { slug, base: L ? `/site/${slug}/` : `/demo/${slug}/`, live: !!L, logo: (L && L.logo) || (/^https:\/\/[^\s"'<>]+$/.test(String(g.logo || '')) ? String(g.logo) : ''), name, ini: initials(name), firstWord: name.split(/\s+/)[0], town, state,
     phone, tel: tel(phone), abn: String(lead.ABN || '').trim(), accent: pk.accent, ink: pk.ink, sub: pk.sub,
     services, ph, quotes, tradeLabel, stock: isStock, townState, group: pk.group, rating, reviews,
+    cur: ICONS[CUR[pk.emoji] || TRADE_ICON[pk.emoji]],
     lic: ln ? (ln[0] || licLabel(key, state)) + ' ' + ln[1] : '', licNeeded: LIC_TRADES.has(key) };
+  const em = String(lead.Email || '').trim();
+  c.email = /^[^\s@<>"]+@[^\s@<>"]+\.[a-zA-Z]{2,}$/.test(em) ? em : '';
   const h1 = H1(pk, { rating, reviews, town }, seed);
   const svcH2 = h1 !== E(pk.head) ? E(pk.head) : `Everything we do around ${E(town)}.`;   // never repeat the hero line
   const topics = (g.tp || []).filter((t) => t.length > 4 && t.length < 40 && t.includes(' ')).slice(0, 6);
@@ -268,22 +353,26 @@ ${topQ ? `<blockquote>“${E(topQ[1].slice(0, 170))}${topQ[1].length > 170 ? '�
   const card = (i, s) => {
     const pimg = ph.length ? ph[(i + 1) % ph.length] : '';
     const cls = 'card r' + (i < 2 ? ' w' : '') + (pimg ? '' : ' np');
-    return `<a class="${cls}" href="${c.base}services/${s.slug}/"><div class="ph" ${pimg ? `style="background-image:url('${pimg}')"` : ''}></div><span class="arr">${I.arr}</span><div class="in"><span class="n">0${i + 1}</span><h3>${E(s.name)}</h3><p>${E(s.blurb)}</p></div></a>`;
+    return `<a class="${cls}" href="${c.base}services/${s.slug}/"><div class="ph" ${pimg ? `style="background-image:url('${pimg}')"` : ''}></div><span class="arr">${I.arr}</span><div class="in"><span class="ic">${ICONS[s.icon]}</span><span class="n">0${i + 1}</span><h3>${E(s.name)}</h3><p>${E(s.blurb)}</p>${price(s)}</div></a>`;
   };
   const cards = services.slice(0, 5).map((s, i) => card(i, s)).join('');
-  const steps = STEPS[pk.group].map(([a, b]) => `<div class="step r"><h3>${E(a)}</h3><p>${E(b)}</p></div>`).join('');
+  const steps = STEPS[pk.group].map(([a, b], k) => `<div class="step r"><span class="ic">${ICONS[STEP_ICONS[pk.group][k]]}</span><h3>${E(a)}</h3><p>${E(b)}</p></div>`).join('');
   let gal = '';
-  if (raw.length >= 3) {
+  if (own.length >= 3) {
+    gal = '<section class="s"><div class="wrap"><div class="sh"><div><span class="eyebrow">Recent work</span><h2>Real jobs. Real photos.</h2></div><p class="lead">Some of ' + E(name) + "'s recent work.</p></div><div class=\"gal r\">" +
+      own.slice(0, 5).map((p, i) => `<button data-full="${E(p)}" aria-label="Open photo ${i + 1}"><img src="${E(p)}" alt="Job photo ${i + 1} by ${E(name)}" loading="lazy"></button>`).join('') +
+      '</div></div></section>';
+  } else if (raw.length >= 3) {
     gal = '<section class="s"><div class="wrap"><div class="sh"><div><span class="eyebrow">Recent work</span><h2>Real jobs. Real photos.</h2></div><p class="lead">From ' + E(name) + "'s own Google profile.</p></div><div class=\"gal r\">" +
       raw.slice(0, 5).map((p, i) => `<button data-full="${photo(p, 2000, 1400)}" aria-label="Open photo ${i + 1}"><img src="${photo(p, 900, 700)}" alt="Job photo ${i + 1} by ${E(name)}" loading="lazy"></button>`).join('') +
       '</div></div></section>';
   }
   const facts = [];
-  if (rating) facts.push([`<span data-count="${f1(rating)}">${f1(rating)}</span>★`, 'Google rating']);
-  if (reviews) facts.push([`<span data-count="${reviews}">${reviews}</span>`, 'Google reviews']);
-  if (/^\d{4}$/.test(abnYear) && +abnYear <= 2024) facts.push([abnYear, 'In business since']);
-  facts.push([E(town), state ? `Based locally, ${E(state)}` : 'Based locally']);
-  const factsHtml = facts.slice(0, 4).map(([a, b]) => `<div class="fact"><b>${a}</b><span>${b}</span></div>`).join('');
+  if (rating) facts.push([`<span data-count="${f1(rating)}">${f1(rating)}</span>★`, 'Google rating', 'rating']);
+  if (reviews) facts.push([`<span data-count="${reviews}">${reviews}</span>`, 'Google reviews', 'reviews']);
+  if (/^\d{4}$/.test(abnYear) && +abnYear <= 2024) facts.push([abnYear, 'In business since', 'since']);
+  facts.push([E(town), state ? `Based locally, ${E(state)}` : 'Based locally', 'area']);
+  const factsHtml = facts.slice(0, 4).map(([a, b, k]) => fact(a, b, k)).join('');
   const mapq = E(`${lead.Business} ${town} ${state}`).replace(/ /g, '+');
   const faq = pk.faq.map(([q, a]) => `<details><summary>${E(q)}</summary><p>${E(a)}</p></details>`).join('');
   let bigq = '';
@@ -298,31 +387,113 @@ ${topics.length ? '<div class="tags">' + topics.map((t) => `<span class="tag">${
     const items = quotes.map(([n, t]) => `<div class="q"><p>“${E(t)}”</p><cite><span class="av">${E((n || 'G').slice(0, 1).toUpperCase())}</span>${E(n || 'Google review')}</cite></div>`).join('');
     rail = `<section class="s soft" style="padding:64px 0"><div class="wrap"><div class="sh r" style="margin-bottom:28px"><div><span class="eyebrow">Google reviews</span><h2 style="font-size:clamp(28px,3.4vw,40px)">More from happy customers.</h2></div></div></div><div class="rail" aria-label="Customer reviews"><div class="rail-in">${items}${items}</div></div></section>`;
   }
-  const home = `<section class="hero${ph.length ? '' : ' nophoto'}"><div class="bg" ${heroBg}></div><div class="wrap"><div>
-<span class="eyebrow">${E(tradeLabel)} · ${E(town)} & surrounds</span><h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
-<div class="ctas"><a class="btn" href="${c.base}contact/">Get a free quote ${I.arr}</a><a class="btn ghost" href="tel:${c.tel}">${I.phone}${E(phone)}</a></div></div>${proof}</div><span class="cue" aria-hidden="true"></span></section>
-<div class="tick" aria-hidden="true"><div>${tick}${tick}</div></div>
-<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">Services</span><h2>${svcH2}</h2></div><a class="btn dark" href="${c.base}services/">All services ${I.arr}</a></div><div class="cards">${cards}</div></div></section>
-${bigq}
+  // Each kind of trade gets its own home page: call-out trades lead with "what's wrong?", craft trades with their work,
+  // booked services with a booking card, outdoor trades with big photos. The inner pages are shared.
+  const grp = pk.group;
+  const badge = `<span class="eyebrow badge">${ICONS[TRADE_ICON[pk.emoji]]}${E(tradeLabel)} · ${E(town)} & surrounds</span>`;
+  const quoteBtn = `<a class="btn" href="${c.base}contact/">Get a free quote ${I.arr}</a>`;
+  const callBtn = (cls) => `<a class="btn ${cls}" href="tel:${c.tel}">${I.phone}${E(phone)}</a>`;
+  const tickRow = `<div class="tick" aria-hidden="true"><div>${tick}${tick}</div></div>`;
+  const svcHead = `<div class="sh r"><div><span class="eyebrow">Services</span><h2>${svcH2}</h2></div><a class="btn dark" href="${c.base}services/">All services ${I.arr}</a></div>`;
+  const svcSec = `<section class="s"><div class="wrap">${svcHead}<div class="cards">${cards}</div></div></section>`;
+  const stepsSec = `<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How it works</span><h2>Simple from the first call.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>${steps}</div></div></section>`;
+  const areaSec = `<section class="s${gal ? ' soft' : ''}"><div class="wrap split"><div class="r"><span class="eyebrow">Service area</span><h2 style="margin-top:14px">Local to ${E(town)}.</h2><p class="lead" style="margin-top:16px">Based in ${E(townState)}, and working across the surrounding suburbs. Not sure if you're in the area? Just ask.</p><div class="facts">${factsHtml}</div></div>
+<div class="map r"><iframe loading="lazy" title="Map of ${E(town)}" src="https://www.google.com/maps?q=${mapq}&output=embed"></iframe></div></div></section>`;
+  const faqSec = `<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Questions</span><h2 style="margin-top:14px">Good to know.</h2></div><div class="r">${faq}</div></div></section>`;
+  const tail = `${bigq}
 ${rail}
-<section class="s"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How it works</span><h2>Simple from the first call.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>${steps}</div></div></section>
+${stepsSec}
 ${gal}
-<section class="s${gal ? ' soft' : ''}"><div class="wrap split"><div class="r"><span class="eyebrow">Service area</span><h2 style="margin-top:14px">Local to ${E(town)}.</h2><p class="lead" style="margin-top:16px">Based in ${E(townState)}, and working across the surrounding suburbs. Not sure if you're in the area? Just ask.</p><div class="facts">${factsHtml}</div></div>
-<div class="map r"><iframe loading="lazy" title="Map of ${E(town)}" src="https://www.google.com/maps?q=${mapq}&output=embed"></iframe></div></div></section>
-<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Questions</span><h2 style="margin-top:14px">Good to know.</h2></div><div class="r">${faq}</div></div></section>
+${areaSec}
+${faqSec}
 ${cta(c)}`;
+  const pick = (k) => ph.length ? ph[k % ph.length] : '';
+  // Cinematic layer (v7), same as gen.py: stock-photo previews open on a full-screen scroll film of the job going from
+  // before to after, with a video band further down. Live sites with their own photos keep the photo hero and photo film.
+  const FV = isStock && FILM[key] ? FILM[key] : '';
+  const vid = '';
+  const chapters = STEPS[grp].map(([a, b], k) => `<li><span class="n">0${k + 1}</span><span class="ic">${ICONS[STEP_ICONS[grp][k]]}</span><h3>${E(a)}</h3><p>${E(b)}</p></li>`).join('');
+  const filmSrc = FV ? `data-src="${FV}" data-n="${FILM_FRAMES}"` : `data-ph="${E(ph.slice(0, 4).join('|'))}"`;
+  const filmSec = (FV || ph.length) ? `<section class="film" ${filmSrc}><div class="film-stage"><canvas class="film-cv" aria-hidden="true"></canvas><div class="film-shade"></div><div class="wrap film-ui"><div class="film-head"><span class="eyebrow">How it works</span><h2>Simple from the <em>first call.</em></h2></div><ol class="film-ch">${chapters}</ol><div class="film-bar" aria-hidden="true"><i></i></div></div></div></section>` : stepsSec;
+  let tailF, opener = '';
+  if (FV) {
+    const chs = FILM_CH[key] || [];
+    const chLi = chs.map(([a, b, t], k) => `<li><span class="n">0${k + 1} <i>/ 0${chs.length}</i></span><h2>${E(a)} <em>${E(b)}</em></h2><p>${E(t)}</p></li>`).join('');
+    opener = `<section class="open" data-src="${FV}" data-n="${FILM_FRAMES}"><div class="open-stage" style="background-image:url('${FV}f01.webp')">`
+      + `<canvas class="open-cv" aria-hidden="true"></canvas><div class="open-shade"></div><div class="wrap open-ui">`
+      + `<div class="open-t"><span class="open-k">${E(tradeLabel)} · ${E(town)}</span><h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>`
+      + `<div class="ctas">${quoteBtn}${callBtn('ghost')}</div></div><ol class="open-ch">${chLi}</ol></div>`
+      + `<div class="open-rail" aria-hidden="true"><span>Scroll</span><b><i></i></b></div><span class="open-cue" aria-hidden="true">Scroll to watch</span></div></section>`;
+    const band = `<section class="band"><video class="bgv" autoplay muted loop playsinline preload="none" aria-hidden="true"><source src="${FV}hero.mp4" type="video/mp4"></video>`
+      + `<div class="wrap"><p class="band-q r">Local to ${E(town)}. <em>Proud of every job.</em></p><a class="btn" href="${c.base}contact/">Get a free quote ${I.arr}</a></div></section>`;
+    tailF = tail.replace(stepsSec, band + stepsSec);
+  } else tailF = tail.replace(stepsSec, filmSec);
+  let home;
+  if (grp === 'urgent') {
+    const probs = (PROBLEMS[key] || []).map(([lab, si]) => `<a class="prob" href="${c.base}contact/?j=${encodeURIComponent(services[si].name)}&amp;d=${encodeURIComponent(lab)}"><span class="ic">${ICONS[services[si].icon]}</span><span>${E(lab)}</span>${I.arr}</a>`).join('');
+    const lic = c.lic ? `<div class="ti"><span class="ic">${ICONS[UI.lic]}</span><b>${E(c.lic)}</b><span>Licensed ${E(pk.noun)}</span></div>`
+      : (c.licNeeded && !c.live ? `<div class="ti licph"><span class="ic">${ICONS[UI.lic]}</span><b>Licence no.</b><span>Shown here once it&#39;s added</span></div>` : '');
+    const last = rating ? `<div class="ti"><span class="ic">${ICONS[UI.rating]}</span><b>${f1(rating)} on Google</b><span>From ${reviews} reviews</span></div>`
+      : `<div class="ti"><span class="ic">${ICONS[UI.area]}</span><b>Local to ${E(town)}</b><span>And the surrounding suburbs</span></div>`;
+    home = `<section class="hero hu${ph.length ? '' : ' nophoto'}"><div class="bg" ${heroBg}>${vid}</div><div class="wrap"><div>
+${badge}<h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
+<div class="ctas">${callBtn('call')}${quoteBtn.replace('class="btn"', 'class="btn ghost"')}</div></div>
+<div class="sos r"><span class="k">Tell us what&#39;s wrong</span><h2>What do you need help with?</h2><div class="probs">${probs}</div><p class="fine">Not on the list? <a href="${c.base}contact/">Send a quick request</a> or call <a href="tel:${c.tel}">${E(phone)}</a>.</p></div></div></section>
+<section class="trust"><div class="wrap">${lic}<div class="ti"><span class="ic">${ICONS[STEP_ICONS.urgent[1]]}</span><b>Price agreed first</b><span>Before any work starts</span></div><div class="ti"><span class="ic">${ICONS[STEP_ICONS.urgent[3]]}</span><b>Left clean and tidy</b><span>We clean up after ourselves</span></div>${last}</div></section>
+${svcSec}
+${tailF}`;
+  } else if (grp === 'craft') {
+    const bento = [0, 1, 2].map((k) => `<div class="b b${k}"${pick(k) ? ` style="background-image:url('${pick(k)}')"` : ''}>${k === 0 ? vid : ''}</div>`).join('');
+    home = `<section class="hero hc"><div class="wrap"><div class="hc-t">
+${badge}<h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
+<div class="ctas">${quoteBtn}${callBtn('line')}</div>${proof}</div>
+<div class="bento r">${bento}<span class="chip">${ICONS[services[0].icon]}${E(services[0].name)}</span></div></div></section>
+${tickRow}
+${svcSec}
+<section class="s soft"><div class="wrap split"><div class="r"><span class="eyebrow">Your quote</span><h2 style="margin-top:14px">No guesswork. No surprises.</h2><p class="lead" style="margin-top:16px">Every quote is written down and itemised, so you know exactly what you&#39;re paying for before we start.</p><div class="ctas" style="margin-top:28px">${quoteBtn}</div></div>
+<ul class="qinc r"><li>${I.check}<span><b>Itemised price</b>Materials and labour, line by line.</span></li><li>${I.check}<span><b>Start date and timeframe</b>When we can start and how long it takes.</span></li><li>${I.check}<span><b>Exactly what&#39;s included</b>And what isn&#39;t, in plain English.</span></li><li>${I.check}<span><b>${c.licNeeded ? 'Licence and insurance' : 'Insurance'}</b>Details on the quote, ready to check.</span></li></ul></div></section>
+${tailF}`;
+  } else if (grp === 'service') {
+    const opts = services.map((s) => `<option>${E(s.name)}</option>`).join('');
+    const when = URG.service.map((u, i) => `<label class="opt"><input type="radio" name="u" value="${E(u)}"${i === 0 ? ' checked' : ''}><span>${E(u)}</span></label>`).join('');
+    const inc = services.map((s) => `<a class="ig r" href="${c.base}services/${s.slug}/"><span class="ic">${ICONS[s.icon]}</span><h3>${E(s.name)}</h3><ul>${s.inc.map((x) => `<li>${I.check}${E(x)}</li>`).join('')}</ul>${price(s)}<span class="more">Details ${I.arr}</span></a>`).join('');
+    home = `<section class="hero hs"><div class="bg" ${heroBg}>${vid}</div><div class="wrap"><div class="hs-t">
+${badge}<h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
+<div class="ctas">${callBtn('line')}</div>${proof}</div>
+<form class="book r" action="${c.base}contact/" method="get"><span class="k">Book in</span><h2>Find a time that suits.</h2>
+<label>What do you need?<select name="j">${opts}</select></label><label>Your suburb<input name="s" placeholder="${E(town)}"></label>
+<fieldset><legend>When?</legend><div class="opts">${when}</div></fieldset><button class="btn" type="submit">Check a time ${I.arr}</button><p class="fine">Or call <a href="tel:${c.tel}">${E(phone)}</a></p></form></div></section>
+${tickRow}
+<section class="s"><div class="wrap">${svcHead}<div class="incg">${inc}</div></div></section>
+${tailF}`;
+  } else {
+    const strip = services.map((s, i) => `<a class="st r" href="${c.base}services/${s.slug}/"><div class="ph"${pick(i + 1) ? ` style="background-image:url('${pick(i + 1)}')"` : ''}></div><div class="in"><span class="n">0${i + 1}</span><h3>${E(s.name)}</h3><p>${E(s.blurb)}</p>${price(s)}</div></a>`).join('');
+    home = `<section class="hero ho${ph.length ? '' : ' nophoto'}"><div class="bg" ${heroBg}>${vid}</div><div class="wrap"><div>
+${badge}<h1>${h1}</h1><p class="sub">${E(pk.sub)}</p>
+<div class="ctas">${quoteBtn}${callBtn('ghost')}</div></div>${proof}</div><span class="cue" aria-hidden="true"></span></section>
+<section class="s strip"><div class="wrap">${svcHead}</div><div class="strip-in">${strip}</div></section>
+${tailF}`;
+  }
+  if (FV) home = opener + home.replace(`<h1>${h1}</h1>`, `<h2 class="kick">${KICK[grp]}</h2>`).replace('<section class="hero ', '<section class="hero after ');
   const pages = {};
-  pages[''] = page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home);
+  // v9: demos get the "flagship" home for every trade (same slots and data as tools/demo-builder/v9.py). A live client site
+  // keeps the v8 home above, which shows their own photos instead of our demo film.
+  pages[''] = L ? page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home)
+    : v9Home(c, key, pk, { film: FILM[key] || '', frames: FILM_FRAMES, chapters: FILM_CH[key] || [], steps: STEPS[grp], quotes, raw: raw.length,
+      gal: raw.slice(0, 5).map((p, i) => [photo(p, 900, 700), `Job photo ${i + 1} by ${name}`]), ld: ld(c), title: `${name} | ${tradeLabel} in ${townState}`,
+      desc: V9.COPY[key].lede.replaceAll('{town}', town) + ` Ring ${phone}.`, townState });
   const innerBg = (k) => ph.length ? `style="background-image:url('${ph[k % ph.length]}')"` : '';
+  const pv = FV ? ` data-v="${FV}hero.mp4"` : '';
+  const liImg = (i) => ph.length ? ` data-img="${ph[(i + 2) % ph.length]}"` : '';
   const phHero = (k, eyebrow, h, leadTxt, crumb = '') =>
-    `<section class="ph-hero"><div class="bg" ${innerBg(k)}></div><div class="wrap"><div class="crumb"><a href="${c.base}">Home</a>${crumb}</div><h1>${h}</h1><p class="lead" style="color:rgba(255,255,255,.8)">${leadTxt}</p></div></section>`;
-  const lst = services.map((s, i) => `<a href="${c.base}services/${s.slug}/" class="r"><span class="k">0${i + 1}</span><div><h3>${E(s.name)}</h3><p>${E(s.blurb)}</p></div><span class="arr" style="background:var(--soft);color:var(--ink);position:static">${I.arr}</span></a>`).join('');
+    `<section class="ph-hero"${pv}><div class="bg" ${innerBg(k)}></div><div class="wrap"><div class="crumb"><a href="${c.base}">Home</a>${crumb}</div><h1>${h}</h1><p class="lead" style="color:rgba(255,255,255,.8)">${leadTxt}</p></div></section>`;
+  const lst = services.map((s, i) => `<a href="${c.base}services/${s.slug}/" class="r"${liImg(i)}><span class="k">${ICONS[s.icon]}</span><div><h3>${E(s.name)}</h3><p>${E(s.blurb)}</p>${price(s)}</div><span class="arr" style="background:var(--soft);color:var(--ink);position:static">${I.arr}</span></a>`).join('');
   pages['services/'] = page(c, `Services | ${name}`, pk.sub, phHero(1, 'Services', 'Services', E(pk.sub), ' / Services') + `<section class="s"><div class="wrap"><div class="list">${lst}</div></div></section>` + cta(c), 'services');
   services.forEach((s, i) => {
     const others = services.filter((o) => o !== s).map((o) => `<li><a href="${c.base}services/${o.slug}/" style="text-decoration:underline">${E(o.name)}</a></li>`).join('');
     const pimg = ph.length ? ph[(i + 2) % ph.length] : '';
     const body = phHero(i + 2, '', E(s.name), E(s.blurb), ` / <a href="${c.base}services/">Services</a>`) + `
-<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">What's included</span><h2 style="margin-top:14px">${E(s.name)} in ${E(town)}.</h2>
+<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">What's included</span><h2 style="margin-top:14px">${E(s.name)} in ${E(town)}.</h2>${s.price ? `<p style="margin-top:14px">${price(s)}</p>` : ''}
 <ul class="inc">${s.inc.map((x) => `<li>${E(x)}</li>`).join('')}</ul><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:32px"><a class="btn" href="${c.base}contact/">Get a free quote ${I.arr}</a><a class="btn dark" href="tel:${c.tel}">${I.phone}Call ${E(phone)}</a></div></div>
 <div class="r">${pimg ? `<div class="photo"><img src="${pimg}" alt="${E(s.name)} by ${E(name)}"></div>` : ''}<div style="margin-top:28px"><h3>Other services</h3><ul style="margin-top:12px;display:grid;gap:8px;padding-left:18px">${others}</ul></div></div></div></section>
 ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));display:grid">' + quotesHtml(quotes, 2) + '</div></div></section>' : ''}${cta(c)}`;
@@ -337,10 +508,33 @@ ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" sty
 <div class="facts">${factsHtml}</div></div><div class="r">${ph.length ? `<div class="photo"><img src="${ph[ph.length - 1]}" alt="${E(name)}"></div>` : ''}</div></div></section>
 <section class="s soft"><div class="wrap"><div class="sh r"><div><span class="eyebrow">How we work</span><h2>What you can expect.</h2></div></div><div class="steps tl"><span class="tl-line"><i></i></span>${steps}</div></div></section>${cta(c)}`;
   pages['about/'] = page(c, `About | ${name}`, `${name}, ${pk.noun} in ${town}.`, phHero(3, '', `About ${E(name)}`, E(pk.sub), ' / About') + about, 'about');
-  const licFact = c.lic ? `<div class="fact"><b>${E(c.lic.split(' ').slice(-1)[0])}</b><span>${E(c.lic.split(' ').slice(0, -1).join(' '))}</span></div>` : '';
+  const licFact = c.lic ? fact(E(c.lic.split(' ').slice(-1)[0]), E(c.lic.split(' ').slice(0, -1).join(' ')), 'lic') : '';
   const contact = `<section class="s"><div class="wrap split"><div class="r"><span class="eyebrow">Contact</span><h2 style="margin-top:14px">Get a free quote.</h2><p class="lead" style="margin-top:16px">Send the form and we'll get back to you, or call now for a faster answer.</p>
-<div class="facts"><div class="fact"><b><a href="tel:${c.tel}">${E(phone)}</a></b><span>Call or text</span></div><div class="fact"><b>${E(town)}</b><span>${state ? E(state) + ' &amp; surrounds' : 'And surrounds'}</span></div>${licFact}</div>
+<div class="facts">${fact(`<a href="tel:${c.tel}">${E(phone)}</a>`, 'Call or text', 'call')}${fact(E(town), state ? E(state) + ' &amp; surrounds' : 'And surrounds', 'area')}${licFact}${c.email ? fact(`<a href="mailto:${E(c.email)}">${E(c.email)}</a>`, 'Email', 'mail') : ''}</div>
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q=${mapq}&output=embed"></iframe></div></div><div class="r">${quoteForm(c)}</div></div></section>`;
   pages['contact/'] = page(c, `Free quote | ${name}`, `Get a free quote from ${name}.`, phHero(4, '', 'Free quote', 'Usually a reply the same day.', ' / Contact') + contact, 'contact');
+  if (L) livePages(c, pages, L, { name, phone, townState, abn: c.abn, phHero });
   return { slug, name, trade: key, knownTrade: knownTrade(lead.Trade), pages, photos: raw.length, reviews: quotes.length, stock: isStock, logo: !!c.logo };
+}
+
+// Go-live extras: privacy page, and with a domain, canonical links, sitemap.xml and robots.txt.
+function livePages(c, pages, L, x) {
+  const contactLine = `${E(x.name)}, ${E(x.townState)}${x.abn ? `, ABN ${E(x.abn)}` : ''}. Phone <a href="tel:${c.tel}">${E(x.phone)}</a>.`;
+  const privacy = `<section class="s"><div class="wrap" style="max-width:760px"><div class="prose">
+<h2>Privacy</h2>
+<p>This website belongs to ${contactLine}</p>
+<h3>What we collect</h3><p>When you send a quote request we receive the details you type in: your name, phone number, suburb and a description of the job. Like most websites, our host also keeps basic technical logs (such as browser type) to keep the site running and secure.</p>
+<h3>How we use it</h3><p>Only to reply to your enquiry, quote and do the work you ask for. We don't sell your details or use them for unrelated marketing.</p>
+<h3>Who sees it</h3><p>${E(x.name)}, and the service providers that run this website and deliver your message to us. They may only use it for that purpose.</p>
+<h3>Your choices</h3><p>You can ask us what we hold about you, ask us to correct it or to delete it, by calling ${E(x.phone)}. If you're not happy with how we handled your information, you can contact the Office of the Australian Information Commissioner (oaic.gov.au).</p>
+</div></div></section>`;
+  pages['privacy/'] = page(c, `Privacy | ${x.name}`, `How ${x.name} handles your details.`, x.phHero(0, '', 'Privacy', 'How we handle your details.', ' / Privacy') + privacy);
+  if (!L.domain) return;
+  const origin = 'https://' + L.domain;
+  for (const k of Object.keys(pages)) {
+    pages[k] = pages[k].replace('<meta name="robots" content="index,follow">', `<meta name="robots" content="index,follow"><link rel="canonical" href="${origin}/${k}">`);
+  }
+  pages['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    Object.keys(pages).filter((k) => k === '' || k.endsWith('/')).map((k) => `<url><loc>${origin}/${k}</loc></url>`).join('') + '</urlset>\n';
+  pages['robots.txt'] = `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`;
 }

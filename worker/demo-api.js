@@ -1,6 +1,6 @@
 // Demo builds for n8n.
 // POST /api/demo/build   (Authorization: Bearer <DEMO_BUILD_KEY or STUDIO_KEY>)
-//   body: { lead: { Business, Trade, Town, State, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'?, Licence? },
+//   body: { lead: { Business, Trade, Town, State, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'?, Licence?, Email? },
 //   Called by n8n and by the Demo Studio page (flowxel.com/studio/), which sends the same key typed in by Evan.
 //           google?: { n?, ph?, q?, rev?, tp?, logo? } }
 //   Builds the 10-page demo from the trade masters, stores it in KV (DEMOS) and returns its link.
@@ -41,6 +41,7 @@ function readLead(body) {
     'Google rating': pick('Google rating', 'google_rating', 'rating'),
     'Google reviews': pick('Google reviews', 'google_reviews', 'review_count', 'reviews'),
     Licence: pick('Licence', 'licence', 'license', 'licence_number'),
+    Email: pick('Email', 'email', 'email_address'),
   };
 }
 

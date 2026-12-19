@@ -1,0 +1,250 @@
+"""Demo home page v9 ("flagship"): the floating film you drag through, the rotating word, service films, GSAP motion.
+The page itself is v9_home.html, a template with {{slots}}. gen.py (here, home()) and worker/demo.js (v9Home) fill the same
+slots from the same data, which export_packs.py copies into worker/demo-packs.js as PACKS.V9. Keep the two in step: parity.py.
+
+Wording is written the way the tradie would say it: "we" and "you", short plain sentences, no slogans, and no claims
+we can't know (no prices, years in business, insurance or guarantees). {town} is filled in. [[..]] marks the highlighted phrase."""
+import json, os, re, html
+from urllib.parse import quote
+from films import FILMS
+
+E = html.escape
+HERE = os.path.dirname(os.path.abspath(__file__))
+TEMPLATE = open(os.path.join(HERE, 'v9_home.html'), encoding='utf-8').read()
+
+# h1, lede, lead + 4 rotating words, statement, (band heading, band line), quote heading
+COPY = {
+ 'Electrician': dict(h1="Power's out? Lights flickering? Ring us.", lede="Licensed sparkies in {town}. Faults, switchboards, lights and power points.",
+    lead="{town} sparkies for", words=["faults.", "switchboards.", "lighting.", "power points."],
+    st="Tripping switch, dead power point, new downlights, whole rewires. [[Licensed and tested]], and we turn up when we say.",
+    band=("If it sparks, smells or trips, stop using it.", "Then ring us. We find the fault before we touch anything else."), q="What's playing up?"),
+ 'Painter': dict(h1="Paint that still looks good in five years.", lede="House painters in {town}. Inside, outside, roofs and fences.",
+    lead="{town} homes, painted", words=["properly.", "on time.", "cleanly.", "to last."],
+    st="We fill the cracks, sand it back and prime before any colour goes on. [[Prep is most of the job]], and it's the bit you can't see.",
+    band=("Two coats. Every time.", "No thinning the paint, no skipping the undercoat."), q="What needs painting?"),
+ 'Builder and carpenter': dict(h1="Extensions, decks and renos, built square.", lede="Builders and carpenters in {town}. We quote it, we build it, we finish it.",
+    lead="Built in {town},", words=["square.", "on budget.", "to code.", "to last."],
+    st="Decks, pergolas, extensions, full renovations. [[One builder]] from the first measure to the last screw, not a new face every week.",
+    band=("We don't disappear halfway through.", "You get a start date and we stick to it."), q="What are you building?"),
+ 'Plumber': dict(h1="Leaking, blocked or no hot water? Ring us.", lede="Licensed plumbers in {town}. Taps, toilets, drains, gas and hot water.",
+    lead="{town} plumbers for", words=["leaks.", "blocked drains.", "hot water.", "gas."],
+    st="Burst pipe, dripping tap, blocked drain, dead hot water system. [[We tell you the price]] before we pick up a tool.",
+    band=("Water where it shouldn't be? Turn it off at the meter.", "Then ring us and we'll talk you through it till we get there."), q="What's gone wrong?"),
+ 'Cabinet maker': dict(h1="Kitchens and cabinets made to fit your house.", lede="Cabinet makers in {town}. Kitchens, wardrobes, laundries and vanities.",
+    lead="Made in {town},", words=["to measure.", "by hand.", "to fit.", "to last."],
+    st="We measure your room, build it in our workshop and fit it ourselves. [[Nothing flat-packed]], nothing that nearly fits.",
+    band=("Soft-close everything.", "Drawers that still run straight after years of slamming."), q="What are we making?"),
+ 'Landscaping': dict(h1="A backyard you'll actually spend time in.", lede="Landscapers in {town}. Retaining walls, paving, turf and planting.",
+    lead="{town} yards,", words=["built.", "planted.", "turfed.", "finished."],
+    st="Retaining walls, paths, turf, garden beds. We sort the [[drainage first]], so it still looks good after a wet winter.",
+    band=("Plants that survive a {town} summer.", "We pick what suits your soil, not what looks good in a catalogue."), q="What's the yard need?"),
+ 'Roofing': dict(h1="Roof leaking? We'll find it and fix it.", lede="Roofers in {town}. Leaks, re-roofs, gutters and storm damage.",
+    lead="{town} roofs,", words=["fixed.", "replaced.", "sealed.", "sorted."],
+    st="Leaks, rusted sheets, cracked tiles, full re-roofs. [[We get up there and look]] before we quote, and we show you the photos.",
+    band=("A drip inside means it's been leaking a while.", "Get it looked at before the ceiling goes."), q="What's the roof doing?"),
+ 'Mechanic': dict(h1="Servicing and repairs, without the runaround.", lede="Mechanics in {town}. Logbook services, brakes, rego checks and repairs.",
+    lead="{town} cars, kept", words=["serviced.", "safe.", "on the road.", "running."],
+    st="Logbook services, brakes, clutches, rego checks. [[We ring you first]] if we find anything extra, and you decide.",
+    band=("We show you the old parts.", "So you can see what was worn and why we changed it."), q="What's the car doing?"),
+ 'Bathroom and tiling': dict(h1="Bathrooms that don't leak, tiled dead straight.", lede="Tilers and bathroom renovators in {town}. Showers, floors, splashbacks and full renos.",
+    lead="{town} bathrooms,", words=["stripped.", "waterproofed.", "tiled.", "finished."],
+    st="Full bathroom renos, showers, splashbacks, floors. The [[waterproofing]] is the part you never see, so we do it properly.",
+    band=("Straight lines or we pull it up.", "Grout lines that run true from one wall to the other."), q="What are we tiling?"),
+ 'Concreter': dict(h1="Driveways and slabs that don't crack up.", lede="Concreters in {town}. Driveways, shed slabs, paths and patios.",
+    lead="{town} concrete,", words=["formed.", "poured.", "finished.", "done right."],
+    st="Driveways, shed slabs, paths, exposed aggregate. [[Proper base, proper steel]], and the falls checked so water runs away from the house.",
+    band=("Concrete only gets one go.", "So we get the prep right before the truck turns up."), q="What are we pouring?"),
+ 'Cleaner': dict(h1="Come home and the cleaning's done.", lede="House cleaners in {town}. Regular cleans, end of lease and one-off deep cleans.",
+    lead="{town} homes, left", words=["clean.", "fresh.", "tidy.", "sorted."],
+    st="Weekly, fortnightly, end of lease or a one-off scrub. [[Same cleaner each visit]] where we can, so they know your place.",
+    band=("We do the bits you put off.", "Ovens, shower screens, skirting boards, behind the toilet."), q="What needs cleaning?"),
+ 'Handyman and maintenance': dict(h1="That list of jobs on the fridge? We'll do it.", lede="Handyman in {town}. Repairs, flat-packs, doors, shelves and odd jobs.",
+    lead="{town} odd jobs,", words=["fixed.", "hung.", "patched.", "done."],
+    st="Sticking doors, holes in walls, shelves, flat-packs, leaky taps. [[One visit]], and the whole list gets done.",
+    band=("No job too small.", "If it's been annoying you for six months, that's the one to ring about."), q="What's on the list?"),
+ 'Fencing': dict(h1="Fences that stay straight.", lede="Fencers in {town}. Colorbond, timber, pool fencing and gates.",
+    lead="{town} fences,", words=["straight.", "solid.", "private.", "built."],
+    st="Colorbond, timber paling, pool fences, gates. [[Posts set in concrete]], lines run with a string, old fence taken away.",
+    band=("Good fences start with the posts.", "Deep holes, proper concrete, and we wait for it to set."), q="What fence do you need?"),
+ 'Dog groomer': dict(h1="Scruffy dog in. Happy dog out.", lede="Dog grooming in {town}. Wash, dry, clip and nails.",
+    lead="{town} dogs, sent home", words=["clean.", "clipped.", "fluffy.", "happy."],
+    st="Wash and dry, full clips, nails, a puppy's first groom. [[No rushing]], and nervous dogs get extra time.",
+    band=("Nervous dog? Tell us.", "We go slow, take breaks and never force it."), q="What does your dog need?"),
+ 'Air conditioning': dict(h1="Aircon not keeping up? We'll sort it.", lede="Aircon installers in {town}. Split systems, ducted, servicing and repairs.",
+    lead="{town} homes, kept", words=["cool.", "warm.", "comfortable.", "running."],
+    st="New split systems, ducted, services, breakdowns. [[We size it for your room]], so it's not running flat out all summer.",
+    band=("Blowing warm? Check the filter first.", "If that's not it, ring us before the next hot day."), q="What's the aircon doing?"),
+ 'Pressure cleaning': dict(h1="That driveway's not grey. It's just dirty.", lede="Pressure cleaning in {town}. Driveways, paths, houses and roofs.",
+    lead="{town} driveways, back to", words=["clean.", "bright.", "new.", "safe."],
+    st="Driveways, paths, house washes, roofs, pool surrounds. [[Mould, oil and years of grime]] gone in an afternoon.",
+    band=("Slippery path? That's mould.", "It comes off, and it's a lot safer when it does."), q="What needs a blast?"),
+ 'Car detailing': dict(h1="We come to you and make the car look new.", lede="Mobile car detailing in {town}. Wash, interior, cut and polish.",
+    lead="{town} cars, left", words=["clean.", "shiny.", "fresh.", "spotless."],
+    st="Full details, interiors, cut and polish, pre-sale tidy-ups. [[We come to you]], so you don't have to go anywhere.",
+    band=("Kids, dogs, beach sand. We've seen worse.", "Seats shampooed, vents cleaned, and the smell gone."), q="What's the car need?"),
+ 'Lawn and garden': dict(h1="Your weekend back. We'll do the lawn.", lede="Lawn mowing and gardening in {town}. Mowing, hedges, weeding and clean-ups.",
+    lead="{town} lawns, kept", words=["mown.", "edged.", "green.", "tidy."],
+    st="Mowing, edging, hedges, weeding, big clean-ups. [[We take the clippings]] and green waste with us.",
+    band=("Overgrown? Doesn't bother us.", "One big tidy-up, then we keep it that way."), q="What's the yard need?"),
+ 'Sheds': dict(h1="Sheds, garages and carports that stay up.", lede="Shed builders in {town}. Slab, frame, roller doors and council paperwork.",
+    lead="{town} sheds,", words=["engineered.", "slabbed.", "built.", "finished."],
+    st="Garages, farm sheds, carports, patios. [[We do the slab and the council forms too]], so you deal with one crew.",
+    band=("Built for the wind out here.", "Engineered for your block, not a one-size kit."), q="What are we building?"),
+ 'Removalist': dict(h1="Moving day sorted. Nothing broken.", lede="Removalists in {town}. Local moves, country runs, packing and storage.",
+    lead="{town} moves,", words=["packed.", "loaded.", "delivered.", "done."],
+    st="Houses, units, offices, single items. [[We wrap it, carry it and put it where you want it]], not just in the garage.",
+    band=("The piano. The fridge. The stairs.", "We've got the trolleys, the blankets and the backs for it."), q="What are we moving?"),
+ 'Pest control': dict(h1="Something crawling around? We'll get rid of it.", lede="Pest control in {town}. Termites, spiders, cockroaches, ants and rodents.",
+    lead="{town} homes, free of", words=["termites.", "spiders.", "roaches.", "rodents."],
+    st="Termite inspections, general sprays, rodents, end of lease treatments. [[We tell you what we used]] and how long to keep kids and pets off it.",
+    band=("Seen one? There are more.", "Especially termites. Get it checked before they find the frame."), q="What have you seen?"),
+ 'Flooring and coatings': dict(h1="New floors, laid flat and finished clean.", lede="Flooring in {town}. Timber, hybrid, vinyl, epoxy and polished concrete.",
+    lead="{town} floors,", words=["levelled.", "laid.", "sealed.", "finished."],
+    st="Hybrid, timber, vinyl plank, epoxy garage floors. [[We fix the subfloor first]], because that's what makes a floor creak or lift.",
+    band=("Creaky floor? It's what's underneath.", "We sort that before a single board goes down."), q="What floor are we doing?"),
+ 'Plastering and rendering': dict(h1="Walls so smooth you won't see the join.", lede="Plasterers and renderers in {town}. New walls, ceilings, repairs and render.",
+    lead="{town} walls,", words=["hung.", "set.", "sanded.", "smooth."],
+    st="New plasterboard, ceilings, patch repairs, cornice, render. [[Sanded and ready for paint]], with the dust cleaned up.",
+    band=("Sagging ceiling? Don't leave it.", "It only gets heavier. We'll re-fix it or replace it."), q="What needs plastering?"),
+ 'Earthmoving': dict(h1="Need dirt moved? We've got the gear.", lede="Earthmoving in {town}. Site cuts, trenching, driveways, dams and clean-ups.",
+    lead="{town} blocks,", words=["cleared.", "cut.", "levelled.", "ready."],
+    st="House pads, trenches, driveways, dams, block clearing. [[Right machine for the job]], so you're not paying for a big digger to dig a small trench.",
+    band=("Levels matter.", "Get the pad wrong and everything built on it is wrong."), q="What needs digging?"),
+ 'Tree services': dict(h1="Big tree, tight spot? That's our day job.", lede="Tree lopping in {town}. Removals, pruning, stump grinding and storm clean-ups.",
+    lead="{town} trees,", words=["pruned.", "removed.", "ground out.", "cleaned up."],
+    st="Removals, pruning, stump grinding, storm damage. [[Roped down in sections]], nothing dropped on the fence, and the mess chipped and gone.",
+    band=("Branch over the roof?", "Get it down before the next storm does it for you."), q="What tree's the problem?"),
+ 'Locksmith': dict(h1="Locked out? We'll get you back in.", lede="Locksmiths in {town}. Lockouts, rekeys, new locks and car keys.",
+    lead="{town} locks,", words=["opened.", "rekeyed.", "replaced.", "secured."],
+    st="Lockouts, rekeys, deadlocks, car keys, safes. [[Price over the phone]] before we drive out, so there's no shock at the door.",
+    band=("Just moved in? Rekey the locks.", "You don't know who's still got a key."), q="What's the lock problem?"),
+ 'Solar': dict(h1="Stop paying so much for power.", lede="Solar installers in {town}. Panels, batteries, inverters and repairs.",
+    lead="Solar in {town},", words=["designed.", "installed.", "connected.", "working."],
+    st="Panels, batteries, inverter swaps, system checks. [[We work the numbers out on your actual bills]], not a brochure average.",
+    band=("System not making what it used to?", "Dirty panels or a tired inverter. We'll test it and tell you."), q="What are you after?"),
+ 'Carpet cleaning': dict(h1="That stain? It'll probably come out.", lede="Carpet cleaning in {town}. Steam cleaning, stains, rugs and couches.",
+    lead="{town} carpets, left", words=["clean.", "fresh.", "soft.", "like new."],
+    st="Steam cleaning, stain removal, rugs, lounges, end of lease. [[We move the furniture]] and put it back.",
+    band=("Pets? Kids? Red wine?", "We've had all three in one lounge room."), q="What needs cleaning?"),
+ 'Paving and driveways': dict(h1="Driveways and paths that stay flat.", lede="Pavers in {town}. Driveways, paths, patios and pool surrounds.",
+    lead="{town} paving,", words=["dug out.", "based.", "laid.", "finished."],
+    st="Driveways, paths, patios, pool surrounds. [[The base is what matters]], so we dig deep and compact it before a paver goes down.",
+    band=("Sunken pavers mean a bad base.", "We lift them, fix what's underneath and relay."), q="What are we paving?"),
+ 'Rubbish removal': dict(h1="Point at it. We'll take it away.", lede="Rubbish removal in {town}. Household junk, green waste and builders' waste.",
+    lead="{town} junk,", words=["loaded.", "hauled.", "sorted.", "gone."],
+    st="Garage clear-outs, green waste, old furniture, renovation rubble. [[We do all the lifting]] and sweep up after.",
+    band=("Garage you can't park in?", "Show us the pile and we'll tell you what it takes."), q="What needs to go?"),
+ 'Glazier': dict(h1="Broken glass? We'll make it safe and fix it.", lede="Glaziers in {town}. Broken windows, shower screens, mirrors and splashbacks.",
+    lead="{town} glass,", words=["measured.", "cut.", "fitted.", "sealed."],
+    st="Broken windows, shower screens, mirrors, splashbacks, pet doors. [[Safety glass where the code needs it]], and the old glass taken away.",
+    band=("Cracked pane? Tape it and stay clear.", "Then ring us. We make it safe first."), q="What glass do you need?"),
+ 'Pools': dict(h1="Less time cleaning the pool. More time in it.", lede="We clean, fix and look after backyard pools around {town}. Ring us for a quote.",
+    lead="We keep {town} pools", words=["clean.", "blue.", "safe.", "running."],
+    st="Weekly cleans, green pool rescues, new pumps, full renos. [[Same crew]] every time, and we answer the phone.",
+    band=("If you can't see the bottom, call us.", "Cloudy water is nearly always the filter or the chemicals. Both are fixable."), q="What's up with your pool?"),
+}
+
+# Extra footage a trade has beyond its hero film (made in Higgsfield). Pools is the only one so far; other trades use photos there.
+P = '/demo/_/img/pools/'
+EXTRA = {
+ 'Pools': dict(water=True, hint="Drag to watch a pool go in. Poke the water.", hint_m="Drag across to watch a pool go in",
+    ticks=["Bare yard", "Dug", "Tiled", "Swimming"],
+    stages=[["Just a backyard.", "Plans drawn, council paperwork done."], ["Hole dug, shell in.", "Dig, steel, then concrete."],
+            ["Tiles and coping on.", "Laid by hand, one at a time."], ["Full. Jump in.", "Water balanced, and we show you how it all works."]],
+    st_v=[P + 'under.webp', P + 'under-loop.mp4'],
+    svc=[[P + 'cleaning.webp', P + 'clean-v.mp4'], [P + 'green.webp', P + 'green-v.mp4'], [P + 'equipment.webp', P + 'equip-v.mp4'],
+         [P + 'inspection-test.webp', P + 'inspect-v.mp4'], [P + 'renovation.webp', P + 'reno-v.mp4']],
+    band=[P + 'dive.webp', P + 'dive.mp4', P + 'dive-scrub.mp4'],
+    reel=[P + 'green-clear.webp', P + 'green-clear.mp4', P + 'green-clear-scrub.mp4', "Same pool, a few days apart"],
+    aerial=[P + 'aerial.webp', P + 'aerial-loop.mp4'], night=[P + 'night.webp', P + 'night-loop.mp4']),
+}
+# Every other trade: 7 Higgsfield photos (5 services, a close-up, a wide shot) and a short film for the first HF_FILMS services,
+# in demo/_/img/<film slug>/ (s1..s5.webp, s1..s3.mp4, st.webp, where.webp). 'own' = the close-up and wide shot give way to the
+# business's own photos when a build has them.
+HF_FILMS = 3
+for _k, _f in FILMS.items():
+    if _k in EXTRA: continue
+    _d = '/demo/_/img/%s/' % _f[0]
+    EXTRA[_k] = dict(own=True, svc=[[_d + 's%d.webp' % i, _d + 's%d.mp4' % i if i <= HF_FILMS else ''] for i in range(1, 6)],
+                     st_v=[_d + 'st.webp', ''], aerial=[_d + 'where.webp', ''])
+TOWN_FAQ = ("I'm out of town. Will you come?", "We're in {town} and cover the towns around it. Give us a ring and we'll tell you straight.")
+HINT = ("Drag to watch the job happen", "Drag across to watch the job happen")
+ARROW = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
+V9 = {'TEMPLATE': TEMPLATE, 'COPY': COPY, 'EXTRA': EXTRA, 'TOWN_FAQ': list(TOWN_FAQ), 'HINT': list(HINT), 'ARROW': ARROW}
+
+enc = lambda s: quote(s, safe="!'()*-._~")
+VID = '<video muted loop playsinline preload="none" aria-hidden="true" data-src="%s"></video>'
+
+
+def home(c, key, pk, x):
+    """x: film (folder), frames, chapters [(a, b, text)], steps [(title, text)], quotes [(name, text)], raw (own photo count),
+    gal [(thumb, alt)], ld (json-ld script), title, desc, town_state."""
+    cp, ex, town = COPY[key], EXTRA.get(key, {}), c['town']
+    T = lambda s: E(s.replace('{town}', town))
+    ph, base, film = c['ph'], c['base'], x['film']
+    pick = lambda k: ph[k % len(ph)] if ph else ''
+    stages = ex.get('stages') or [[a + ' ' + b, t] for a, b, t in x['chapters']]
+    ticks = ex.get('ticks') or [re.sub(r'[,.]+$', '', a) for a, b, t in x['chapters']]
+    last = x['frames'] - 1
+    pos = [0, last // 3 + 1, last * 2 // 3, last]
+    svc = c['services'][:5]
+    simg = [ex['svc'][i][0] if ex.get('svc') and i < len(ex['svc']) else pick(i + 1) for i in range(len(svc))]
+    rows = '\n'.join(
+        f'    <a class="row" href="{base}services/{s["slug"]}/" data-img="{i}">' + (f'<img class="th" src="{E(simg[i])}" alt="" loading="lazy">' if simg[i] else '')
+        + f'<h3>{E(s["name"])}</h3><p>{E(s["blurb"])}</p><span class="ar">{ARROW}</span></a>' for i, s in enumerate(svc))
+    flo = ''.join(f'<img src="{E(u)}" alt="">' for u in simg if u) if all(simg) else ''
+    if flo and ex.get('svc'): flo += ''.join(f'<video muted loop playsinline preload="none" data-v="{u[1]}"></video>' for u in ex['svc'][:len(svc)] if u[1])
+    bh, bp = cp['band']
+    if ex.get('band'):
+        bm = f'<img src="{ex["band"][0]}" alt="" loading="lazy"><video muted loop playsinline preload="none" aria-hidden="true" data-src="{ex["band"][1]}" data-scrub="{ex["band"][2]}"></video>'
+    else:
+        bm = f'<img src="{film}f72.webp" srcset="{film}m/f72.webp 540w, {film}f72.webp 1600w" sizes="100vw" alt="" loading="lazy">' + VID % (film + 'hero.mp4')
+    band = f'<section class="dive"><div class="dive-m">{bm}</div>\n  <div class="w"><h2>{T(bh)}</h2><p>{T(bp)}</p></div>\n</section>'
+    reel = ''
+    if ex.get('reel'):
+        r = ex['reel']
+        reel = f'  <div class="reel"><img src="{r[0]}" alt="" loading="lazy"><video muted playsinline preload="none" aria-hidden="true" data-src="{r[1]}" data-scrub="{r[2]}" data-once></video><span class="reel-tag">{E(r[3])}</span></div>\n'
+    reviews = ''
+    if x['quotes']:
+        qs = ''.join(f'<figure><blockquote>{E(t[:260])}{"…" if len(t) > 260 else ""}</blockquote><figcaption>{E(n or "Google review")}</figcaption></figure>' for n, t in x['quotes'][:3])
+        score = f'<p class="rv-s"><b>{c["rating"]:.1f}</b> on Google, from {c["reviews"]} reviews</p>' if c['rating'] else '<p class="rv-s">From their Google reviews</p>'
+        reviews = f'<section class="rv"><div class="w"><div class="rv-h"><h2>What customers say</h2>{score}</div><div class="rv-l">{qs}</div><a class="b o" href="{base}reviews/">All reviews</a></div></section>\n\n'
+    gallery = ''
+    if x['raw'] >= 3:
+        gallery = '<section class="gl"><div class="w"><h2>Recent jobs</h2><div class="gl-g">' + ''.join(f'<img src="{E(u)}" alt="{E(a)}" loading="lazy">' for u, a in x['gal']) + '</div></div></section>\n\n'
+    mine = ex.get('own') and not c['stock']   # a real business's own photos go in the close-up and wide slots
+    vid = lambda u: VID % u if u else ''
+    if ex.get('aerial') and not mine:
+        aerial = f'<img src="{ex["aerial"][0]}" alt="" loading="lazy">' + vid(ex['aerial'][1])
+    else:
+        aerial = f'<img src="{E(pick(3))}" alt="" loading="lazy">' if ph else ''
+    if ex.get('st_v') and not mine: st_v = f'<img src="{ex["st_v"][0]}" alt="" loading="lazy">' + vid(ex['st_v'][1])
+    else: st_v = f'<img src="{E(pick(0))}" alt="" loading="lazy">' if ph else ''
+    faqs = list(pk['faq']) + [TOWN_FAQ]
+    night = ex.get('night')
+    extra_li = (f'<li>ABN {E(c["abn"])}</li>' if c['abn'] else '') + (f'<li>{E(c["lic"])}</li>' if c.get('lic') else ('<li class="licph">Licence no. added before going live</li>' if c.get('lic_needed') else ''))
+    v = {
+        'title': E(x['title']), 'desc': E(x['desc']), 'ink6': c['ink'][1:], 'accent6': c['accent'][1:], 'accent': c['accent'], 'ink': c['ink'],
+        'deep': '#062A3A' if key == 'Pools' else c['ink'], 'ld': x['ld'], 'film': film, 'frames': str(x['frames']), 'last': str(last),
+        'cur': c['cur'], 'name': E(c['name']), 'fx_note': '' if c['stock'] else ', using your public Google profile', 'slug': c['slug'], 'base': base,
+        'mark': f'<span class="mark logo"><img src="{E(c["logo"])}" alt=""></span>' if c.get('logo') else f'<span class="mark"><span>{E(c["ini"])}</span></span>',
+        'tel': c['tel'], 'phone': E(c['phone']), 'where': f'{E(c["trade_label"])} in {E(x["town_state"])}', 'h1': T(cp['h1']), 'lede': T(cp['lede']),
+        'proof': f'<p class="hx-r"><b>{c["rating"]:.1f}</b> on Google, from {c["reviews"]} reviews</p>' if c['rating'] else '',
+        'water': ' data-water' if ex.get('water') else '', 'hint': E(ex.get('hint') or HINT[0]), 'hint_m': E(ex.get('hint_m') or HINT[1]),
+        'panel_label': E(f'{c["trade_label"]} job from start to finish. Drag or use the slider below to move through it.'),
+        'now_h': E(stages[-1][0]), 'now_p': E(stages[-1][1]),
+        'ticks': ''.join(f'<li data-f="{pos[i]}">{E(t)}</li>' for i, t in enumerate(ticks)),
+        'stages': json.dumps(stages, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'),
+        'st_lead': T(cp['lead']), 'rot': ''.join(f'<span>{E(w)}</span>' for w in cp['words']),
+        'rot_sr': E(', '.join(w.rstrip('.') for w in cp['words'][:-1]) + ' and ' + cp['words'][-1]),
+        'st_p': T(cp['st']).replace('[[', '<mark>').replace(']]', '</mark>'), 'st_v': st_v, 'rows': rows, 'float': flo, 'band': band, 'reviews': reviews,
+        'reel': reel, 'steps': '\n'.join(f'    <li><h3>{E(a)}</h3><p>{E(b)}</p></li>' for a, b in x['steps']), 'gallery': gallery, 'aerial': aerial, 'town': E(town),
+        'faq': '\n'.join(f'    <details><summary>{T(q)}</summary><p>{T(a)}</p></details>' for q, a in faqs),
+        'q_cls': ' bg' if night else '',
+        'q_bg': (f'  <div class="q-bg" aria-hidden="true"><img src="{night[0]}" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="{night[1]}"></video></div>\n' if night else ''),
+        'q_h2': T(cp['q']), 'chips': '\n'.join(f'    <a class="chip" href="{base}contact/?j={enc(s["name"])}">{E(s["name"])}</a>' for s in svc),
+        'sub': E(c['sub']), 'svc_links': ''.join(f'<li><a href="{base}services/{s["slug"]}/">{E(s["name"])}</a></li>' for s in c['services']),
+        'town_state': E(x['town_state']), 'extra_li': extra_li,
+        'base_note': 'Sample photos shown until your own are added.' if c['stock'] else 'Photos and reviews are from this business&#39;s Google profile.',
+    }
+    return re.sub(r'\{\{(\w+)\}\}', lambda m: v[m.group(1)], TEMPLATE)
