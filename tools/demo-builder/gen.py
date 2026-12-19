@@ -4,7 +4,7 @@ Usage: gen.py leads.json google.json OUTDIR
 Writes OUTDIR/demo/_/site.css|js and OUTDIR/demo/<slug>/... (10 pages per business)."""
 import json, re, sys, os, html, hashlib, shutil
 from trades import pack, pack_key, TRADES
-from audit import cat_pack, NOT_SERVICE, POS, NEG, good_quote, cap_name, clean_name, possessive
+from audit import cat_pack, NOT_SERVICE, good_quote, cap_name, clean_name, possessive
 import difflib
 OVERRIDE = {35:'Plumber',37:'Plumber',40:'Plastering and rendering',48:'Lawn and garden',57:'Handyman and maintenance',74:'Mechanic',82:'Concreter',
  118:'Lawn and garden',132:'Car detailing',133:'Electrician',168:'Lawn and garden',183:'Dog groomer',197:'Lawn and garden',204:'Plastering and rendering',
@@ -50,6 +50,7 @@ def clean_review(t):
         t = t[:m[-1].end()].strip() if m and m[-1].end() > 50 else t.rsplit(' ', 1)[0] + '…'
     return t
 
+from audit import POS, NEG
 def best_part(t):
     """A long Google review cut down to its best run of sentences (same as bestPart in worker/demo.js)."""
     if good_quote(t) and len(t) <= 280: return t
