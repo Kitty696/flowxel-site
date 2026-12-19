@@ -9,7 +9,9 @@ from trades import TRADES
 G = {'ph': ['~AF1QipTestPhotoA', '~AF1QipTestPhotoB', '~AF1QipTestPhotoC'],
      'q': ['Great job, very professional and tidy. Would recommend to anyone.'],
      'rev': [['sam', 'Excellent service from start to finish, on time and friendly.'], ['jo', 'Fantastic work, really happy with the result and the price.'],
-             ['lee', 'Highly recommend, honest and reliable tradie.'], ['kim', 'Was late and it was a bad experience.']],
+             ['lee', 'Highly recommend, honest and reliable tradie.'], ['kim', 'Was late and it was a bad experience.'],
+             ['pat', 'We had a problem with the hot water for weeks. Josh was professional and explained everything clearly. He had it fixed within the hour. ' + 'Cannot fault the work at all and the price was fair too. ' * 6],
+             ['al', 'Great bloke, but the quote took a while.'], ['vic', 'Came out on a Sunday. No dramas.']],
      'tp': ['hot water', 'blocked drain']}
 LEADS = []
 for i, t in enumerate(sorted(TRADES)):
