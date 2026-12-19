@@ -1,0 +1,24 @@
+{
+ "note": "Prompts worth reusing from the Tallowwood sample. Swap the subject, keep the wording about camera and continuity. Job ids are in Evan's Higgsfield library.",
+ "cost_credits": {
+  "photos_and_keyframes": "11 x 0.75 = 8.25",
+  "clips": "4 x 12.5 = 50",
+  "total": 58.25
+ },
+ "keyframes": {
+  "finished (80d22edc)": "Architectural photograph, slightly elevated wide three-quarter view from about 3 metres high, of a newly finished <the job> sitting dead centre of frame ... The house fills the middle third of the frame with open sky above and ground below. Real estate editorial photography, 24mm lens, natural light, no people, no vehicles, no text, no logos.",
+  "before (3d22fbb4, edit of finished)": "Edit this photograph to show the exact same place before anything was built. Keep the identical camera position, lens, framing, horizon, hills, every tree, the fences and the foreground grass exactly where they are. Remove the house, deck, garden beds and driveway completely ... show timber survey pegs with pink flagging tape and string lines marking out the footprint. Change the light to a cool, clear early morning. Photorealistic, no people, no vehicles, no text.",
+  "halfway (e859a450, edit of finished)": "Edit this photograph to show the exact same house halfway through construction. Keep the identical camera position, lens, framing, horizon, hills, every tree and the fences exactly where they are. The house is only at frame stage on its slab in the same footprint and proportions: bare pine wall frames and roof trusses open to the sky, builder's wrap on part of one wall, no roof sheeting, no cladding, no glass ... Bright midday sun. No people, no vehicles, no text.",
+  "aerial (001420e4, from finished)": "Aerial drone photograph from about 40 metres up, looking down at 45 degrees on this exact same house ... centre of frame ... golden hour. No people, no vehicles, no text."
+ },
+ "clips": {
+  "build-a (232c4f91) start=before end=halfway": "Locked-off tripod construction time-lapse, camera absolutely fixed, identical framing from first frame to last. <what gets built, in order>. Clouds race across the sky and the light moves from early morning to bright midday. The trees, hills and fences never move. Smooth continuous progression with no cuts, photorealistic, no people in focus, no text.",
+  "build-b (d920668d) start=halfway end=finished": "Same opening sentence, then <what gets finished, in order>, the warm interior lights come on as the sky turns from midday blue to dusk. The trees, hills and fences never move. Smooth continuous progression with no cuts.",
+  "interior (d33993fc) start=interior photo cdb53746": "Slow, perfectly smooth steadicam push forward down the centre of this room toward the open glass doors. Constant speed, level horizon, no shake, no cuts. The room, furniture and light stay exactly as they are. No people, no text.",
+  "aerial (a4f6f1a4) start=aerial photo": "Slow, smooth aerial drone shot rising and pulling straight back from this house, keeping it in the centre of the frame. Constant gentle speed, level horizon, no shake, no cuts. No people, no vehicles, no text."
+ },
+ "settings": {
+  "photos": "nano_banana_3, 2k, jpg; 16:9 for keyframes, 4:5 for page photos",
+  "clips": "kling_4_5_preview, 5 s, 1080p, 16:9"
+ }
+}
