@@ -244,7 +244,7 @@ function v9Home(c, key, pk, x) {
   const rows = svc.map((s, i) => `    <a class="row" href="${base}services/${s.slug}/" data-img="${i}">` + (simg[i] ? `<img class="th" src="${E(simg[i])}" alt="" loading="lazy">` : '')
     + `<h3>${E(s.name)}</h3><p>${E(s.blurb)}</p><span class="ar">${V9.ARROW}</span></a>`).join('\n');
   let flo = simg.every(Boolean) ? simg.map((u) => `<img src="${E(u)}" alt="">`).join('') : '';
-  if (flo && ex.svc) flo += ex.svc.slice(0, svc.length).map((u) => `<video muted loop playsinline preload="none" data-v="${u[1]}"></video>`).join('');
+  if (flo && ex.svc) flo += ex.svc.slice(0, svc.length).filter((u) => u[1]).map((u) => `<video muted loop playsinline preload="none" data-v="${u[1]}"></video>`).join('');
   const [bh, bp] = cp.band;
   const bm = ex.band
     ? `<img src="${ex.band[0]}" alt="" loading="lazy"><video muted loop playsinline preload="none" aria-hidden="true" data-src="${ex.band[1]}" data-scrub="${ex.band[2]}"></video>`
@@ -263,8 +263,10 @@ function v9Home(c, key, pk, x) {
   }
   let gallery = '';
   if (x.raw >= 3) gallery = '<section class="gl"><div class="w"><h2>Recent jobs</h2><div class="gl-g">' + x.gal.map(([u, a]) => `<img src="${E(u)}" alt="${E(a)}" loading="lazy">`).join('') + '</div></div></section>\n\n';
-  const aerial = ex.aerial ? `<img src="${ex.aerial[0]}" alt="" loading="lazy">` + VID9(ex.aerial[1]) : (ph.length ? `<img src="${E(pick(3))}" alt="" loading="lazy">` : '');
-  const stV = ex.st_v ? `<img src="${ex.st_v[0]}" alt="" loading="lazy">` + VID9(ex.st_v[1]) : (ph.length ? `<img src="${E(pick(0))}" alt="" loading="lazy">` : '');
+  const mine = ex.own && !c.stock;   // a real business's own photos go in the close-up and wide slots
+  const vid = (u) => (u ? VID9(u) : '');
+  const aerial = ex.aerial && !mine ? `<img src="${ex.aerial[0]}" alt="" loading="lazy">` + vid(ex.aerial[1]) : (ph.length ? `<img src="${E(pick(3))}" alt="" loading="lazy">` : '');
+  const stV = ex.st_v && !mine ? `<img src="${ex.st_v[0]}" alt="" loading="lazy">` + vid(ex.st_v[1]) : (ph.length ? `<img src="${E(pick(0))}" alt="" loading="lazy">` : '');
   const faqs = pk.faq.concat([V9.TOWN_FAQ]);
   const night = ex.night;
   const extraLi = (c.abn ? `<li>ABN ${E(c.abn)}</li>` : '') + (c.lic ? `<li>${E(c.lic)}</li>` : (c.licNeeded ? '<li class="licph">Licence no. added before going live</li>' : ''));

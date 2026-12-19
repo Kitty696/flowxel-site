@@ -6,6 +6,7 @@ Wording is written the way the tradie would say it: "we" and "you", short plain 
 we can't know (no prices, years in business, insurance or guarantees). {town} is filled in. [[..]] marks the highlighted phrase."""
 import json, os, re, html
 from urllib.parse import quote
+from films import FILMS
 
 E = html.escape
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -157,6 +158,15 @@ EXTRA = {
     reel=[P + 'green-clear.webp', P + 'green-clear.mp4', P + 'green-clear-scrub.mp4', "Same pool, a few days apart"],
     aerial=[P + 'aerial.webp', P + 'aerial-loop.mp4'], night=[P + 'night.webp', P + 'night-loop.mp4']),
 }
+# Every other trade: 7 Higgsfield photos (5 services, a close-up, a wide shot) and a short film for the first HF_FILMS services,
+# in demo/_/img/<film slug>/ (s1..s5.webp, s1..s3.mp4, st.webp, where.webp). 'own' = the close-up and wide shot give way to the
+# business's own photos when a build has them.
+HF_FILMS = 3
+for _k, _f in FILMS.items():
+    if _k in EXTRA: continue
+    _d = '/demo/_/img/%s/' % _f[0]
+    EXTRA[_k] = dict(own=True, svc=[[_d + 's%d.webp' % i, _d + 's%d.mp4' % i if i <= HF_FILMS else ''] for i in range(1, 6)],
+                     st_v=[_d + 'st.webp', ''], aerial=[_d + 'where.webp', ''])
 TOWN_FAQ = ("I'm out of town. Will you come?", "We're in {town} and cover the towns around it. Give us a ring and we'll tell you straight.")
 HINT = ("Drag to watch the job happen", "Drag across to watch the job happen")
 ARROW = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
@@ -183,7 +193,7 @@ def home(c, key, pk, x):
         f'    <a class="row" href="{base}services/{s["slug"]}/" data-img="{i}">' + (f'<img class="th" src="{E(simg[i])}" alt="" loading="lazy">' if simg[i] else '')
         + f'<h3>{E(s["name"])}</h3><p>{E(s["blurb"])}</p><span class="ar">{ARROW}</span></a>' for i, s in enumerate(svc))
     flo = ''.join(f'<img src="{E(u)}" alt="">' for u in simg if u) if all(simg) else ''
-    if flo and ex.get('svc'): flo += ''.join(f'<video muted loop playsinline preload="none" data-v="{u[1]}"></video>' for u in ex['svc'][:len(svc)])
+    if flo and ex.get('svc'): flo += ''.join(f'<video muted loop playsinline preload="none" data-v="{u[1]}"></video>' for u in ex['svc'][:len(svc)] if u[1])
     bh, bp = cp['band']
     if ex.get('band'):
         bm = f'<img src="{ex["band"][0]}" alt="" loading="lazy"><video muted loop playsinline preload="none" aria-hidden="true" data-src="{ex["band"][1]}" data-scrub="{ex["band"][2]}"></video>'
@@ -202,11 +212,13 @@ def home(c, key, pk, x):
     gallery = ''
     if x['raw'] >= 3:
         gallery = '<section class="gl"><div class="w"><h2>Recent jobs</h2><div class="gl-g">' + ''.join(f'<img src="{E(u)}" alt="{E(a)}" loading="lazy">' for u, a in x['gal']) + '</div></div></section>\n\n'
-    if ex.get('aerial'):
-        aerial = f'<img src="{ex["aerial"][0]}" alt="" loading="lazy">' + VID % ex['aerial'][1]
+    mine = ex.get('own') and not c['stock']   # a real business's own photos go in the close-up and wide slots
+    vid = lambda u: VID % u if u else ''
+    if ex.get('aerial') and not mine:
+        aerial = f'<img src="{ex["aerial"][0]}" alt="" loading="lazy">' + vid(ex['aerial'][1])
     else:
         aerial = f'<img src="{E(pick(3))}" alt="" loading="lazy">' if ph else ''
-    if ex.get('st_v'): st_v = f'<img src="{ex["st_v"][0]}" alt="" loading="lazy">' + VID % ex['st_v'][1]
+    if ex.get('st_v') and not mine: st_v = f'<img src="{ex["st_v"][0]}" alt="" loading="lazy">' + vid(ex['st_v'][1])
     else: st_v = f'<img src="{E(pick(0))}" alt="" loading="lazy">' if ph else ''
     faqs = list(pk['faq']) + [TOWN_FAQ]
     night = ex.get('night')
