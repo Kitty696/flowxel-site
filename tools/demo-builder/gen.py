@@ -16,6 +16,7 @@ NOTES = {}
 from stock import stock
 from films import film, film_ch, FILM_FRAMES
 from icons import ic, svc_icon, TRADE_ICON, STEP_ICONS, UI
+import v9
 
 E = html.escape
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -70,10 +71,10 @@ STARS = '<span class="stars" aria-hidden="true">' + I['star'] * 5 + '</span>'
 CUR = {'drop': 'wrench', 'brush': 'paint-roller'}   # desktop cursor icon where the trade badge icon isn't the clearest tool
 KICK = {'urgent': 'Need it sorted <em>today?</em>', 'craft': 'Built to <em>last.</em>', 'service': 'Booked in <em>minutes.</em>', 'outdoor': 'Outside, <em>done right.</em>'}
 STEPS = {
- 'urgent': [("Call or send a request", "Tell us what's going on. Photos help."), ("We confirm a time", "A clear arrival window and a price before we start."), ("Fixed properly", "The job done safely, the right way, first time."), ("Cleaned up", "We leave the place the way we found it.")],
- 'craft': [("Free quote", "We visit, measure and listen to what you want."), ("Clear written price", "An itemised quote, with no surprises later."), ("Quality work", "Done carefully, with updates as we go."), ("Final walk-through", "We check every detail with you before we finish.")],
- 'outdoor': [("Free quote", "We look at the site and talk through ideas."), ("Clear plan & price", "You know exactly what you're getting."), ("We get to work", "On time, with the right gear."), ("Site left tidy", "Rubbish removed and everything cleaned up.")],
- 'service': [("Book in", "Call, text or send the form below."), ("Confirm the details", "We confirm a time and price."), ("Job done", "Done properly, without the fuss."), ("Easy to rebook", "Regular customers get looked after.")],
+ 'urgent': [("You ring or message", "Tell us what's going on. Photos help."), ("We give you a time and a price", "Before we start, not after."), ("We fix it", "Properly, so we're not back next month."), ("We clean up", "And show you what we did.")],
+ 'craft': [("You ring or message", "Tell us what you're after."), ("We come and measure", "It's free, and you get a written price."), ("We do the work", "With updates, so you know where it's at."), ("We walk through it with you", "Anything not right gets fixed before we leave.")],
+ 'outdoor': [("You ring or message", "Tell us what's going on. Photos help."), ("We come and look", "It's free, and you get a price on the spot or the next day."), ("We do the job", "On the day we said, with our own gear."), ("We clean up", "You get your yard back the way we found it.")],
+ 'service': [("You book", "Ring, text or use the form."), ("We lock in a time", "And tell you the price."), ("We do the job", "No fuss, no upsell."), ("Book again when you like", "Regulars get looked after.")],
 }
 
 def H1(biz, pk, d, seed):
@@ -349,7 +350,12 @@ def build(lead, g, outdir, idx=None):
         home = opener + home.replace(f'<h1>{h1}</h1>', f'<h2 class="kick">{KICK[grp]}</h2>', 1).replace('<section class="hero ', '<section class="hero after ', 1)
     pages = {}
     title_base = f'{name} | {trade_label} in {town}, {state}'
-    pages[''] = page(c, title_base, f'{pk["sub"]} Call {c["phone"]}.', home)
+    # v9: the home page is the "flagship" layout for every trade (v9.py + v9_home.html). The v8 home above is no longer written here;
+    # worker/demo.js still uses its copy for live client sites, which show their own photos instead of our demo film.
+    town_state = f'{town}, {state}' if state else town
+    pages[''] = v9.home(c, key, pk, dict(film=film(key), frames=FILM_FRAMES, chapters=film_ch(key), steps=STEPS[grp], quotes=quotes, raw=len(raw),
+                        gal=[(photo(p, 900, 700), f'Job photo {i+1} by {name}') for i, p in enumerate(raw[:5])], ld=ld(c), title=title_base,
+                        desc=v9.COPY[key]['lede'].replace('{town}', town) + f' Ring {c["phone"]}.', town_state=town_state))
     inner_bg = lambda k: f'style="background-image:url(\'{ph[k % len(ph)]}\')"' if ph else ''
     pv = f' data-v="{FV}hero.mp4"' if FV else ''   # inner page heroes play the trade's film loop
     li_img = lambda i: f' data-img="{ph[(i + 2) % len(ph)]}"' if ph else ''

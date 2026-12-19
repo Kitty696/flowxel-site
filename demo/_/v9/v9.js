@@ -47,7 +47,7 @@
       poster = panel.querySelector('.poster'), range = d.querySelector('.scrub input'),
       labels = [].slice.call(d.querySelectorAll('.scrub li')), now = stage.querySelector('.now .sw'),
       hint = stage.querySelector('.hint'), hero = d.querySelector('.hx');
-    if (!FINE && hint) hint.querySelector('.hint-t').textContent = 'Drag across to watch a pool go in';
+    if (!FINE && hint && stage.dataset.hint) hint.querySelector('.hint-t').textContent = stage.dataset.hint;
     var stages = []; try { stages = JSON.parse(d.querySelector('.stages').textContent); } catch (e) {}
     var N = +stage.dataset.n || 72, small = W.innerWidth <= 960;
     var base = stage.dataset.src + (small ? 'm/' : '');
@@ -55,7 +55,7 @@
 
     // --- WebGL water: the 2D frame is uploaded as a texture and drawn through a ripple shader ---
     var gl = null, glc = null, prog, uDrops, uTime, uAmp, uRes, drops = [], dropI = 0, lastDrop = 0, t0 = performance.now();
-    if (!RM) try {
+    if (!RM && stage.hasAttribute('data-water')) try {
       glc = d.createElement('canvas'); glc.className = 'gl'; glc.setAttribute('aria-hidden', 'true');
       gl = glc.getContext('webgl', { premultipliedAlpha: false, antialias: false });
       if (gl) {

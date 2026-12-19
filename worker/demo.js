@@ -11,6 +11,7 @@ const CUR = { drop: 'wrench', brush: 'paint-roller' };
 const KICK = { urgent: 'Need it sorted <em>today?</em>', craft: 'Built to <em>last.</em>', service: 'Booked in <em>minutes.</em>', outdoor: 'Outside, <em>done right.</em>' };
 const { FILM, FILM_CH, FILM_FRAMES, TRADES, ALIASES, PROBLEMS, STOCK, STEPS, I, URG, ICONS, SVC_ICONS, TRADE_ICON, STEP_ICONS, UI } = PACKS;
 const LIC_TRADES = new Set(PACKS.LIC_TRADES);
+const V9 = PACKS.V9;
 const CAT = PACKS.CAT.map(([rx, p]) => [new RegExp(rx), p]);
 const POS = new RegExp(PACKS.POS, 'i');
 const NEG = new RegExp(PACKS.NEG, 'i');
@@ -227,6 +228,74 @@ function licFromName(n) {
 
 const fact = (a, b, k) => `<div class="fact"><span class="ic">${ICONS[UI[k]]}</span><b>${a}</b><span>${b}</span></div>`;
 
+// Home page v9. Mirrors home() in tools/demo-builder/v9.py slot for slot; parity.py compares the two.
+const VID9 = (u) => `<video muted loop playsinline preload="none" aria-hidden="true" data-src="${u}"></video>`;
+function v9Home(c, key, pk, x) {
+  const cp = V9.COPY[key], ex = V9.EXTRA[key] || {}, town = c.town;
+  const T = (s) => E(s.replaceAll('{town}', town));
+  const ph = c.ph, base = c.base, film = x.film;
+  const pick = (k) => (ph.length ? ph[k % ph.length] : '');
+  const stages = ex.stages || x.chapters.map(([a, b, t]) => [a + ' ' + b, t]);
+  const ticks = ex.ticks || x.chapters.map(([a]) => a.replace(/[,.]+$/, ''));
+  const last = x.frames - 1;
+  const pos = [0, Math.floor(last / 3) + 1, Math.floor(last * 2 / 3), last];
+  const svc = c.services.slice(0, 5);
+  const simg = svc.map((s, i) => (ex.svc && i < ex.svc.length ? ex.svc[i][0] : pick(i + 1)));
+  const rows = svc.map((s, i) => `    <a class="row" href="${base}services/${s.slug}/" data-img="${i}">` + (simg[i] ? `<img class="th" src="${E(simg[i])}" alt="" loading="lazy">` : '')
+    + `<h3>${E(s.name)}</h3><p>${E(s.blurb)}</p><span class="ar">${V9.ARROW}</span></a>`).join('\n');
+  let flo = simg.every(Boolean) ? simg.map((u) => `<img src="${E(u)}" alt="">`).join('') : '';
+  if (flo && ex.svc) flo += ex.svc.slice(0, svc.length).map((u) => `<video muted loop playsinline preload="none" data-v="${u[1]}"></video>`).join('');
+  const [bh, bp] = cp.band;
+  const bm = ex.band
+    ? `<img src="${ex.band[0]}" alt="" loading="lazy"><video muted loop playsinline preload="none" aria-hidden="true" data-src="${ex.band[1]}" data-scrub="${ex.band[2]}"></video>`
+    : `<img src="${film}f72.webp" srcset="${film}m/f72.webp 540w, ${film}f72.webp 1600w" sizes="100vw" alt="" loading="lazy">` + VID9(film + 'hero.mp4');
+  const band = `<section class="dive"><div class="dive-m">${bm}</div>\n  <div class="w"><h2>${T(bh)}</h2><p>${T(bp)}</p></div>\n</section>`;
+  let reel = '';
+  if (ex.reel) {
+    const r = ex.reel;
+    reel = `  <div class="reel"><img src="${r[0]}" alt="" loading="lazy"><video muted playsinline preload="none" aria-hidden="true" data-src="${r[1]}" data-scrub="${r[2]}" data-once></video><span class="reel-tag">${E(r[3])}</span></div>\n`;
+  }
+  let reviews = '';
+  if (x.quotes.length) {
+    const qs = x.quotes.slice(0, 3).map(([n, t]) => `<figure><blockquote>${E(t.slice(0, 260))}${t.length > 260 ? '…' : ''}</blockquote><figcaption>${E(n || 'Google review')}</figcaption></figure>`).join('');
+    const score = c.rating ? `<p class="rv-s"><b>${f1(c.rating)}</b> on Google, from ${c.reviews} reviews</p>` : '<p class="rv-s">From their Google reviews</p>';
+    reviews = `<section class="rv"><div class="w"><div class="rv-h"><h2>What customers say</h2>${score}</div><div class="rv-l">${qs}</div><a class="b o" href="${base}reviews/">All reviews</a></div></section>\n\n`;
+  }
+  let gallery = '';
+  if (x.raw >= 3) gallery = '<section class="gl"><div class="w"><h2>Recent jobs</h2><div class="gl-g">' + x.gal.map(([u, a]) => `<img src="${E(u)}" alt="${E(a)}" loading="lazy">`).join('') + '</div></div></section>\n\n';
+  const aerial = ex.aerial ? `<img src="${ex.aerial[0]}" alt="" loading="lazy">` + VID9(ex.aerial[1]) : (ph.length ? `<img src="${E(pick(3))}" alt="" loading="lazy">` : '');
+  const stV = ex.st_v ? `<img src="${ex.st_v[0]}" alt="" loading="lazy">` + VID9(ex.st_v[1]) : (ph.length ? `<img src="${E(pick(0))}" alt="" loading="lazy">` : '');
+  const faqs = pk.faq.concat([V9.TOWN_FAQ]);
+  const night = ex.night;
+  const extraLi = (c.abn ? `<li>ABN ${E(c.abn)}</li>` : '') + (c.lic ? `<li>${E(c.lic)}</li>` : (c.licNeeded ? '<li class="licph">Licence no. added before going live</li>' : ''));
+  const v = {
+    title: E(x.title), desc: E(x.desc), ink6: c.ink.slice(1), accent6: c.accent.slice(1), accent: c.accent, ink: c.ink,
+    deep: key === 'Pools' ? '#062A3A' : c.ink, ld: x.ld, film, frames: String(x.frames), last: String(last),
+    cur: c.cur, name: E(c.name), fx_note: c.stock ? '' : ', using your public Google profile', slug: c.slug, base,
+    mark: c.logo ? `<span class="mark logo"><img src="${E(c.logo)}" alt=""></span>` : `<span class="mark"><span>${E(c.ini)}</span></span>`,
+    tel: c.tel, phone: E(c.phone), where: `${E(c.tradeLabel)} in ${E(x.townState)}`, h1: T(cp.h1), lede: T(cp.lede),
+    proof: c.rating ? `<p class="hx-r"><b>${f1(c.rating)}</b> on Google, from ${c.reviews} reviews</p>` : '',
+    water: ex.water ? ' data-water' : '', hint: E(ex.hint || V9.HINT[0]), hint_m: E(ex.hint_m || V9.HINT[1]),
+    panel_label: E(`${c.tradeLabel} job from start to finish. Drag or use the slider below to move through it.`),
+    now_h: E(stages[stages.length - 1][0]), now_p: E(stages[stages.length - 1][1]),
+    ticks: ticks.map((t, i) => `<li data-f="${pos[i]}">${E(t)}</li>`).join(''),
+    stages: JSON.stringify(stages).replace(/</g, '\\u003c'),
+    st_lead: T(cp.lead), rot: cp.words.map((w) => `<span>${E(w)}</span>`).join(''),
+    rot_sr: E(cp.words.slice(0, -1).map((w) => w.replace(/\.+$/, '')).join(', ') + ' and ' + cp.words[cp.words.length - 1]),
+    st_p: T(cp.st).replaceAll('[[', '<mark>').replaceAll(']]', '</mark>'), st_v: stV, rows, float: flo, band, reviews,
+    reel, steps: x.steps.map(([a, b]) => `    <li><h3>${E(a)}</h3><p>${E(b)}</p></li>`).join('\n'), gallery, aerial, town: E(town),
+    faq: faqs.map(([q, a]) => `    <details><summary>${T(q)}</summary><p>${T(a)}</p></details>`).join('\n'),
+    q_cls: night ? ' bg' : '',
+    q_bg: night ? `  <div class="q-bg" aria-hidden="true"><img src="${night[0]}" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="${night[1]}"></video></div>\n` : '',
+    q_h2: T(cp.q), chips: svc.map((s) => `    <a class="chip" href="${base}contact/?j=${enc9(s.name)}">${E(s.name)}</a>`).join('\n'),
+    sub: E(c.sub), svc_links: c.services.map((s) => `<li><a href="${base}services/${s.slug}/">${E(s.name)}</a></li>`).join(''),
+    town_state: E(x.townState), extra_li: extraLi,
+    base_note: c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.',
+  };
+  return V9.TEMPLATE.replace(/\{\{(\w+)\}\}/g, (m, k) => v[k]);
+}
+const enc9 = (s) => encodeURIComponent(s);
+
 export function build(lead, g = {}, opts = {}) {
   g = g || {};
   const key = resolveTrade(lead.Trade) || 'Handyman and maintenance';
@@ -405,7 +474,12 @@ ${tailF}`;
   }
   if (FV) home = opener + home.replace(`<h1>${h1}</h1>`, `<h2 class="kick">${KICK[grp]}</h2>`).replace('<section class="hero ', '<section class="hero after ');
   const pages = {};
-  pages[''] = page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home);
+  // v9: demos get the "flagship" home for every trade (same slots and data as tools/demo-builder/v9.py). A live client site
+  // keeps the v8 home above, which shows their own photos instead of our demo film.
+  pages[''] = L ? page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home)
+    : v9Home(c, key, pk, { film: FILM[key] || '', frames: FILM_FRAMES, chapters: FILM_CH[key] || [], steps: STEPS[grp], quotes, raw: raw.length,
+      gal: raw.slice(0, 5).map((p, i) => [photo(p, 900, 700), `Job photo ${i + 1} by ${name}`]), ld: ld(c), title: `${name} | ${tradeLabel} in ${townState}`,
+      desc: V9.COPY[key].lede.replaceAll('{town}', town) + ` Ring ${phone}.`, townState });
   const innerBg = (k) => ph.length ? `style="background-image:url('${ph[k % ph.length]}')"` : '';
   const pv = FV ? ` data-v="${FV}hero.mp4"` : '';
   const liImg = (i) => ph.length ? ` data-img="${ph[(i + 2) % ph.length]}"` : '';

@@ -1,7 +1,6 @@
 /* Flowxel demo v9 "flagship". Flowxel's demo type (Barlow Semi Condensed headlines, Barlow text), one accent per trade (--a),
    navy ink (--ink), linen blocks and 8px corners from the Flowxel brand. No glow, no glass blur, no pills.
    The signature is the floating film: a tilted video panel you move across to watch the job go from before to after. */
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap');
 :root{--a:#0096C7;--ink:#0A2233;--deep:#062A3A;--paper:#FBF9F4;--linen:#F2EDE3;--stone:#E9E3D8;--mute:#55636E;--line:rgba(10,34,51,.14);--r:8px;
   --f:'Barlow',system-ui,-apple-system,sans-serif;--d:'Barlow Semi Condensed','Arial Narrow',sans-serif;--max:1280px;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -165,8 +164,8 @@ h2{font-size:calc(clamp(40px,5.4vw,76px)*var(--k,1))}
 .q-bg img{transition:opacity .6s}
 .q-bg:after{content:"";position:absolute;inset:0;background:rgba(6,42,58,.5)}
 .q-in>div:not(.q-bg){position:relative}
-.q h2,.q .lede,.q .tel{color:#fff}
-.q .lede{opacity:.86}
+.q-in.bg h2,.q-in.bg .lede,.q-in.bg .tel{color:#fff}
+.q-in.bg .lede{opacity:.86}
 .q h2{max-width:11ch}
 .q .tel{display:inline-block;margin-top:26px;font-family:var(--d);font-size:clamp(34px,3.4vw,46px);font-weight:700;border-bottom:3px solid var(--a);line-height:1.1}
 .pick{position:relative;background:#fff;border-radius:12px;padding:clamp(22px,3vw,34px);box-shadow:0 30px 60px -36px rgba(10,34,51,.35),inset 0 0 0 1px var(--line)}
@@ -301,3 +300,29 @@ i.cur.down b{transform:scale(.86)}
 i.cur.down:before{transform:scale(.7)}
 @media (prefers-reduced-motion:reduce){i.cur svg{animation:none}}
 @media (min-width:961px){html:not([data-font=barlow]) .hx .ctas{flex-wrap:nowrap;gap:10px}html:not([data-font=barlow]) .hx .ctas .b{height:52px;padding:0 16px;font-size:15px;gap:8px;white-space:nowrap}}
+
+/* builder pages: logo from Google, rating line, reviews and the business's own photos */
+.mark.logo{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.mark.logo:after{display:none}
+.mark.logo img{width:100%;height:100%;object-fit:contain}
+.hx-r{margin-top:18px;font-size:15px;color:var(--mute)}
+.hx-r b{font-family:var(--d);font-size:22px;font-weight:700;color:var(--ink);margin-right:4px}
+.st-v:empty,.aerial:not(:has(img)){display:none}
+.rv{padding:clamp(72px,10vw,140px) 0}
+.rv-h{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:clamp(28px,4vw,52px)}
+.rv-s{color:var(--mute);font-size:17px}
+.rv-s b{font-family:var(--d);font-size:clamp(40px,4.6vw,64px);font-weight:700;color:var(--ink);line-height:1;margin-right:8px;letter-spacing:var(--ls,-.01em)}
+.rv-l{border-top:1px solid var(--line);margin-bottom:32px}
+.rv-l figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:32px;padding:clamp(22px,2.6vw,34px) 0;border-bottom:1px solid var(--line)}
+.rv-l blockquote{grid-column:2;grid-row:1;font-family:var(--d);font-weight:600;font-size:clamp(20px,2vw,28px);line-height:1.3;letter-spacing:-.01em}
+.rv-l figcaption{grid-column:1;grid-row:1;color:var(--mute);font-size:15px;font-weight:500;padding-top:6px}
+.gl{padding:0 0 clamp(72px,10vw,140px)}
+.gl h2{margin-bottom:clamp(24px,3vw,40px)}
+.gl-g{display:grid;grid-template-columns:2fr 1fr 1fr;grid-auto-rows:clamp(160px,19vw,280px);gap:12px}
+.gl-g img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:var(--stone)}
+.gl-g img:first-child{grid-row:span 2}
+@media (max-width:960px){
+  .rv-h{display:block}.rv-s{margin-top:14px}
+  .rv-l figure{grid-template-columns:1fr;gap:10px}.rv-l blockquote{grid-column:1;grid-row:1}.rv-l figcaption{grid-column:1;grid-row:2;padding:0}
+  .gl-g{grid-template-columns:1fr 1fr;grid-auto-rows:42vw}.gl-g img:first-child{grid-column:span 2;grid-row:auto}
+}
