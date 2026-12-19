@@ -26,12 +26,6 @@ function sameKey(a, b) {
   return x === 0;
 }
 
-// n8n uses DEMO_BUILD_KEY; Demo Studio can use its own STUDIO_KEY so either can be changed alone.
-export function authorised(request, env) {
-  const given = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-  return [env.DEMO_BUILD_KEY, env.STUDIO_KEY].filter(Boolean).some((k) => sameKey(given, k));
-}
-
 // Accept the lead's fields under the sheet's names or simple lowercase ones.
 function readLead(body) {
   const src = Object.assign({}, body.lead || body);
