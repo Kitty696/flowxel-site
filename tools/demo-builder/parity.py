@@ -15,7 +15,7 @@ LEADS = []
 for i, t in enumerate(sorted(TRADES)):
     LEADS.append(({'Business': f'Test {t} Co', 'Trade': t, 'Town': 'Dubbo', 'State': ['NSW', 'QLD', 'VIC', 'WA'][i % 4],
                    'Phone': '0400 123 456', 'Google rating': ['4.9', '5', '4.2', ''][i % 4], 'Google reviews': ['37', '12', '9', ''][i % 4], 'Email': ['jo@test-co.com.au', '', 'not an email', ''][i % 4]},
-                  dict(G, n=f'Test {t} Co') if i % 2 else {}))
+                  dict(G, n=f'Test {t} Co', **({'logo': 'https://example.com/img/logo.png?a=1&b=2'} if i % 4 == 1 else {})) if i % 2 else {}))
 
 for b, t in [('ACE PRO PAINTING GROUP', 'Painter'), ('mow worries lawns pty ltd', 'Gardener'), ('Watts-Up Electrical REC-12345', 'electrical'),
              ("Bob's Plumbing & Gas Pty. Ltd.", 'Plumbing & gas'), ('ab tree lopping', 'Tree lopper')]:

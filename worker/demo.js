@@ -3,7 +3,7 @@
 // After changing gen.py, change this file to match and run `node tools/demo-builder/parity.mjs` to check they agree.
 // build(lead, g) returns { slug, pages: { '': html, 'services/': html, ... }, photos, reviews }.
 // lead: { Business, Trade, Town, State, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'?, Licence? }
-// g (optional Google profile data): { n?, ph?: [photo ids], q?: [quote], rev?: [[name, text]], tp?: [topic] }
+// g (optional Google profile data): { n?, ph?: [photo ids], q?: [quote], rev?: [[name, text]], tp?: [topic], logo?: https address }
 import { PACKS } from './demo-packs.js';
 
 // The heading of the second screen when the page opens on the scroll film (the film carries the H1). Same as gen.py.
@@ -260,7 +260,7 @@ export function build(lead, g = {}, opts = {}) {
   const ratingOk = rating >= 4.5 && reviews >= 3;
   if (!ratingOk) { rating = 0; reviews = 0; }
   const ln = licFromName(lead.Business) || (String(lead.Licence || '').trim() ? [null, String(lead.Licence).trim()] : null);
-  const c = { slug, base: L ? `/site/${slug}/` : `/demo/${slug}/`, live: !!L, logo: L && L.logo || '', name, ini: initials(name), firstWord: name.split(/\s+/)[0], town, state,
+  const c = { slug, base: L ? `/site/${slug}/` : `/demo/${slug}/`, live: !!L, logo: (L && L.logo) || (/^https:\/\/[^\s"'<>]+$/.test(String(g.logo || '')) ? String(g.logo) : ''), name, ini: initials(name), firstWord: name.split(/\s+/)[0], town, state,
     phone, tel: tel(phone), abn: String(lead.ABN || '').trim(), accent: pk.accent, ink: pk.ink, sub: pk.sub,
     services, ph, quotes, tradeLabel, stock: isStock, townState, group: pk.group, rating, reviews,
     cur: ICONS[CUR[pk.emoji] || TRADE_ICON[pk.emoji]],
@@ -438,7 +438,7 @@ ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" sty
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q=${mapq}&output=embed"></iframe></div></div><div class="r">${quoteForm(c)}</div></div></section>`;
   pages['contact/'] = page(c, `Free quote | ${name}`, `Get a free quote from ${name}.`, phHero(4, '', 'Free quote', 'Usually a reply the same day.', ' / Contact') + contact, 'contact');
   if (L) livePages(c, pages, L, { name, phone, townState, abn: c.abn, phHero });
-  return { slug, name, trade: key, knownTrade: knownTrade(lead.Trade), pages, photos: raw.length, reviews: quotes.length, stock: isStock };
+  return { slug, name, trade: key, knownTrade: knownTrade(lead.Trade), pages, photos: raw.length, reviews: quotes.length, stock: isStock, logo: !!c.logo };
 }
 
 // Go-live extras: privacy page, and with a domain, canonical links, sitemap.xml and robots.txt.

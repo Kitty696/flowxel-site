@@ -672,3 +672,6 @@ i.cur.on svg{opacity:1}
 i.cur.hot svg{animation:tool 1s ease-in-out infinite}
 @keyframes tool{0%,100%{rotate:-14deg}50%{rotate:16deg}}
 @media (hover:none),(pointer:coarse){i.cur{display:none!important}}
+.mark.logo{background:#fff;overflow:hidden;padding:4px;width:auto;min-width:40px;max-width:132px}
+.mark.logo img{height:100%;width:auto;max-width:124px;object-fit:contain;display:block}
+.mark.logo:after{display:none}

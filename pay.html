@@ -386,6 +386,7 @@ footer :focus-visible { outline-color: var(--linen); }
 })();
 </script>
 <style>html.routing main{visibility:hidden}</style>
+<script defer src="https://analytics.srv2284570.hstgr.cloud/script.js" data-website-id="92f0a25b-728b-4651-9a33-1ec4746f957e" data-domains="flowxel.com,www.flowxel.com"></script>
 </head>
 <body>
 <header class="bar">
@@ -437,6 +438,11 @@ footer :focus-visible { outline-color: var(--linen); }
   // Someone who came from their demo: the demo's name goes to Stripe with the payment, so it can be matched to them.
   var ref = q('site');
   try { if (ref) sessionStorage.setItem('fxSite', ref); else ref = sessionStorage.getItem('fxSite') || ''; } catch (e) {}
+  // Tells Flowxel when a lead opens their own payment link, once it has been on screen for 3 seconds. Skipped on browsers opened with ?me=1.
+  var mine = false; try { if (/[?&]me=1\b/.test(location.search)) localStorage.setItem('fx_me', '1'); mine = !!localStorage.getItem('fx_me'); } catch (e) {}
+  if (q('site') && !mine && /(^|\.)flowxel\.com$/.test(location.hostname)) setTimeout(function () {
+    if (d.visibilityState === 'visible' && navigator.sendBeacon) navigator.sendBeacon('https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-demo-event', new URLSearchParams({ s: q('site'), e: 'pay_click', u: location.href, t: '3' }));
+  }, 3000);
   if (q('website', C.site)) pay.elements.site.value = q('website', C.site);
   if (q('plan', C.plan)) pay.elements.plan.value = q('plan', C.plan);
   // The country links keep the demo's name, so the payment is still matched after switching.
