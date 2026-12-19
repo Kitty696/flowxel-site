@@ -1,6 +1,6 @@
 // Looks a business up on Google for the Demo Studio, so a demo can be built with their own photos, reviews and logo.
 // POST /api/google/find   (Authorization: Bearer <DEMO_BUILD_KEY or STUDIO_KEY>)
-//   body: { business, town?, state? }
+//   body: { business, town?, state?, maps? }   maps = the lead's Google Maps link; when it can be read it decides the match
 //   -> { ok, place: { name, address, phone, website, maps, rating, reviews, type },
 //        google: { n, ph: [photo], rev: [[name, text]], logo? } }   `google` goes straight into POST /api/demo/build.
 // Uses Google's Places API (New) with the GOOGLE_PLACES_KEY Worker secret. One Text Search per lookup, plus one
@@ -57,6 +57,32 @@ export function findLogo(html, base) {
   return touch ? abs(attr(touch, 'href')) : '';
 }
 
+// What a Google Maps link from the lead list says about the business: its place id, its name and where it is.
+export function parseMaps(link) {
+  let u; try { u = new URL(String(link || '').trim()); } catch (e) { return null; }
+  if (u.protocol !== 'https:' || !/(^|\.)google\.[a-z.]+$/.test(u.hostname)) return null;
+  const out = {};
+  const full = decodeURIComponent(u.pathname + u.search).replace(/\+/g, ' ');
+  const id = u.searchParams.get('query_place_id') || u.searchParams.get('place_id') || (/place_id:([\w-]{20,})/.exec(full) || [])[1] || (/!1s(ChIJ[\w-]{15,})/.exec(full) || [])[1];
+  if (id && /^[\w-]{20,}$/.test(id)) out.placeId = id;
+  const nm = /\/maps\/place\/([^/@]+)/.exec(full);
+  const q = u.searchParams.get('q') || u.searchParams.get('query') || '';
+  if (nm) out.name = nm[1].trim(); else if (q && !/^place_id:/.test(q) && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(q)) out.name = q.trim();
+  const pin = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(full) || /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(full);
+  if (pin) { out.lat = +pin[1]; out.lng = +pin[2]; }
+  return out.placeId || out.name || out.lat != null ? out : null;
+}
+
+// Short share links (maps.app.goo.gl/...) only say where they point once followed.
+async function openShort(link) {
+  let u; try { u = new URL(String(link || '').trim()); } catch (e) { return link; }
+  if (u.protocol !== 'https:' || !/^(maps\.app\.goo\.gl|goo\.gl|g\.co|share\.google)$/.test(u.hostname)) return link;
+  try {
+    const res = await fetch(u.href, { redirect: 'manual', signal: AbortSignal.timeout(4000) });
+    return res.headers.get('Location') || link;
+  } catch (e) { return link; }
+}
+
 async function logoFrom(site) {
   let u; try { u = new URL(site); } catch (e) { return ''; }
   if (!/^https?:$/.test(u.protocol) || /(facebook|instagram|linkedin|google|yellowpages|hipages|oneflare|linktr)\./i.test(u.hostname)) return '';
@@ -82,21 +108,33 @@ export async function handleGoogleFind(request, env) {
   if (!env.GOOGLE_PLACES_KEY) return json({ error: 'Google lookup is not switched on yet: the GOOGLE_PLACES_KEY secret is missing on the worker.', setup: true }, 503);
   let body; try { body = await request.json(); } catch (e) { return json({ error: 'Send JSON.' }, 400); }
   const business = String(body.business || '').trim().slice(0, 120);
-  if (!business) return json({ error: 'Type the business name first.' }, 400);
-  const textQuery = [business, String(body.town || '').trim(), String(body.state || '').trim()].filter(Boolean).join(' ').slice(0, 200);
-  const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
-    method: 'POST', signal: AbortSignal.timeout(8000),
-    headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GOOGLE_PLACES_KEY, 'X-Goog-FieldMask': FIELDS },
-    body: JSON.stringify({ textQuery, regionCode: 'AU', languageCode: 'en', pageSize: 1 }),
-  });
-  const data = await res.json().catch(() => ({}));
+  const link = String(body.maps || '').trim().slice(0, 2000);
+  const m = link ? parseMaps(await openShort(link)) : null;
+  if (!business && !m) return json({ error: link ? 'That Google Maps link could not be read. Type the business name instead.' : 'Type the business name first.' }, 400);
+  const head = { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GOOGLE_PLACES_KEY };
+  let res, via = 'name';
+  if (m && m.placeId) {
+    via = 'link';
+    res = await fetch('https://places.googleapis.com/v1/places/' + m.placeId + '?languageCode=en', { signal: AbortSignal.timeout(8000), headers: Object.assign({ 'X-Goog-FieldMask': FIELDS.replace(/places\./g, '') }, head) });
+  } else {
+    const search = { regionCode: 'AU', languageCode: 'en', pageSize: 1 };
+    if (m && (m.name || m.lat != null)) {
+      via = 'link';
+      search.textQuery = (m.name || business).slice(0, 200);
+      if (m.lat != null) search.locationBias = { circle: { center: { latitude: m.lat, longitude: m.lng }, radius: 500 } };
+    } else search.textQuery = [business, String(body.town || '').trim(), String(body.state || '').trim()].filter(Boolean).join(' ').slice(0, 200);
+    res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+      method: 'POST', signal: AbortSignal.timeout(8000), headers: Object.assign({ 'X-Goog-FieldMask': FIELDS }, head), body: JSON.stringify(search) });
+  }
+  let data = await res.json().catch(() => ({}));
+  if (res.ok && m && m.placeId) data = { places: [data] };
   if (!res.ok) {
     const why = (data.error && data.error.message) || 'Google refused the lookup.';
     console.log('[google-find] ' + res.status + ' ' + why);
     return json({ error: 'Google said: ' + why }, 502);
   }
   const p = (data.places || [])[0];
-  if (!p) return json({ ok: true, place: null });
+  if (!p || !p.displayName) return json({ ok: true, place: null });
   const name = (p.displayName && p.displayName.text) || business;
   const [ph, logo] = await Promise.all([
     Promise.all(orderPhotos(p.photos, name).slice(0, MAX_PHOTOS).map((x) => photoUri(x.name, env.GOOGLE_PLACES_KEY))).then((a) => a.filter(Boolean)),
@@ -104,7 +142,7 @@ export async function handleGoogleFind(request, env) {
   ]);
   const google = { n: name, ph, rev: pickReviews(p.reviews) };
   if (logo) google.logo = logo;
-  return json({ ok: true, google, place: {
+  return json({ ok: true, via, google, place: {
     name, address: p.formattedAddress || '', phone: p.nationalPhoneNumber || '', website: p.websiteUri || '', maps: p.googleMapsUri || '',
     rating: p.rating || 0, reviews: p.userRatingCount || 0, type: (p.primaryTypeDisplayName && p.primaryTypeDisplayName.text) || '' } });
 }

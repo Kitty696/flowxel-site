@@ -184,6 +184,7 @@ dialog p{font-size:14px;color:var(--mute)}
           <div class="gbox" id="gbox">
             <div class="gtop"><label class="chk"><input type="checkbox" id="gOn" checked> Use their Google photos, reviews and logo</label>
               <button class="btn sm line" type="button" id="gFind">Find on Google</button></div>
+            <label class="f" style="margin-top:12px">Google Maps link <span class="o">(optional, from your lead list)</span><input class="in" id="gLink" inputmode="url" placeholder="https://maps.app.goo.gl/… or google.com/maps/place/…"></label>
             <div class="gres" id="gres"></div>
           </div>
           <div class="paste">
@@ -308,6 +309,7 @@ dialog p{font-size:14px;color:var(--mute)}
 
   // ---- quick fill from pasted Google listing text
   $('#paste').addEventListener('input', (e) => {
+    const gm = /https:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.|maps\.)?google\.[a-z.]+\/maps)[^\s"'<>]*/i.exec(e.target.value); if (gm) $('#gLink').value = gm[0];
     const t = e.target.value, got = [];
     const m = t.match(/\b([1-5][.,]\d)\s*(?:★+|stars?)?\s*(?:\(\s*([\d,]+)\s*\)|([\d,]+)\s*(?:Google\s+)?reviews?)/i);
     if (m) m[2] = m[2] || m[3];
@@ -321,7 +323,8 @@ dialog p{font-size:14px;color:var(--mute)}
 
   // ---- their Google profile: photos, reviews and logo for the demo (POST /api/google/find)
   let G = null, gFor = '', gOff = false;
-  const gKey = () => norm(f.Business.value + ' ' + f.Town.value);
+  const gLink = () => $('#gLink').value.trim();
+  const gKey = () => norm(f.Business.value + ' ' + f.Town.value) + '|' + gLink();
   const gImg = (p) => /^https?:/.test(p) ? p : `https://lh3.googleusercontent.com/${p}=w160-h160-k-no`;
   const sameBiz = (a, b) => { const A = norm(a).split(' ').filter((w) => w.length > 2 && !/^(pty|ltd|and|the)$/.test(w)), B = ' ' + norm(b) + ' '; return A.length > 0 && A.filter((w) => B.includes(' ' + w + ' ')).length / A.length >= 0.5; };
   function gPaint(html) { $('#gres').innerHTML = html || ''; }
@@ -333,16 +336,16 @@ dialog p{font-size:14px;color:var(--mute)}
   // manual = the button was pressed, so whatever Google matched is shown; on build a loose match is left out
   async function gFind(manual) {
     if (!key()) { if (manual) $('#keyChip').click(); return null; }
-    if (!f.Business.value.trim()) { if (manual) { gPaint('<span class="bad">Type the business name first.</span>'); f.Business.focus(); } return null; }
+    if (!f.Business.value.trim() && !gLink()) { if (manual) { gPaint('<span class="bad">Type the business name first.</span>'); f.Business.focus(); } return null; }
     const btn = $('#gFind'); btn.disabled = true; btn.textContent = 'Looking…';
     try {
       const r = await fetch('/api/google/find', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ business: f.Business.value.trim(), town: f.Town.value.trim(), state: f.State.value }) });
+        body: JSON.stringify({ business: f.Business.value.trim(), town: f.Town.value.trim(), state: f.State.value, maps: gLink() || undefined }) });
       const j = await r.json().catch(() => ({}));
       G = null; gFor = gKey(); gOff = false;
       if (!r.ok) { gPaint(`<span class="bad">${esc(j.error || 'Google lookup failed.')}</span>`); return null; }
       if (!j.place) { gPaint('Google has no listing under that name and suburb. The demo will use sample photos.'); return null; }
-      if (!manual && !sameBiz(f.Business.value, j.place.name)) {
+      if (!manual && j.via !== 'link' && !sameBiz(f.Business.value, j.place.name)) {
         gPaint(`Closest Google listing is <b>${esc(j.place.name)}</b> (${esc(j.place.address)}), which doesn't look like the same business, so it was left out. Press Find on Google to use it anyway.`); return null; }
       G = j.google;
       // a logo that will not load (blocked or missing on their site) is dropped, so the demo falls back to their initials
@@ -355,7 +358,7 @@ dialog p{font-size:14px;color:var(--mute)}
   }
   $('#gFind').onclick = () => gFind(true);
   $('#gres').addEventListener('click', (e) => { if (e.target.id === 'gDrop') { G = null; gOff = true; gPaint('Left out. The demo will use sample photos.'); } });
-  const gReset = () => { G = null; gFor = ''; gOff = false; gPaint(''); };
+  const gReset = () => { G = null; gFor = ''; gOff = false; gPaint(''); $('#gLink').value = ''; };
 
   // ---- build
   const msg = (t, bad) => { const m = $('#msg'); m.textContent = t; m.className = 'msg' + (bad ? ' bad' : ''); };
@@ -434,6 +437,7 @@ dialog p{font-size:14px;color:var(--mute)}
     TRADES = d; paintTiles();
     const p = new URLSearchParams(location.search), map = { business: 'Business', town: 'Town', state: 'State', phone: 'Phone', rating: 'Google rating', reviews: 'Google reviews', licence: 'Licence' };
     for (const [k, n] of Object.entries(map)) if (p.get(k)) f[n].value = p.get(k);
+    $('#gLink').value = p.get('maps') || p.get('google_url') || p.get('google_maps_url') || p.get('maps_url') || '';
     const t = p.get('trade');
     const exact = t && TRADES.find((x) => norm(x.trade) === norm(t));
     if (exact) { tradeIn.value = exact.trade; pick(exact.trade); }
