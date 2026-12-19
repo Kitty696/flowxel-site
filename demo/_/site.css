@@ -280,3 +280,6 @@ section.dark>.wrap{position:relative}
 @media (prefers-reduced-motion:reduce){.hero h1 .w>span,.hero .sub,.hero .ctas,.hero .eyebrow,.proof{animation:none;opacity:1;transform:none}.rail-in{animation:none}}
 .wiz [hidden]{display:none!important}
 .licph{opacity:.55;font-size:13px}
+.mark.logo{background:#fff;overflow:hidden;padding:4px;width:auto;min-width:40px;max-width:132px}
+.mark.logo img{height:100%;width:auto;max-width:124px;object-fit:contain;display:block}
+.mark.logo:after{display:none}

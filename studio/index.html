@@ -74,6 +74,18 @@ textarea.in{height:auto;padding:12px 14px;resize:vertical}
 .paste{margin-top:18px;background:var(--soft);border:1.5px dashed var(--rule);border-radius:var(--r);padding:14px}
 .paste p{font-size:13px;color:var(--mute);margin-top:4px}
 .paste .found{font-size:13px;color:var(--ok);font-weight:600;margin-top:8px;min-height:1em}
+.gbox{margin-top:18px;padding:14px 16px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line);background:#fff}
+.gtop{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.chk{display:flex;gap:9px;align-items:center;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.chk input{width:17px;height:17px;accent-color:var(--ink)}
+.gres{font-size:13px;color:var(--mute)}
+.gres:not(:empty){margin-top:12px}
+.gres b{color:var(--ink)}
+.gres .bad{color:var(--bad,#B42318);font-weight:600}
+.gres .gph{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.gres .gph img{width:54px;height:54px;border-radius:8px;object-fit:cover;background:#eee}
+.gres .gph img.lg{object-fit:contain;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);padding:4px;width:auto;max-width:120px}
+.gres button{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
 .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:var(--r);border:1.5px solid var(--ink);cursor:pointer;font-weight:600;background:var(--ink);color:#fff;text-decoration:none;transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
 .btn:hover{background:#2A2A2A;border-color:#2A2A2A}
@@ -198,6 +210,12 @@ dialog label.f{margin-top:16px}
           <div class="row">
             <label class="f">Google rating <span class="o">(optional)</span><input class="in" name="Google rating" inputmode="decimal" placeholder="4.9"></label>
             <label class="f">Google reviews <span class="o">(optional)</span><input class="in" name="Google reviews" inputmode="numeric" placeholder="37"></label>
+          </div>
+          <div class="gbox" id="gbox">
+            <div class="gtop"><label class="chk"><input type="checkbox" id="gOn" checked> Use their Google photos, reviews and logo</label>
+              <button class="btn sm line" type="button" id="gFind">Find on Google</button></div>
+            <label class="f" style="margin-top:12px">Google Maps link <span class="o">(optional, from your lead list)</span><input class="in" id="gLink" inputmode="url" placeholder="https://maps.app.goo.gl/… or google.com/maps/place/…"></label>
+            <div class="gres" id="gres"></div>
           </div>
           <div class="paste">
             <label class="f">Quick fill <span class="o">(optional)</span>
@@ -336,6 +354,7 @@ dialog label.f{margin-top:16px}
 
   // ---- quick fill from pasted Google listing text
   $('#paste').addEventListener('input', (e) => {
+    const gm = /https:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.|maps\.)?google\.[a-z.]+\/maps)[^\s"'<>]*/i.exec(e.target.value); if (gm) $('#gLink').value = gm[0];
     const t = e.target.value, got = [];
     const m = t.match(/\b([1-5][.,]\d)\s*(?:★+|stars?)?\s*(?:\(\s*([\d,]+)\s*\)|([\d,]+)\s*(?:Google\s+)?reviews?)/i);
     if (m) m[2] = m[2] || m[3];
@@ -346,6 +365,45 @@ dialog label.f{margin-top:16px}
     if (st && !f.State.value) { f.State.value = st[1]; got.push(st[1]); }
     $('#found').textContent = got.length ? 'Filled in: ' + got.join(', ') : (t.trim() ? 'Nothing found to fill in.' : '');
   });
+
+  // ---- their Google profile: photos, reviews and logo for the demo (POST /api/google/find)
+  let G = null, gFor = '', gOff = false;
+  const gLink = () => $('#gLink').value.trim();
+  const gKey = () => norm(f.Business.value + ' ' + f.Town.value) + '|' + gLink();
+  const gImg = (p) => /^https?:/.test(p) ? p : `https://lh3.googleusercontent.com/${p}=w160-h160-k-no`;
+  const sameBiz = (a, b) => { const A = norm(a).split(' ').filter((w) => w.length > 2 && !/^(pty|ltd|and|the)$/.test(w)), B = ' ' + norm(b) + ' '; return A.length > 0 && A.filter((w) => B.includes(' ' + w + ' ')).length / A.length >= 0.5; };
+  function gPaint(html) { $('#gres').innerHTML = html || ''; }
+  function gShow(pl) {
+    const bits = [G.ph.length ? `${G.ph.length} photo${G.ph.length > 1 ? 's' : ''}` : 'no photos', G.rev.length ? `${G.rev.length} review${G.rev.length > 1 ? 's' : ''}` : 'no written reviews', G.logo ? 'logo from their website' : 'no logo found'];
+    gPaint(`<b>${esc(pl.name)}</b>${pl.rating ? ` · ${esc(pl.rating)}★ (${esc(pl.reviews)})` : ''}<br>${esc(pl.address)}<br>Found: ${bits.join(', ')}. <button type="button" id="gDrop">Not them? Don't use</button>` +
+      `<div class="gph">${G.logo ? `<img class="lg" src="${esc(G.logo)}" alt="Logo">` : ''}${G.ph.map((p) => `<img src="${esc(gImg(p))}" alt="" loading="lazy">`).join('')}</div>`);
+  }
+  // manual = the button was pressed, so whatever Google matched is shown; on build a loose match is left out
+  async function gFind(manual) {
+    if (!key()) { if (manual) $('#keyChip').click(); return null; }
+    if (!f.Business.value.trim() && !gLink()) { if (manual) { gPaint('<span class="bad">Type the business name first.</span>'); f.Business.focus(); } return null; }
+    const btn = $('#gFind'); btn.disabled = true; btn.textContent = 'Looking…';
+    try {
+      const r = await fetch('/api/google/find', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ business: f.Business.value.trim(), town: f.Town.value.trim(), state: f.State.value, maps: gLink() || undefined }) });
+      const j = await r.json().catch(() => ({}));
+      G = null; gFor = gKey(); gOff = false;
+      if (!r.ok) { gPaint(`<span class="bad">${esc(j.error || 'Google lookup failed.')}</span>`); return null; }
+      if (!j.place) { gPaint('Google has no listing under that name and suburb. The demo will use sample photos.'); return null; }
+      if (!manual && j.via !== 'link' && !sameBiz(f.Business.value, j.place.name)) {
+        gPaint(`Closest Google listing is <b>${esc(j.place.name)}</b> (${esc(j.place.address)}), which doesn't look like the same business, so it was left out. Press Find on Google to use it anyway.`); return null; }
+      G = j.google;
+      // a logo that will not load (blocked or missing on their site) is dropped, so the demo falls back to their initials
+      if (G.logo && !(await new Promise((ok) => { const im = new Image(); im.onload = () => ok(im.naturalWidth >= 24); im.onerror = () => ok(false); setTimeout(() => ok(false), 4000); im.src = G.logo; }))) delete G.logo;
+      if (!f.Phone.value.trim() && j.place.phone) f.Phone.value = j.place.phone;
+      if (j.place.rating) { f['Google rating'].value = j.place.rating; f['Google reviews'].value = j.place.reviews; }
+      gShow(j.place); return G;
+    } catch (x) { gPaint('<span class="bad">Google could not be reached.</span>'); return null; }
+    finally { btn.disabled = false; btn.textContent = 'Find on Google'; }
+  }
+  $('#gFind').onclick = () => gFind(true);
+  $('#gres').addEventListener('click', (e) => { if (e.target.id === 'gDrop') { G = null; gOff = true; gPaint('Left out. The demo will use sample photos.'); } });
+  const gReset = () => { G = null; gFor = ''; gOff = false; gPaint(''); $('#gLink').value = ''; };
 
   // ---- build
   const msg = (t, bad) => { const m = $('#msg'); m.textContent = t; m.className = 'msg' + (bad ? ' bad' : ''); };
@@ -359,7 +417,10 @@ dialog label.f{margin-top:16px}
     const lead = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'State', 'Licence', 'Google rating', 'Google reviews']) lead[k] = f[k].value.trim();
     const go = $('#go'); go.disabled = true; go.textContent = 'Building…'; phone.classList.add('busy'); msg('');
     try {
-      const r = await fetch('/api/demo/build', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify({ lead }) });
+      if (gFor !== gKey()) { G = null; gOff = false; }
+      if ($('#gOn').checked && !G && !gOff && gFor !== gKey()) { await gFind(false); for (const k of ['Google rating', 'Google reviews']) lead[k] = f[k].value.trim(); }
+      const google = $('#gOn').checked && G ? G : undefined;
+      const r = await fetch('/api/demo/build', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify({ lead, google }) });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401) { localStorage.removeItem(LS.key); paintKey(); throw new Error('The studio key was not accepted. Add it again.'); }
       if (!r.ok || !j.ok) throw new Error(j.error || 'The demo could not be built.');
@@ -382,7 +443,7 @@ dialog label.f{margin-top:16px}
     const num = lead.Phone.replace(/[^\d+]/g, '');
     $('#sms').href = `sms:${num}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(body)}`;
     $('#rnote').textContent = [j.note, j.trade_known === false ? `"${lead.Trade}" isn't a trade we know yet, so the Handyman design was used.` : '',
-      `${j.pages} pages · ${j.stock_photos ? 'sample photos (their own go in before it goes live)' : 'their Google photos'}`].filter(Boolean).join(' ');
+      `${j.pages} pages · ${j.stock_photos ? 'sample photos (their own go in before it goes live)' : `${j.photos} of their Google photos`}${j.reviews ? ` · ${j.reviews} Google reviews` : ''}${j.logo ? ' · their logo' : ''}`].filter(Boolean).join(' ');
     $('#result').classList.add('on');
     show(j.url + '?v=' + Date.now(), `Built: <b>${esc(j.name)}</b> · <a href="${j.url}" target="_blank" rel="noopener">open</a>`);
     const rec = JSON.parse(localStorage.getItem(LS.recent) || '[]').filter((x) => x.url !== j.url);
@@ -398,7 +459,7 @@ dialog label.f{margin-top:16px}
   }
   f.addEventListener('submit', build);
   addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) build(e); });
-  $('#clear').onclick = () => { f.reset(); chosen = null; $('#paste').value = ''; $('#found').textContent = ''; $('#result').classList.remove('on'); msg(''); f.Business.focus(); };
+  $('#clear').onclick = () => { f.reset(); gReset(); chosen = null; $('#paste').value = ''; $('#found').textContent = ''; $('#result').classList.remove('on'); msg(''); f.Business.focus(); };
   $('#copy').onclick = () => navigator.clipboard.writeText($('#url').value).then(() => toast('Link copied'));
   $('#copyMsg').onclick = () => navigator.clipboard.writeText(fillTpl(($('#url').value && JSON.parse(localStorage.getItem(LS.recent) || '[]')[0] || {}).name || f.Business.value, $('#url').value)).then(() => toast('Message copied'));
   $('#msgTpl').value = localStorage.getItem(LS.tpl) || DEF_TPL;
@@ -432,6 +493,7 @@ dialog label.f{margin-top:16px}
     TRADES = d; paintTiles();
     const p = new URLSearchParams(location.search), map = { business: 'Business', town: 'Town', state: 'State', phone: 'Phone', rating: 'Google rating', reviews: 'Google reviews', licence: 'Licence' };
     for (const [k, n] of Object.entries(map)) if (p.get(k)) f[n].value = p.get(k);
+    $('#gLink').value = p.get('maps') || p.get('google_url') || p.get('google_maps_url') || p.get('maps_url') || '';
     const t = p.get('trade');
     const exact = t && TRADES.find((x) => norm(x.trade) === norm(t));
     if (exact) { tradeIn.value = exact.trade; pick(exact.trade); }
