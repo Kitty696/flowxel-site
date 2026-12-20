@@ -269,6 +269,8 @@ TRADES = {
     S("Pool renovations","New surface, new tiles, new lights for a pool that's looking tired.",["Resurfacing","Waterline tiles","LED lighting"])],
   faq=[("How often should you come?","Weekly or fortnightly over summer. Most people drop back to monthly in winter."),("Why's my pool gone green?","Not enough chlorine, or the filter's had it. We clear the water and fix whatever caused it."),("Do you do salt pools?","Yep. Salt, chlorine and mineral.")]),
 }
+from voice import apply as _voice   # the wording itself lives in voice.py, in the tradie's own voice
+_voice(TRADES)
 ALIASES = {"Gardener":"Lawn and garden","Mobile mechanic":"Mechanic","Builder":"Builder and carpenter","Tiler":"Bathroom and tiling","Fencer":"Fencing","Roofer":"Roofing",
   # Trade names used in the lead lists and by n8n. Matching ignores upper/lower case.
   "Arborist":"Tree services","Tree lopper":"Tree services","Tree removal":"Tree services","Stump grinding":"Tree services",
@@ -347,6 +349,7 @@ PROBLEMS = {
 GEN_SWAPS = [
   ("No surprises. You get a price before we start, and that's the price you pay.", "Ring, message or drop in. You'll talk to a real person."),
   ("ring back with a time and a price", "get back to you"),
+  ("call back with a time and a price", "get back to you"), ("Tell us about the job", "Tell us what you need"), (" You get a price before anything starts.", ""),
   ("Quotes are free. No pressure.", "We read every message."),
   ("Estimates are free. No pressure.", "We read every message."),
   ("Get a free quote", "Get in touch"), ("Get a free estimate", "Get in touch"),
