@@ -247,10 +247,16 @@
     load(0, function () {
       if (!RM) { cur = tgt = 0; draw(0); }
       reveal(); pump(); go();
-      if (!RM) setTimeout(function () {
+      var begin = function () {
         if (touched) return;
         intro = { t0: performance.now(), dur: 4200 }; go();
         setTimeout(function () { if (!touched) { var pr = panel.getBoundingClientRect(); drop({ clientX: pr.left + pr.width * .55, clientY: pr.top + pr.height * .6 }, true); } }, 4400);
+      };
+      // on a phone the film sits below the headline, so the build waits until the film is actually in view
+      if (!RM) setTimeout(function () {
+        if (!('IntersectionObserver' in W)) return begin();
+        var bio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { bio.disconnect(); begin(); } }, { threshold: .5 });
+        bio.observe(panel);
       }, 1300);
     });
     load(N - 1);
@@ -384,7 +390,7 @@
     // one observer fetches a film a screen ahead, the other plays it only while it is really on screen
     var pre = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (!e.isIntersecting) return; var v = e.target.querySelector('video'); if (v) arm(v); pre.unobserve(e.target); });
-    }, { rootMargin: '900px 0px' });
+    }, { rootMargin: (FINE ? 900 : 500) + 'px 0px' });
     var vio = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target.querySelector('video'); if (!v) return;
