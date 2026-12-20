@@ -326,3 +326,14 @@ i.cur.down:before{transform:scale(.7)}
   .rv-l figure{grid-template-columns:1fr;gap:10px}.rv-l blockquote{grid-column:1;grid-row:1}.rv-l figcaption{grid-column:1;grid-row:2;padding:0}
   .gl-g{grid-template-columns:1fr 1fr;grid-auto-rows:42vw}.gl-g img:first-child{grid-column:span 2;grid-row:auto}
 }
+
+/* the drift: service photos and films in one row that slides sideways with the page */
+.drift{overflow:hidden;padding:clamp(28px,4vw,56px) 0 clamp(56px,8vw,112px)}
+.drift.free{overflow-x:auto}
+.drift-t{display:flex;align-items:center;gap:clamp(12px,1.6vw,24px);width:max-content;padding:0 clamp(16px,4vw,48px);will-change:transform}
+.drift figure{position:relative;flex:none;width:clamp(220px,25vw,400px);aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--stone)}
+.drift figure:nth-child(3n+2){width:clamp(260px,31vw,500px)}
+.drift img,.drift video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drift img{transition:opacity .5s}
+.drift figcaption{position:absolute;left:12px;bottom:12px;background:#fff;color:var(--ink);font-size:13px;font-weight:600;line-height:1.2;padding:7px 10px;border-radius:6px}
+@media (max-width:760px){.drift figure{width:58vw}.drift figure:nth-child(3n+2){width:70vw}}

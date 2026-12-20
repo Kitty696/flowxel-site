@@ -206,6 +206,27 @@
   })();
   else reveal();
 
+  /* ---------- the drift: the service photos and films slide sideways as you scroll past ---------- */
+  var drift = null;
+  (function () {
+    var sv = d.querySelector('.sv'), src = d.querySelector('.float'); if (!sv || !src || RM) return;
+    var ims = src.querySelectorAll('img'), vs = src.querySelectorAll('video[data-v]'), names = sv.querySelectorAll('.row h3');
+    if (ims.length < 4) return;
+    var box = d.createElement('div'), tr = d.createElement('div');
+    box.className = 'drift' + (MOTION ? '' : ' free'); tr.className = 'drift-t'; box.setAttribute('aria-hidden', 'true');
+    [].forEach.call(ims, function (im, k) {
+      var f = d.createElement('figure'), i = d.createElement('img');
+      i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.src = im.getAttribute('src'); f.appendChild(i);
+      if (vs[k]) {
+        var v = d.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+        v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('data-src', vs[k].getAttribute('data-v')); f.appendChild(v);
+      }
+      if (names[k]) { var c = d.createElement('figcaption'); c.textContent = names[k].textContent; f.appendChild(c); }
+      tr.appendChild(f);
+    });
+    box.appendChild(tr); sv.parentNode.insertBefore(box, sv.nextSibling); drift = tr;
+  })();
+
   /* ---------- 2. GSAP motion ---------- */
   if (MOTION) fontsReady.then(function () {
     // rotating word in the statement
@@ -228,7 +249,7 @@
     var sp = d.querySelector('.st-p');
     if (sp && SPLIT) {
       var ws = new SPLIT(sp, { type: 'words', wordsClass: 'wd' }).words;
-      G.to(ws, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: sp, start: 'top 82%', end: 'bottom 48%', scrub: true } });
+      G.to(ws, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: sp, start: 'top 82%', end: 'bottom 48%', scrub: .6 } });
       var mk = sp.querySelector('mark');
       if (mk) ST.create({ trigger: sp, start: 'bottom 52%', once: true, onEnter: function () { G.to(mk, { '--hl': '100%', duration: .7, ease: 'expo.out', onStart: function () { mk.classList.add('on'); } }); } });
     }
@@ -242,10 +263,10 @@
     // the video frame opens from an inset card to the full width as it passes, and the steps draw their lines
     var stv = d.querySelector('.st-v');
     if (stv) G.fromTo(stv, { clipPath: 'inset(18% 0% 0% 0% round 16px)' }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', ease: 'none',
-      scrollTrigger: { trigger: stv, start: 'top 95%', end: 'top 45%', scrub: true } });
+      scrollTrigger: { trigger: stv, start: 'top 95%', end: 'top 45%', scrub: .6 } });
     var reel = d.querySelector('.reel');
     if (reel) G.fromTo(reel, { clipPath: 'inset(8% 10% 8% 10% round 16px)', scale: 1.06 }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', scale: 1, ease: 'none',
-      scrollTrigger: { trigger: reel, start: 'top 95%', end: 'center 55%', scrub: true } });
+      scrollTrigger: { trigger: reel, start: 'top 95%', end: 'center 55%', scrub: .6 } });
     var steps = d.querySelectorAll('.steps li');
     if (steps.length) ST.create({ trigger: '.steps', start: 'top 85%', once: true, onEnter: function () { steps.forEach(function (li, k) { setTimeout(function () { li.style.setProperty('--l', '100%'); }, k * 180); }); } });
     G.from('.steps li', { y: 24, opacity: 0, duration: .8, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: '.steps', start: 'top 85%', once: true } });
@@ -253,8 +274,27 @@
     var aer = d.querySelector('.aerial');
     if (aer) {
       G.fromTo(aer, { clipPath: 'inset(100% 0% 0% 0% round 16px)' }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', duration: 1.3, ease: 'expo.inOut', scrollTrigger: { trigger: aer, start: 'top 80%', once: true } });
-      G.fromTo(aer.querySelector('img'), { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: aer, start: 'top bottom', end: 'bottom top', scrub: true } });
+      G.fromTo(aer.querySelector('img'), { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: aer, start: 'top bottom', end: 'bottom top', scrub: .6 } });
     }
+    // the drift row travels sideways with the page, and its cards rise and fall against each other
+    if (drift) {
+      var dst = { trigger: drift.parentNode, start: 'top bottom', end: 'bottom top', scrub: .8, invalidateOnRefresh: true };
+      G.fromTo(drift, { x: function () { return W.innerWidth * .1; } }, { x: function () { return -(drift.scrollWidth - W.innerWidth * .9); }, ease: 'none', scrollTrigger: dst });
+      [].forEach.call(drift.children, function (f, k) {
+        G.fromTo(f, { yPercent: k % 2 ? 7 : -7 }, { yPercent: k % 2 ? -7 : 7, ease: 'none', scrollTrigger: { trigger: drift.parentNode, start: 'top bottom', end: 'bottom top', scrub: .8 } });
+      });
+    }
+    // photos sit slightly oversized in their frames and glide as you pass them
+    d.querySelectorAll('.st-v img,.st-v video').forEach(function (m) {
+      G.fromTo(m, { yPercent: -5, scale: 1.12 }, { yPercent: 5, scale: 1.12, ease: 'none', scrollTrigger: { trigger: m.parentNode, start: 'top bottom', end: 'bottom top', scrub: .6 } });
+    });
+    // their own job photos uncover one after another, then the columns move at different speeds
+    var gl = d.querySelectorAll('.gl-g img');
+    if (gl.length) {
+      G.from(gl, { clipPath: 'inset(100% 0% 0% 0% round 12px)', duration: 1.1, ease: 'expo.inOut', stagger: .09, scrollTrigger: { trigger: '.gl-g', start: 'top 82%', once: true } });
+      if (W.innerWidth > 760) gl.forEach(function (m, k) { if (k) G.fromTo(m, { y: k % 2 ? 26 : 0 }, { y: k % 2 ? -26 : 0, ease: 'none', scrollTrigger: { trigger: '.gl-g', start: 'top bottom', end: 'bottom top', scrub: .6 } }); });
+    }
+    G.from('.rv-l figure', { y: 30, opacity: 0, duration: .9, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: '.rv-l', start: 'top 82%', once: true } });
     G.from('.faq details', { y: 20, opacity: 0, duration: .7, ease: 'expo.out', stagger: .06, scrollTrigger: { trigger: '.faq', start: 'top 80%', once: true } });
     G.from('.pick', { y: 40, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.q-in', start: 'top 80%', once: true } });
     if (d.readyState === 'complete') ST.refresh(); else W.addEventListener('load', function () { ST.refresh(); });
