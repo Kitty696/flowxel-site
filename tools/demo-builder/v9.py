@@ -176,15 +176,23 @@ enc = lambda s: quote(s, safe="!'()*-._~")
 VID = '<video muted loop playsinline preload="none" aria-hidden="true" data-src="%s"></video>'
 
 
+def loc_template(Lx):
+    """The page template with the market's words in its own text (not in tags, slots, styles or scripts)."""
+    part = lambda t: ''.join(p if p.startswith('{{') else Lx(p) for p in re.split(r'(\{\{\w+\}\})', t))
+    return re.sub(r'(<(?!style|script)[^<>]*>)([^<>]+)(?=<)', lambda m: m.group(1) + part(m.group(2)), TEMPLATE)
+
+
 def home(c, key, pk, x):
     """x: film (folder), frames, chapters [(a, b, text)], steps [(title, text)], quotes [(name, text)], raw (own photo count),
     gal [(thumb, alt)], ld (json-ld script), title, desc, town_state."""
     cp, ex, town = COPY[key], EXTRA.get(key, {}), c['town']
-    T = lambda s: E(s.replace('{town}', town))
+    Lx = c.get('L') or (lambda s: s)   # the market's words (US, UK); Australian text passes through unchanged
+    T = lambda s: E(Lx(s.replace('{town}', town)))
     ph, base, film = c['ph'], c['base'], x['film']
     pick = lambda k: ph[k % len(ph)] if ph else ''
     stages = ex.get('stages') or [[a + ' ' + b, t] for a, b, t in x['chapters']]
     ticks = ex.get('ticks') or [re.sub(r'[,.]+$', '', a) for a, b, t in x['chapters']]
+    stages, ticks, words = [[Lx(a), Lx(b)] for a, b in stages], [Lx(t) for t in ticks], [Lx(w) for w in cp['words']]
     last = x['frames'] - 1
     pos = [0, last // 3 + 1, last * 2 // 3, last]
     svc = c['services'][:5]
@@ -222,7 +230,7 @@ def home(c, key, pk, x):
     else: st_v = f'<img src="{E(pick(0))}" alt="" loading="lazy">' if ph else ''
     faqs = list(pk['faq']) + [TOWN_FAQ]
     night = ex.get('night')
-    extra_li = (f'<li>ABN {E(c["abn"])}</li>' if c['abn'] else '') + (f'<li>{E(c["lic"])}</li>' if c.get('lic') else ('<li class="licph">Licence no. added before going live</li>' if c.get('lic_needed') else ''))
+    extra_li = (f'<li>ABN {E(c["abn"])}</li>' if c['abn'] and x.get('abn', True) else '') + (f'<li>{E(c["lic"])}</li>' if c.get('lic') else (f'<li class="licph">{E(c.get("lic_ph") or "Licence no.")} added before going live</li>' if c.get('lic_needed') else ''))
     v = {
         'title': E(x['title']), 'desc': E(x['desc']), 'ink6': c['ink'][1:], 'accent6': c['accent'][1:], 'accent': c['accent'], 'ink': c['ink'],
         'deep': '#062A3A' if key == 'Pools' else c['ink'], 'ld': x['ld'], 'film': film, 'frames': str(x['frames']), 'last': str(last),
@@ -235,10 +243,10 @@ def home(c, key, pk, x):
         'now_h': E(stages[-1][0]), 'now_p': E(stages[-1][1]),
         'ticks': ''.join(f'<li data-f="{pos[i]}">{E(t)}</li>' for i, t in enumerate(ticks)),
         'stages': json.dumps(stages, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'),
-        'st_lead': T(cp['lead']), 'rot': ''.join(f'<span>{E(w)}</span>' for w in cp['words']),
-        'rot_sr': E(', '.join(w.rstrip('.') for w in cp['words'][:-1]) + ' and ' + cp['words'][-1]),
+        'st_lead': T(cp['lead']), 'rot': ''.join(f'<span>{E(w)}</span>' for w in words),
+        'rot_sr': E(', '.join(w.rstrip('.') for w in words[:-1]) + ' and ' + words[-1]),
         'st_p': T(cp['st']).replace('[[', '<mark>').replace(']]', '</mark>'), 'st_v': st_v, 'rows': rows, 'float': flo, 'band': band, 'reviews': reviews,
-        'reel': reel, 'steps': '\n'.join(f'    <li><h3>{E(a)}</h3><p>{E(b)}</p></li>' for a, b in x['steps']), 'gallery': gallery, 'aerial': aerial, 'town': E(town),
+        'reel': reel, 'steps': '\n'.join(f'    <li><h3>{E(Lx(a))}</h3><p>{E(Lx(b))}</p></li>' for a, b in x['steps']), 'gallery': gallery, 'aerial': aerial, 'town': E(town),
         'faq': '\n'.join(f'    <details><summary>{T(q)}</summary><p>{T(a)}</p></details>' for q, a in faqs),
         'q_cls': ' bg' if night else '',
         'q_bg': (f'  <div class="q-bg" aria-hidden="true"><img src="{night[0]}" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="{night[1]}"></video></div>\n' if night else ''),
@@ -247,4 +255,4 @@ def home(c, key, pk, x):
         'town_state': E(x['town_state']), 'extra_li': extra_li,
         'base_note': 'Sample photos shown until your own are added.' if c['stock'] else 'Photos and reviews are from this business&#39;s Google profile.',
     }
-    return re.sub(r'\{\{(\w+)\}\}', lambda m: v[m.group(1)], TEMPLATE)
+    return re.sub(r'\{\{(\w+)\}\}', lambda m: v[m.group(1)], TEMPLATE if c.get('m', 'AU') == 'AU' else loc_template(Lx))
