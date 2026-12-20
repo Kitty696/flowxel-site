@@ -316,7 +316,12 @@ const fact = (a, b, k) => `<div class="fact"><span class="ic">${ICONS[UI[k]]}</s
 // Home page v9. Mirrors home() in tools/demo-builder/v9.py slot for slot; parity.py compares the two.
 const VID9 = (u) => `<video muted loop playsinline preload="none" aria-hidden="true" data-src="${u}"></video>`;
 function v9Home(c, key, pk, x) {
-  const cp = V9.COPY[key], ex = V9.EXTRA[key] || {}, town = c.town;
+  const cp = V9.COPY[key], town = c.town, mk = c.m || 'AU';
+  let ex = V9.EXTRA[key] || {};
+  if (ex.dir && (V9.MKT[mk] || []).includes(ex.dir.split('/').slice(-2)[0])) {
+    const d = ex.dir + mk.toLowerCase() + '/';
+    ex = Object.assign({}, ex, { svc: [1, 2, 3, 4, 5].map((i) => [d + 's' + i + '.webp', '']), aerial: [d + 'where.webp', ''] });
+  }
   const Lx = c.L || ((s) => s);   // the market's words (US, UK); Australian text passes through unchanged
   const T = (s) => E(Lx(s.replaceAll('{town}', town)));
   const ph = c.ph, base = c.base, film = x.film;

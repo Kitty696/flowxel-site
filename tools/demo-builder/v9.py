@@ -165,12 +165,16 @@ HF_FILMS = 3
 for _k, _f in FILMS.items():
     if _k in EXTRA: continue
     _d = '/demo/_/img/%s/' % _f[0]
-    EXTRA[_k] = dict(own=True, svc=[[_d + 's%d.webp' % i, _d + 's%d.mp4' % i if i <= HF_FILMS else ''] for i in range(1, 6)],
+    EXTRA[_k] = dict(own=True, dir=_d, svc=[[_d + 's%d.webp' % i, _d + 's%d.mp4' % i if i <= HF_FILMS else ''] for i in range(1, 6)],
                      st_v=[_d + 'st.webp', ''], aerial=[_d + 'where.webp', ''])
+# Trades with their own US and UK photos (demo/_/img/<slug>/us|uk/: s1..s5 + where). Those markets show them in place of the
+# Australian set, without hover films for now; a trade with no set for the market keeps the Australian photos and films.
+_IMG = os.path.join(HERE, '..', '..', 'demo', '_', 'img')
+MKT = {m: sorted({f[0] for f in FILMS.values() if all(os.path.exists(os.path.join(_IMG, f[0], m.lower(), n + '.webp')) for n in ('s1', 's2', 's3', 's4', 's5', 'where'))}) for m in ('US', 'UK')}
 TOWN_FAQ = ("I'm out of town. Will you come?", "We're in {town} and cover the towns around it. Give us a ring and we'll tell you straight.")
 HINT = ("Drag to watch the job happen", "Drag across to watch the job happen")
 ARROW = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
-V9 = {'TEMPLATE': TEMPLATE, 'COPY': COPY, 'EXTRA': EXTRA, 'TOWN_FAQ': list(TOWN_FAQ), 'HINT': list(HINT), 'ARROW': ARROW}
+V9 = {'TEMPLATE': TEMPLATE, 'COPY': COPY, 'EXTRA': EXTRA, 'MKT': MKT, 'TOWN_FAQ': list(TOWN_FAQ), 'HINT': list(HINT), 'ARROW': ARROW}
 
 enc = lambda s: quote(s, safe="!'()*-._~")
 VID = '<video muted loop playsinline preload="none" aria-hidden="true" data-src="%s"></video>'
@@ -186,6 +190,10 @@ def home(c, key, pk, x):
     """x: film (folder), frames, chapters [(a, b, text)], steps [(title, text)], quotes [(name, text)], raw (own photo count),
     gal [(thumb, alt)], ld (json-ld script), title, desc, town_state."""
     cp, ex, town = COPY[key], EXTRA.get(key, {}), c['town']
+    mk = c.get('m', 'AU')
+    if ex.get('dir') and ex['dir'].split('/')[-2] in MKT.get(mk, ()):
+        _d = ex['dir'] + mk.lower() + '/'
+        ex = dict(ex, svc=[[_d + 's%d.webp' % i, ''] for i in range(1, 6)], aerial=[_d + 'where.webp', ''])
     Lx = c.get('L') or (lambda s: s)   # the market's words (US, UK); Australian text passes through unchanged
     T = lambda s: E(Lx(s.replace('{town}', town)))
     ph, base, film = c['ph'], c['base'], x['film']
