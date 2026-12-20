@@ -322,7 +322,7 @@
   /* ---------- the drift: the service photos and films slide sideways as you scroll past ---------- */
   var drift = null;
   (function () {
-    var sv = d.querySelector('.sv'), src = d.querySelector('.float'); if (!sv || !src || RM) return;
+    var sv = d.querySelector('.sv'), src = d.querySelector('.float'); if (!sv || !src || RM || fhEl) return;
     var ims = src.querySelectorAll('img'), vs = src.querySelectorAll('video[data-v]'), names = sv.querySelectorAll('.row h3');
     if (ims.length < 4) return;
     var box = d.createElement('div'), tr = d.createElement('div');
@@ -480,7 +480,27 @@
 
   /* ---------- 3. services: floating photo ---------- */
   var fl = d.querySelector('.float');
-  if (fl && FINE && !RM) (function () {
+  // film pages: the services are photo panels side by side; the one you point at opens and its film plays
+  if (fhEl) (function () {
+    var rows = [].slice.call(d.querySelectorAll('.sv .row')); if (!rows.length) return;
+    var vs = fl ? fl.querySelectorAll('video[data-v]') : [], lite = !!(navigator.connection && navigator.connection.saveData);
+    rows.forEach(function (r, k) {
+      if (!vs[k] || !FINE || RM || lite) return;
+      var v = d.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.dataset.v = vs[k].getAttribute('data-v');
+      v.addEventListener('playing', function () { v.classList.add('on'); });
+      r.insertBefore(v, r.querySelector('h3'));
+    });
+    function open(r) {
+      rows.forEach(function (o) {
+        var on = o === r, v = o.querySelector('video'); o.classList.toggle('on', on); if (!v) return;
+        if (on) { if (!v.src) v.src = v.dataset.v; var p = v.play(); p && p.catch(function () {}); } else v.pause();
+      });
+    }
+    rows.forEach(function (r) { r.addEventListener('mouseenter', function () { if (FINE) open(r); }); r.addEventListener('focus', function () { open(r); }); });
+    rows[0].classList.add('on');
+  })();
+  if (fl && FINE && !RM && !fhEl) (function () {
     var vids = [].slice.call(fl.querySelectorAll('video'));
     function warm(v) {
       if (v.src) return;

@@ -91,7 +91,7 @@ I = {
 STARS = '<span class="stars" aria-hidden="true">' + I['star'] * 5 + '</span>'
 
 # The heading of the second screen when the page opens on the scroll film (the film carries the H1).
-CUR = {'drop': 'wrench', 'brush': 'paint-roller'}   # desktop cursor icon where the trade badge icon isn't the clearest tool
+CUR = {'drop': 'tap', 'brush': 'paint-roller'}   # desktop cursor icon where the trade badge icon isn't the clearest tool
 KICK = {'urgent': 'Need it sorted <em>today?</em>', 'craft': 'Built to <em>last.</em>', 'service': 'Booked in <em>minutes.</em>', 'outdoor': 'Outside, <em>done right.</em>'}
 STEPS = {
  'urgent': [("You ring or message", "Tell us what's going on. Photos help."), ("We give you a time and a price", "Before we start, not after."), ("We fix it", "Properly, so we're not back next month."), ("We clean up", "And show you what we did.")],

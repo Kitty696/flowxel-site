@@ -7,7 +7,7 @@
 import { PACKS } from './demo-packs.js';
 
 // The heading of the second screen when the page opens on the scroll film (the film carries the H1). Same as gen.py.
-const CUR = { drop: 'wrench', brush: 'paint-roller' };
+const CUR = { drop: 'tap', brush: 'paint-roller' };
 const KICK = { urgent: 'Need it sorted <em>today?</em>', craft: 'Built to <em>last.</em>', service: 'Booked in <em>minutes.</em>', outdoor: 'Outside, <em>done right.</em>' };
 const { FILM, FILM_CH, FILM_FRAMES, TRADES, ALIASES, PROBLEMS, STOCK, STEPS, I, URG, ICONS, SVC_ICONS, TRADE_ICON, STEP_ICONS, UI, MSTOCK, MK } = PACKS;
 const { MARKETS } = MK;

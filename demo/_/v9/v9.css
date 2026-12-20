@@ -489,3 +489,37 @@ i.cur.down:before{transform:scale(.7)}
   .fh-q{display:none}
 }
 @media (prefers-reduced-motion:reduce){.fh-c{transition:none}.fh-q::after{animation:none}}
+
+/* FILM PAGES, BELOW THE FILM: one plain statement beside a tall photo, then the services as photo panels */
+.fh~.st{padding-top:clamp(72px,9vw,130px)}
+.fh~.st .st-k{display:none}
+.fh~.st .st-row{margin-top:0;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center}
+.fh~.st .st-p{max-width:17ch;font-size:calc(clamp(36px,5vw,76px)*var(--k,1));line-height:1.02;font-weight:var(--dw,700)}
+.fh~.st .st-p mark,.fh~.st .st-p mark.on{background:none;color:inherit;padding:0}
+.fh~.st .st-v{aspect-ratio:4/5;border-radius:14px}
+.fh~.sv{padding-top:clamp(72px,9vw,130px)}
+.fh~.sv .rows{display:flex;gap:10px;height:clamp(460px,68vh,680px);border:0}
+.fh~.sv .row{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;align-items:flex-start;gap:0;border:0;border-radius:14px;overflow:hidden;background:var(--ink);color:#fff;transition:flex-grow .7s var(--ease)}
+.fh~.sv .row.on{flex-grow:3.6}
+.fh~.sv .row .th,.fh~.sv .row video{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:0;object-fit:cover}
+.fh~.sv .row video{opacity:0;transition:opacity .4s}.fh~.sv .row.on video.on{opacity:1}
+.fh~.sv .row::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,12,16,.82) 0%,rgba(8,12,16,.3) 38%,rgba(8,12,16,0) 60%)}
+.fh~.sv .row h3,.fh~.sv .row p{position:relative;z-index:1;color:#fff}
+.fh~.sv .row h3,.fh~.sv .row:hover h3{font-size:calc(21px*var(--k2,1));line-height:1.08;transform:none;color:#fff;transition:font-size .5s var(--ease)}
+.fh~.sv .row.on h3{font-size:calc(clamp(28px,2.6vw,40px)*var(--k2,1))}
+.fh~.sv .row p{width:min(36ch,44vw);max-width:none;font-size:16px;color:rgba(255,255,255,.88);max-height:0;opacity:0;overflow:hidden;transition:max-height .5s var(--ease),opacity .3s,margin .5s var(--ease)}
+.fh~.sv .row.on p{max-height:90px;opacity:1;margin-top:10px;transition-delay:0s,.2s,0s}
+.fh~.sv .row .ar,.fh~.sv .row:hover .ar{position:absolute;z-index:1;top:16px;right:16px;width:44px;height:44px;background:#fff;color:var(--ink);box-shadow:none;transform:none;opacity:0;transition:opacity .3s}
+.fh~.sv .row.on .ar{opacity:1}
+.fh~.sv .row:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+@media (max-width:960px){
+  .fh~.st .st-row{grid-template-columns:1fr}
+  .fh~.st .st-p{font-size:calc(clamp(32px,9vw,48px)*var(--k,1));max-width:16ch}
+  .fh~.sv .rows{height:auto;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px;scrollbar-width:none}
+  .fh~.sv .rows::-webkit-scrollbar{display:none}
+  .fh~.sv .row,.fh~.sv .row.on{flex:0 0 76vw;aspect-ratio:4/5;scroll-snap-align:center;padding:18px}
+  .fh~.sv .row h3,.fh~.sv .row.on h3,.fh~.sv .row:hover h3{font-size:calc(26px*var(--k2,1))}
+  .fh~.sv .row p{width:auto;max-height:none;opacity:1;margin-top:8px;font-size:15px}
+  .fh~.sv .row .ar{opacity:1;width:40px;height:40px}
+}
+@media (prefers-reduced-motion:reduce){.fh~.sv .row,.fh~.sv .row h3,.fh~.sv .row p{transition:none}}
