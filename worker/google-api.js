@@ -1,6 +1,6 @@
 // Looks a business up on Google for the Demo Studio, so a demo can be built with their own photos, reviews and logo.
 // POST /api/google/find   (Authorization: Bearer <DEMO_BUILD_KEY or STUDIO_KEY>)
-//   body: { business, town?, state?, maps? }   maps = the lead's Google Maps link; when it can be read it decides the match
+//   body: { business, town?, state?, market?, maps? }   market = AU (default), US or UK: where Google looks first   maps = the lead's Google Maps link; when it can be read it decides the match
 //   -> { ok, place: { name, address, phone, website, maps, rating, reviews, type },
 //        google: { n, ph: [photo], rev: [[name, text]], logo? } }   `google` goes straight into POST /api/demo/build.
 // Uses Google's Places API (New) with the GOOGLE_PLACES_KEY Worker secret. One Text Search per lookup, plus one
@@ -117,7 +117,7 @@ export async function handleGoogleFind(request, env) {
     via = 'link';
     res = await fetch('https://places.googleapis.com/v1/places/' + m.placeId + '?languageCode=en', { signal: AbortSignal.timeout(8000), headers: Object.assign({ 'X-Goog-FieldMask': FIELDS.replace(/places\./g, '') }, head) });
   } else {
-    const search = { regionCode: 'AU', languageCode: 'en', pageSize: 1 };
+    const search = { regionCode: { US: 'US', UK: 'GB' }[String(body.market || '').toUpperCase()] || 'AU', languageCode: 'en', pageSize: 1 };
     if (m && (m.name || m.lat != null)) {
       via = 'link';
       search.textQuery = (m.name || business).slice(0, 200);
