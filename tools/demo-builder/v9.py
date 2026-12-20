@@ -58,6 +58,10 @@ COPY = {
     lead="{town} homes, left", words=["clean.", "fresh.", "tidy.", "sorted."],
     st="Weekly, fortnightly, end of lease or a one-off scrub. [[Same cleaner each visit]] where we can, so they know your place.",
     band=("We do the bits you put off.", "Ovens, shower screens, skirting boards, behind the toilet."), q="What needs cleaning?"),
+ 'Local business': dict(h1="Good to see you. What can we do for you?", lede="{label} in {town}. Ring, send a message or drop in.",
+    lead="{town} locals,", words=["welcome.", "booked in.", "looked after.", "sorted."],
+    st="We're a local {town} business, not a call centre. [[You deal with us]], and we'll remember you next time.",
+    band=["Drop in any time we're open.", "Or ring first if you'd rather. Either way you'll talk to a real person."], q="What can we help with?"),
  'Handyman and maintenance': dict(h1="That list of jobs on the fridge? We'll do it.", lede="Handyman in {town}. Repairs, flat-packs, doors, shelves and odd jobs.",
     lead="{town} odd jobs,", words=["fixed.", "hung.", "patched.", "done."],
     st="Sticking doors, holes in walls, shelves, flat-packs, leaky taps. [[One visit]], and the whole list gets done.",
@@ -167,6 +171,10 @@ for _k, _f in FILMS.items():
     _d = '/demo/_/img/%s/' % _f[0]
     EXTRA[_k] = dict(own=True, dir=_d, svc=[[_d + 's%d.webp' % i, _d + 's%d.mp4' % i if i <= HF_FILMS else ''] for i in range(1, 6)],
                      st_v=[_d + 'st.webp', ''], aerial=[_d + 'where.webp', ''])
+# The general layout (any business that isn't a trade): the film is a shopfront opening for the day, and a business with its own
+# Google photos shows those beside its services in place of ours (rows_own), since ours can't know what the business does.
+EXTRA['Local business'].update(rows_own=True, hint="Drag to open up for the day", hint_m="Drag across to open up for the day",
+                               panel="A local business opening for the day. Drag or use the slider below to move through it.")
 # Trades with their own US and UK photos (demo/_/img/<slug>/us|uk/: s1..s5 + where). Those markets show them in place of the
 # Australian set, without hover films for now; a trade with no set for the market keeps the Australian photos and films.
 _IMG = os.path.join(HERE, '..', '..', 'demo', '_', 'img')
@@ -194,8 +202,9 @@ def home(c, key, pk, x):
     if ex.get('dir') and ex['dir'].split('/')[-2] in MKT.get(mk, ()):
         _d = ex['dir'] + mk.lower() + '/'
         ex = dict(ex, svc=[[_d + 's%d.webp' % i, ''] for i in range(1, 6)], aerial=[_d + 'where.webp', ''])
+    if ex.get('rows_own') and not c['stock']: ex = dict(ex, svc=None)
     Lx = c.get('L') or (lambda s: s)   # the market's words (US, UK); Australian text passes through unchanged
-    T = lambda s: E(Lx(s.replace('{town}', town)))
+    T = lambda s: E(Lx(s.replace('{town}', town).replace('{label}', c['trade_label'])))
     ph, base, film = c['ph'], c['base'], x['film']
     pick = lambda k: ph[k % len(ph)] if ph else ''
     stages = ex.get('stages') or [[a + ' ' + b, t] for a, b, t in x['chapters']]
@@ -247,7 +256,7 @@ def home(c, key, pk, x):
         'tel': c['tel'], 'phone': E(c['phone']), 'where': f'{E(c["trade_label"])} in {E(x["town_state"])}', 'h1': T(cp['h1']), 'lede': T(cp['lede']),
         'proof': f'<p class="hx-r"><b>{c["rating"]:.1f}</b> on Google, from {c["reviews"]} reviews</p>' if c['rating'] else '',
         'water': ' data-water' if ex.get('water') else '', 'hint': E(ex.get('hint') or HINT[0]), 'hint_m': E(ex.get('hint_m') or HINT[1]),
-        'panel_label': E(f'{c["trade_label"]} job from start to finish. Drag or use the slider below to move through it.'),
+        'panel_label': E(ex.get('panel') or f'{c["trade_label"]} job from start to finish. Drag or use the slider below to move through it.'),
         'now_h': E(stages[-1][0]), 'now_p': E(stages[-1][1]),
         'ticks': ''.join(f'<li data-f="{pos[i]}">{E(t)}</li>' for i, t in enumerate(ticks)),
         'stages': json.dumps(stages, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'),

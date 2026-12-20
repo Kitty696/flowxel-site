@@ -45,7 +45,7 @@ export async function handleGoLive(request, env, authorised) {
   const missing = ['Business', 'Town', 'Phone'].filter((k) => !String(lead[k] || '').trim());
   if (!isEmail(live.email)) missing.push('email for quote requests');
   if (missing.length) return json({ error: 'Missing: ' + missing.join(', ') }, 400);
-  if (!lead.Trade) lead.Trade = 'Handyman and maintenance';
+  if (!lead.Trade) lead.Trade = 'Local business';
   const domain = live.domain ? cleanDomain(live.domain) : '';
   if (live.domain && !domain) return json({ error: 'That domain doesn\'t look right. Type it like smithplumbing.com.au' }, 400);
   const slug = slugify(lead.Business + ' ' + lead.Town);

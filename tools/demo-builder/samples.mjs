@@ -4,7 +4,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { build, TRADE_NAMES, pack, mpack, resolveTrade, photoUrl } from '../../worker/demo.js';
+import { build, TRADE_NAMES, pack, mpack, resolveTrade, photoUrl, GENERAL } from '../../worker/demo.js';
 import { PACKS } from '../../worker/demo-packs.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -36,17 +36,19 @@ const write = (r) => {
   }
 };
 const list = [];
-TRADE_NAMES.forEach((trade, i) => {
+// The general layout goes last, so adding it left every trade's sample name and address as it was.
+TRADE_NAMES.filter((t) => t !== GENERAL).concat(GENERAL).forEach((trade, i) => {
   const pk = pack(trade);
   const [town, state] = TOWNS[i % TOWNS.length];
-  const business = `${NAMES[i % NAMES.length]} ${title(pk.plural)}`;
-  const r = build({ Business: business, Trade: trade, Town: town, State: state, Phone: '0400 000 000' }, {}, { seed: 0 });
+  const gen = trade === GENERAL;   // the general layout's sample is a bookshop, to show a business that isn't a trade
+  const business = `${NAMES[i % NAMES.length]} ${gen ? 'Books' : title(pk.plural)}`;
+  const r = build({ Business: business, Trade: gen ? 'Bookshop' : trade, Town: town, State: state, Phone: '0400 000 000' }, {}, { seed: 0 });
   write(r);
   const samples = { AU: `/demo/${r.slug}/` }, labels = { AU: pk.noun[0].toUpperCase() + pk.noun.slice(1) }, subs = { AU: pk.sub };
   const servicesBy = { AU: pk.services.map((x) => x.name) }, photos = {};
   for (const [m, S] of Object.entries(MARKET_SAMPLES)) {
     const mp = mpack(resolveTrade(trade), m), t = S.towns[i % S.towns.length];
-    const rm = build({ Business: `${S.names[i % S.names.length]} ${title(/company|service|shop/.test(mp.noun) ? mp.noun : mp.plural)}`, Trade: trade, Town: t[0], State: t[1], Phone: S.phone(t, i), Market: m }, {}, { seed: 0 });
+    const rm = build({ Business: `${S.names[i % S.names.length]} ${gen ? 'Books' : title(/company|service|shop/.test(mp.noun) ? mp.noun : mp.plural)}`, Trade: gen ? (m === 'US' ? 'Bookstore' : 'Bookshop') : trade, Town: t[0], State: t[1], Phone: S.phone(t, i), Market: m }, {}, { seed: 0 });
     write(rm);
     samples[m] = `/demo/${rm.slug}/`; labels[m] = mp.noun[0].toUpperCase() + mp.noun.slice(1); subs[m] = mp.sub;
     servicesBy[m] = mp.services.map((x) => x.name);
@@ -56,7 +58,7 @@ TRADE_NAMES.forEach((trade, i) => {
   const ids = PACKS.STOCK[trade] || [];
   list.push({ trade, label: pk.noun[0].toUpperCase() + pk.noun.slice(1), group: pk.group, accent: pk.accent, ink: pk.ink,
     head: pk.head, sub: pk.sub, services: pk.services.map((s) => s.name), aliases: (aliases[trade] || []).sort(),
-    sample: `/demo/${r.slug}/`, samples, labels, subs, servicesBy, photos, photo: ids[0] ? `https://images.unsplash.com/${ids[0]}?auto=format&fit=crop&w=640&h=420&q=60` : '' });
+    sample: `/demo/${r.slug}/`, samples, labels, subs, servicesBy, photos, photo: ids[0] ? (ids[0].startsWith('/') ? ids[0] : `https://images.unsplash.com/${ids[0]}?auto=format&fit=crop&w=640&h=420&q=60`) : '' });
 });
 fs.mkdirSync(path.join(ROOT, 'studio'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'studio', 'trades.json'), JSON.stringify(list, null, 1) + '\n');

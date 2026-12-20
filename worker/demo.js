@@ -101,7 +101,25 @@ export function resolveTrade(trade) {
   for (const [rx, p] of CAT) if (rx.test(t)) return p;   // e.g. "Plumbing & Gas" -> Plumber
   return null;
 }
-export const pack = (trade) => TRADES[resolveTrade(trade) || 'Handyman and maintenance'];
+// Any business that is not one of the trades gets the general layout: its own label ("Bookshop", "Physio") and, when given, its own services.
+export const GENERAL = PACKS.GENERAL;
+export const pack = (trade) => TRADES[resolveTrade(trade) || GENERAL];
+export function generalLabel(trade) {
+  const t = String(trade == null ? '' : trade).split(/\s+/).filter(Boolean).join(' ').slice(0, 32).trim();
+  if (!t || resolveTrade(t) === GENERAL) return GENERAL;
+  return t[0].toUpperCase() + t.slice(1);
+}
+export function customServices(text) {
+  const names = [];
+  for (const x of String(text == null ? '' : text).split(/[,;\n]/)) {
+    const n = x.split(/\s+/).filter(Boolean).join(' ').slice(0, 40).trim();
+    if (n && !names.some((y) => y.toLowerCase() === n.toLowerCase())) names.push(n[0].toUpperCase() + n.slice(1));
+  }
+  const list = names.slice(0, 5);
+  if (list.length < 2) return null;
+  const base = TRADES[GENERAL].services;
+  return list.map((n, i) => ({ name: n, blurb: PACKS.SVC_BLURBS[i], inc: base[i].inc }));
+}
 export const knownTrade = (trade) => !!resolveTrade(trade);
 export const TRADE_NAMES = Object.keys(TRADES).sort();
 
@@ -163,11 +181,11 @@ function photo(p, w = 1600, h = 1000) {
 }
 
 // 'px:<id>' is a Pexels photo; the rest are Unsplash IDs (see stock.py).
-export const photoUrl = (i, w, h) => i.startsWith('px:') ? `https://images.pexels.com/photos/${i.slice(3)}/pexels-photo-${i.slice(3)}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=${w}&h=${h}`
+export const photoUrl = (i, w, h) => i.startsWith('/') ? i : i.startsWith('px:') ? `https://images.pexels.com/photos/${i.slice(3)}/pexels-photo-${i.slice(3)}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=${w}&h=${h}`
   : `https://images.unsplash.com/${i}?auto=format&fit=crop&w=${w}&h=${h}&q=70`;
 function stock(trade, w = 1600, h = 1000, m = 'AU') {
   const k = resolveTrade(trade) || '';
-  const ids = (MSTOCK[m] || {})[k] || STOCK[k] || STOCK['Handyman and maintenance'];
+  const ids = (MSTOCK[m] || {})[k] || STOCK[k] || STOCK[GENERAL];
   return ids.map((i) => photoUrl(i, w, h));
 }
 
@@ -322,8 +340,9 @@ function v9Home(c, key, pk, x) {
     const d = ex.dir + mk.toLowerCase() + '/';
     ex = Object.assign({}, ex, { svc: [1, 2, 3, 4, 5].map((i) => [d + 's' + i + '.webp', '']), aerial: [d + 'where.webp', ''] });
   }
+  if (ex.rows_own && !c.stock) ex = Object.assign({}, ex, { svc: null });
   const Lx = c.L || ((s) => s);   // the market's words (US, UK); Australian text passes through unchanged
-  const T = (s) => E(Lx(s.replaceAll('{town}', town)));
+  const T = (s) => E(Lx(s.replaceAll('{town}', town).replaceAll('{label}', c.tradeLabel)));
   const ph = c.ph, base = c.base, film = x.film;
   const pick = (k) => (ph.length ? ph[k % ph.length] : '');
   const stages = (ex.stages || x.chapters.map(([a, b, t]) => [a + ' ' + b, t])).map(([a, b]) => [Lx(a), Lx(b)]);
@@ -369,7 +388,7 @@ function v9Home(c, key, pk, x) {
     tel: c.tel, phone: E(c.phone), where: `${E(c.tradeLabel)} in ${E(x.townState)}`, h1: T(cp.h1), lede: T(cp.lede),
     proof: c.rating ? `<p class="hx-r"><b>${f1(c.rating)}</b> on Google, from ${c.reviews} reviews</p>` : '',
     water: ex.water ? ' data-water' : '', hint: E(ex.hint || V9.HINT[0]), hint_m: E(ex.hint_m || V9.HINT[1]),
-    panel_label: E(`${c.tradeLabel} job from start to finish. Drag or use the slider below to move through it.`),
+    panel_label: E(ex.panel || `${c.tradeLabel} job from start to finish. Drag or use the slider below to move through it.`),
     now_h: E(stages[stages.length - 1][0]), now_p: E(stages[stages.length - 1][1]),
     ticks: ticks.map((t, i) => `<li data-f="${pos[i]}">${E(t)}</li>`).join(''),
     stages: JSON.stringify(stages).replace(/</g, '\\u003c'),
@@ -393,10 +412,14 @@ const enc9 = (s) => encodeURIComponent(s);
 
 export function build(lead, g = {}, opts = {}) {
   g = g || {};
-  const key = resolveTrade(lead.Trade) || 'Handyman and maintenance';
+  const key = resolveTrade(lead.Trade) || GENERAL;
   const m = marketOf(lead);
   const Lx = (x) => loc(x, m);
-  const pk = mpack(key, m);
+  let pk = mpack(key, m);
+  if (key === GENERAL) {   // not a trade: call it what it is, and list its own services when we were given them
+    const label = generalLabel(lead.Trade);
+    pk = Object.assign({}, pk, { noun: /^[A-Z]{2}/.test(label) ? label : label[0].toLowerCase() + label.slice(1), services: customServices(lead.Services) || pk.services });
+  }
   const name = cleanName(lead.Business);
   const town = String(lead.Town || '').trim(), state = String(lead.State || '').trim();
   const slug = slugify(lead.Business + ' ' + town);
@@ -615,6 +638,7 @@ ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" sty
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q=${mapq}&output=embed"></iframe></div></div><div class="r">${quoteForm(c)}</div></div></section>`;
   pages['contact/'] = page(c, `${Lx('Free quote')} | ${name}`, `${Lx('Get a free quote')} from ${name}.`, phHero(4, '', Lx('Free quote'), 'Usually a reply the same day.', ' / Contact') + contact, 'contact');
   if (L) livePages(c, pages, L, { name, phone, townState, abn: c.abn, phHero });
+  if (key === GENERAL) for (const k of Object.keys(pages)) for (const [x, y] of PACKS.GEN_SWAPS) pages[k] = pages[k].split(x).join(y);
   return { slug, name, trade: key, knownTrade: knownTrade(lead.Trade), pages, photos: raw.length, reviews: quotes.length, stock: isStock, logo: !!c.logo, market: m };
 }
 

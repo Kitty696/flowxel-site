@@ -13,6 +13,7 @@ STOCK = {
  'Bathroom and tiling': ['photo-1620626011761-996317b8d101','photo-1629079447777-1e605162dc8d','photo-1781445781804-dff17e05bd53','photo-1523350165414-082d792c4bcc'],
  'Concreter': ['photo-1771366260867-7e07094579d7','photo-1759355787121-eaef014a501d','photo-1781637202423-33ec5b47e52e','photo-1600456899121-68eda5705257'],
  'Cleaner': ['photo-1758273238415-01ec03d9ef27','photo-1740657254989-42fe9c3b8cce','photo-1585421514284-efb74c2b69ba','photo-1773579305267-8d75e0af5be4'],
+ 'Local business': ['/demo/_/img/general/s5.webp', '/demo/_/img/general/s1.webp', '/demo/_/img/general/where.webp', '/demo/_/img/general/s3.webp'],   # our own photos (paths, used as they are)
  'Handyman and maintenance': ['photo-1513467535987-fd81bc7d62f8','photo-1562259929-b4e1fd3aef09','photo-1765518440022-10242cc86895','photo-1505798577917-a65157d3320a'],
  'Fencing': ['photo-1783002933106-273634f7b33e','photo-1583805978118-ba9a81ac1399','photo-1601042860368-debed90085e0','photo-1508263073532-98ed924de82d'],
  'Dog groomer': ['photo-1772437883387-8076cf660c65','photo-1561037404-61cd46aa615b','photo-1534361960057-19889db9621e','photo-1588943211346-0908a1fb0b01'],
@@ -67,6 +68,7 @@ MSTOCK = {
 }
 
 def photo_url(i, w, h):
+    if i.startswith('/'): return i
     if i.startswith('px:'):
         n = i[3:]
         return f'https://images.pexels.com/photos/{n}/pexels-photo-{n}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w={w}&h={h}'
@@ -75,5 +77,5 @@ def photo_url(i, w, h):
 def stock(trade, w=1600, h=1000, m='AU'):
     from trades import resolve
     k = resolve(trade) or ''
-    ids = MSTOCK.get(m, {}).get(k) or STOCK.get(k) or STOCK['Handyman and maintenance']
+    ids = MSTOCK.get(m, {}).get(k) or STOCK.get(k) or STOCK['Local business']
     return [photo_url(i, w, h) for i in ids]

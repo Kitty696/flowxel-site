@@ -3,7 +3,7 @@
 Usage: gen.py leads.json google.json OUTDIR
 Writes OUTDIR/demo/_/site.css|js and OUTDIR/demo/<slug>/... (10 pages per business)."""
 import json, re, sys, os, html, hashlib, shutil
-from trades import pack, pack_key, TRADES, PROBLEMS
+from trades import pack, pack_key, TRADES, PROBLEMS, GENERAL, general_label, custom_services, gen_swap
 import markets as MK
 from markets import MARKETS, market_of, loc, mpack, mproblems
 from urllib.parse import quote
@@ -201,6 +201,9 @@ def build(lead, g, outdir, idx=None):
     m = market_of(lead)
     L = lambda x: loc(x, m)
     pk = mpack(key, m, TRADES)
+    if key == GENERAL:   # not a trade: call it what it is, and list its own services when we were given them
+        label = general_label(lead['Trade'])
+        pk = dict(pk, noun=label if re.match(r'[A-Z]{2}', label) else label[0].lower() + label[1:], services=custom_services(lead.get('Services')) or pk['services'])
     town, state = lead['Town'].strip(), lead.get('State', '').strip()
     town_state = f'{town}, {state}' if state else town
     slug = slugify(lead['Business'] + ' ' + town)
@@ -412,6 +415,7 @@ def build(lead, g, outdir, idx=None):
 <div class="facts">{fact(f'<a href="tel:{c["tel"]}">{E(c["phone"])}</a>', 'Call or text', 'call')}{fact(E(town), f'{E(state)} &amp; {L("surrounds")}' if state else L('And surrounds'), 'area')}{fact(E(c["lic"].split(" ")[-1]), E(" ".join(c["lic"].split(" ")[:-1])), 'lic') if c.get('lic') else ''}{fact(f'<a href="mailto:{E(c["email"])}">{E(c["email"])}</a>', 'Email', 'mail') if c['email'] else ''}</div>
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q={mapq}&output=embed"></iframe></div></div><div class="r">{quote_form(c)}</div></div></section>'''
     pages['contact/'] = page(c, f'{L("Free quote")} | {name}', f'{L("Get a free quote")} from {name}.', ph_hero(4, '', L('Free quote'), 'Usually a reply the same day.', ' / Contact') + contact, 'contact')
+    if key == GENERAL: pages = {k: gen_swap(v) for k, v in pages.items()}
     root = os.path.join(outdir, 'demo', slug)
     if os.path.isdir(root): shutil.rmtree(root)
     for k, v in pages.items():

@@ -69,7 +69,7 @@ textarea.in{height:auto;padding:12px 14px;resize:vertical}
 .in.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(192,52,43,.12)}
 .row{display:grid;gap:14px;grid-template-columns:1fr 1fr;margin-top:16px}
 .row.three{grid-template-columns:1.4fr .8fr 1fr}
-.in[hidden]{display:none}
+.in[hidden],.f[hidden]{display:none}
 .row.four{grid-template-columns:1.1fr 1.3fr .9fr 1.2fr}
 @media(max-width:560px){.row,.row.three,.row.four{grid-template-columns:1fr}}
 @media(min-width:561px) and (max-width:860px){.row.four{grid-template-columns:1fr 1fr}}
@@ -204,6 +204,7 @@ dialog label.f{margin-top:16px}
             </label>
             <label class="f">Their mobile or phone<input class="in" name="Phone" type="tel" inputmode="tel" placeholder="0412 345 678" required></label>
           </div>
+          <label class="f" id="svcF" style="margin-top:16px" hidden>What do they offer? <span class="o">(optional, up to 5, with commas between)</span><input class="in" name="Services" placeholder="e.g. Coffee, Breakfast, Catering"></label>
           <div class="row four">
             <label class="f">Country<select class="in" name="Market" id="market"><option value="AU">Australia</option><option value="US">USA</option><option value="UK">UK</option></select></label>
             <label class="f"><span id="townLbl">Suburb or town</span><input class="in" name="Town" placeholder="e.g. Dubbo" required></label>
@@ -337,7 +338,14 @@ dialog label.f{margin-top:16px}
     const items = TRADES.map((t) => [t, score(t, q)]).filter(([, s]) => s).sort((a, b) => b[1] - a[1]).map(([t]) => t);
     hi = items.length ? 0 : -1;
     list.innerHTML = items.map((t, i) => `<li role="option" data-t="${esc(t.trade)}" aria-selected="${i === hi}"><i style="background:${t.accent}"></i>${esc(t.trade)}<small>${esc(t.label)}</small></li>`).join('') ||
-      '<li aria-disabled="true">No match: Handyman and maintenance is used</li>';
+      `<li aria-disabled="true">Not one of the trades, so "${esc(tradeIn.value.trim())}" gets the general business layout</li>`;
+  }
+  // A business that isn't one of the trades keeps what was typed ("Bookshop") and gets the general layout, where its own services can be listed.
+  const GEN = 'Local business';
+  const isGeneral = () => (chosen ? chosen.trade === GEN : !!tradeIn.value.trim());
+  function paintGeneral() {
+    const on = isGeneral(); $('#svcF').hidden = !on;
+    if (on && !chosen) { const g = TRADES.find((x) => x.trade === GEN); if (g) { $('#sw').style.setProperty('--sw', g.accent); show(g.sample, `General business layout · <a href="${g.sample}" target="_blank" rel="noopener">open sample</a>`); } }
   }
   function pick(name) {
     const t = TRADES.find((x) => x.trade === name); if (!t) return;
@@ -345,10 +353,11 @@ dialog label.f{margin-top:16px}
     tradeIn.classList.remove('err');
     paintSteps();
     show(t.sample, `Sample: <b>${esc(t.trade)}</b> · <a href="${t.sample}" target="_blank" rel="noopener">open</a>`);
+    paintGeneral();
   }
   tradeIn.addEventListener('focus', () => { renderList(); tp.classList.add('open'); });
   tradeIn.addEventListener('input', () => { chosen = null; $('#sw').style.removeProperty('--sw'); renderList(); tp.classList.add('open'); });
-  tradeIn.addEventListener('blur', () => setTimeout(() => { tp.classList.remove('open'); if (!chosen) { const first = list.querySelector('li[data-t]'); if (first && tradeIn.value.trim()) pick(first.dataset.t); } }, 150));
+  tradeIn.addEventListener('blur', () => setTimeout(() => { tp.classList.remove('open'); if (!chosen) { const first = list.querySelector('li[data-t]'); if (first && tradeIn.value.trim()) pick(first.dataset.t); } paintGeneral(); }, 150));
   tradeIn.addEventListener('keydown', (e) => {
     const lis = [...list.querySelectorAll('li[data-t]')]; if (!lis.length) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + lis.length) % lis.length; lis.forEach((l, i) => l.setAttribute('aria-selected', i === hi)); lis[hi].scrollIntoView({ block: 'nearest' }); }
@@ -416,6 +425,7 @@ dialog label.f{margin-top:16px}
       if (cty && cty !== f.Market.value) { f.Market.value = cty; paintMarket(); gFor = gKey(); }
       const gst = cty === 'US' ? /,\s*([A-Z]{2})\s+\d{5}/.exec(j.place.address) : cty === 'AU' ? /\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b\s*\d{4}/.exec(j.place.address) : null;
       if (gst && !f.State.value) f.State.value = gst[1];
+      if (!tradeIn.value.trim() && j.place.type) { tradeIn.value = j.place.type; chosen = null; renderList(); const first = list.querySelector('li[data-t]'); if (first) pick(first.dataset.t); else paintGeneral(); }
       if (!f.Phone.value.trim() && j.place.phone) f.Phone.value = j.place.phone;
       if (j.place.rating) { f['Google rating'].value = j.place.rating; f['Google reviews'].value = j.place.reviews; }
       gShow(j.place); return G;
@@ -437,6 +447,7 @@ dialog label.f{margin-top:16px}
     if (need.length) { msg('Still needed: ' + need.map((k) => ({ Business: 'business name', Town: 'suburb or town', Phone: 'their phone' }[k] || k.toLowerCase())).join(', '), true); f[need[0]].focus(); return; }
     const lead = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'Licence', 'Google rating', 'Google reviews']) lead[k] = f[k].value.trim();
     lead.State = stateVal(); lead.Market = f.Market.value;
+    if (isGeneral() && f.Services.value.trim()) lead.Services = f.Services.value.trim();
     const go = $('#go'); go.disabled = true; go.textContent = 'Building…'; phone.classList.add('busy'); msg('');
     try {
       if (gFor !== gKey()) { G = null; gOff = false; }
@@ -464,7 +475,7 @@ dialog label.f{margin-top:16px}
     const body = fillTpl(j.name, j.url);
     const num = lead.Phone.replace(/[^\d+]/g, '');
     $('#sms').href = `sms:${num}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(body)}`;
-    $('#rnote').textContent = [j.note, j.trade_known === false ? `"${lead.Trade}" isn't a trade we know yet, so the Handyman design was used.` : '',
+    $('#rnote').textContent = [j.note, j.trade_known === false ? `"${lead.Trade}" isn't one of the trades, so the general business layout was used.` : '',
       `${j.pages} pages · ${j.stock_photos ? 'sample photos (their own go in before it goes live)' : `${j.photos} of their Google photos`}${j.reviews ? ` · ${j.reviews} Google reviews` : ''}${j.logo ? ' · their logo' : ''}`].filter(Boolean).join(' ');
     $('#result').classList.add('on');
     show(j.url + '?v=' + Date.now(), `Built: <b>${esc(j.name)}</b> · <a href="${j.url}" target="_blank" rel="noopener">open</a>`);
@@ -481,7 +492,7 @@ dialog label.f{margin-top:16px}
   }
   f.addEventListener('submit', build);
   addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) build(e); });
-  $('#clear').onclick = () => { f.reset(); $('#county').value = ''; paintMarket(); gReset(); chosen = null; $('#paste').value = ''; $('#found').textContent = ''; $('#result').classList.remove('on'); msg(''); f.Business.focus(); };
+  $('#clear').onclick = () => { f.reset(); $('#county').value = ''; paintMarket(); gReset(); chosen = null; $('#svcF').hidden = true; $('#paste').value = ''; $('#found').textContent = ''; $('#result').classList.remove('on'); msg(''); f.Business.focus(); };
   $('#copy').onclick = () => navigator.clipboard.writeText($('#url').value).then(() => toast('Link copied'));
   $('#copyMsg').onclick = () => navigator.clipboard.writeText(fillTpl(($('#url').value && JSON.parse(localStorage.getItem(LS.recent) || '[]')[0] || {}).name || f.Business.value, $('#url').value)).then(() => toast('Message copied'));
   $('#msgTpl').value = localStorage.getItem(LS.tpl) || DEF_TPL;
