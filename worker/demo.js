@@ -333,8 +333,9 @@ const fact = (a, b, k) => `<div class="fact"><span class="ic">${ICONS[UI[k]]}</s
 
 // Home page v9. Mirrors home() in tools/demo-builder/v9.py slot for slot; parity.py compares the two.
 const VID9 = (u) => `<video muted loop playsinline preload="none" aria-hidden="true" data-src="${u}"></video>`;
+const copyFor = (key, m) => Object.assign({}, V9.COPY[key], (V9.MCOPY[m] || {})[key]);
 function v9Slots(c, key, pk, x) {
-  const cp = V9.COPY[key], town = c.town, mk = c.m || 'AU';
+  const mk = c.m || 'AU', cp = copyFor(key, mk), town = c.town;
   let ex = V9.EXTRA[key] || {};
   if (ex.dir && (V9.MKT[mk] || []).includes(ex.dir.split('/').slice(-2)[0])) {
     const d = ex.dir + mk.toLowerCase() + '/';
@@ -452,7 +453,7 @@ function v9Pages(c, key, pk, x) {
   facts.push([E(town), E(Lx('and surrounds'))]);
   if (c.lic) facts.push([licNo, licLab]);
   out['about/'] = pg('about', `About | ${name}`, `${name}, ${x.noun} in ${town}.`,
-    { noun: E(x.noun), facts: facts.map(([a, b]) => li(a, b)).join(''), gallery_top: v.gallery.replace('<section class="gl">', '<section class="gl top">') });
+    { noun: (/^[aeiou]/i.test(x.noun) ? 'an ' : 'a ') + E(x.noun), facts: facts.map(([a, b]) => li(a, b)).join(''), gallery_top: v.gallery.replace('<section class="gl">', '<section class="gl top">') });
   let rvH1, rvLede;
   if (c.rating) { rvH1 = f1(c.rating) + ' ' + E(Lx('on Google')); rvLede = E(Lx('From')) + ` ${c.reviews} ` + E(Lx("reviews. Here's some of what people wrote.")); }
   else if (quotes.length) { rvH1 = E(Lx('What customers say')); rvLede = E(Lx('Straight from their Google reviews.')); }
@@ -667,7 +668,7 @@ ${tailF}`;
   // keeps the v8 home above, which shows their own photos instead of our demo film.
   const v9x = { film: FILM[key] || '', frames: FILM_FRAMES, chapters: FILM_CH[key] || [], steps: STEPS[grp], quotes, raw: raw.length,
     gal: raw.slice(0, 5).map((p, i) => [photo(p, 900, 700), `Job photo ${i + 1} by ${name}`]), ld: ld(c), title: `${name} | ${tradeLabel} in ${townState}`,
-    desc: Lx(V9.COPY[key].lede.replaceAll('{town}', town) + ` Ring ${phone}.`), townState, urg: URG[grp], mapq, noun: pk.noun };
+    desc: Lx(copyFor(key, m).lede.replaceAll('{town}', town) + ` Ring ${phone}.`), townState, urg: URG[grp], mapq, noun: pk.noun };
   if (L) pages[''] = page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home);
   const innerBg = (k) => ph.length ? `style="background-image:url('${ph[k % ph.length]}')"` : '';
   const pv = FV ? ` data-v="${FV}hero.mp4"` : '';

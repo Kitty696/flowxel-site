@@ -155,6 +155,12 @@ COPY = {
     band=("If you can't see the bottom, call us.", "Cloudy water is nearly always the filter or the chemicals. Both are fixable."), q="What's up with your pool?"),
 }
 
+# Where a trade's home page wording doesn't fit a country (no termites in the UK), that country's own lines go here.
+MCOPY = {'UK': {'Pest control': dict(lede="Pest control in {town}. Rats, mice, wasps, bed bugs and ants.", words=["rats.", "mice.", "wasps.", "bed bugs."],
+    st="Rats in the loft, a wasp nest, bed bugs, end of tenancy treatments. [[We tell you what we used]] and how long to keep kids and pets off it.",
+    band=("Seen one? There are more.", "Especially mice. Get it looked at before they're in the walls."))}}
+copy_for = lambda key, m: dict(COPY[key], **MCOPY.get(m, {}).get(key, {}))
+
 # Extra footage a trade has beyond its hero film (made in Higgsfield). Pools is the only one so far; other trades use photos there.
 P = '/demo/_/img/pools/'
 EXTRA = {
@@ -189,7 +195,7 @@ MKT = {m: sorted({f[0] for f in FILMS.values() if all(os.path.exists(os.path.joi
 TOWN_FAQ = ("I'm out of town. Will you come?", "We're in {town} and cover the towns around it. Give us a ring and we'll tell you straight.")
 HINT = ("Drag to watch the job happen", "Drag across to watch the job happen")
 ARROW = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
-V9 = {'TEMPLATE': TEMPLATE, 'INNER': INNER, 'COPY': COPY, 'EXTRA': EXTRA, 'MKT': MKT, 'TOWN_FAQ': list(TOWN_FAQ), 'HINT': list(HINT), 'ARROW': ARROW}
+V9 = {'TEMPLATE': TEMPLATE, 'INNER': INNER, 'COPY': COPY, 'MCOPY': MCOPY, 'EXTRA': EXTRA, 'MKT': MKT, 'TOWN_FAQ': list(TOWN_FAQ), 'HINT': list(HINT), 'ARROW': ARROW}
 
 enc = lambda s: quote(s, safe="!'()*-._~")
 VID = '<video muted loop playsinline preload="none" aria-hidden="true" data-src="%s"></video>'
@@ -206,7 +212,7 @@ fill = lambda t, v: re.sub(r'\{\{(\w+)\}\}', lambda m: v[m.group(1)], t)
 def slots(c, key, pk, x):
     """x: film (folder), frames, chapters [(a, b, text)], steps [(title, text)], quotes [(name, text)], raw (own photo count),
     gal [(thumb, alt)], ld (json-ld script), title, desc, town_state."""
-    cp, ex, town = COPY[key], EXTRA.get(key, {}), c['town']
+    cp, ex, town = copy_for(key, c.get('m', 'AU')), EXTRA.get(key, {}), c['town']
     mk = c.get('m', 'AU')
     if ex.get('dir') and ex['dir'].split('/')[-2] in MKT.get(mk, ()):
         _d = ex['dir'] + mk.lower() + '/'
@@ -319,7 +325,7 @@ def pages(c, key, pk, x):
     if c.get('lic'): facts.append((E(c['lic'].split(' ')[-1]), E(' '.join(c['lic'].split(' ')[:-1]))))
     li = lambda a, b: f'<li><b>{a}</b><span>{b}</span></li>'
     out['about/'] = pg('about', f'About | {name}', f'{name}, {x["noun"]} in {town}.',
-                       dict(noun=E(x['noun']), facts=''.join(li(a, b) for a, b in facts), gallery_top=v['gallery'].replace('<section class="gl">', '<section class="gl top">')))
+                       dict(noun=('an ' if x['noun'][:1].lower() in 'aeiou' else 'a ') + E(x['noun']), facts=''.join(li(a, b) for a, b in facts), gallery_top=v['gallery'].replace('<section class="gl">', '<section class="gl top">')))
     if c['rating']: rv_h1, rv_lede = f'{c["rating"]:.1f} ' + E(Lx('on Google')), E(Lx('From')) + f' {c["reviews"]} ' + E(Lx("reviews. Here's some of what people wrote."))
     elif quotes: rv_h1, rv_lede = E(Lx('What customers say')), E(Lx('Straight from their Google reviews.'))
     else: rv_h1, rv_lede = E(Lx('Reviews')), E(Lx("This is a preview. Once the site's live, your Google rating and reviews show up here by themselves."))

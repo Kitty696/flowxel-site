@@ -347,7 +347,7 @@ PROBLEMS = {
 # Not a trade: the quote-and-job wording on the shared pages reads wrong for a cafe or a clinic, so the finished
 # pages get these plain swaps (longest first). worker/demo.js does the same from PACKS.GEN_SWAPS.
 GEN_SWAPS = [
-  ("No surprises. You get a price before we start, and that's the price you pay.", "Ring, message or drop in. You'll talk to a real person."),
+  ("No surprises. You get a price before we start, and that's the price you pay.", "Call, message or drop in. You'll talk to a real person."),
   ("ring back with a time and a price", "get back to you"),
   ("call back with a time and a price", "get back to you"), ("Tell us about the job", "Tell us what you need"), (" You get a price before anything starts.", ""),
   ("Quotes are free. No pressure.", "We read every message."),

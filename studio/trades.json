@@ -33,8 +33,8 @@
   },
   "subs": {
    "AU": "Split systems and ducted air con. We supply it, install it, service it and fix it.",
-   "US": "AC, heat pumps and furnaces installed, tuned up and repaired.",
-   "UK": "Air conditioning and heat pumps supplied, installed, serviced and repaired."
+   "US": "AC, heat pumps and furnaces. We install them, tune them up and fix them.",
+   "UK": "Air conditioning and heat pumps. We supply, install, service and repair."
   },
   "servicesBy": {
    "AU": [
@@ -162,8 +162,8 @@
   },
   "subs": {
    "AU": "Renos, extensions, decks and carpentry. We quote it, build it and clean up after.",
-   "US": "Remodels, additions, decks and carpentry, managed from first estimate to final cleanup.",
-   "UK": "Extensions, loft conversions, renovations and carpentry, managed from first quote to final clean."
+   "US": "Remodels, additions, decks and carpentry. We bid it, build it and clean up after.",
+   "UK": "Extensions, loft conversions, renovations and carpentry. We quote it, build it and clear up after."
   },
   "servicesBy": {
    "AU": [
@@ -290,7 +290,7 @@
   "subs": {
    "AU": "Inside and outside detailing, paint correction and paint protection.",
    "US": "Inside and outside detailing, paint correction and paint protection.",
-   "UK": "Interior and exterior valeting, detailing, paint correction and protection."
+   "UK": "Valeting, detailing, paint correction and paint protection, inside and out."
   },
   "servicesBy": {
    "AU": [
@@ -411,8 +411,8 @@
   },
   "subs": {
    "AU": "Regular, deep and end-of-lease cleans. We turn up when we say.",
-   "US": "Recurring, deep and move-out cleaning by a team that shows up and does it right.",
-   "UK": "Regular, deep and end-of-tenancy cleaning by a team that turns up and does it right."
+   "US": "Recurring, deep and move-out cleaning. We show up when we say.",
+   "UK": "Regular, deep and end-of-tenancy cleans. We turn up when we say."
   },
   "servicesBy": {
    "AU": [
@@ -463,12 +463,12 @@
   "samples": {
    "AU": "/demo/banksia-concreters-mackay/",
    "US": "/demo/prairie-concrete-contractors-sarasota/",
-   "UK": "/demo/westgate-concreters-lincoln/"
+   "UK": "/demo/westgate-concrete-contractors-lincoln/"
   },
   "labels": {
    "AU": "Concreter",
    "US": "Concrete contractor",
-   "UK": "Concreter"
+   "UK": "Concrete contractor"
   },
   "subs": {
    "AU": "Driveways, slabs, paths and decorative concrete. Formed up, poured and finished by us.",
@@ -599,7 +599,7 @@
   "subs": {
    "AU": "Excavation, site cuts, trenching and machine hire with an operator.",
    "US": "Excavation, grading, trenching and equipment with an operator.",
-   "UK": "Excavation, foundations, drainage and plant hire with operator."
+   "UK": "Excavation, foundations, drainage and plant hire with an operator."
   },
   "servicesBy": {
    "AU": [
@@ -660,8 +660,8 @@
   },
   "subs": {
    "AU": "Licensed sparkies for homes and businesses. One power point or the whole switchboard.",
-   "US": "Licensed electrical work for homes and businesses, from a new outlet to a full panel upgrade.",
-   "UK": "Qualified electrical work for homes and businesses, from a new socket to a full consumer unit upgrade."
+   "US": "Licensed electricians for homes and businesses. One outlet or a whole new panel.",
+   "UK": "Qualified electricians for homes and businesses. One socket or a whole new consumer unit."
   },
   "servicesBy": {
    "AU": [
@@ -724,8 +724,8 @@
   },
   "subs": {
    "AU": "Colorbond, timber, aluminium and pool fencing. Gates and retaining too.",
-   "US": "Wood, vinyl, chain link and aluminum fencing, plus gates.",
-   "UK": "Close-board, panel, picket and metal fencing, plus gates."
+   "US": "Wood, vinyl, chain link and aluminum fencing. Gates too.",
+   "UK": "Close-board, panel, picket and metal fencing. Gates too."
   },
   "servicesBy": {
    "AU": [
@@ -912,7 +912,7 @@
   },
   "subs": {
    "AU": "Repairs and odd jobs round the house. We try to knock the whole list over in one visit.",
-   "US": "Repairs and odd jobs round the house. We try to knock the whole list over in one visit.",
+   "US": "Repairs and odd jobs around the house. We try to get the whole list done in one visit.",
    "UK": "Repairs and odd jobs round the house. We try to knock the whole list over in one visit."
   },
   "servicesBy": {
@@ -972,7 +972,7 @@
   },
   "subs": {
    "AU": "Gardens, turf, paving, retaining walls and irrigation. Designed and built by the same crew.",
-   "US": "Landscape design, sod, hardscaping and irrigation, built for the way you use your yard.",
+   "US": "Design, sod, hardscaping and irrigation. Planned and built by the same crew.",
    "UK": "Gardens, turf, paving, retaining walls and irrigation. Designed and built by the same crew."
   },
   "servicesBy": {
@@ -1038,7 +1038,7 @@
   },
   "subs": {
    "AU": "Mowing, edging, hedges and garden upkeep. Weekly, fortnightly or whenever you need us.",
-   "US": "Mowing, edging, trimming and yard care on a schedule that suits you.",
+   "US": "Mowing, edging, trimming and yard care. Weekly, every two weeks or whenever you need us.",
    "UK": "Mowing, edging, hedges and garden upkeep. Weekly, fortnightly or whenever you need us."
   },
   "servicesBy": {
@@ -1165,8 +1165,8 @@
   },
   "subs": {
    "AU": "Logbook servicing, repairs and diagnostics. We tell you what it needs in plain English.",
-   "US": "Scheduled maintenance, repairs and diagnostics, explained in plain English.",
-   "UK": "Servicing, MOTs, repairs and diagnostics, explained in plain English."
+   "US": "Scheduled maintenance, repairs and diagnostics. We tell you what it needs in plain English.",
+   "UK": "Servicing, MOTs, repairs and diagnostics. We tell you what it needs in plain English."
   },
   "servicesBy": {
    "AU": [
@@ -1227,8 +1227,8 @@
   },
   "subs": {
    "AU": "Inside, outside and roofs. We do the prep, keep it tidy and cut a straight line.",
-   "US": "Interior, exterior and cabinet painting with proper prep, clean lines and a tidy job site.",
-   "UK": "Interior and exterior painting, decorating and wallpapering, with proper prep and a tidy job."
+   "US": "Interior, exterior and cabinet painting. We do the prep, keep it clean and cut a straight line.",
+   "UK": "Painting, decorating and wallpapering, inside and out. We do the prep and leave it tidy."
   },
   "servicesBy": {
    "AU": [
@@ -1293,8 +1293,8 @@
   },
   "subs": {
    "AU": "Driveways, paths, pool surrounds and outdoor areas. Laid on a solid base.",
-   "US": "Paver driveways, walkways, patios and pool decks, laid on a solid base.",
-   "UK": "Block paving, resin, tarmac and patios, laid on a solid base."
+   "US": "Paver driveways, walkways, patios and pool decks. Laid on a solid base.",
+   "UK": "Block paving, resin, tarmac and patios. Laid on a solid base."
   },
   "servicesBy": {
    "AU": [
@@ -1358,7 +1358,7 @@
   "subs": {
    "AU": "Termite inspections, general pest sprays and rodent control.",
    "US": "Termite inspections, general pest sprays and rodent control.",
-   "UK": "Rats, mice, wasps, insects and birds dealt with safely, for homes and businesses."
+   "UK": "Rats, mice, wasps, insects and birds. Homes and businesses."
   },
   "servicesBy": {
    "AU": [
@@ -1420,8 +1420,8 @@
   },
   "subs": {
    "AU": "Plasterboard, cornices, patching and render. New builds and renos.",
-   "US": "Drywall, ceilings, patching and stucco for new builds and remodels.",
-   "UK": "Skimming, plasterboard, coving, patching and rendering for new builds and renovations."
+   "US": "Drywall, ceilings, patching and stucco. New builds and remodels.",
+   "UK": "Skimming, plasterboard, coving, patching and rendering. New builds and renovations."
   },
   "servicesBy": {
    "AU": [
@@ -1486,8 +1486,8 @@
   },
   "subs": {
    "AU": "Licensed plumbers for blocked drains, hot water, gas and the everyday leaks.",
-   "US": "Licensed plumbing for clogged drains, water heaters, gas lines and everyday repairs.",
-   "UK": "Gas Safe boiler work, central heating, leaks and blocked drains for homes and landlords."
+   "US": "Licensed plumbers for clogged drains, water heaters, gas lines and everyday leaks.",
+   "UK": "Gas Safe boiler work, central heating, leaks and blocked drains. Homes and landlords."
   },
   "servicesBy": {
    "AU": [
@@ -1615,8 +1615,8 @@
   },
   "subs": {
    "AU": "Pressure cleaning and soft washing for driveways, houses, roofs and decks.",
-   "US": "Pressure and soft washing for driveways, siding, roofs and decks.",
-   "UK": "Pressure and soft washing for driveways, patios, walls and roofs."
+   "US": "Pressure washing and soft washing for driveways, siding, roofs and decks.",
+   "UK": "Pressure washing and soft washing for driveways, patios, walls and roofs."
   },
   "servicesBy": {
    "AU": [
@@ -1744,8 +1744,8 @@
   },
   "subs": {
    "AU": "Leaks, restorations, re-roofs and gutters. Tile and metal.",
-   "US": "Roof repairs, replacements, gutters and storm damage for shingle, metal and tile roofs.",
-   "UK": "Roof repairs, re-roofs, flat roofs, chimneys and guttering for slate and tile roofs."
+   "US": "Repairs, replacements, gutters and storm damage. Shingle, metal and tile.",
+   "UK": "Repairs, re-roofs, flat roofs, chimneys and guttering. Slate and tile."
   },
   "servicesBy": {
    "AU": [
@@ -1811,8 +1811,8 @@
   },
   "subs": {
    "AU": "House, garden, garage and site clean-outs. We load it, take it and recycle what we can.",
-   "US": "Junk removal and cleanouts for homes, garages, yards and job sites.",
-   "UK": "House, garden and builders' waste cleared, with no skip needed."
+   "US": "Junk removal and cleanouts. Homes, garages, yards and job sites.",
+   "UK": "House, garden and builders' waste cleared. No skip needed."
   },
   "servicesBy": {
    "AU": [
@@ -1873,8 +1873,8 @@
   },
   "subs": {
    "AU": "Steel sheds, garages, carports and patios. We supply them and put them up.",
-   "US": "Sheds, detached garages, carports and patio covers, built to last.",
-   "UK": "Supply and install of sheds, garages, carports and garden rooms."
+   "US": "Sheds, detached garages, carports and patio covers. We supply them and put them up.",
+   "UK": "Sheds, garages, carports and garden rooms. We supply them and put them up."
   },
   "servicesBy": {
    "AU": [
@@ -1935,7 +1935,7 @@
   "subs": {
    "AU": "Solar panels, batteries, inverters and EV chargers. Homes, farms and businesses.",
    "US": "Solar panels, batteries, inverters and EV chargers. Homes, farms and businesses.",
-   "UK": "Solar panels, batteries, inverters and EV chargers for homes, farms and businesses."
+   "UK": "Solar panels, batteries, inverters and EV chargers. Homes, farms and businesses."
   },
   "servicesBy": {
    "AU": [
@@ -1999,8 +1999,8 @@
   },
   "subs": {
    "AU": "Tree removal, pruning, stump grinding and clean-up. Homes, farms and councils.",
-   "US": "Tree removal, trimming, stump grinding and storm cleanup for homes, farms and HOAs.",
-   "UK": "Tree felling, pruning, stump grinding and storm clean-up for homes, farms and estates."
+   "US": "Tree removal, trimming, stump grinding and storm cleanup. Homes, farms and HOAs.",
+   "UK": "Tree felling, pruning, stump grinding and storm clean-up. Homes, farms and estates."
   },
   "servicesBy": {
    "AU": [

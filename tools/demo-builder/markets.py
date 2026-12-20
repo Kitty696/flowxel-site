@@ -55,11 +55,21 @@ US_WORDS = _w([
   ('alfresco', 'patio'), ('flat-pack', 'furniture assembly'), ('strata', 'HOA'), ('ute', 'truck'),
   ('blackouts', 'power outages'), ('real estate agent', 'realtor'), ('agent', 'property manager'), ('agents', 'property managers'),
   ('Colorbond', 'steel'), ('road base', 'gravel base'), ('bobcats', 'skid steers'), ('bobcat', 'skid steer'), ('reticulation', 'sprinklers'),
+  ('cockies', 'roaches'), ('good nick', 'good shape'), ('carted off', 'hauled off'), ('cart it away', 'haul it away'), ('carting it off', 'hauling it off'),
+  ('round the house', 'around the house'), ('round here', 'around here'), ('a tin gets opened', 'a can gets opened'), ('tin roofs', 'metal roofs'),
+  ('licensed tip', 'licensed dump'), ('out the back', 'out back'), ('deadlocks', 'deadbolts'), ('hot water systems', 'water heaters'), ('hot water system', 'water heater'),
+  ('cupboards', 'cabinets'), ('shift', 'move'), ('shifting', 'moving'), ('fit-off', 'trim-out'), ('stormwater', 'storm drains'),
+  ('concreters', 'concrete contractors'), ('concreter', 'concrete contractor'), ('pavers in', 'paving contractors in'), ('dams', 'ponds'), ('weatherboards', 'siding'),
+  ('gas fitter', 'gas technician'), ('cop the sun', 'take the sun'), ('ceiling cops it', 'ceiling gets it'), ('knock the whole list over', 'get the whole list done'),
   ('mozzies', 'mosquitoes'), ('Aussie', 'American'), ('tradie', 'contractor'), ('tradies', 'contractors'), ('sparkies', 'electricians'),
   ('petrol', 'gas'), ('by SMS and email', 'by text and email'), ('shower screens', 'shower doors'), ('wardrobes', 'closets'), ('robes', 'closets'),
   ('laundries', 'laundry rooms'), ('fibres', 'fibers'), ('hybrid', 'luxury vinyl'), ('timber', 'wood'), ('wardrobe', 'closet'), ('hedging', 'hedge trimming'), ('caravans', 'RVs'), ('bins', 'trash cans'), ('bin', 'trash can'), ('render', 'stucco'), ('turf', 'sod'), ('verandahs', 'porches'), ('verandah', 'porch'),
 ])
 UK_WORDS = _w([
+  ('cockies', 'cockroaches'), ('yard', 'garden'), ('yards', 'gardens'), ('backyard', 'back garden'), ('backyards', 'back gardens'), ('couch', 'sofa'),
+  ('dams', 'ponds'), ('concreters', 'concrete contractors'), ('concreter', 'concrete contractor'), ('pavers in', 'paving contractors in'), ('stormwater', 'surface water'),
+  ('weatherboards', 'cladding'), ('hot water systems', 'boilers'), ('hot water system', 'boiler'), ('gas fitter', 'Gas Safe engineer'),
+  ('safety switch', 'RCD'), ('safety switches', 'RCDs'), ('cop the sun', 'take the weather'), ('tin roofs', 'metal roofs'), ('power bills', 'energy bills'), ('paling', 'close-board'),
   ('rego checks', 'MOTs'), ('logbook services', 'full services'), ('rego', 'MOT'), ('renos', 'refurbs'), ('reno', 'refurb'),
   ('aircon', 'air con'), ('pool surrounds', 'pool surrounds'), ('surrounds', 'surrounding areas'), ('surrounding suburbs', 'surrounding towns and villages'), ('suburb', 'area'),
   ('suburbs', 'areas'), ('your suburb', 'your town or postcode'), ('end-of-lease', 'end-of-tenancy'), ('end of lease', 'end of tenancy'),
@@ -335,6 +345,8 @@ MARKETS = {
 }
 WORDS = {'AU': [], 'US': US_WORDS, 'UK': UK_WORDS}
 OVERRIDES = {'AU': {}, 'US': US_TRADES, 'UK': UK_TRADES}
+from voice import apply_markets as _mv   # their wording, in a local contractor's voice (voice.py)
+_mv(OVERRIDES)
 
 # A word pattern per market; JS uses the same source (exported by export_packs.py).
 PAT = {m: (r'\b(' + '|'.join(a for a, _ in w) + r')\b') if w else '' for m, w in WORDS.items()}

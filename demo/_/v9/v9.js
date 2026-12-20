@@ -53,6 +53,24 @@
       if (started) rise();
     });
   }
+  // footer name: sized so it runs the full width of the page, whatever the business is called
+  var fn = d.querySelector('.ft-n');
+  if (fn) (function () {
+    // each word is measured on its own: a long name wraps on a phone instead of shrinking to nothing
+    fn.innerHTML = fn.textContent.trim().split(/\s+/).map(function (w) { return '<span>' + w.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>'; }).join(' ');
+    var fit = function () {
+      fn.style.whiteSpace = 'nowrap'; fn.style.fontSize = '100px';
+      var r = d.createRange(); r.selectNodeContents(fn);
+      var cw = fn.clientWidth, w = r.getBoundingClientRect().width; if (!w || !cw) return;
+      var fs = 100 * cw / w;
+      if (fs < 56) {
+        var mx = 0; [].forEach.call(fn.children, function (c) { mx = Math.max(mx, c.getBoundingClientRect().width); });
+        fn.style.whiteSpace = 'normal'; fs = Math.min(100 * cw / mx, fs * 2.2);
+      }
+      fn.style.fontSize = Math.min(420, fs * .995) + 'px';
+    };
+    fontsReady.then(fit); W.addEventListener('resize', fit);
+  })();
   function reveal() {
     if (started) return; started = true; root.classList.add('in');
     if (h1split) rise();
