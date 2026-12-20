@@ -335,7 +335,7 @@ const fact = (a, b, k) => `<div class="fact"><span class="ic">${ICONS[UI[k]]}</s
 const VID9 = (u) => `<video muted loop playsinline preload="none" aria-hidden="true" data-src="${u}"></video>`;
 const copyFor = (key, m) => Object.assign({}, V9.COPY[key], (V9.MCOPY[m] || {})[key]);
 function v9Slots(c, key, pk, x) {
-  const mk = c.m || 'AU', cp = copyFor(key, mk), town = c.town;
+  const mk = c.m || 'AU', cp = Object.assign(copyFor(key, mk), pk.v9 || {}), town = c.town;
   let ex = V9.EXTRA[key] || {};
   if (ex.dir && (V9.MKT[mk] || []).includes(ex.dir.split('/').slice(-2)[0])) {
     const d = ex.dir + mk.toLowerCase() + '/';
@@ -483,6 +483,9 @@ export function build(lead, g = {}, opts = {}) {
   if (key === GENERAL) {   // not a trade: call it what it is, and list its own services when we were given them
     const label = generalLabel(lead.Trade);
     pk = Object.assign({}, pk, { noun: /^[A-Z]{2}/.test(label) ? label : label[0].toLowerCase() + label.slice(1), services: customServices(lead.Services) || pk.services });
+    // Wording written for this one business (worker/ai-copy.js). Already checked there; anything it left out keeps the standard wording.
+    const ai = opts.ai;
+    if (ai) pk = Object.assign({}, pk, { head: ai.head || pk.head, sub: ai.sub || pk.sub, services: ai.services || pk.services, faq: ai.faq || pk.faq, v9: ai.copy || null });
   }
   const name = cleanName(lead.Business);
   const town = String(lead.Town || '').trim(), state = String(lead.State || '').trim();
@@ -668,7 +671,7 @@ ${tailF}`;
   // keeps the v8 home above, which shows their own photos instead of our demo film.
   const v9x = { film: FILM[key] || '', frames: FILM_FRAMES, chapters: FILM_CH[key] || [], steps: STEPS[grp], quotes, raw: raw.length,
     gal: raw.slice(0, 5).map((p, i) => [photo(p, 900, 700), `Job photo ${i + 1} by ${name}`]), ld: ld(c), title: `${name} | ${tradeLabel} in ${townState}`,
-    desc: Lx(copyFor(key, m).lede.replaceAll('{town}', town) + ` Ring ${phone}.`), townState, urg: URG[grp], mapq, noun: pk.noun };
+    desc: Lx(((pk.v9 || {}).lede || copyFor(key, m).lede).replaceAll('{town}', town) + ` Ring ${phone}.`), townState, urg: URG[grp], mapq, noun: pk.noun };
   if (L) pages[''] = page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home);
   const innerBg = (k) => ph.length ? `style="background-image:url('${ph[k % ph.length]}')"` : '';
   const pv = FV ? ` data-v="${FV}hero.mp4"` : '';

@@ -6,7 +6,8 @@
 //   Builds the 10-page demo from the trade masters, stores it in KV (DEMOS) and returns its link.
 // GET /demo/<slug>/...    serves a stored demo. Demos that are static files in this repo are
 //   served by Cloudflare before this code runs, so those always win.
-import { build, slugify, TRADE_NAMES } from './demo.js';
+import { build, slugify, TRADE_NAMES, knownTrade, generalLabel, GENERAL, marketOf } from './demo.js';
+import { writeCopy } from './ai-copy.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
@@ -66,14 +67,21 @@ export async function handleDemoBuild(request, env) {
   if (missing.length) return json({ error: 'Missing: ' + missing.join(', ') }, 400);
   if (!lead.Trade) lead.Trade = 'Local business';
   const google = body.google && typeof body.google === 'object' ? body.google : {};
-  const r = build(lead, google, { seed: await md5Seed(slugify(lead.Business + ' ' + lead.Town)) });
+  // A business that isn't one of our trades gets its wording written for it (worker/ai-copy.js). Send ai: false to skip.
+  let ai = { copy: null, why: 'trade' };
+  if (!knownTrade(lead.Trade) && body.ai !== false) {
+    const type = generalLabel(lead.Trade);
+    ai = type === GENERAL && !lead.Services ? { copy: null, why: 'nothing to go on' }
+      : await writeCopy(env, { name: lead.Business, type, town: lead.Town, state: lead.State, market: marketOf(lead), offers: lead.Services });
+  }
+  const r = build(lead, google, { seed: await md5Seed(slugify(lead.Business + ' ' + lead.Town)), ai: ai.copy });
   const meta = { name: r.name, trade: r.trade, built: new Date().toISOString() };
   await Promise.all(Object.entries(r.pages).map(([path, html]) =>
     env.DEMOS.put(`${r.slug}/${path}`, html, { metadata: meta })));
   const url = `https://flowxel.com/demo/${r.slug}/`;
   const isStatic = await env.ASSETS.fetch(new Request(url)).then((res) => res.ok).catch(() => false);
   return json({ ok: true, url, slug: r.slug, name: r.name, trade: r.trade, market: r.market, trade_known: r.knownTrade,
-    photos: r.photos, reviews: r.reviews, logo: r.logo, stock_photos: r.stock, pages: Object.keys(r.pages).length,
+    ai_wording: !!ai.copy, ai_status: ai.why, photos: r.photos, reviews: r.reviews, logo: r.logo, stock_photos: r.stock, pages: Object.keys(r.pages).length,
     note: isStatic ? 'A hand-built demo already exists at this link, so that version is the one shown.' : undefined,
     trades: r.knownTrade ? undefined : TRADE_NAMES });
 }

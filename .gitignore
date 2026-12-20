@@ -1,1 +1,3 @@
 tools/demo-builder/hf/
+node_modules/
+.wrangler/
