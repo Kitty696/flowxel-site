@@ -88,7 +88,7 @@
     var stages = []; try { stages = JSON.parse(d.querySelector('.stages').textContent); } catch (e) {}
     var N = +stage.dataset.n || 72, small = W.innerWidth <= 960;
     var base = stage.dataset.src + (small ? 'm/' : '');
-    var imgs = new Array(N), ok = new Array(N), cur = N - 1, tgt = N - 1, drawn = -1, touched = false, intro = null, raf = 0, dirty = true;
+    var imgs = new Array(N), ok = new Array(N), cur = N - 1, tgt = N - 1, drawn = '', touched = false, intro = null, raf = 0, dirty = true;
 
     // --- WebGL water: the 2D frame is uploaded as a texture and drawn through a ripple shader ---
     var gl = null, glc = null, prog, uDrops, uTime, uAmp, uRes, drops = [], dropI = 0, lastDrop = 0, t0 = performance.now();
@@ -118,7 +118,7 @@
 
     function size() {
       var r = panel.getBoundingClientRect(), k = Math.min(W.devicePixelRatio || 1, 2);
-      cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); drawn = -1;
+      cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); drawn = '';
       if (gl) { glc.width = cv.width; glc.height = cv.height; gl.viewport(0, 0, glc.width, glc.height); }
     }
     function nearest(i) {
@@ -126,11 +126,21 @@
       for (var s = 1; s < N; s++) { if (i - s >= 0 && ok[i - s]) return i - s; if (i + s < N && ok[i + s]) return i + s; }
       return -1;
     }
-    function draw(i) {
-      var j = nearest(i); if (j < 0 || j === drawn) return;
+    function put(j, a) {
       var im = imgs[j], cw = cv.width, ch = cv.height, s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight),
         w = im.naturalWidth * s, h = im.naturalHeight * s;
-      cx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h); drawn = j; dirty = true;
+      cx.globalAlpha = a; cx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h); cx.globalAlpha = 1;
+    }
+    // The film position is a fraction, not a whole frame: the frame below is drawn, then the frame above is laid over it
+    // at the leftover fraction. That cross-fade is what makes 72 stills move like video, and it also hides the gaps
+    // while the in-between frames are still downloading.
+    function below(i) { for (var k = Math.min(N - 1, Math.floor(i)); k >= 0; k--) if (ok[k]) return k; return -1; }
+    function above(i) { for (var k = Math.max(0, Math.ceil(i)); k < N; k++) if (ok[k]) return k; return -1; }
+    function draw(pos) {
+      var a = below(pos), b = above(pos); if (a < 0) a = b; if (b < 0) b = a; if (a < 0) return;
+      var f = b > a ? clamp((pos - a) / (b - a), 0, 1) : 0; if (f < .02) { f = 0; b = a; } else if (f > .98) { f = 0; a = b; }
+      var key = a + '|' + b + '|' + f.toFixed(2); if (key === drawn) return;
+      put(a, 1); if (f) put(b, f); drawn = key; dirty = true;
       if (poster.style.opacity !== '0') poster.style.opacity = '0';
     }
     var waterAmp = function () { return clamp((cur - (N - 1) * .82) / ((N - 1) * .18), 0, 1); };
@@ -154,7 +164,10 @@
     function load(i, cb) {
       if (imgs[i]) return;
       var im = new Image(); im.decoding = 'async';
-      im.onload = function () { ok[i] = true; cb && cb(); if (Math.round(cur) === i || drawn < 0) { draw(Math.round(cur)); go(); } };
+      var ready = function () { if (ok[i]) return; ok[i] = true; cb && cb(); drawn = ''; draw(cur); go(); };
+      // decoded before it is used, so the first time a frame is drawn doesn't stall the animation
+      im.onload = function () { if (im.decode) im.decode().then(ready, ready); else ready(); };
+      im.onerror = function () { cb && cb(); };
       im.src = base + 'f' + (i < 9 ? '0' : '') + (i + 1) + '.webp'; imgs[i] = im;
     }
     // coarse frames first, then fill in, so dragging works early and gets smoother as more arrive
@@ -189,8 +202,8 @@
       if (intro) {
         var k = clamp((t - intro.t0) / intro.dur, 0, 1), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
         cur = tgt = e * (N - 1); if (k >= 1) intro = null; moving = true;
-      } else if (Math.abs(tgt - cur) > 0.02) { cur += (tgt - cur) * 0.16; moving = true; } else cur = tgt;
-      draw(Math.round(cur)); ui();
+      } else if (Math.abs(tgt - cur) > 0.01) { cur += (tgt - cur) * (dragging ? 0.3 : 0.16); moving = true; } else cur = tgt;
+      draw(cur); ui();
       if (FINE && !RM && !small) {
         ex += (tx - ex) * 0.08; ey += (ty - ey) * 0.08;
         if (Math.abs(tx - ex) + Math.abs(ty - ey) > 0.001) moving = true;
@@ -218,7 +231,9 @@
       if (down) {
         var dx = e.clientX - sx;
         if (!dragging && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - sy)) { dragging = true; panel.classList.add('grabbing'); }
-        if (dragging) { user(); tgt = clamp(st0 + dx / panel.clientWidth * (N - 1) * 1.3, 0, N - 1); go(); return; }
+        // The film follows the pointer's place across the picture: left edge is the start, right edge is the finished job.
+        // So dragging back always winds it back, stage by stage, with no dead travel after reaching either end.
+        if (dragging) { user(); var pr = panel.getBoundingClientRect(); tgt = clamp(((e.clientX - pr.left) / pr.width - .08) / .84, 0, 1) * (N - 1); go(); return; }
       }
       if (e.pointerType === 'mouse') drop(e);
     });
@@ -227,7 +242,7 @@
     range.addEventListener('input', function () { user(); tgt = +range.value; go(); });
     labels.forEach(function (l) { l.addEventListener('click', function () { user(); tgt = +l.dataset.f; go(); }); });
 
-    size(); W.addEventListener('resize', function () { size(); draw(Math.round(cur)); go(); });
+    size(); W.addEventListener('resize', function () { size(); draw(cur); go(); });
     // start: show the bare yard, reveal the hero, then build the pool once in front of you; a first drop lands when it fills
     load(0, function () {
       if (!RM) { cur = tgt = 0; draw(0); }
@@ -338,12 +353,14 @@
   });
   // on desktop some films follow the scrollbar instead of just playing (all-keyframe encodes, so seeking is instant)
   if (MOTION && FINE) d.querySelectorAll('video[data-scrub]').forEach(function (v) {
-    var box = v.parentNode, want = 0, got = -1, raf = 0, st = null;
+    var box = v.parentNode, want = 0, got = -1, shown = -1, raf = 0, st = null;
     v.removeAttribute('data-src'); v.removeAttribute('loop'); v.preload = 'auto';
     function step() {
       raf = 0; if (!v.duration) return;
       var t = got + (want - got) * .22; if (Math.abs(want - t) < .01) t = want;
-      if (!v.seeking && Math.abs(t - got) > .008) { got = t; v.currentTime = t; }
+      var q = Math.round(t * 15) / 15;   // one seek per real frame
+      if (!v.seeking && Math.abs(q - shown) > .001) { shown = q; v.currentTime = q; }
+      got = t;
       if (Math.abs(want - got) > .008) raf = requestAnimationFrame(step);
     }
     var io = new IntersectionObserver(function (es) {
@@ -357,17 +374,28 @@
   });
   // videos play only while on screen (also without GSAP)
   if (!RM && 'IntersectionObserver' in W) {
+    var lite = !!(navigator.connection && navigator.connection.saveData);
+    var arm = function (v) {
+      if (v.src || lite) return;
+      v.preload = 'auto'; v.src = v.dataset.src;
+      // the still stays up until the film has a frame to show, so there is never a blank or frozen first moment
+      v.addEventListener('playing', function () { v.previousElementSibling && (v.previousElementSibling.style.opacity = 0); }, { once: true });
+    };
+    // one observer fetches a film a screen ahead, the other plays it only while it is really on screen
+    var pre = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (!e.isIntersecting) return; var v = e.target.querySelector('video'); if (v) arm(v); pre.unobserve(e.target); });
+    }, { rootMargin: '900px 0px' });
     var vio = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target.querySelector('video'); if (!v) return;
-        if (e.isIntersecting && !(navigator.connection && navigator.connection.saveData)) {
-          if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', function () { v.previousElementSibling && (v.previousElementSibling.style.opacity = 0); }, { once: true }); }
+        if (e.isIntersecting && !lite) {
+          arm(v);
           if (v.hasAttribute('data-once') && v.ended) v.currentTime = 0;
           var p = v.play(); p && p.catch(function () {});
         } else v.pause();
       });
-    }, { rootMargin: '200px 0px' });
-    d.querySelectorAll('video[data-src]').forEach(function (v) { vio.observe(v.parentNode); });
+    }, { rootMargin: '40px 0px' });
+    d.querySelectorAll('video[data-src]').forEach(function (v) { pre.observe(v.parentNode); vio.observe(v.parentNode); });
   }
 
   /* ---------- trade cursor ---------- */
@@ -393,10 +421,20 @@
   var fl = d.querySelector('.float');
   if (fl && FINE && !RM) (function () {
     var vids = [].slice.call(fl.querySelectorAll('video'));
+    function warm(v) {
+      if (v.src) return;
+      v.preload = 'auto'; v.src = v.dataset.v;
+      v.addEventListener('playing', function () { if (v._want) v.classList.add('on'); });
+    }
+    var svBox = d.querySelector('.sv');
+    if (svBox && 'IntersectionObserver' in W && !(navigator.connection && navigator.connection.saveData)) {
+      var wio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { wio.disconnect(); vids.forEach(warm); } }, { rootMargin: '700px 0px' });
+      wio.observe(svBox);
+    }
     function film(k) {
       vids.forEach(function (v, j) {
         if (j !== k) { v.classList.remove('on'); v.pause(); return; }
-        if (!v.src) { v.src = v.dataset.v; v.addEventListener('playing', function () { if (v._want) v.classList.add('on'); }); }
+        warm(v);
         v._want = true; var p = v.play(); p && p.catch(function () {}); if (!v.paused && v.readyState > 2) v.classList.add('on');
       });
       vids.forEach(function (v, j) { if (j !== k) v._want = false; });
