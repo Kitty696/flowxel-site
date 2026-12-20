@@ -411,6 +411,12 @@ function v9Slots(c, key, pk, x) {
     town_state: E(x.townState), extra_li: extraLi,
     base_note: c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.',
   };
+  const sc = V9.SCROLL[film];
+  v._sc = !!sc;
+  if (sc) {
+    Object.assign(v, { sf: film + 's/', sfn: String(sc.n), sfnm: String(sc.nm), sfsecs: sc.secs, at2: sc.at[0], at3: sc.at[1], at4: sc.at[2] });
+    for (let i = 0; i < 4; i++) { v['t' + (i + 1)] = E(ticks[i]); v['s' + (i + 1) + 'h'] = E(stages[i][0]); v['s' + (i + 1) + 'p'] = E(stages[i][1]); }
+  }
   v._simg = simg; v._vids = svc.map((s, i) => (ex.svc && i < ex.svc.length ? ex.svc[i][1] : ''));
   return v;
 }
@@ -428,7 +434,8 @@ function v9Pages(c, key, pk, x) {
   for (const k of Object.keys(V9.INNER)) P[k] = au ? V9.INNER[k] : locTemplate(Lx, V9.INNER[k]);
   const base = c.base, town = c.town, name = c.name, svc = c.services.slice(0, 5);
   const simg = v._simg, vids = v._vids, quotes = x.quotes;
-  const out = { '': fill9(au ? V9.TEMPLATE : locTemplate(Lx, V9.TEMPLATE), v) };
+  const tpl = v._sc ? V9.TEMPLATE_F : V9.TEMPLATE;
+  const out = { '': fill9(au ? tpl : locTemplate(Lx, tpl), v) };
   const pg = (part, title, desc, extra) => fill9(P.head + '<main>\n' + P[part] + '</main>' + P.tail, Object.assign({}, v, { title: E(title), desc: E(desc) }, extra));
   const th = (i) => (simg[i] ? `<img class="th" src="${E(simg[i])}" alt="" loading="lazy">` : '');
   const fig = (n, t) => `<figure><blockquote>${E(t)}</blockquote><figcaption>${E(n || 'Google review')}</figcaption></figure>`;

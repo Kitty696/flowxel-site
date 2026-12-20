@@ -195,7 +195,14 @@ MKT = {m: sorted({f[0] for f in FILMS.values() if all(os.path.exists(os.path.joi
 TOWN_FAQ = ("I'm out of town. Will you come?", "We're in {town} and cover the towns around it. Give us a ring and we'll tell you straight.")
 HINT = ("Drag to watch the job happen", "Drag across to watch the job happen")
 ARROW = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
-V9 = {'TEMPLATE': TEMPLATE, 'INNER': INNER, 'COPY': COPY, 'MCOPY': MCOPY, 'EXTRA': EXTRA, 'MKT': MKT, 'TOWN_FAQ': list(TOWN_FAQ), 'HINT': list(HINT), 'ARROW': ARROW}
+# Trades with a full-screen scroll film (demo/_/film/<slug>/s/, made by make_scroll.py): the film is the hero and plays as you scroll.
+# n / nm = frames on desktop / phone, secs = film length, at = the second where stages 2, 3 and 4 begin.
+SCROLL = {
+ '/demo/_/film/plumber/': dict(n=148, nm=74, secs='14.8', at=['2.0', '6.4', '10.6']),
+}
+TEMPLATE_F = re.sub(r'<section class="hx">.*?</section>\n', lambda m: open(os.path.join(HERE, 'v9_film.html'), encoding='utf-8').read(), TEMPLATE, count=1, flags=re.S) \
+    .replace('{{film}}f72.webp" media', '{{sf}}f001.webp" media').replace('{{film}}m/f72.webp" media', '{{sf}}m/f001.webp" media')
+V9 = {'TEMPLATE': TEMPLATE, 'TEMPLATE_F': TEMPLATE_F, 'SCROLL': SCROLL, 'INNER': INNER, 'COPY': COPY, 'MCOPY': MCOPY, 'EXTRA': EXTRA, 'MKT': MKT, 'TOWN_FAQ': list(TOWN_FAQ), 'HINT': list(HINT), 'ARROW': ARROW}
 
 enc = lambda s: quote(s, safe="!'()*-._~")
 VID = '<video muted loop playsinline preload="none" aria-hidden="true" data-src="%s"></video>'
@@ -287,6 +294,13 @@ def slots(c, key, pk, x):
         'town_state': E(x['town_state']), 'extra_li': extra_li,
         'base_note': 'Sample photos shown until your own are added.' if c['stock'] else 'Photos and reviews are from this business&#39;s Google profile.',
     }
+    sc = SCROLL.get(film)
+    v['_sc'] = bool(sc)
+    if sc:
+        v.update(sf=film + 's/', sfn=str(sc['n']), sfnm=str(sc['nm']), sfsecs=sc['secs'], at2=sc['at'][0], at3=sc['at'][1], at4=sc['at'][2])
+        for i in range(4):
+            v['t%d' % (i + 1)] = E(ticks[i])
+            v['s%dh' % (i + 1)], v['s%dp' % (i + 1)] = E(stages[i][0]), E(stages[i][1])
     v['_simg'], v['_vids'] = simg, [ex['svc'][i][1] if ex.get('svc') and i < len(ex['svc']) else '' for i in range(len(svc))]
     return v
 
@@ -299,7 +313,8 @@ def pages(c, key, pk, x):
     P = INNER if au else {k: loc_template(Lx, t) for k, t in INNER.items()}
     base, town, name, svc = c['base'], c['town'], c['name'], c['services'][:5]
     simg, vids, quotes = v['_simg'], v['_vids'], x['quotes']
-    out = {'': fill(TEMPLATE if au else loc_template(Lx), v)}
+    tpl = TEMPLATE_F if v['_sc'] else TEMPLATE
+    out = {'': fill(tpl if au else loc_template(Lx, tpl), v)}
     pg = lambda part, title, desc, extra: fill(P['head'] + '<main>\n' + P[part] + '</main>' + P['tail'], dict(v, title=E(title), desc=E(desc), **extra))
     th = lambda i: f'<img class="th" src="{E(simg[i])}" alt="" loading="lazy">' if simg[i] else ''
     fig = lambda n, t: f'<figure><blockquote>{E(t)}</blockquote><figcaption>{E(n or "Google review")}</figcaption></figure>'

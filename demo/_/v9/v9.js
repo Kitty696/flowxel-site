@@ -17,7 +17,8 @@
 
   // header turns solid once you scroll
   var hd = d.querySelector('.hd');
-  var onHd = function () { hd && hd.classList.toggle('on', W.scrollY > 8); };
+  var fhEl = d.querySelector('.fh');   // over a full-screen film the header stays clear until the film is behind you
+  var onHd = function () { hd && hd.classList.toggle('on', fhEl ? fhEl.getBoundingClientRect().bottom < 80 : W.scrollY > 8); };
   onHd(); W.addEventListener('scroll', onHd, { passive: true });
 
   // phone menu, and which page you're on
@@ -40,7 +41,7 @@
   })();
 
   // hero headline: lines rise out of a mask (one orchestrated moment on load)
-  var h1 = d.querySelector('.hx h1,.ih h1'), h1split = null;
+  var h1 = d.querySelector('.hx h1,.ih h1,.fh h1'), h1split = null;
   // split only once the web fonts are in, so the line breaks are measured with the real type
   var fontsReady = (d.fonts && d.fonts.ready) ? d.fonts.ready : Promise.resolve();
   var started = false;
@@ -76,6 +77,59 @@
     if (h1split) rise();
   }
   setTimeout(reveal, 900);
+
+  /* ---------- 0. full-screen scroll film: frames on a canvas, driven by how far the section has scrolled ---------- */
+  if (fhEl) (function () {
+    var st = fhEl.querySelector('.fh-s'), cv = st.querySelector('canvas'), cx = cv.getContext('2d');
+    var small = W.innerWidth <= 960, N = +(small ? fhEl.dataset.nm : fhEl.dataset.n), SECS = +fhEl.dataset.secs;
+    var dir = fhEl.dataset.src + (small ? 'm/' : ''), imgs = new Array(N), cur = 0, tgt = 0, drawn = '', raf = 0;
+    var chs = [].slice.call(fhEl.querySelectorAll('.fh-c')), ticks = [].slice.call(fhEl.querySelectorAll('.fh-r li'));
+    var pad = function (n) { return ('00' + n).slice(-3); };
+    function size() {
+      var r = Math.min(W.devicePixelRatio || 1, small ? 2 : 1.5);
+      cv.width = Math.round(st.clientWidth * r); cv.height = Math.round(st.clientHeight * r); drawn = '';
+    }
+    // nearest loaded frame at or below / at or above a position, so any scroll position shows something straight away
+    function near(i, step) { for (var k = i; k >= 0 && k < N; k += step) if (imgs[k] && imgs[k].ok) return k; return -1; }
+    function put(i, a) {
+      var im = imgs[i], s = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight), dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+      cx.globalAlpha = a; cx.drawImage(im, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
+    }
+    function paint() {
+      var lo = near(Math.floor(cur), -1), hi = near(Math.ceil(cur), 1);
+      if (lo < 0) lo = hi; if (hi < 0) hi = lo; if (lo < 0) return;
+      var f = hi > lo ? clamp((cur - lo) / (hi - lo), 0, 1) : 0; f = Math.round(f * 20) / 20;
+      var key = lo + ':' + hi + ':' + f; if (key === drawn) return; drawn = key;
+      put(lo, 1); if (f > 0) put(hi, f); cx.globalAlpha = 1; st.classList.add('ready');
+    }
+    function tick() {
+      raf = 0;
+      var dlt = tgt - cur; cur = RM || Math.abs(dlt) < .02 ? tgt : cur + dlt * .2;
+      paint(); if (cur !== tgt) raf = requestAnimationFrame(tick);
+    }
+    var go = function () { if (!raf) raf = requestAnimationFrame(tick); };
+    function load(i) {
+      if (imgs[i]) return; var im = new Image(); imgs[i] = im;
+      im.onload = function () { var done = function () { im.ok = true; drawn = ''; go(); }; im.decode ? im.decode().then(done, done) : done(); };
+      im.src = dir + 'f' + pad(i + 1) + '.webp';
+    }
+    // a coarse pass first, then the gaps; the frames around where you are jump the queue
+    var order = [], seen = {}; [16, 8, 4, 2, 1].forEach(function (s) { for (var i = 0; i < N; i += s) if (!seen[i]) { seen[i] = 1; order.push(i); } });
+    var q = 0; (function pump() { for (var k = 0; k < (small ? 4 : 6) && q < order.length; k++) load(order[q++]); if (q < order.length) setTimeout(pump, 70); })();
+    function onScroll() {
+      var r = fhEl.getBoundingClientRect(), span = r.height - W.innerHeight, p = clamp(-r.top / span, 0, 1), t = p * SECS;
+      tgt = p * (N - 1); for (var k = -2; k <= 4; k++) { var j = Math.round(tgt) + k; if (j >= 0 && j < N) load(j); }
+      go(); st.classList.toggle('moved', p > .012);
+      chs.forEach(function (c) { c.classList.toggle('on', t >= +c.dataset.at && t < +c.dataset.to); });
+      ticks.forEach(function (li, i) {
+        var a = +li.dataset.t, b = i + 1 < ticks.length ? +ticks[i + 1].dataset.t : SECS;
+        li.classList.toggle('on', t >= a); li.style.setProperty('--f', clamp((t - a) / (b - a), 0, 1).toFixed(3));
+      });
+    }
+    W.addEventListener('scroll', onScroll, { passive: true });
+    W.addEventListener('resize', function () { size(); onScroll(); });
+    size(); onScroll();
+  })();
 
   /* ---------- 1. floating film + water ---------- */
   var stage = d.querySelector('.stage:not(.ph)');
