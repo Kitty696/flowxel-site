@@ -333,7 +333,7 @@ const fact = (a, b, k) => `<div class="fact"><span class="ic">${ICONS[UI[k]]}</s
 
 // Home page v9. Mirrors home() in tools/demo-builder/v9.py slot for slot; parity.py compares the two.
 const VID9 = (u) => `<video muted loop playsinline preload="none" aria-hidden="true" data-src="${u}"></video>`;
-function v9Home(c, key, pk, x) {
+function v9Slots(c, key, pk, x) {
   const cp = V9.COPY[key], town = c.town, mk = c.m || 'AU';
   let ex = V9.EXTRA[key] || {};
   if (ex.dir && (V9.MKT[mk] || []).includes(ex.dir.split('/').slice(-2)[0])) {
@@ -404,9 +404,72 @@ function v9Home(c, key, pk, x) {
     town_state: E(x.townState), extra_li: extraLi,
     base_note: c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.',
   };
+  v._simg = simg; v._vids = svc.map((s, i) => (ex.svc && i < ex.svc.length ? ex.svc[i][1] : ''));
+  return v;
+}
+const fill9 = (t, v) => t.replace(/\{\{(\w+)\}\}/g, (m, k) => v[k]);
+function locTemplate(Lx, tpl) {
   const part = (t) => t.split(/(\{\{\w+\}\})/).map((p) => (p.startsWith('{{') ? p : Lx(p))).join('');
-  const tpl = (c.m || 'AU') === 'AU' ? V9.TEMPLATE : V9.TEMPLATE.replace(/(<(?!style|script)[^<>]*>)([^<>]+)(?=<)/g, (m, a, b) => a + part(b));
-  return tpl.replace(/\{\{(\w+)\}\}/g, (m, k) => v[k]);
+  return tpl.replace(/(<(?!style|script)[^<>]*>)([^<>]+)(?=<)/g, (m, a, b) => a + part(b));
+}
+// Every page of a demo, by path. Mirrors pages() in tools/demo-builder/v9.py.
+function v9Pages(c, key, pk, x) {
+  const v = v9Slots(c, key, pk, x);
+  const Lx = c.L || ((s) => s);
+  const au = (c.m || 'AU') === 'AU';
+  const P = {};
+  for (const k of Object.keys(V9.INNER)) P[k] = au ? V9.INNER[k] : locTemplate(Lx, V9.INNER[k]);
+  const base = c.base, town = c.town, name = c.name, svc = c.services.slice(0, 5);
+  const simg = v._simg, vids = v._vids, quotes = x.quotes;
+  const out = { '': fill9(au ? V9.TEMPLATE : locTemplate(Lx, V9.TEMPLATE), v) };
+  const pg = (part, title, desc, extra) => fill9(P.head + '<main>\n' + P[part] + '</main>' + P.tail, Object.assign({}, v, { title: E(title), desc: E(desc) }, extra));
+  const th = (i) => (simg[i] ? `<img class="th" src="${E(simg[i])}" alt="" loading="lazy">` : '');
+  const fig = (n, t) => `<figure><blockquote>${E(t)}</blockquote><figcaption>${E(n || 'Google review')}</figcaption></figure>`;
+  const hasInc = (s) => s.inc && s.inc.length;
+  const rowsInc = svc.map((s, i) => `    <a class="row" href="${base}services/${s.slug}/" data-img="${i}">${th(i)}<h3>${E(s.name)}</h3><div class="rw"><p>${E(s.blurb)}</p>`
+    + (hasInc(s) ? '<ul>' + s.inc.map((z) => `<li>${E(z)}</li>`).join('') + '</ul>' : '') + `</div><span class="ar">${V9.ARROW}</span></a>`).join('\n');
+  out['services/'] = pg('services', `What we do | ${name}`, c.sub, { rows_inc: rowsInc });
+  svc.forEach((s, i) => {
+    const media = (simg[i] ? `<img src="${E(simg[i])}" alt="${E(s.name)}">` : '') + (simg[i] && vids[i] ? VID9(vids[i]) : '');
+    let inc = '';
+    if (hasInc(s)) {
+      inc = '<section class="inc"><div class="w">\n  <h2>' + E(Lx('What you get')) + '</h2>\n  <div><ul>' + s.inc.map((z) => `<li>${E(z)}</li>`).join('') + '</ul>\n  <p>'
+        + E(Lx("Not sure it's what you need? Ring us and tell us what's going on. We'll tell you straight.")) + ` <a href="tel:${c.tel}">${E(c.phone)}</a></p></div>\n</div></section>\n\n`;
+    }
+    let sq = '';
+    if (quotes.length) {
+      sq = '<section class="rv"><div class="w"><div class="rv-h"><h2>' + E(Lx('What customers say')) + '</h2></div><div class="rv-l">' + quotes.slice(0, 2).map(([n, t]) => fig(n, t.slice(0, 260) + (t.length > 260 ? '…' : ''))).join('')
+        + `</div><a class="b o" href="${base}reviews/">` + E(Lx('All reviews')) + '</a></div></section>\n\n';
+    }
+    const others = svc.map((o, k) => (k === i ? null : `    <a class="row" href="${base}services/${o.slug}/">${th(k)}<h3>${E(o.name)}</h3><p>${E(o.blurb)}</p><span class="ar">${V9.ARROW}</span></a>`)).filter(Boolean).join('\n');
+    out[`services/${s.slug}/`] = pg('service', `${s.name} in ${town} | ${name}`, s.blurb,
+      { s_name: E(s.name), s_blurb: E(s.blurb), s_enc: enc9(s.name), s_media: media, s_inc: inc, s_quotes: sq, s_others: others });
+  });
+  const licNo = c.lic ? E(c.lic.split(' ').slice(-1)[0]) : '', licLab = c.lic ? E(c.lic.split(' ').slice(0, -1).join(' ')) : '';
+  const li = (a, b) => `<li><b>${a}</b><span>${b}</span></li>`;
+  const facts = [];
+  if (c.rating) facts.push([f1(c.rating), E(Lx('on Google, from')) + ` ${c.reviews} ` + E(Lx('reviews'))]);
+  facts.push([E(town), E(Lx('and surrounds'))]);
+  if (c.lic) facts.push([licNo, licLab]);
+  out['about/'] = pg('about', `About | ${name}`, `${name}, ${x.noun} in ${town}.`,
+    { noun: E(x.noun), facts: facts.map(([a, b]) => li(a, b)).join(''), gallery_top: v.gallery.replace('<section class="gl">', '<section class="gl top">') });
+  let rvH1, rvLede;
+  if (c.rating) { rvH1 = f1(c.rating) + ' ' + E(Lx('on Google')); rvLede = E(Lx('From')) + ` ${c.reviews} ` + E(Lx("reviews. Here's some of what people wrote.")); }
+  else if (quotes.length) { rvH1 = E(Lx('What customers say')); rvLede = E(Lx('Straight from their Google reviews.')); }
+  else { rvH1 = E(Lx('Reviews')); rvLede = E(Lx("This is a preview. Once the site's live, your Google rating and reviews show up here by themselves.")); }
+  let rvBody = '';
+  if (quotes.length) {
+    rvBody = '<section class="rv all"><div class="w"><div class="rv-l">' + quotes.map(([n, t]) => fig(n, t)).join('')
+      + `</div><a class="b o" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${x.mapq}">` + E(Lx('Read them all on Google')) + '</a></div></section>\n\n';
+  }
+  out['reviews/'] = pg('reviews', `Reviews | ${name}`, `What customers say about ${name}.`, { rv_h1: rvH1, rv_lede: rvLede, rv_body: rvBody });
+  const chip = (n, val, on) => `<label class="chip"><input type="radio" name="${n}" value="${E(val)}"${on ? ' checked' : ''}><span>${E(val)}</span></label>`;
+  const ct = [li(E(town), E(Lx('and surrounds')))];
+  if (c.lic) ct.push(li(licNo, licLab));
+  if (c.email) ct.push(`<li><b><a href="mailto:${E(c.email)}">${E(c.email)}</a></b><span>Email</span></li>`);
+  out['contact/'] = pg('contact', `Contact | ${name}`, `Ring ${name} on ${c.phone} or send a message.`,
+    { ct_facts: ct.join(''), f_svc: svc.map((s) => chip('j', s.name, false)).join(''), f_when: x.urg.map((u, k) => chip('u', Lx(u), k === 1)).join(''), mapq: x.mapq });
+  return out;
 }
 const enc9 = (s) => encodeURIComponent(s);
 
@@ -602,10 +665,10 @@ ${tailF}`;
   const pages = {};
   // v9: demos get the "flagship" home for every trade (same slots and data as tools/demo-builder/v9.py). A live client site
   // keeps the v8 home above, which shows their own photos instead of our demo film.
-  pages[''] = L ? page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home)
-    : v9Home(c, key, pk, { film: FILM[key] || '', frames: FILM_FRAMES, chapters: FILM_CH[key] || [], steps: STEPS[grp], quotes, raw: raw.length,
-      gal: raw.slice(0, 5).map((p, i) => [photo(p, 900, 700), `Job photo ${i + 1} by ${name}`]), ld: ld(c), title: `${name} | ${tradeLabel} in ${townState}`,
-      desc: Lx(V9.COPY[key].lede.replaceAll('{town}', town) + ` Ring ${phone}.`), townState });
+  const v9x = { film: FILM[key] || '', frames: FILM_FRAMES, chapters: FILM_CH[key] || [], steps: STEPS[grp], quotes, raw: raw.length,
+    gal: raw.slice(0, 5).map((p, i) => [photo(p, 900, 700), `Job photo ${i + 1} by ${name}`]), ld: ld(c), title: `${name} | ${tradeLabel} in ${townState}`,
+    desc: Lx(V9.COPY[key].lede.replaceAll('{town}', town) + ` Ring ${phone}.`), townState, urg: URG[grp], mapq, noun: pk.noun };
+  if (L) pages[''] = page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home);
   const innerBg = (k) => ph.length ? `style="background-image:url('${ph[k % ph.length]}')"` : '';
   const pv = FV ? ` data-v="${FV}hero.mp4"` : '';
   const liImg = (i) => ph.length ? ` data-img="${ph[(i + 2) % ph.length]}"` : '';
@@ -637,6 +700,7 @@ ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" sty
 <div class="facts">${fact(`<a href="tel:${c.tel}">${E(phone)}</a>`, 'Call or text', 'call')}${fact(E(town), state ? E(state) + ' &amp; ' + Lx('surrounds') : Lx('And surrounds'), 'area')}${licFact}${c.email ? fact(`<a href="mailto:${E(c.email)}">${E(c.email)}</a>`, 'Email', 'mail') : ''}</div>
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q=${mapq}&output=embed"></iframe></div></div><div class="r">${quoteForm(c)}</div></div></section>`;
   pages['contact/'] = page(c, `${Lx('Free quote')} | ${name}`, `${Lx('Get a free quote')} from ${name}.`, phHero(4, '', Lx('Free quote'), 'Usually a reply the same day.', ' / Contact') + contact, 'contact');
+  if (!L) Object.assign(pages, v9Pages(c, key, pk, v9x));   // v9 for every page of a demo: these replace the v8 pages built above
   if (L) livePages(c, pages, L, { name, phone, townState, abn: c.abn, phHero });
   if (key === GENERAL) for (const k of Object.keys(pages)) for (const [x, y] of PACKS.GEN_SWAPS) pages[k] = pages[k].split(x).join(y);
   return { slug, name, trade: key, knownTrade: knownTrade(lead.Trade), pages, photos: raw.length, reviews: quotes.length, stock: isStock, logo: !!c.logo, market: m };

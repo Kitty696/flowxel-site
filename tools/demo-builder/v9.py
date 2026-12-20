@@ -11,6 +11,13 @@ from films import FILMS
 E = html.escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = open(os.path.join(HERE, 'v9_home.html'), encoding='utf-8').read()
+# The inner pages (services, one per service, about, reviews, contact) share the home page's head, header and footer, and its
+# quote block. v9_inner.html holds each page's own sections, under <!--@name--> markers.
+_QSEC = re.search(r'<section class="q">.*?</section>\n', TEMPLATE, re.S).group(0)
+INNER = {'head': re.sub(r'<link rel="preload" as="image"[^>]*>\n', '', TEMPLATE.split('<main>')[0]).replace('<body>', '<body class="in">'),
+         'tail': TEMPLATE.split('</main>')[1]}
+for _n, _t in re.findall(r'<!--@(\w+)-->\n(.*?)(?=<!--@|\Z)', open(os.path.join(HERE, 'v9_inner.html'), encoding='utf-8').read(), re.S):
+    INNER[_n] = _t.replace('{{q_sec}}', _QSEC)
 
 # h1, lede, lead + 4 rotating words, statement, (band heading, band line), quote heading
 COPY = {
@@ -182,19 +189,21 @@ MKT = {m: sorted({f[0] for f in FILMS.values() if all(os.path.exists(os.path.joi
 TOWN_FAQ = ("I'm out of town. Will you come?", "We're in {town} and cover the towns around it. Give us a ring and we'll tell you straight.")
 HINT = ("Drag to watch the job happen", "Drag across to watch the job happen")
 ARROW = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
-V9 = {'TEMPLATE': TEMPLATE, 'COPY': COPY, 'EXTRA': EXTRA, 'MKT': MKT, 'TOWN_FAQ': list(TOWN_FAQ), 'HINT': list(HINT), 'ARROW': ARROW}
+V9 = {'TEMPLATE': TEMPLATE, 'INNER': INNER, 'COPY': COPY, 'EXTRA': EXTRA, 'MKT': MKT, 'TOWN_FAQ': list(TOWN_FAQ), 'HINT': list(HINT), 'ARROW': ARROW}
 
 enc = lambda s: quote(s, safe="!'()*-._~")
 VID = '<video muted loop playsinline preload="none" aria-hidden="true" data-src="%s"></video>'
 
 
-def loc_template(Lx):
-    """The page template with the market's words in its own text (not in tags, slots, styles or scripts)."""
+def loc_template(Lx, tpl=None):
+    """A page template with the market's words in its own text (not in tags, slots, styles or scripts)."""
     part = lambda t: ''.join(p if p.startswith('{{') else Lx(p) for p in re.split(r'(\{\{\w+\}\})', t))
-    return re.sub(r'(<(?!style|script)[^<>]*>)([^<>]+)(?=<)', lambda m: m.group(1) + part(m.group(2)), TEMPLATE)
+    return re.sub(r'(<(?!style|script)[^<>]*>)([^<>]+)(?=<)', lambda m: m.group(1) + part(m.group(2)), TEMPLATE if tpl is None else tpl)
+
+fill = lambda t, v: re.sub(r'\{\{(\w+)\}\}', lambda m: v[m.group(1)], t)
 
 
-def home(c, key, pk, x):
+def slots(c, key, pk, x):
     """x: film (folder), frames, chapters [(a, b, text)], steps [(title, text)], quotes [(name, text)], raw (own photo count),
     gal [(thumb, alt)], ld (json-ld script), title, desc, town_state."""
     cp, ex, town = COPY[key], EXTRA.get(key, {}), c['town']
@@ -272,4 +281,57 @@ def home(c, key, pk, x):
         'town_state': E(x['town_state']), 'extra_li': extra_li,
         'base_note': 'Sample photos shown until your own are added.' if c['stock'] else 'Photos and reviews are from this business&#39;s Google profile.',
     }
-    return re.sub(r'\{\{(\w+)\}\}', lambda m: v[m.group(1)], TEMPLATE if c.get('m', 'AU') == 'AU' else loc_template(Lx))
+    v['_simg'], v['_vids'] = simg, [ex['svc'][i][1] if ex.get('svc') and i < len(ex['svc']) else '' for i in range(len(svc))]
+    return v
+
+
+def pages(c, key, pk, x):
+    """Every page of a demo, by path: the home page and the inner pages. x as for slots(), plus urg [when options], mapq, noun."""
+    v = slots(c, key, pk, x)
+    Lx = c.get('L') or (lambda s: s)
+    au = c.get('m', 'AU') == 'AU'
+    P = INNER if au else {k: loc_template(Lx, t) for k, t in INNER.items()}
+    base, town, name, svc = c['base'], c['town'], c['name'], c['services'][:5]
+    simg, vids, quotes = v['_simg'], v['_vids'], x['quotes']
+    out = {'': fill(TEMPLATE if au else loc_template(Lx), v)}
+    pg = lambda part, title, desc, extra: fill(P['head'] + '<main>\n' + P[part] + '</main>' + P['tail'], dict(v, title=E(title), desc=E(desc), **extra))
+    th = lambda i: f'<img class="th" src="{E(simg[i])}" alt="" loading="lazy">' if simg[i] else ''
+    fig = lambda n, t: f'<figure><blockquote>{E(t)}</blockquote><figcaption>{E(n or "Google review")}</figcaption></figure>'
+    rows_inc = '\n'.join(
+        f'    <a class="row" href="{base}services/{s["slug"]}/" data-img="{i}">{th(i)}<h3>{E(s["name"])}</h3><div class="rw"><p>{E(s["blurb"])}</p>'
+        + ('<ul>' + ''.join(f'<li>{E(z)}</li>' for z in s['inc']) + '</ul>' if s.get('inc') else '') + f'</div><span class="ar">{ARROW}</span></a>' for i, s in enumerate(svc))
+    out['services/'] = pg('services', f'What we do | {name}', c['sub'], dict(rows_inc=rows_inc))
+    for i, s in enumerate(svc):
+        media = (f'<img src="{E(simg[i])}" alt="{E(s["name"])}">' if simg[i] else '') + (VID % vids[i] if simg[i] and vids[i] else '')
+        inc = ''
+        if s.get('inc'):
+            inc = ('<section class="inc"><div class="w">\n  <h2>' + E(Lx('What you get')) + '</h2>\n  <div><ul>' + ''.join(f'<li>{E(z)}</li>' for z in s['inc']) + '</ul>\n  <p>'
+                   + E(Lx("Not sure it's what you need? Ring us and tell us what's going on. We'll tell you straight.")) + f' <a href="tel:{c["tel"]}">{E(c["phone"])}</a></p></div>\n</div></section>\n\n')
+        sq = ''
+        if quotes:
+            sq = '<section class="rv"><div class="w"><div class="rv-h"><h2>' + E(Lx('What customers say')) + '</h2></div><div class="rv-l">' + ''.join(fig(n, t[:260] + ('…' if len(t) > 260 else '')) for n, t in quotes[:2]) + f'</div><a class="b o" href="{base}reviews/">' + E(Lx('All reviews')) + '</a></div></section>\n\n'
+        others = '\n'.join(f'    <a class="row" href="{base}services/{o["slug"]}/">{th(k)}<h3>{E(o["name"])}</h3><p>{E(o["blurb"])}</p><span class="ar">{ARROW}</span></a>' for k, o in enumerate(svc) if k != i)
+        out[f'services/{s["slug"]}/'] = pg('service', f'{s["name"]} in {town} | {name}', s['blurb'],
+                                           dict(s_name=E(s['name']), s_blurb=E(s['blurb']), s_enc=enc(s['name']), s_media=media, s_inc=inc, s_quotes=sq, s_others=others))
+    facts = []
+    if c['rating']: facts.append((f'{c["rating"]:.1f}', E(Lx('on Google, from')) + f' {c["reviews"]} ' + E(Lx('reviews'))))
+    facts.append((E(town), E(Lx('and surrounds'))))
+    if c.get('lic'): facts.append((E(c['lic'].split(' ')[-1]), E(' '.join(c['lic'].split(' ')[:-1]))))
+    li = lambda a, b: f'<li><b>{a}</b><span>{b}</span></li>'
+    out['about/'] = pg('about', f'About | {name}', f'{name}, {x["noun"]} in {town}.',
+                       dict(noun=E(x['noun']), facts=''.join(li(a, b) for a, b in facts), gallery_top=v['gallery'].replace('<section class="gl">', '<section class="gl top">')))
+    if c['rating']: rv_h1, rv_lede = f'{c["rating"]:.1f} ' + E(Lx('on Google')), E(Lx('From')) + f' {c["reviews"]} ' + E(Lx("reviews. Here's some of what people wrote."))
+    elif quotes: rv_h1, rv_lede = E(Lx('What customers say')), E(Lx('Straight from their Google reviews.'))
+    else: rv_h1, rv_lede = E(Lx('Reviews')), E(Lx("This is a preview. Once the site's live, your Google rating and reviews show up here by themselves."))
+    rv_body = ''
+    if quotes:
+        rv_body = ('<section class="rv all"><div class="w"><div class="rv-l">' + ''.join(fig(n, t) for n, t in quotes)
+                   + f'</div><a class="b o" target="_blank" rel="noopener" href="https://www.google.com/maps?q={x["mapq"]}">' + E(Lx('Read them all on Google')) + '</a></div></section>\n\n')
+    out['reviews/'] = pg('reviews', f'Reviews | {name}', f'What customers say about {name}.', dict(rv_h1=rv_h1, rv_lede=rv_lede, rv_body=rv_body))
+    chip = lambda n, val, on: f'<label class="chip"><input type="radio" name="{n}" value="{E(val)}"{" checked" if on else ""}><span>{E(val)}</span></label>'
+    ct = [li(E(town), E(Lx('and surrounds')))]
+    if c.get('lic'): ct.append(li(E(c['lic'].split(' ')[-1]), E(' '.join(c['lic'].split(' ')[:-1]))))
+    if c.get('email'): ct.append(f'<li><b><a href="mailto:{E(c["email"])}">{E(c["email"])}</a></b><span>Email</span></li>')
+    out['contact/'] = pg('contact', f'Contact | {name}', f'Ring {name} on {c["phone"]} or send a message.',
+                         dict(ct_facts=''.join(ct), f_svc=''.join(chip('j', s['name'], False) for s in svc), f_when=''.join(chip('u', Lx(u), k == 1) for k, u in enumerate(x['urg'])), mapq=x['mapq']))
+    return out

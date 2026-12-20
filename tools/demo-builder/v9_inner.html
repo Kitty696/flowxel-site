@@ -1,0 +1,110 @@
+<!--@services-->
+<section class="ih"><div class="w">
+  <span class="where"><i></i>{{where}}</span>
+  <h1>What we do</h1>
+  <div class="ih-s"><p class="lede">{{sub}}</p>
+    <div class="ctas"><a class="b" href="{{base}}contact/">Get a free quote</a><a class="b o" href="tel:{{tel}}">{{phone}}</a></div></div>
+</div></section>
+
+<section class="sv in"><div class="w">
+  <div class="rows">
+{{rows_inc}}
+  </div>
+</div>
+<div class="float" aria-hidden="true">{{float}}</div>
+</section>
+
+<section class="lc"><div class="w">
+  <figure class="aerial">{{aerial}}
+    <figcaption><b>We&#39;re in {{town}}.</b><span>{{town}} and surrounds</span></figcaption></figure>
+  <div class="faq"><h2>Stuff people ask</h2>
+{{faq}}
+    <p class="more">Got a different question? <a href="tel:{{tel}}">Ring {{phone}}</a></p>
+  </div>
+</div></section>
+
+{{q_sec}}
+<!--@service-->
+<section class="ih sp"><div class="w">
+  <div class="ih-t">
+    <span class="where"><i></i><a href="{{base}}services/">What we do</a></span>
+    <h1>{{s_name}}</h1>
+    <p class="lede">{{s_blurb}}</p>
+    <div class="ctas"><a class="b" href="{{base}}contact/?j={{s_enc}}">Get a free quote</a><a class="b o" href="tel:{{tel}}">{{phone}}</a></div>
+  </div>
+  <figure class="ih-m">{{s_media}}</figure>
+</div></section>
+
+{{s_inc}}<section class="how"><div class="w">
+  <div class="how-h"><h2>How a job goes</h2><p class="lede">No surprises. You get a price before we start, and that's the price you pay.</p></div>
+  <ol class="steps">
+{{steps}}
+  </ol>
+</div></section>
+
+{{s_quotes}}<section class="sv ot"><div class="w">
+  <div class="sv-h"><h2>Other things we do</h2><a class="b o" href="{{base}}services/">All services</a></div>
+  <div class="rows pic">
+{{s_others}}
+  </div>
+</div></section>
+
+{{q_sec}}
+<!--@about-->
+<section class="ih"><div class="w">
+  <span class="where"><i></i>About us</span>
+  <h1>Who you&#39;re dealing with</h1>
+  <div class="ih-s"><p class="lede">{{name}} is a {{noun}} in {{town_state}}.</p>
+    <div class="ctas"><a class="b" href="{{base}}contact/">Get a free quote</a><a class="b o" href="tel:{{tel}}">{{phone}}</a></div></div>
+</div></section>
+
+{{band}}
+
+<section class="ab"><div class="w">
+  <p class="st-p">{{st_p}}</p>
+  <ul class="facts">{{facts}}</ul>
+</div></section>
+
+<section class="how"><div class="w">
+  <div class="how-h"><h2>How a job goes</h2><p class="lede">No surprises. You get a price before we start, and that's the price you pay.</p></div>
+  <ol class="steps">
+{{steps}}
+  </ol>
+</div></section>
+
+{{gallery_top}}{{q_sec}}
+<!--@reviews-->
+<section class="ih"><div class="w">
+  <span class="where"><i></i>Reviews</span>
+  <h1>{{rv_h1}}</h1>
+  <div class="ih-s"><p class="lede">{{rv_lede}}</p></div>
+</div></section>
+
+{{rv_body}}{{q_sec}}
+<!--@contact-->
+<section class="ih ct"><div class="w">
+  <div class="ih-t">
+    <span class="where"><i></i>Contact</span>
+    <h1>Tell us about the job</h1>
+    <p class="lede">Fill this in or just ring us. You get a price before anything starts.</p>
+    <a class="tel" href="tel:{{tel}}">{{phone}}</a>
+    <ul class="facts">{{ct_facts}}</ul>
+  </div>
+  <form class="qf" action="#" novalidate>
+    <fieldset><legend>What do you need?</legend><div class="chips">{{f_svc}}<label class="chip"><input type="radio" name="j" value="Something else"><span>Something else</span></label></div></fieldset>
+    <fieldset><legend>When?</legend><div class="chips">{{f_when}}</div></fieldset>
+    <div class="two"><label>Your name<input name="n" autocomplete="name" required></label><label>Phone<input name="p" type="tel" autocomplete="tel" inputmode="tel" required></label></div>
+    <label>Anything we should know?<textarea name="d" rows="3"></textarea></label>
+    <button class="b" type="submit">Send it</button>
+    <p class="note">On the live site this goes straight to {{name}} by SMS and email.</p>
+    <div class="ok" hidden><h3>Sent. Thanks.</h3><p>This is a preview, so nothing was sent. On the live site {{name}} gets it straight away.</p></div>
+  </form>
+</div></section>
+
+<section class="mp"><div class="w"><div class="map"><iframe loading="lazy" title="Map of {{town}}" src="https://www.google.com/maps?q={{mapq}}&output=embed"></iframe></div></div></section>
+
+<section class="lc one"><div class="w">
+  <div class="faq"><h2>Stuff people ask</h2>
+{{faq}}
+  </div>
+</div></section>
