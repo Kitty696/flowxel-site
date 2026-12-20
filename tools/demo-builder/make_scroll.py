@@ -5,13 +5,13 @@
 
 Each argument is one scene. Clips joined with + share a keyframe (the last frame of one is the first of the next),
 so they are butted together with no cut; scenes are cross-faded. Clips are read from tools/demo-builder/hf/scroll/<slug>/
-(not in git; the masters stay in the Higgsfield library). Frames go to demo/_/film/<slug>/s/ (1440x810, 10 a second)
-and s/m/ (540x960 centre crop, 5 a second: the page blends between frames, so phones need half as many).
+(not in git; the masters stay in the Higgsfield library). Frames go to demo/_/film/<slug>/s/ (1440x810, every frame of the
+24 a second master) and s/m/ (540x960 centre crop, 12 a second: the page blends between frames, so phones need half as many).
 Prints the numbers to put in v9.py SCROLL.
 """
 import glob, os, subprocess, sys
 
-FPS, FADE, Q, QM = 10, 0.5, 62, 58
+FPS, FADE, Q, QM = 24, 0.5, 56, 54
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 

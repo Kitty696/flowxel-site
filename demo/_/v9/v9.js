@@ -86,8 +86,9 @@
     var chs = [].slice.call(fhEl.querySelectorAll('.fh-c')), ticks = [].slice.call(fhEl.querySelectorAll('.fh-r li'));
     var pad = function (n) { return ('00' + n).slice(-3); };
     function size() {
-      var r = Math.min(W.devicePixelRatio || 1, small ? 2 : 1.5);
-      cv.width = Math.round(st.clientWidth * r); cv.height = Math.round(st.clientHeight * r); drawn = '';
+      // never draw bigger than the frames themselves: the browser scales the canvas up for free, and each draw stays cheap
+      var r = Math.min(W.devicePixelRatio || 1, 2), k = Math.min(1, (small ? 1100 : 1600) / (Math.max(st.clientWidth, st.clientHeight) * r));
+      cv.width = Math.round(st.clientWidth * r * k); cv.height = Math.round(st.clientHeight * r * k); drawn = '';
     }
     // nearest loaded frame at or below / at or above a position, so any scroll position shows something straight away
     function near(i, step) { for (var k = i; k >= 0 && k < N; k += step) if (imgs[k] && imgs[k].ok) return k; return -1; }
@@ -98,13 +99,13 @@
     function paint() {
       var lo = near(Math.floor(cur), -1), hi = near(Math.ceil(cur), 1);
       if (lo < 0) lo = hi; if (hi < 0) hi = lo; if (lo < 0) return;
-      var f = hi > lo ? clamp((cur - lo) / (hi - lo), 0, 1) : 0; f = Math.round(f * 20) / 20;
+      var f = hi > lo ? clamp((cur - lo) / (hi - lo), 0, 1) : 0; f = Math.round(f * 32) / 32;
       var key = lo + ':' + hi + ':' + f; if (key === drawn) return; drawn = key;
       put(lo, 1); if (f > 0) put(hi, f); cx.globalAlpha = 1; st.classList.add('ready');
     }
     function tick() {
       raf = 0;
-      var dlt = tgt - cur; cur = RM || Math.abs(dlt) < .02 ? tgt : cur + dlt * .2;
+      var dlt = tgt - cur; cur = RM || Math.abs(dlt) < .02 ? tgt : cur + dlt * .16;
       paint(); if (cur !== tgt) raf = requestAnimationFrame(tick);
     }
     var go = function () { if (!raf) raf = requestAnimationFrame(tick); };
@@ -115,10 +116,10 @@
     }
     // a coarse pass first, then the gaps; the frames around where you are jump the queue
     var order = [], seen = {}; [16, 8, 4, 2, 1].forEach(function (s) { for (var i = 0; i < N; i += s) if (!seen[i]) { seen[i] = 1; order.push(i); } });
-    var q = 0; (function pump() { for (var k = 0; k < (small ? 4 : 6) && q < order.length; k++) load(order[q++]); if (q < order.length) setTimeout(pump, 70); })();
+    var q = 0; (function pump() { for (var k = 0; k < (small ? 6 : 10) && q < order.length; k++) load(order[q++]); if (q < order.length) setTimeout(pump, 50); })();
     function onScroll() {
       var r = fhEl.getBoundingClientRect(), span = r.height - W.innerHeight, p = clamp(-r.top / span, 0, 1), t = p * SECS;
-      tgt = p * (N - 1); for (var k = -2; k <= 4; k++) { var j = Math.round(tgt) + k; if (j >= 0 && j < N) load(j); }
+      tgt = p * (N - 1); for (var k = -4; k <= 8; k++) { var j = Math.round(tgt) + k; if (j >= 0 && j < N) load(j); }
       go(); st.classList.toggle('moved', p > .012);
       chs.forEach(function (c) { c.classList.toggle('on', t >= +c.dataset.at && t < +c.dataset.to); });
       ticks.forEach(function (li, i) {

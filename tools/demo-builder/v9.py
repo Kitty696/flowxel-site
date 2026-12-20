@@ -198,7 +198,7 @@ ARROW = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 # Trades with a full-screen scroll film (demo/_/film/<slug>/s/, made by make_scroll.py): the film is the hero and plays as you scroll.
 # n / nm = frames on desktop / phone, secs = film length, at = the second where stages 2, 3 and 4 begin.
 SCROLL = {
- '/demo/_/film/plumber/': dict(n=148, nm=74, secs='14.8', at=['2.0', '6.4', '10.6']),
+ '/demo/_/film/plumber/': dict(n=361, nm=181, secs='15.0', at=['2.0', '6.5', '10.7']),
 }
 TEMPLATE_F = re.sub(r'<section class="hx">.*?</section>\n', lambda m: open(os.path.join(HERE, 'v9_film.html'), encoding='utf-8').read(), TEMPLATE, count=1, flags=re.S) \
     .replace('{{film}}f72.webp" media', '{{sf}}f001.webp" media').replace('{{film}}m/f72.webp" media', '{{sf}}m/f001.webp" media')
