@@ -15,10 +15,53 @@
    "Heating"
   ],
   "aliases": [
+   "Air conditioning engineer",
    "Aircon",
-   "HVAC"
+   "HVAC",
+   "Heat pumps"
   ],
   "sample": "/demo/ironbark-aircon-techs-dubbo/",
+  "samples": {
+   "AU": "/demo/ironbark-aircon-techs-dubbo/",
+   "US": "/demo/ironwood-hvac-company-boise/",
+   "UK": "/demo/oakfield-air-con-engineers-harrogate/"
+  },
+  "labels": {
+   "AU": "Aircon technician",
+   "US": "HVAC company",
+   "UK": "Air conditioning engineer"
+  },
+  "subs": {
+   "AU": "Split system and ducted air conditioning supplied, installed, serviced and repaired.",
+   "US": "AC, heat pumps and furnaces installed, tuned up and repaired.",
+   "UK": "Air conditioning and heat pumps supplied, installed, serviced and repaired."
+  },
+  "servicesBy": {
+   "AU": [
+    "Split system installs",
+    "Ducted air conditioning",
+    "Servicing & cleaning",
+    "Repairs & breakdowns",
+    "Heating"
+   ],
+   "US": [
+    "AC installation",
+    "Ductwork & zoning",
+    "Tune-ups & maintenance",
+    "Repairs & breakdowns",
+    "Furnaces & heat pumps"
+   ],
+   "UK": [
+    "Air con installs",
+    "Multi-room systems",
+    "Servicing & cleaning",
+    "Repairs & breakdowns",
+    "Heat pumps"
+   ]
+  },
+  "photos": {
+   "US": "https://images.pexels.com/photos/32497161/pexels-photo-32497161.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420"
+  },
   "photo": "https://images.unsplash.com/photo-1759772238012-9d5ad59ae637?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -38,10 +81,50 @@
   ],
   "aliases": [
    "Bathroom renovations",
+   "Tile contractor",
    "Tiler",
    "Tiling"
   ],
   "sample": "/demo/redgum-tilers-ballarat/",
+  "samples": {
+   "AU": "/demo/redgum-tilers-ballarat/",
+   "US": "/demo/lone-pine-tile-setters-knoxville/",
+   "UK": "/demo/ashdown-tilers-exeter/"
+  },
+  "labels": {
+   "AU": "Tiler",
+   "US": "Tile contractor",
+   "UK": "Tiler"
+  },
+  "subs": {
+   "AU": "Tiling, waterproofing and bathroom renovations, finished to a high standard.",
+   "US": "Tiling, waterproofing and bathroom renovations, finished to a high standard.",
+   "UK": "Tiling, waterproofing and bathroom renovations, finished to a high standard."
+  },
+  "servicesBy": {
+   "AU": [
+    "Bathroom renovations",
+    "Floor & wall tiling",
+    "Waterproofing",
+    "Regrouting & repairs",
+    "Outdoor & alfresco tiling"
+   ],
+   "US": [
+    "Bathroom renovations",
+    "Floor & wall tiling",
+    "Waterproofing",
+    "Regrouting & repairs",
+    "Outdoor & patio tiling"
+   ],
+   "UK": [
+    "Bathroom renovations",
+    "Floor & wall tiling",
+    "Waterproofing",
+    "Regrouting & repairs",
+    "Outdoor & patio tiling"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -62,9 +145,53 @@
   "aliases": [
    "Builder",
    "Carpenter",
-   "Decking and patios"
+   "Decking and patios",
+   "General contractor",
+   "Remodeling"
   ],
   "sample": "/demo/blue-gum-builders-toowoomba/",
+  "samples": {
+   "AU": "/demo/blue-gum-builders-toowoomba/",
+   "US": "/demo/red-rock-contractors-spokane/",
+   "UK": "/demo/hawthorn-builders-chester/"
+  },
+  "labels": {
+   "AU": "Builder",
+   "US": "General contractor",
+   "UK": "Builder"
+  },
+  "subs": {
+   "AU": "Renovations, extensions, decks and carpentry, managed from first quote to final clean.",
+   "US": "Remodels, additions, decks and carpentry, managed from first estimate to final cleanup.",
+   "UK": "Extensions, loft conversions, renovations and carpentry, managed from first quote to final clean."
+  },
+  "servicesBy": {
+   "AU": [
+    "Renovations & extensions",
+    "Bathroom & kitchen renovations",
+    "Decks, pergolas & patios",
+    "Carpentry & framing",
+    "Repairs & maintenance"
+   ],
+   "US": [
+    "Remodels & additions",
+    "Kitchen & bathroom remodels",
+    "Decks, porches & patios",
+    "Carpentry & framing",
+    "Repairs & maintenance"
+   ],
+   "UK": [
+    "Extensions & loft conversions",
+    "Bathroom & kitchen renovations",
+    "Decking, garden rooms & porches",
+    "Carpentry & framing",
+    "Repairs & maintenance"
+   ]
+  },
+  "photos": {
+   "US": "https://images.pexels.com/photos/39367475/pexels-photo-39367475.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420",
+   "UK": "https://images.pexels.com/photos/28885519/pexels-photo-28885519.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420"
+  },
   "photo": "https://images.unsplash.com/photo-1505798577917-a65157d3320a?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -83,9 +210,50 @@
    "Entertainment & study units"
   ],
   "aliases": [
-   "Joiner"
+   "Joiner",
+   "Joinery",
+   "Kitchen fitter"
   ],
   "sample": "/demo/coastline-cabinet-makers-bunbury/",
+  "samples": {
+   "AU": "/demo/coastline-cabinet-makers-bunbury/",
+   "US": "/demo/blue-ridge-cabinet-makers-fort-collins/",
+   "UK": "/demo/millbrook-joiners-bath/"
+  },
+  "labels": {
+   "AU": "Cabinet maker",
+   "US": "Cabinet maker",
+   "UK": "Joiner"
+  },
+  "subs": {
+   "AU": "Custom kitchens, wardrobes, vanities and storage, designed, built and installed.",
+   "US": "Custom kitchens, closets, vanities and storage, designed, built and installed.",
+   "UK": "Custom kitchens, wardrobes, vanities and storage, designed, built and installed."
+  },
+  "servicesBy": {
+   "AU": [
+    "Custom kitchens",
+    "Wardrobes & walk-in robes",
+    "Bathroom vanities",
+    "Laundries & storage",
+    "Entertainment & study units"
+   ],
+   "US": [
+    "Custom kitchens",
+    "Closets & built-ins",
+    "Bathroom vanities",
+    "Laundry rooms & storage",
+    "Entertainment & study units"
+   ],
+   "UK": [
+    "Custom kitchens",
+    "Fitted wardrobes",
+    "Bathroom vanities",
+    "Utility rooms & storage",
+    "Entertainment & study units"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1771888703722-ee7ad9143a67?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -104,9 +272,50 @@
    "Maintenance washes"
   ],
   "aliases": [
-   "Detailing"
+   "Car valeting",
+   "Detailing",
+   "Valeting"
   ],
   "sample": "/demo/ridgeway-detailers-mount-gambier/",
+  "samples": {
+   "AU": "/demo/ridgeway-detailers-mount-gambier/",
+   "US": "/demo/cedar-creek-detailers-asheville/",
+   "UK": "/demo/kingsway-valeters-norwich/"
+  },
+  "labels": {
+   "AU": "Car detailer",
+   "US": "Car detailer",
+   "UK": "Car valeter"
+  },
+  "subs": {
+   "AU": "Interior and exterior detailing, paint correction and protection.",
+   "US": "Interior and exterior detailing, paint correction and protection.",
+   "UK": "Interior and exterior valeting, detailing, paint correction and protection."
+  },
+  "servicesBy": {
+   "AU": [
+    "Full detail",
+    "Interior detail",
+    "Paint correction",
+    "Ceramic coating",
+    "Maintenance washes"
+   ],
+   "US": [
+    "Full detail",
+    "Interior detail",
+    "Paint correction",
+    "Ceramic coating",
+    "Maintenance washes"
+   ],
+   "UK": [
+    "Full valet",
+    "Interior detail",
+    "Paint correction",
+    "Ceramic coating",
+    "Maintenance washes"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1780558852670-3f49298ecc1f?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -128,6 +337,45 @@
    "Carpet cleaner"
   ],
   "sample": "/demo/southern-cross-carpet-cleaners-tamworth/",
+  "samples": {
+   "AU": "/demo/southern-cross-carpet-cleaners-tamworth/",
+   "US": "/demo/summit-carpet-cleaners-tulsa/",
+   "UK": "/demo/pennine-carpet-cleaners-guildford/"
+  },
+  "labels": {
+   "AU": "Carpet cleaner",
+   "US": "Carpet cleaner",
+   "UK": "Carpet cleaner"
+  },
+  "subs": {
+   "AU": "Steam cleaning for carpets, rugs, upholstery and tile, plus end-of-lease cleans.",
+   "US": "Steam cleaning for carpets, rugs, upholstery and tile, plus move-out cleans.",
+   "UK": "Steam cleaning for carpets, rugs, upholstery and tile, plus end-of-tenancy cleans."
+  },
+  "servicesBy": {
+   "AU": [
+    "Carpet steam cleaning",
+    "Stain & odour removal",
+    "Rugs & upholstery",
+    "End-of-lease carpet cleaning",
+    "Tile & grout cleaning"
+   ],
+   "US": [
+    "Carpet steam cleaning",
+    "Stain & odor removal",
+    "Rugs & upholstery",
+    "Move-out carpet cleaning",
+    "Tile & grout cleaning"
+   ],
+   "UK": [
+    "Carpet steam cleaning",
+    "Stain & odour removal",
+    "Rugs & upholstery",
+    "End-of-tenancy carpet cleaning",
+    "Tile & grout cleaning"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -147,9 +395,49 @@
   ],
   "aliases": [
    "Cleaning",
+   "House cleaner",
    "House cleaning"
   ],
   "sample": "/demo/wattle-cleaners-bendigo/",
+  "samples": {
+   "AU": "/demo/wattle-cleaners-bendigo/",
+   "US": "/demo/keystone-house-cleaners-greenville/",
+   "UK": "/demo/thistle-cleaners-shrewsbury/"
+  },
+  "labels": {
+   "AU": "Cleaner",
+   "US": "House cleaner",
+   "UK": "Cleaner"
+  },
+  "subs": {
+   "AU": "Regular, deep and end-of-lease cleaning by a team that turns up and does it right.",
+   "US": "Recurring, deep and move-out cleaning by a team that shows up and does it right.",
+   "UK": "Regular, deep and end-of-tenancy cleaning by a team that turns up and does it right."
+  },
+  "servicesBy": {
+   "AU": [
+    "Regular house cleaning",
+    "End-of-lease cleaning",
+    "Deep cleaning",
+    "Office & commercial cleaning",
+    "Windows, ovens & carpets"
+   ],
+   "US": [
+    "Recurring house cleaning",
+    "Move-out cleaning",
+    "Deep cleaning",
+    "Office & commercial cleaning",
+    "Windows, ovens & carpets"
+   ],
+   "UK": [
+    "Regular house cleaning",
+    "End-of-tenancy cleaning",
+    "Deep cleaning",
+    "Office & commercial cleaning",
+    "Windows, ovens & carpets"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1758273238415-01ec03d9ef27?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -168,9 +456,51 @@
    "Removal & repairs"
   ],
   "aliases": [
+   "Concrete contractor",
    "Concreting"
   ],
   "sample": "/demo/banksia-concreters-mackay/",
+  "samples": {
+   "AU": "/demo/banksia-concreters-mackay/",
+   "US": "/demo/prairie-concrete-contractors-sarasota/",
+   "UK": "/demo/westgate-concreters-lincoln/"
+  },
+  "labels": {
+   "AU": "Concreter",
+   "US": "Concrete contractor",
+   "UK": "Concreter"
+  },
+  "subs": {
+   "AU": "Driveways, slabs, paths and decorative concrete, formed and finished properly.",
+   "US": "Driveways, slabs, paths and decorative concrete, formed and finished properly.",
+   "UK": "Driveways, slabs, paths and decorative concrete, formed and finished properly."
+  },
+  "servicesBy": {
+   "AU": [
+    "Driveways",
+    "House & shed slabs",
+    "Paths & patios",
+    "Exposed aggregate & decorative",
+    "Removal & repairs"
+   ],
+   "US": [
+    "Driveways",
+    "Slabs & foundations",
+    "Paths & patios",
+    "Exposed aggregate & decorative",
+    "Removal & repairs"
+   ],
+   "UK": [
+    "Driveways",
+    "House & shed slabs",
+    "Paths & patios",
+    "Exposed aggregate & decorative",
+    "Removal & repairs"
+   ]
+  },
+  "photos": {
+   "US": "https://images.pexels.com/photos/15267098/pexels-photo-15267098.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420"
+  },
   "photo": "https://images.unsplash.com/photo-1771366260867-7e07094579d7?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -192,6 +522,45 @@
    "Dog grooming"
   ],
   "sample": "/demo/northline-groomers-geraldton/",
+  "samples": {
+   "AU": "/demo/northline-groomers-geraldton/",
+   "US": "/demo/liberty-groomers-lancaster/",
+   "UK": "/demo/briar-groomers-cheltenham/"
+  },
+  "labels": {
+   "AU": "Dog groomer",
+   "US": "Dog groomer",
+   "UK": "Dog groomer"
+  },
+  "subs": {
+   "AU": "Gentle, patient grooming for dogs of every size and coat.",
+   "US": "Gentle, patient grooming for dogs of every size and coat.",
+   "UK": "Gentle, patient grooming for dogs of every size and coat."
+  },
+  "servicesBy": {
+   "AU": [
+    "Full groom",
+    "Bath & tidy",
+    "Puppy introductions",
+    "De-shedding treatments",
+    "Nails & extras"
+   ],
+   "US": [
+    "Full groom",
+    "Bath & tidy",
+    "Puppy introductions",
+    "De-shedding treatments",
+    "Nails & extras"
+   ],
+   "UK": [
+    "Full groom",
+    "Bath & tidy",
+    "Puppy introductions",
+    "De-shedding treatments",
+    "Nails & extras"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1772437883387-8076cf660c65?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -211,9 +580,51 @@
   ],
   "aliases": [
    "Bobcat",
-   "Excavation"
+   "Excavation",
+   "Excavation contractor",
+   "Groundworker",
+   "Groundworks"
   ],
   "sample": "/demo/saltbush-earthmovers-wagga-wagga/",
+  "samples": {
+   "AU": "/demo/saltbush-earthmovers-wagga-wagga/",
+   "US": "/demo/harbor-excavation-contractors-madison/",
+   "UK": "/demo/riverside-groundworkers-durham/"
+  },
+  "labels": {
+   "AU": "Earthmover",
+   "US": "Excavation contractor",
+   "UK": "Groundworks contractor"
+  },
+  "subs": {
+   "AU": "Excavation, site cuts, trenching and machine hire with operator.",
+   "US": "Excavation, grading, trenching and equipment with an operator.",
+   "UK": "Excavation, foundations, drainage and plant hire with operator."
+  },
+  "servicesBy": {
+   "AU": [
+    "Site cuts & excavation",
+    "Trenching",
+    "Driveways & access",
+    "Land clearing",
+    "Machine hire with operator"
+   ],
+   "US": [
+    "Site cuts & excavation",
+    "Trenching",
+    "Driveways & access",
+    "Land clearing",
+    "Equipment with operator"
+   ],
+   "UK": [
+    "Site cuts & excavation",
+    "Drainage & trenching",
+    "Foundations & driveways",
+    "Land clearing",
+    "Plant hire with operator"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1759355787121-eaef014a501d?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -233,9 +644,52 @@
   ],
   "aliases": [
    "Electrical",
+   "Electrical contractor",
    "Electrical, solar and air con"
   ],
   "sample": "/demo/riverbend-sparkies-launceston/",
+  "samples": {
+   "AU": "/demo/riverbend-sparkies-launceston/",
+   "US": "/demo/timberline-electricians-reno/",
+   "UK": "/demo/holloway-electricians-perth/"
+  },
+  "labels": {
+   "AU": "Electrician",
+   "US": "Electrician",
+   "UK": "Electrician"
+  },
+  "subs": {
+   "AU": "Licensed electrical work for homes and businesses, from a new power point to a full switchboard upgrade.",
+   "US": "Licensed electrical work for homes and businesses, from a new outlet to a full panel upgrade.",
+   "UK": "Qualified electrical work for homes and businesses, from a new socket to a full consumer unit upgrade."
+  },
+  "servicesBy": {
+   "AU": [
+    "Switchboard upgrades",
+    "Lighting & downlights",
+    "Power points & data",
+    "Ceiling fans & aircon circuits",
+    "Fault finding & safety checks"
+   ],
+   "US": [
+    "Panel upgrades",
+    "Lighting & recessed lights",
+    "Outlets & wiring",
+    "Ceiling fans & EV chargers",
+    "Troubleshooting & safety checks"
+   ],
+   "UK": [
+    "Consumer unit upgrades",
+    "Lighting & downlights",
+    "Sockets & data",
+    "EICRs & landlord certificates",
+    "Fault finding & rewires"
+   ]
+  },
+  "photos": {
+   "US": "https://images.pexels.com/photos/32497160/pexels-photo-32497160.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420",
+   "UK": "https://images.pexels.com/photos/257736/pexels-photo-257736.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420"
+  },
   "photo": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -254,9 +708,52 @@
    "Repairs & storm damage"
   ],
   "aliases": [
+   "Fence company",
    "Fencer"
   ],
   "sample": "/demo/granite-fencers-port-macquarie/",
+  "samples": {
+   "AU": "/demo/granite-fencers-port-macquarie/",
+   "US": "/demo/copper-canyon-fence-company-chattanooga/",
+   "UK": "/demo/ivy-lane-fencers-swansea/"
+  },
+  "labels": {
+   "AU": "Fencer",
+   "US": "Fence company",
+   "UK": "Fencer"
+  },
+  "subs": {
+   "AU": "Colorbond, timber, aluminium and pool fencing, plus gates and retaining.",
+   "US": "Wood, vinyl, chain link and aluminum fencing, plus gates.",
+   "UK": "Close-board, panel, picket and metal fencing, plus gates."
+  },
+  "servicesBy": {
+   "AU": [
+    "Colorbond fencing",
+    "Timber fencing",
+    "Aluminium slat & pool fencing",
+    "Gates",
+    "Repairs & storm damage"
+   ],
+   "US": [
+    "Vinyl fencing",
+    "Wood privacy fencing",
+    "Aluminum & pool fencing",
+    "Gates",
+    "Repairs & storm damage"
+   ],
+   "UK": [
+    "Close-board fencing",
+    "Panel & picket fencing",
+    "Metal & composite fencing",
+    "Gates",
+    "Repairs & storm damage"
+   ]
+  },
+  "photos": {
+   "US": "https://images.pexels.com/photos/11693890/pexels-photo-11693890.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420",
+   "UK": "https://images.pexels.com/photos/1131573/pexels-photo-1131573.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420"
+  },
   "photo": "https://images.unsplash.com/photo-1783002933106-273634f7b33e?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -278,6 +775,45 @@
    "Epoxy flooring"
   ],
   "sample": "/demo/bluestone-flooring-specialists-dubbo/",
+  "samples": {
+   "AU": "/demo/bluestone-flooring-specialists-dubbo/",
+   "US": "/demo/northstar-flooring-specialists-boise/",
+   "UK": "/demo/fernhill-flooring-specialists-harrogate/"
+  },
+  "labels": {
+   "AU": "Flooring specialist",
+   "US": "Flooring specialist",
+   "UK": "Flooring specialist"
+  },
+  "subs": {
+   "AU": "Epoxy, polished concrete, timber and hybrid flooring, laid and finished properly.",
+   "US": "Epoxy, polished concrete, wood and luxury vinyl flooring, laid and finished properly.",
+   "UK": "Epoxy, polished concrete, timber and LVT flooring, laid and finished properly."
+  },
+  "servicesBy": {
+   "AU": [
+    "Epoxy floors",
+    "Polished concrete",
+    "Timber & hybrid flooring",
+    "Floor sanding & polishing",
+    "Repairs"
+   ],
+   "US": [
+    "Epoxy floors",
+    "Polished concrete",
+    "Hardwood & LVP flooring",
+    "Floor sanding & polishing",
+    "Repairs"
+   ],
+   "UK": [
+    "Epoxy floors",
+    "Polished concrete",
+    "Wood & LVT flooring",
+    "Floor sanding & polishing",
+    "Repairs"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -296,11 +832,52 @@
    "Window upgrades"
   ],
   "aliases": [
+   "Double glazing",
    "Glass",
    "Glass and glazing",
+   "Glass company",
    "Shower screens"
   ],
   "sample": "/demo/kookaburra-glaziers-ballarat/",
+  "samples": {
+   "AU": "/demo/kookaburra-glaziers-ballarat/",
+   "US": "/demo/big-sky-glass-company-knoxville/",
+   "UK": "/demo/stonebridge-glaziers-exeter/"
+  },
+  "labels": {
+   "AU": "Glazier",
+   "US": "Glass company",
+   "UK": "Glazier"
+  },
+  "subs": {
+   "AU": "Glass repairs, shower screens, splashbacks, mirrors and window glazing for homes and shops.",
+   "US": "Glass repairs, shower doors, backsplashes, mirrors and window glazing for homes and shops.",
+   "UK": "Glass repairs, shower screens, splashbacks, mirrors and window glazing for homes and shops."
+  },
+  "servicesBy": {
+   "AU": [
+    "Glass repairs",
+    "Shower screens",
+    "Splashbacks",
+    "Mirrors",
+    "Window upgrades"
+   ],
+   "US": [
+    "Glass repairs",
+    "Shower doors",
+    "Backsplashes",
+    "Mirrors",
+    "Window upgrades"
+   ],
+   "UK": [
+    "Glass repairs",
+    "Shower screens",
+    "Splashbacks",
+    "Mirrors",
+    "Double glazing"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1771929662486-f793e08f0f16?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -323,6 +900,45 @@
    "Property maintenance"
   ],
   "sample": "/demo/highfield-handymen-toowoomba/",
+  "samples": {
+   "AU": "/demo/highfield-handymen-toowoomba/",
+   "US": "/demo/golden-gate-handymen-spokane/",
+   "UK": "/demo/larkspur-handymen-chester/"
+  },
+  "labels": {
+   "AU": "Handyman",
+   "US": "Handyman",
+   "UK": "Handyman"
+  },
+  "subs": {
+   "AU": "Repairs, maintenance and odd jobs around the home, done in one visit where possible.",
+   "US": "Repairs, maintenance and odd jobs around the home, done in one visit where possible.",
+   "UK": "Repairs, maintenance and odd jobs around the home, done in one visit where possible."
+  },
+  "servicesBy": {
+   "AU": [
+    "General repairs",
+    "Flat-pack & installs",
+    "Rental & pre-sale maintenance",
+    "Gutters & outdoor jobs",
+    "Small carpentry jobs"
+   ],
+   "US": [
+    "General repairs",
+    "Furniture assembly & installs",
+    "Rental & pre-listing repairs",
+    "Gutters & outdoor jobs",
+    "Small carpentry jobs"
+   ],
+   "UK": [
+    "General repairs",
+    "Flat-pack & installs",
+    "Rental & pre-sale maintenance",
+    "Gutters & outdoor jobs",
+    "Small carpentry jobs"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1513467535987-fd81bc7d62f8?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -344,6 +960,48 @@
    "Landscaper"
   ],
   "sample": "/demo/westwind-landscapers-bunbury/",
+  "samples": {
+   "AU": "/demo/westwind-landscapers-bunbury/",
+   "US": "/demo/bluebonnet-landscapers-fort-collins/",
+   "UK": "/demo/wessex-landscapers-bath/"
+  },
+  "labels": {
+   "AU": "Landscaper",
+   "US": "Landscaper",
+   "UK": "Landscaper"
+  },
+  "subs": {
+   "AU": "Landscape design and construction: gardens, turf, paving, retaining walls and irrigation.",
+   "US": "Landscape design, sod, hardscaping and irrigation, built for the way you use your yard.",
+   "UK": "Landscape design and construction: gardens, turf, paving, retaining walls and irrigation."
+  },
+  "servicesBy": {
+   "AU": [
+    "Landscape design & construction",
+    "Turf & lawns",
+    "Paving & retaining walls",
+    "Irrigation & reticulation",
+    "Garden clean-ups & maintenance"
+   ],
+   "US": [
+    "Landscape design & construction",
+    "Sod & lawns",
+    "Hardscaping & retaining walls",
+    "Irrigation & sprinklers",
+    "Yard cleanups & maintenance"
+   ],
+   "UK": [
+    "Landscape design & construction",
+    "Turfing & lawns",
+    "Patios & retaining walls",
+    "Irrigation & irrigation",
+    "Garden clean-ups & maintenance"
+   ]
+  },
+  "photos": {
+   "US": "https://images.pexels.com/photos/5587941/pexels-photo-5587941.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420",
+   "UK": "https://images.pexels.com/photos/29389433/pexels-photo-29389433.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420"
+  },
   "photo": "https://images.unsplash.com/photo-1784293449032-200db587788c?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -363,9 +1021,53 @@
   ],
   "aliases": [
    "Gardener",
-   "Lawn mowing"
+   "Lawn care",
+   "Lawn mowing",
+   "Yard care"
   ],
   "sample": "/demo/ironbark-gardeners-mount-gambier/",
+  "samples": {
+   "AU": "/demo/ironbark-gardeners-mount-gambier/",
+   "US": "/demo/ironwood-lawn-care-company-asheville/",
+   "UK": "/demo/oakfield-gardeners-norwich/"
+  },
+  "labels": {
+   "AU": "Gardener",
+   "US": "Lawn care company",
+   "UK": "Gardener"
+  },
+  "subs": {
+   "AU": "Mowing, edging, hedging and garden maintenance on a schedule that suits you.",
+   "US": "Mowing, edging, trimming and yard care on a schedule that suits you.",
+   "UK": "Mowing, edging, hedging and garden maintenance on a schedule that suits you."
+  },
+  "servicesBy": {
+   "AU": [
+    "Lawn mowing",
+    "Hedging & pruning",
+    "Garden clean-ups",
+    "Lawn care",
+    "Rental & strata gardens"
+   ],
+   "US": [
+    "Lawn mowing",
+    "Hedge trimming & pruning",
+    "Yard cleanups",
+    "Lawn treatments",
+    "HOA & rental properties"
+   ],
+   "UK": [
+    "Lawn mowing",
+    "Hedging & pruning",
+    "Garden clean-ups",
+    "Lawn care",
+    "Lettings & communal gardens"
+   ]
+  },
+  "photos": {
+   "US": "https://images.pexels.com/photos/12087398/pexels-photo-12087398.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420",
+   "UK": "https://images.pexels.com/photos/37441096/pexels-photo-37441096.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420"
+  },
   "photo": "https://images.unsplash.com/photo-1734303023491-db8037a21f09?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -387,6 +1089,45 @@
    "Locksmiths"
   ],
   "sample": "/demo/redgum-locksmiths-tamworth/",
+  "samples": {
+   "AU": "/demo/redgum-locksmiths-tamworth/",
+   "US": "/demo/lone-pine-locksmiths-tulsa/",
+   "UK": "/demo/ashdown-locksmiths-guildford/"
+  },
+  "labels": {
+   "AU": "Locksmith",
+   "US": "Locksmith",
+   "UK": "Locksmith"
+  },
+  "subs": {
+   "AU": "Lockouts, lock changes, rekeying and security upgrades for homes, cars and businesses.",
+   "US": "Lockouts, lock changes, rekeying and security upgrades for homes, cars and businesses.",
+   "UK": "Lockouts, lock changes, rekeying and security upgrades for homes, cars and businesses."
+  },
+  "servicesBy": {
+   "AU": [
+    "Lockouts",
+    "Lock changes & rekeying",
+    "Key cutting",
+    "Security upgrades",
+    "Safes & commercial"
+   ],
+   "US": [
+    "Lockouts",
+    "Lock changes & rekeying",
+    "Key cutting",
+    "Security upgrades",
+    "Safes & commercial"
+   ],
+   "UK": [
+    "Lockouts",
+    "Lock changes & rekeying",
+    "Key cutting",
+    "Security upgrades",
+    "Safes & commercial"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1759452003649-552896c8ed63?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -406,10 +1147,51 @@
   ],
   "aliases": [
    "Auto electrician",
+   "Auto repair",
+   "Auto repair shop",
    "Mechanics",
    "Mobile mechanic"
   ],
   "sample": "/demo/blue-gum-mechanics-bendigo/",
+  "samples": {
+   "AU": "/demo/blue-gum-mechanics-bendigo/",
+   "US": "/demo/red-rock-auto-repair-shop-greenville/",
+   "UK": "/demo/hawthorn-mechanics-shrewsbury/"
+  },
+  "labels": {
+   "AU": "Mechanic",
+   "US": "Auto repair shop",
+   "UK": "Garage"
+  },
+  "subs": {
+   "AU": "Logbook servicing, repairs and diagnostics, explained in plain English.",
+   "US": "Scheduled maintenance, repairs and diagnostics, explained in plain English.",
+   "UK": "Servicing, MOTs, repairs and diagnostics, explained in plain English."
+  },
+  "servicesBy": {
+   "AU": [
+    "Logbook servicing",
+    "Brakes & suspension",
+    "Diagnostics & repairs",
+    "Roadworthy & pre-purchase checks",
+    "Tyres, batteries & aircon"
+   ],
+   "US": [
+    "Scheduled maintenance",
+    "Brakes & suspension",
+    "Diagnostics & repairs",
+    "State inspections & pre-purchase checks",
+    "Tires, batteries & AC"
+   ],
+   "UK": [
+    "Servicing",
+    "Brakes & suspension",
+    "Diagnostics & repairs",
+    "MOTs & pre-purchase checks",
+    "Tyres, batteries & air con"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1625047509248-ec889cbff17f?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -433,6 +1215,48 @@
    "Painting"
   ],
   "sample": "/demo/coastline-painters-mackay/",
+  "samples": {
+   "AU": "/demo/coastline-painters-mackay/",
+   "US": "/demo/blue-ridge-painters-sarasota/",
+   "UK": "/demo/millbrook-decorators-lincoln/"
+  },
+  "labels": {
+   "AU": "Painter",
+   "US": "Painter",
+   "UK": "Painter and decorator"
+  },
+  "subs": {
+   "AU": "Interior, exterior and roof painting with proper prep, clean lines and a tidy site.",
+   "US": "Interior, exterior and cabinet painting with proper prep, clean lines and a tidy job site.",
+   "UK": "Interior and exterior painting, decorating and wallpapering, with proper prep and a tidy job."
+  },
+  "servicesBy": {
+   "AU": [
+    "Interior painting",
+    "Exterior painting",
+    "Roof painting",
+    "Fences, decks & feature walls",
+    "Pre-sale & rental refresh"
+   ],
+   "US": [
+    "Interior painting",
+    "Exterior painting",
+    "Cabinet painting",
+    "Fences, decks & feature walls",
+    "Pre-listing & rental refresh"
+   ],
+   "UK": [
+    "Interior painting",
+    "Exterior painting",
+    "Wallpapering",
+    "Fences, decks & feature walls",
+    "Pre-sale & rental refresh"
+   ]
+  },
+  "photos": {
+   "US": "https://images.pexels.com/photos/39743616/pexels-photo-39743616.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420",
+   "UK": "https://images.pexels.com/photos/17160711/pexels-photo-17160711.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420"
+  },
   "photo": "https://images.unsplash.com/photo-1717281234297-3def5ae3eee1?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -453,9 +1277,52 @@
   "aliases": [
    "Driveways",
    "Paver",
-   "Paving"
+   "Paving",
+   "Paving contractor"
   ],
   "sample": "/demo/ridgeway-pavers-geraldton/",
+  "samples": {
+   "AU": "/demo/ridgeway-pavers-geraldton/",
+   "US": "/demo/cedar-creek-paving-contractors-lancaster/",
+   "UK": "/demo/kingsway-driveway-specialists-cheltenham/"
+  },
+  "labels": {
+   "AU": "Paver",
+   "US": "Paving contractor",
+   "UK": "Driveway specialist"
+  },
+  "subs": {
+   "AU": "Paving, driveways, paths, pool surrounds and outdoor areas, laid on a solid base.",
+   "US": "Paver driveways, walkways, patios and pool decks, laid on a solid base.",
+   "UK": "Block paving, resin, tarmac and patios, laid on a solid base."
+  },
+  "servicesBy": {
+   "AU": [
+    "Driveways",
+    "Paths & patios",
+    "Pool surrounds",
+    "Repairs & relaying",
+    "Cleaning & sealing"
+   ],
+   "US": [
+    "Driveways",
+    "Walkways & patios",
+    "Pool decks",
+    "Repairs & relaying",
+    "Cleaning & sealing"
+   ],
+   "UK": [
+    "Block paving & resin driveways",
+    "Paths & patios",
+    "Pool surrounds",
+    "Repairs & relaying",
+    "Cleaning & sealing"
+   ]
+  },
+  "photos": {
+   "US": "https://images.pexels.com/photos/4044784/pexels-photo-4044784.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420",
+   "UK": "https://images.pexels.com/photos/28272345/pexels-photo-28272345.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420"
+  },
   "photo": "https://images.unsplash.com/photo-1761637822930-fb1c1a3df94d?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -474,9 +1341,49 @@
    "Wasps, bees & birds"
   ],
   "aliases": [
+   "Exterminator",
    "Pest"
   ],
   "sample": "/demo/southern-cross-pest-controllers-wagga-wagga/",
+  "samples": {
+   "AU": "/demo/southern-cross-pest-controllers-wagga-wagga/",
+   "US": "/demo/summit-pest-control-company-madison/",
+   "UK": "/demo/pennine-pest-controllers-durham/"
+  },
+  "labels": {
+   "AU": "Pest controller",
+   "US": "Pest control company",
+   "UK": "Pest controller"
+  },
+  "subs": {
+   "AU": "Termite inspections, general pest treatments and rodent control.",
+   "US": "Termite inspections, general pest treatments and rodent control.",
+   "UK": "Rats, mice, wasps, insects and birds dealt with safely, for homes and businesses."
+  },
+  "servicesBy": {
+   "AU": [
+    "General pest control",
+    "Termite inspections",
+    "Termite treatment",
+    "Rodent control",
+    "Wasps, bees & birds"
+   ],
+   "US": [
+    "General pest control",
+    "Termite inspections",
+    "Termite treatment",
+    "Rodent control",
+    "Wasps, bees & wildlife"
+   ],
+   "UK": [
+    "General pest control",
+    "Rats & mice",
+    "Wasp nests",
+    "Bed bugs & insects",
+    "Birds & squirrels"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1560184897-ae75f418493e?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -495,10 +1402,51 @@
    "Renovations"
   ],
   "aliases": [
+   "Drywall",
+   "Drywall contractor",
    "Plasterer",
    "Renderer"
   ],
   "sample": "/demo/wattle-plasterers-launceston/",
+  "samples": {
+   "AU": "/demo/wattle-plasterers-launceston/",
+   "US": "/demo/keystone-drywall-contractors-reno/",
+   "UK": "/demo/thistle-plasterers-perth/"
+  },
+  "labels": {
+   "AU": "Plasterer",
+   "US": "Drywall contractor",
+   "UK": "Plasterer"
+  },
+  "subs": {
+   "AU": "Plasterboard, cornices, patching and rendering for new builds and renos.",
+   "US": "Drywall, ceilings, patching and stucco for new builds and remodels.",
+   "UK": "Skimming, plasterboard, coving, patching and rendering for new builds and renovations."
+  },
+  "servicesBy": {
+   "AU": [
+    "Plasterboard installation",
+    "Patching & repairs",
+    "Cornices & ceilings",
+    "Rendering",
+    "Renovations"
+   ],
+   "US": [
+    "Drywall installation",
+    "Patching & repairs",
+    "Ceilings & popcorn removal",
+    "Stucco",
+    "Renovations"
+   ],
+   "UK": [
+    "Skimming & plasterboard",
+    "Patching & repairs",
+    "Ceilings & coving",
+    "Rendering",
+    "Renovations"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1768839725085-829e6ac7ac26?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -517,10 +1465,56 @@
    "Bathroom & kitchen plumbing"
   ],
   "aliases": [
+   "Boiler repair",
    "Bore, pump and tank",
-   "Plumbing"
+   "Gas engineer",
+   "Heating engineer",
+   "Plumbing",
+   "Plumbing and heating",
+   "Plumbing and heating engineer"
   ],
   "sample": "/demo/banksia-plumbers-port-macquarie/",
+  "samples": {
+   "AU": "/demo/banksia-plumbers-port-macquarie/",
+   "US": "/demo/prairie-plumbers-chattanooga/",
+   "UK": "/demo/westgate-heating-engineers-swansea/"
+  },
+  "labels": {
+   "AU": "Plumber",
+   "US": "Plumber",
+   "UK": "Plumbing and heating engineer"
+  },
+  "subs": {
+   "AU": "Licensed plumbing for blocked drains, hot water, gas and everyday repairs.",
+   "US": "Licensed plumbing for clogged drains, water heaters, gas lines and everyday repairs.",
+   "UK": "Gas Safe boiler work, central heating, leaks and blocked drains for homes and landlords."
+  },
+  "servicesBy": {
+   "AU": [
+    "Blocked drains",
+    "Hot water systems",
+    "Leaking taps & pipes",
+    "Gas fitting",
+    "Bathroom & kitchen plumbing"
+   ],
+   "US": [
+    "Drain cleaning",
+    "Water heaters",
+    "Leaky faucets & pipes",
+    "Gas lines",
+    "Bathroom & kitchen plumbing"
+   ],
+   "UK": [
+    "Boiler repairs & servicing",
+    "New boilers",
+    "Leaking taps & pipes",
+    "Central heating & radiators",
+    "Bathroom plumbing & blocked drains"
+   ]
+  },
+  "photos": {
+   "UK": "https://images.pexels.com/photos/12644994/pexels-photo-12644994.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420"
+  },
   "photo": "https://images.unsplash.com/photo-1749532125405-70950966b0e5?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -542,9 +1536,49 @@
    "Pool",
    "Pool builder",
    "Pool cleaning",
-   "Pool maintenance"
+   "Pool maintenance",
+   "Pool service"
   ],
   "sample": "/demo/northline-pool-specialists-dubbo/",
+  "samples": {
+   "AU": "/demo/northline-pool-specialists-dubbo/",
+   "US": "/demo/liberty-pool-service-company-boise/",
+   "UK": "/demo/briar-pool-specialists-harrogate/"
+  },
+  "labels": {
+   "AU": "Pool specialist",
+   "US": "Pool service company",
+   "UK": "Pool specialist"
+  },
+  "subs": {
+   "AU": "Pool cleaning, maintenance, repairs, equipment and green-pool rescues.",
+   "US": "Pool cleaning, maintenance, repairs, equipment and green-pool rescues.",
+   "UK": "Pool cleaning, maintenance, repairs, equipment and green-pool rescues."
+  },
+  "servicesBy": {
+   "AU": [
+    "Regular pool cleaning",
+    "Green pool rescue",
+    "Equipment & repairs",
+    "Pool inspections",
+    "Pool renovations"
+   ],
+   "US": [
+    "Regular pool cleaning",
+    "Green pool rescue",
+    "Equipment & repairs",
+    "Pool inspections",
+    "Pool renovations"
+   ],
+   "UK": [
+    "Regular pool cleaning",
+    "Green pool rescue",
+    "Equipment & repairs",
+    "Pool inspections",
+    "Pool renovations"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1796152478651-7c8ee21ceb00?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -564,9 +1598,52 @@
   ],
   "aliases": [
    "Gutter and pressure cleaning",
-   "Gutter cleaning"
+   "Gutter cleaning",
+   "Power washing",
+   "Pressure washing"
   ],
   "sample": "/demo/saltbush-pressure-cleaners-ballarat/",
+  "samples": {
+   "AU": "/demo/saltbush-pressure-cleaners-ballarat/",
+   "US": "/demo/harbor-pressure-washing-company-knoxville/",
+   "UK": "/demo/riverside-pressure-washing-company-exeter/"
+  },
+  "labels": {
+   "AU": "Pressure cleaner",
+   "US": "Pressure washing company",
+   "UK": "Pressure washing company"
+  },
+  "subs": {
+   "AU": "Pressure and soft washing for driveways, houses, roofs and decks.",
+   "US": "Pressure and soft washing for driveways, siding, roofs and decks.",
+   "UK": "Pressure and soft washing for driveways, patios, walls and roofs."
+  },
+  "servicesBy": {
+   "AU": [
+    "Driveways & paths",
+    "House soft washing",
+    "Roof cleaning",
+    "Decks & patios",
+    "Bins, fences & extras"
+   ],
+   "US": [
+    "Driveways & paths",
+    "House soft washing",
+    "Roof cleaning",
+    "Decks & patios",
+    "Trash cans, fences & extras"
+   ],
+   "UK": [
+    "Driveways & paths",
+    "House soft washing",
+    "Roof cleaning",
+    "Decks & patios",
+    "Bins, fences & extras"
+   ]
+  },
+  "photos": {
+   "US": "https://images.pexels.com/photos/4044784/pexels-photo-4044784.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420"
+  },
   "photo": "https://images.unsplash.com/photo-1677956787377-a0f32c0974af?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -586,9 +1663,53 @@
   ],
   "aliases": [
    "Movers",
-   "Removals"
+   "Moving company",
+   "Removal company",
+   "Removals",
+   "Removals company"
   ],
   "sample": "/demo/riverbend-removalists-toowoomba/",
+  "samples": {
+   "AU": "/demo/riverbend-removalists-toowoomba/",
+   "US": "/demo/timberline-moving-company-spokane/",
+   "UK": "/demo/holloway-removals-company-chester/"
+  },
+  "labels": {
+   "AU": "Removalist",
+   "US": "Moving company",
+   "UK": "Removals company"
+  },
+  "subs": {
+   "AU": "Local and interstate removals, packing and storage.",
+   "US": "Local and long-distance moves, packing and storage.",
+   "UK": "Local and nationwide removals, packing and storage."
+  },
+  "servicesBy": {
+   "AU": [
+    "Home removals",
+    "Office moves",
+    "Packing & materials",
+    "Small moves & deliveries",
+    "Furniture removal"
+   ],
+   "US": [
+    "Local moves",
+    "Office moves",
+    "Packing & materials",
+    "Small moves & deliveries",
+    "Furniture removal"
+   ],
+   "UK": [
+    "House removals",
+    "Office moves",
+    "Packing & materials",
+    "Small moves & deliveries",
+    "Furniture removal"
+   ]
+  },
+  "photos": {
+   "US": "https://images.pexels.com/photos/20706511/pexels-photo-20706511.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420"
+  },
   "photo": "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -611,6 +1732,48 @@
    "Roofer"
   ],
   "sample": "/demo/granite-roofers-bunbury/",
+  "samples": {
+   "AU": "/demo/granite-roofers-bunbury/",
+   "US": "/demo/copper-canyon-roofers-fort-collins/",
+   "UK": "/demo/ivy-lane-roofers-bath/"
+  },
+  "labels": {
+   "AU": "Roofer",
+   "US": "Roofer",
+   "UK": "Roofer"
+  },
+  "subs": {
+   "AU": "Roof repairs, restorations, re-roofs and gutters for tile and metal roofs.",
+   "US": "Roof repairs, replacements, gutters and storm damage for shingle, metal and tile roofs.",
+   "UK": "Roof repairs, re-roofs, flat roofs, chimneys and guttering for slate and tile roofs."
+  },
+  "servicesBy": {
+   "AU": [
+    "Roof repairs & leaks",
+    "Roof restorations",
+    "Metal re-roofing",
+    "Gutters & downpipes",
+    "Storm damage"
+   ],
+   "US": [
+    "Roof repairs & leaks",
+    "Roof replacement",
+    "Metal roofing",
+    "Gutters & downspouts",
+    "Storm & hail damage"
+   ],
+   "UK": [
+    "Roof repairs & leaks",
+    "Re-roofing",
+    "Flat roofs",
+    "Fascias, soffits & guttering",
+    "Chimneys & storm damage"
+   ]
+  },
+  "photos": {
+   "US": "https://images.pexels.com/photos/37677476/pexels-photo-37677476.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420",
+   "UK": "https://images.pexels.com/photos/11210095/pexels-photo-11210095.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=640&h=420"
+  },
   "photo": "https://images.unsplash.com/photo-1635424824849-1b09bdcc55b1?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -629,11 +1792,52 @@
    "Single items"
   ],
   "aliases": [
+   "Junk hauling",
    "Junk removal",
    "Rubbish",
-   "Skip bins"
+   "Skip bins",
+   "Waste clearance"
   ],
   "sample": "/demo/bluestone-rubbish-removalists-mount-gambier/",
+  "samples": {
+   "AU": "/demo/bluestone-rubbish-removalists-mount-gambier/",
+   "US": "/demo/northstar-junk-removal-company-asheville/",
+   "UK": "/demo/fernhill-rubbish-clearance-company-norwich/"
+  },
+  "labels": {
+   "AU": "Rubbish removalist",
+   "US": "Junk removal company",
+   "UK": "Rubbish clearance company"
+  },
+  "subs": {
+   "AU": "House, garden, garage and site clean-outs, with everything loaded, taken away and recycled where possible.",
+   "US": "Junk removal and cleanouts for homes, garages, yards and job sites.",
+   "UK": "House, garden and builders' waste cleared, with no skip needed."
+  },
+  "servicesBy": {
+   "AU": [
+    "House clean-outs",
+    "Garden & green waste",
+    "Garage & shed clean-outs",
+    "Builders' waste",
+    "Single items"
+   ],
+   "US": [
+    "Home cleanouts",
+    "Garden & yard waste",
+    "Garage & shed cleanouts",
+    "Construction debris",
+    "Single items"
+   ],
+   "UK": [
+    "House clearances",
+    "Garden & garden waste",
+    "Garage & shed clean-outs",
+    "Builders' waste",
+    "Single items"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1781425009053-2baffa997d8c?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -653,9 +1857,49 @@
   ],
   "aliases": [
    "Carports",
+   "Garden buildings",
    "Shed builder"
   ],
   "sample": "/demo/kookaburra-shed-builders-tamworth/",
+  "samples": {
+   "AU": "/demo/kookaburra-shed-builders-tamworth/",
+   "US": "/demo/big-sky-shed-builders-tulsa/",
+   "UK": "/demo/stonebridge-garden-building-installers-guildford/"
+  },
+  "labels": {
+   "AU": "Shed builder",
+   "US": "Shed and garage builder",
+   "UK": "Garden building specialist"
+  },
+  "subs": {
+   "AU": "Supply and install of steel sheds, garages, carports and patios.",
+   "US": "Sheds, detached garages, carports and patio covers, built to last.",
+   "UK": "Supply and install of sheds, garages, carports and garden rooms."
+  },
+  "servicesBy": {
+   "AU": [
+    "Garden sheds",
+    "Garages & workshops",
+    "Carports",
+    "Patios & verandahs",
+    "Approvals & slabs"
+   ],
+   "US": [
+    "Garden sheds",
+    "Garages & workshops",
+    "Carports",
+    "Patio covers & porches",
+    "Permits & foundations"
+   ],
+   "UK": [
+    "Garden sheds",
+    "Garages & workshops",
+    "Carports",
+    "Garden rooms & verandas",
+    "Planning & bases"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1780445392484-5fb7d5610708?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -678,6 +1922,45 @@
    "Solar installer"
   ],
   "sample": "/demo/highfield-solar-installers-bendigo/",
+  "samples": {
+   "AU": "/demo/highfield-solar-installers-bendigo/",
+   "US": "/demo/golden-gate-solar-installers-greenville/",
+   "UK": "/demo/larkspur-solar-installers-shrewsbury/"
+  },
+  "labels": {
+   "AU": "Solar installer",
+   "US": "Solar installer",
+   "UK": "Solar installer"
+  },
+  "subs": {
+   "AU": "Solar panels, batteries, inverters and EV chargers for homes, farms and businesses.",
+   "US": "Solar panels, batteries, inverters and EV chargers for homes, farms and businesses.",
+   "UK": "Solar panels, batteries, inverters and EV chargers for homes, farms and businesses."
+  },
+  "servicesBy": {
+   "AU": [
+    "Solar panel systems",
+    "Home batteries",
+    "Inverter replacement",
+    "Solar maintenance & cleaning",
+    "EV chargers"
+   ],
+   "US": [
+    "Solar panel systems",
+    "Home batteries",
+    "Inverter replacement",
+    "Solar maintenance & cleaning",
+    "EV chargers"
+   ],
+   "UK": [
+    "Solar panel systems",
+    "Home batteries",
+    "Inverter replacement",
+    "Solar maintenance & cleaning",
+    "EV chargers"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1624397640148-949b1732bb0a?auto=format&fit=crop&w=640&h=420&q=60"
  },
  {
@@ -699,9 +1982,50 @@
    "Arborist",
    "Stump grinding",
    "Tree lopper",
-   "Tree removal"
+   "Tree removal",
+   "Tree service",
+   "Tree surgeon"
   ],
   "sample": "/demo/westwind-arborists-mackay/",
+  "samples": {
+   "AU": "/demo/westwind-arborists-mackay/",
+   "US": "/demo/bluebonnet-tree-service-sarasota/",
+   "UK": "/demo/wessex-tree-surgeons-lincoln/"
+  },
+  "labels": {
+   "AU": "Arborist",
+   "US": "Tree service",
+   "UK": "Tree surgeon"
+  },
+  "subs": {
+   "AU": "Tree removal, pruning, stump grinding and green waste clean-up for homes, farms and councils.",
+   "US": "Tree removal, trimming, stump grinding and storm cleanup for homes, farms and HOAs.",
+   "UK": "Tree felling, pruning, stump grinding and storm clean-up for homes, farms and estates."
+  },
+  "servicesBy": {
+   "AU": [
+    "Tree removal",
+    "Pruning & trimming",
+    "Stump grinding",
+    "Storm damage clean-up",
+    "Mulching & green waste"
+   ],
+   "US": [
+    "Tree removal",
+    "Pruning & trimming",
+    "Stump grinding",
+    "Storm damage clean-up",
+    "Mulching & yard waste"
+   ],
+   "UK": [
+    "Tree removal",
+    "Pruning & trimming",
+    "Stump grinding",
+    "Storm damage clean-up",
+    "Mulching & garden waste"
+   ]
+  },
+  "photos": {},
   "photo": "https://images.unsplash.com/photo-1626828476637-5bd713ef9f22?auto=format&fit=crop&w=640&h=420&q=60"
  }
 ]
