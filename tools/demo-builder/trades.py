@@ -356,6 +356,7 @@ GEN_SWAPS = [
   ("Free quotes", "Drop in any time"), ("Free estimates", "Drop in any time"),
   ("Free quote", "Get in touch"), ("Free estimate", "Get in touch"),
   ("How a job goes", "How it works"),
+  ("<h2>Recent jobs</h2>", "<h2>Have a look</h2>"), ("You book", "Get in touch"), ("Ring, text or use the form.", "Call, message or drop in."),
   ("We lock in a time", "We get back to you"), ("And tell you the price.", "With a time, a price or an answer."),
   ("We do the job", "We look after you"), ("Book again when you like", "Come back when you like"),
   ("Tell us about the job.", "Tell us what you need."),

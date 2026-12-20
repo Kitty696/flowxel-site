@@ -44,6 +44,12 @@ def initials(n):
     if len(w) == 1: return w[0][:2].upper() if not w[0].isupper() or len(w[0]) > 3 else w[0][:3]
     return (w[0][0] + w[1][0]).upper()
 
+def hero_photo(html, url, name):
+    """A business that isn't a trade and has its own photos opens on its own photo, not our sample film."""
+    fig = f'<div class="stage ph"><div class="fl"><div class="panel"><img class="poster" src="{E(url)}" alt="{E(name)}"></div></div></div>\n</div>'
+    html = re.sub(r'<div class="stage"[\s\S]*?<script type="application/json" class="stages">[\s\S]*?</script>', lambda m: fig, html, count=1)
+    return re.sub(r'<link rel="preload" as="image" href="[^"]*f72\.webp"[^>]*>\n', '', html)
+
 def photo(p, w=1600, h=1000):
     if p.startswith('~'): return f'https://lh3.googleusercontent.com/gps-cs-s/{p[1:]}=w{w}-h{h}-k-no'
     if re.match(r'https?://', p): return p
@@ -416,6 +422,7 @@ def build(lead, g, outdir, idx=None):
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q={mapq}&output=embed"></iframe></div></div><div class="r">{quote_form(c)}</div></div></section>'''
     pages['contact/'] = page(c, f'{L("Free quote")} | {name}', f'{L("Get a free quote")} from {name}.', ph_hero(4, '', L('Free quote'), 'Usually a reply the same day.', ' / Contact') + contact, 'contact')
     pages.update(v9.pages(c, key, pk, v9x))   # v9 for every page: these replace the v8 pages built above
+    if key == GENERAL and raw and '' in pages: pages[''] = hero_photo(pages[''], photo(raw[0], 1600, 1000), name)
     if key == GENERAL: pages = {k: gen_swap(v) for k, v in pages.items()}
     root = os.path.join(outdir, 'demo', slug)
     if os.path.isdir(root): shutil.rmtree(root)

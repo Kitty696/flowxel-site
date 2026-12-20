@@ -78,7 +78,7 @@
   setTimeout(reveal, 900);
 
   /* ---------- 1. floating film + water ---------- */
-  var stage = d.querySelector('.stage');
+  var stage = d.querySelector('.stage:not(.ph)');
   if (stage) (function () {
     var panel = stage.querySelector('.panel'), cv = panel.querySelector('canvas'), cx = cv.getContext('2d'),
       poster = panel.querySelector('.poster'), range = d.querySelector('.scrub input'),

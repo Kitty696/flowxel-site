@@ -71,8 +71,9 @@ export async function handleDemoBuild(request, env) {
   let ai = { copy: null, why: 'trade' };
   if (!knownTrade(lead.Trade) && body.ai !== false) {
     const type = generalLabel(lead.Trade);
-    ai = type === GENERAL && !lead.Services ? { copy: null, why: 'nothing to go on' }
-      : await writeCopy(env, { name: lead.Business, type, town: lead.Town, state: lead.State, market: marketOf(lead), offers: lead.Services });
+    const reviews = Array.isArray(google.rev) ? google.rev : [];
+    ai = type === GENERAL && !lead.Services && !reviews.length ? { copy: null, why: 'nothing to go on' }
+      : await writeCopy(env, { name: lead.Business, type, town: lead.Town, state: lead.State, market: marketOf(lead), offers: lead.Services, listing: typeof google.n === 'string' ? google.n : '', reviews });
   }
   const r = build(lead, google, { seed: await md5Seed(slugify(lead.Business + ' ' + lead.Town)), ai: ai.copy });
   const meta = { name: r.name, trade: r.trade, built: new Date().toISOString() };
