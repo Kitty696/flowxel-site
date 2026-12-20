@@ -23,6 +23,13 @@ for b, t in [('ACE PRO PAINTING GROUP', 'Painter'), ('mow worries lawns pty ltd'
              ("Bob's Plumbing & Gas Pty. Ltd.", 'Plumbing & gas'), ('ab tree lopping', 'Tree lopper')]:
     LEADS.append(({'Business': b, 'Trade': t, 'Town': 'Wagga Wagga', 'State': 'VIC', 'Phone': '02 6921 0000', 'Google rating': '4.8', 'Google reviews': '6'}, {}))
 
+# Businesses that aren't trades: the general layout, with and without their own services, Google photos and a market.
+for i, (b, t, sv) in enumerate([('Corner Cup', 'Café', 'Coffee, Breakfast, catering; Cakes\nCoffee'), ('Bright Smile Dental', 'Dentist', ''), ('IT Fix', 'IT support', 'Repairs'),
+                                ('Mainstreet Books', 'bookshop', 'New books, Second-hand, Kids, Stationery, Gift cards, Orders'), ('Whatever Pty Ltd', 'Other', ''), ('Peak Physio', 'Physiotherapist & sports massage clinic for everyone', 'Physio, Massage')]):
+    lead = {'Business': b, 'Trade': t, 'Services': sv, 'Town': ['Orange', 'Boise', 'Bath'][i % 3], 'State': ['NSW', 'ID', 'Somerset'][i % 3], 'Phone': ['02 6360 0000', '(208) 555-0142', '07700 900123'][i % 3],
+            'Google rating': ['4.9', ''][i % 2], 'Google reviews': ['41', ''][i % 2]}
+    LEADS.append((lead, dict(G, n=b, logo='https://example.com/logo.png') if i % 2 == 0 else {}))
+
 # US and UK leads: every trade in each market, with and without a state/county, licence and accreditations.
 for mk, towns, phones in [('US', [('Boise', 'ID'), ('Austin', 'TX'), ('Spokane', 'WA'), ('Asheville', '')], ['(208) 555-0142', '512-555-0199', '+1 509 555 0100', '828 555 0123']),
                           ('UK', [('Harrogate', 'North Yorkshire'), ('Exeter', 'Devon'), ('Chester', ''), ('Bath', 'Somerset')], ['07700 900123', '01423 555000', '+44 7700 900456', '020 7946 0000'])]:

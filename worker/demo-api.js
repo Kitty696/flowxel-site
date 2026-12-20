@@ -33,6 +33,7 @@ function readLead(body) {
   return {
     Business: pick('Business', 'business', 'business_name', 'name'),
     Trade: pick('Trade', 'trade', 'category'),
+    Services: pick('Services', 'services'),   // "Coffee, Breakfast, Catering": only used on the general layout (a business that isn't a trade)
     Town: pick('Town', 'town', 'suburb', 'city'),
     State: pick('State', 'state', 'County', 'county', 'region'),
     Market: pick('Market', 'market', 'Country', 'country'),
@@ -63,7 +64,7 @@ export async function handleDemoBuild(request, env) {
   const lead = readLead(body || {});
   const missing = ['Business', 'Town', 'Phone'].filter((k) => !lead[k]);
   if (missing.length) return json({ error: 'Missing: ' + missing.join(', ') }, 400);
-  if (!lead.Trade) lead.Trade = 'Handyman and maintenance';
+  if (!lead.Trade) lead.Trade = 'Local business';
   const google = body.google && typeof body.google === 'object' ? body.google : {};
   const r = build(lead, google, { seed: await md5Seed(slugify(lead.Business + ' ' + lead.Town)) });
   const meta = { name: r.name, trade: r.trade, built: new Date().toISOString() };

@@ -90,6 +90,16 @@ TRADES = {
     S("Office & commercial cleaning","After-hours cleaning for offices and shops.",["After-hours visits","Kitchens and washrooms","Consumables restocked"]),
     S("Windows, ovens & carpets","The extras that make the biggest difference.",["Inside and outside windows","Oven and rangehood degreasing","Carpet steam cleaning"])],
   faq=[("Do I need to supply products?","No, we bring everything. Just let us know if you'd like us to use your own."),("Are you insured?","Ask us for our current insurance details when you book."),("Do I need to be home?","No. Many clients leave a key or code.")]),
+"Local business": dict(noun="local business", plural="team", accent="#1F5FD1", ink="#111A2B", group="service", emoji="shop",
+  head="Good to see you.", sub="Ring us, send a message or drop in.",
+  services=[S("What we do","Tell us what you're after and we'll tell you how we can help.",["A straight answer","No pressure","Clear next steps"]),
+    S("Bookings","Pick a time that suits you and we'll lock it in.",["Book by phone or message","A confirmed time","Easy to change if you need to"]),
+    S("Prices","Ask for a price before you commit. No surprises.",["A clear price up front","What's included, spelled out","No obligation"]),
+    S("Questions","Not sure what you need? Ask, and we'll point you the right way.",["Plain answers","From someone who knows","By phone or message"]),
+    S("Find us","Where we are in town and the best way to reach us.",["Right here in town","Call ahead if you like","Messages answered"])],
+  faq=[("Do I need to book?","Ring or message first and we'll tell you the quickest way to get in."),
+       ("How much does it cost?","Tell us what you need and we'll give you a price before you commit."),
+       ("How do I get in touch?","Call, or send a message through this site. We read every one.")]),
 "Handyman and maintenance": dict(noun="handyman", plural="handymen", accent="#E07A1F", ink="#1D1813", group="service", emoji="toolbox",
   head="That list of jobs? Sorted.", sub="Repairs, maintenance and odd jobs around the home, done in one visit where possible.",
   services=[S("General repairs","Doors that stick, holes in walls and the jobs that keep piling up.",["Plaster patching","Door and lock adjustments","Fixtures and fittings"]),
@@ -259,6 +269,8 @@ TRADES = {
     S("Pool renovations","New surface, new tiles, new lights for a pool that's looking tired.",["Resurfacing","Waterline tiles","LED lighting"])],
   faq=[("How often should you come?","Weekly or fortnightly over summer. Most people drop back to monthly in winter."),("Why's my pool gone green?","Not enough chlorine, or the filter's had it. We clear the water and fix whatever caused it."),("Do you do salt pools?","Yep. Salt, chlorine and mineral.")]),
 }
+from voice import apply as _voice   # the wording itself lives in voice.py, in the tradie's own voice
+_voice(TRADES)
 ALIASES = {"Gardener":"Lawn and garden","Mobile mechanic":"Mechanic","Builder":"Builder and carpenter","Tiler":"Bathroom and tiling","Fencer":"Fencing","Roofer":"Roofing",
   # Trade names used in the lead lists and by n8n. Matching ignores upper/lower case.
   "Arborist":"Tree services","Tree lopper":"Tree services","Tree removal":"Tree services","Stump grinding":"Tree services",
@@ -266,7 +278,7 @@ ALIASES = {"Gardener":"Lawn and garden","Mobile mechanic":"Mechanic","Builder":"
   "Paving":"Paving and driveways","Paver":"Paving and driveways","Driveways":"Paving and driveways","Rubbish":"Rubbish removal","Junk removal":"Rubbish removal",
   "Skip bins":"Rubbish removal","Glass":"Glazier","Glass and glazing":"Glazier","Shower screens":"Glazier","Pool":"Pools","Pool builder":"Pools",
   "Pool maintenance":"Pools","Pool cleaning":"Pools","Painter and decorator":"Painter","Painting":"Painter","Decorator":"Painter",
-  "Handyman":"Handyman and maintenance","Property maintenance":"Handyman and maintenance","Carpenter":"Builder and carpenter","Joiner":"Cabinet maker",
+  "Other":"Local business","Business":"Local business","Handyman":"Handyman and maintenance","Property maintenance":"Handyman and maintenance","Carpenter":"Builder and carpenter","Joiner":"Cabinet maker",
   "Landscaper":"Landscaping","Plasterer":"Plastering and rendering","Renderer":"Plastering and rendering","Aircon":"Air conditioning","HVAC":"Air conditioning",
   "Removals":"Removalist","Movers":"Removalist","Pest":"Pest control","Cleaning":"Cleaner","House cleaning":"Cleaner","Concreting":"Concreter",
   "Tiling":"Bathroom and tiling","Bathroom renovations":"Bathroom and tiling","Electrical":"Electrician","Plumbing":"Plumber","Roof plumber":"Roofing",
@@ -294,10 +306,32 @@ def resolve(trade):
     if hit: return hit
     from audit import cat_pack   # e.g. "Plumbing & Gas" -> Plumber
     return cat_pack(t)
-def pack(trade): return TRADES[resolve(trade) or "Handyman and maintenance"]
+# Any business that is not one of the trades gets the general layout: its own label ("Bookshop", "Physio") and, when given, its own services.
+GENERAL = "Local business"
+def pack(trade): return TRADES[resolve(trade) or GENERAL]
 
 def pack_key(trade):
-    return resolve(trade) or 'Handyman and maintenance'
+    return resolve(trade) or GENERAL
+
+def general_label(trade):
+    """What to call a business on the general layout: the type as typed, or 'Local business'."""
+    t = ' '.join(str(trade or '').split())[:32].strip()
+    if not t or resolve(t) == GENERAL: return GENERAL
+    return t[0].upper() + t[1:]
+
+SVC_BLURBS = ["Ring or message and we'll tell you all about it.", "Ask us and we'll talk you through it.", "Tell us what you're after and we'll sort the details.",
+              "Got a question about it? Just ask.", "Get in touch and we'll take it from there."]
+def custom_services(text):
+    """Services typed for a business on the general layout ("Coffee, Breakfast, Catering"), as pack services. None unless there are two or more."""
+    import re
+    names = []
+    for x in re.split(r'[,;\n]', str(text or '')):
+        n = ' '.join(x.split())[:40].strip()
+        if n and n.lower() not in [y.lower() for y in names]: names.append(n[0].upper() + n[1:])
+    names = names[:5]
+    if len(names) < 2: return None
+    base = TRADES[GENERAL]['services']
+    return [dict(name=n, blurb=SVC_BLURBS[i], inc=base[i]['inc']) for i, n in enumerate(names)]
 
 # Call-out trades lead with "what's wrong?": the problems people ring about, each mapped to the service (by index) it falls under.
 PROBLEMS = {
@@ -309,3 +343,27 @@ PROBLEMS = {
     "Locksmith": [("Locked out", 0), ("Lost my keys", 1), ("Broken lock", 1), ("Need spare keys", 2)],
     "Glazier": [("Broken window", 0), ("Cracked glass door", 0), ("New shower screen", 1), ("New mirror", 3)],
 }
+
+# Not a trade: the quote-and-job wording on the shared pages reads wrong for a cafe or a clinic, so the finished
+# pages get these plain swaps (longest first). worker/demo.js does the same from PACKS.GEN_SWAPS.
+GEN_SWAPS = [
+  ("No surprises. You get a price before we start, and that's the price you pay.", "Call, message or drop in. You'll talk to a real person."),
+  ("ring back with a time and a price", "get back to you"),
+  ("call back with a time and a price", "get back to you"), ("Tell us about the job", "Tell us what you need"), (" You get a price before anything starts.", ""),
+  ("Quotes are free. No pressure.", "We read every message."),
+  ("Estimates are free. No pressure.", "We read every message."),
+  ("Get a free quote", "Get in touch"), ("Get a free estimate", "Get in touch"),
+  ("Free quotes", "Drop in any time"), ("Free estimates", "Drop in any time"),
+  ("Free quote", "Get in touch"), ("Free estimate", "Get in touch"),
+  ("How a job goes", "How it works"),
+  ("We lock in a time", "We get back to you"), ("And tell you the price.", "With a time, a price or an answer."),
+  ("We do the job", "We look after you"), ("Book again when you like", "Come back when you like"),
+  ("Tell us about the job.", "Tell us what you need."),
+  ("Move through the job, from start to finish", "Move through the day, from start to finish"),
+  ("Get my free quote", "Send it"), ("Get my free estimate", "Send it"), ("No fuss, no upsell.", "No fuss."),
+  ("You deal with the people doing the work, get a clear price up front, and the job is finished the way it was promised.", "You deal with the people who run the place, and you get a straight answer."),
+]
+
+def gen_swap(s):
+    for a, b in GEN_SWAPS: s = s.replace(a, b)
+    return s

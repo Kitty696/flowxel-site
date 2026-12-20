@@ -20,6 +20,7 @@ FILMS = {
     'Concreter':                ('concreter', 'hf', 'concreter', 'concreter-film'),
     'Cleaner':                  ('cleaner', 'hf', 'cleaner', 'cleaner-film'),
     'Handyman and maintenance': ('handyman', 'hf', 'handyman', 'handyman-film'),
+    'Local business':           ('general', 'hf', 'general', 'general-film'),
     'Fencing':                  ('fencing', 'hf', 'fencing', 'fencing-film'),
     'Dog groomer':              ('groomer', 'hf', 'groomer', 'groomer-film'),
     'Air conditioning':         ('aircon', 'hf', 'aircon', 'aircon-film'),
@@ -44,6 +45,7 @@ FILMS = {
 
 # (title, italic line, one short sentence) x4 per film slug, matching the stages of each trade's scroll film.
 FILM_CH = {
+ 'general': [("Before dawn,","still shut.","The street's quiet and we're on our way in."),("Lights on,","getting ready.","Everything set up before the first person walks in."),("Doors open,","come on in.","Ring, message or just drop by."),("Open,","and busy.","The way we like it. Come and say hello.")],
  'builder': [("Slab down,","set out true.","Footings, slab and set-out checked before a stick goes up."),("Framed up,","square and plumb.","Walls and trusses stood, braced and inspected."),("Closed in,","sheathed tight.","Wrapped, clad, roofed and locked up against the weather."),("Handed over,","keys in hand.","Every detail finished and walked through with you.")],
  'electrician': [("Bare wires,","dark rooms.","We find the fault or plan the job before anything is touched."),("Wired in,","done safely.","Licensed work, tested and to standard."),("Lights on,","room by room.","Downlights, power points and switchboards that just work."),("All done,","certified.","Tested, tidied and signed off before we leave.")],
  'painter': [("Prepped first,","properly.","Drop sheets down, cracks filled, surfaces sanded."),("Primed,","ready for colour.","The right undercoat so the finish lasts."),("Cut in,","rolled smooth.","Crisp lines and even coats, wall by wall."),("Fresh,","and finished.","Furniture back, floors clean, colour you love.")],

@@ -16,7 +16,7 @@ def ic(name, cls='i'):
 # One icon per trade (trades.py "emoji" key -> Lucide name).
 TRADE_ICON = {
     'bolt': 'zap', 'brush': 'paintbrush', 'hammer': 'hammer', 'drop': 'droplet', 'cabinet': 'archive', 'leaf': 'leaf',
-    'roof': 'house', 'wrench': 'wrench', 'tile': 'grid-2x2', 'slab': 'brick-wall', 'sparkle': 'sparkles', 'toolbox': 'toolbox',
+    'roof': 'house', 'wrench': 'wrench', 'tile': 'grid-2x2', 'slab': 'brick-wall', 'sparkle': 'sparkles', 'toolbox': 'toolbox', 'shop': 'door-open',
     'fence': 'fence', 'paw': 'paw-print', 'snow': 'snowflake', 'spray': 'spray-can', 'car': 'car', 'shed': 'warehouse',
     'truck': 'truck', 'shield': 'shield-check', 'floor': 'layers', 'trowel': 'paint-roller', 'digger': 'tractor',
     'tree': 'trees', 'key': 'key-round', 'sun': 'sun', 'pave': 'brick-wall', 'pool': 'waves', 'glass': 'app-window',
