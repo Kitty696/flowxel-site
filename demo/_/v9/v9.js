@@ -20,8 +20,27 @@
   var onHd = function () { hd && hd.classList.toggle('on', W.scrollY > 8); };
   onHd(); W.addEventListener('scroll', onHd, { passive: true });
 
+  // phone menu, and which page you're on
+  var bg = d.querySelector('.burger');
+  if (bg && hd) bg.addEventListener('click', function () { bg.setAttribute('aria-expanded', hd.classList.toggle('open') ? 'true' : 'false'); });
+  d.querySelectorAll('.nav a').forEach(function (a) { if (location.pathname.indexOf(a.getAttribute('href')) === 0) a.setAttribute('aria-current', 'page'); });
+
+  // contact form: a chip picked on another page arrives ticked; sending shows what would happen on the live site
+  var qf = d.querySelector('.qf');
+  if (qf) (function () {
+    var j = (location.search.match(/[?&]j=([^&]*)/) || [])[1];
+    if (j) { try { j = decodeURIComponent(j.replace(/\+/g, ' ')); } catch (e) { j = ''; }
+      [].forEach.call(qf.querySelectorAll('input[name=j]'), function (r) { if (r.value === j) r.checked = true; }); }
+    qf.addEventListener('submit', function (e) {
+      e.preventDefault(); var ok = true;
+      [].forEach.call(qf.querySelectorAll('input[required]'), function (f) { var bad = !f.value.trim(); f.classList.toggle('bad', bad); if (bad && ok) { f.focus(); ok = false; } });
+      if (!ok) return;
+      qf.classList.add('sent'); qf.querySelector('.ok').hidden = false;
+    });
+  })();
+
   // hero headline: lines rise out of a mask (one orchestrated moment on load)
-  var h1 = d.querySelector('.hx h1'), h1split = null;
+  var h1 = d.querySelector('.hx h1,.ih h1'), h1split = null;
   // split only once the web fonts are in, so the line breaks are measured with the real type
   var fontsReady = (d.fonts && d.fonts.ready) ? d.fonts.ready : Promise.resolve();
   var started = false;
@@ -34,6 +53,24 @@
       if (started) rise();
     });
   }
+  // footer name: sized so it runs the full width of the page, whatever the business is called
+  var fn = d.querySelector('.ft-n');
+  if (fn) (function () {
+    // each word is measured on its own: a long name wraps on a phone instead of shrinking to nothing
+    fn.innerHTML = fn.textContent.trim().split(/\s+/).map(function (w) { return '<span>' + w.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>'; }).join(' ');
+    var fit = function () {
+      fn.style.whiteSpace = 'nowrap'; fn.style.fontSize = '100px';
+      var r = d.createRange(); r.selectNodeContents(fn);
+      var cw = fn.clientWidth, w = r.getBoundingClientRect().width; if (!w || !cw) return;
+      var fs = 100 * cw / w;
+      if (fs < 56) {
+        var mx = 0; [].forEach.call(fn.children, function (c) { mx = Math.max(mx, c.getBoundingClientRect().width); });
+        fn.style.whiteSpace = 'normal'; fs = Math.min(100 * cw / mx, fs * 2.2);
+      }
+      fn.style.fontSize = Math.min(420, fs * .995) + 'px';
+    };
+    fontsReady.then(fit); W.addEventListener('resize', fit);
+  })();
   function reveal() {
     if (started) return; started = true; root.classList.add('in');
     if (h1split) rise();

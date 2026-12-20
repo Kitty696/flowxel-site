@@ -383,9 +383,9 @@ def build(lead, g, outdir, idx=None):
     title_base = f'{name} | {trade_label} in {town_state}'
     # v9: the home page is the "flagship" layout for every trade (v9.py + v9_home.html). The v8 home above is no longer written here;
     # worker/demo.js still uses its copy for live client sites, which show their own photos instead of our demo film.
-    pages[''] = v9.home(c, key, pk, dict(film=film(key), frames=FILM_FRAMES, chapters=film_ch(key), steps=STEPS[grp], quotes=quotes, raw=len(raw),
+    v9x = dict(film=film(key), frames=FILM_FRAMES, chapters=film_ch(key), steps=STEPS[grp], quotes=quotes, raw=len(raw),
                         gal=[(photo(p, 900, 700), f'Job photo {i+1} by {name}') for i, p in enumerate(raw[:5])], ld=ld(c), title=title_base,
-                        desc=L(v9.COPY[key]['lede'].replace('{town}', town) + f' Ring {c["phone"]}.'), town_state=town_state, abn=MARKETS[m]['abn']))
+                        desc=L(v9.copy_for(key, m)['lede'].replace('{town}', town) + f' Ring {c["phone"]}.'), town_state=town_state, abn=MARKETS[m]['abn'], urg=URG[grp], mapq=mapq, noun=pk['noun'])
     inner_bg = lambda k: f'style="background-image:url(\'{ph[k % len(ph)]}\')"' if ph else ''
     pv = f' data-v="{FV}hero.mp4"' if FV else ''   # inner page heroes play the trade's film loop
     li_img = lambda i: f' data-img="{ph[(i + 2) % len(ph)]}"' if ph else ''
@@ -415,6 +415,7 @@ def build(lead, g, outdir, idx=None):
 <div class="facts">{fact(f'<a href="tel:{c["tel"]}">{E(c["phone"])}</a>', 'Call or text', 'call')}{fact(E(town), f'{E(state)} &amp; {L("surrounds")}' if state else L('And surrounds'), 'area')}{fact(E(c["lic"].split(" ")[-1]), E(" ".join(c["lic"].split(" ")[:-1])), 'lic') if c.get('lic') else ''}{fact(f'<a href="mailto:{E(c["email"])}">{E(c["email"])}</a>', 'Email', 'mail') if c['email'] else ''}</div>
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q={mapq}&output=embed"></iframe></div></div><div class="r">{quote_form(c)}</div></div></section>'''
     pages['contact/'] = page(c, f'{L("Free quote")} | {name}', f'{L("Get a free quote")} from {name}.', ph_hero(4, '', L('Free quote'), 'Usually a reply the same day.', ' / Contact') + contact, 'contact')
+    pages.update(v9.pages(c, key, pk, v9x))   # v9 for every page: these replace the v8 pages built above
     if key == GENERAL: pages = {k: gen_swap(v) for k, v in pages.items()}
     root = os.path.join(outdir, 'demo', slug)
     if os.path.isdir(root): shutil.rmtree(root)
