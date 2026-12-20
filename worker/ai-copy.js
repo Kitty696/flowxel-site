@@ -47,7 +47,7 @@ Fields:
 
 const clip = (v, max) => {
   const s = typeof v === 'string' ? v.split(/\s+/).filter(Boolean).join(' ') : '';
-  return s && s.length <= max + 20 && !/[<>{}]/.test(s) ? s : '';
+  return s && s.length <= Math.round(max * 1.5) && !/[<>{}]/.test(s) ? s : '';   // a little over is fine; far over would break the layout, so that field keeps the standard wording
 };
 
 // Keep only what fits the page. Returns null if the core pieces are missing.
@@ -76,7 +76,7 @@ export function tidy(o) {
   if (faq.length >= 3) out.faq = faq;
   const steps = (Array.isArray(o.steps) ? o.steps : []).map((f) => [clip(f && f.title, 26), clip(f && f.text, 60)]).filter(([a, b]) => a && b);
   if (steps.length === 4) out.copy.steps = steps;
-  return out.services && out.copy.h1 ? out : null;
+  return out.services || out.copy.h1 ? out : null;   // use whatever came back usable; the rest keeps the standard wording
 }
 
 const COUNTRY = { AU: 'Australia', US: 'United States', UK: 'United Kingdom' };
