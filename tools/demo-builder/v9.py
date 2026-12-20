@@ -260,7 +260,7 @@ def slots(c, key, pk, x):
         aerial = f'<img src="{E(pick(3))}" alt="" loading="lazy">' if ph else ''
     if ex.get('st_v') and not mine: st_v = f'<img src="{ex["st_v"][0]}" alt="" loading="lazy">' + vid(ex['st_v'][1])
     else: st_v = f'<img src="{E(pick(0))}" alt="" loading="lazy">' if ph else ''
-    faqs = list(pk['faq']) + [TOWN_FAQ]
+    faqs = list(pk['faq']) if len(pk['faq']) > 3 else list(pk['faq']) + [TOWN_FAQ]
     night = ex.get('night')
     extra_li = (f'<li>ABN {E(c["abn"])}</li>' if c['abn'] and x.get('abn', True) else '') + (f'<li>{E(c["lic"])}</li>' if c.get('lic') else (f'<li class="licph">{E(c.get("lic_ph") or "Licence no.")} added before going live</li>' if c.get('lic_needed') else ''))
     v = {

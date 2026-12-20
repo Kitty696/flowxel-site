@@ -174,6 +174,12 @@ function initials(n) {
   return (w[0][0] + w[1][0]).toUpperCase();
 }
 
+// A business that isn't a trade and has its own photos opens on its own photo, not our sample film.
+function heroPhoto(html, url, name) {
+  const fig = `<div class="stage ph"><div class="fl"><div class="panel"><img class="poster" src="${E(url)}" alt="${E(name)}"></div></div></div>\n</div>`;
+  return html.replace(/<div class="stage"[\s\S]*?<script type="application\/json" class="stages">[\s\S]*?<\/script>/, () => fig)
+    .replace(/<link rel="preload" as="image" href="[^"]*f72\.webp"[^>]*>\n/g, '');
+}
 function photo(p, w = 1600, h = 1000) {
   if (p.startsWith('~')) return `https://lh3.googleusercontent.com/gps-cs-s/${p.slice(1)}=w${w}-h${h}-k-no`;
   if (/^https?:\/\//.test(p)) return p;
@@ -378,7 +384,7 @@ function v9Slots(c, key, pk, x) {
   const vid = (u) => (u ? VID9(u) : '');
   const aerial = ex.aerial && !mine ? `<img src="${ex.aerial[0]}" alt="" loading="lazy">` + vid(ex.aerial[1]) : (ph.length ? `<img src="${E(pick(3))}" alt="" loading="lazy">` : '');
   const stV = ex.st_v && !mine ? `<img src="${ex.st_v[0]}" alt="" loading="lazy">` + vid(ex.st_v[1]) : (ph.length ? `<img src="${E(pick(0))}" alt="" loading="lazy">` : '');
-  const faqs = pk.faq.concat([V9.TOWN_FAQ]);
+  const faqs = pk.faq.length > 3 ? pk.faq : pk.faq.concat([V9.TOWN_FAQ]);
   const night = ex.night;
   const extraLi = (c.abn && MARKETS[c.m || 'AU'].abn ? `<li>ABN ${E(c.abn)}</li>` : '') + (c.lic ? `<li>${E(c.lic)}</li>` : (c.licNeeded ? `<li class="licph">${E(c.licPh || 'Licence no.')} added before going live</li>` : ''));
   const v = {
@@ -669,7 +675,7 @@ ${tailF}`;
   const pages = {};
   // v9: demos get the "flagship" home for every trade (same slots and data as tools/demo-builder/v9.py). A live client site
   // keeps the v8 home above, which shows their own photos instead of our demo film.
-  const v9x = { film: FILM[key] || '', frames: FILM_FRAMES, chapters: FILM_CH[key] || [], steps: STEPS[grp], quotes, raw: raw.length,
+  const v9x = { film: FILM[key] || '', frames: FILM_FRAMES, chapters: FILM_CH[key] || [], steps: (pk.v9 || {}).steps || STEPS[grp], quotes, raw: raw.length,
     gal: raw.slice(0, 5).map((p, i) => [photo(p, 900, 700), `Job photo ${i + 1} by ${name}`]), ld: ld(c), title: `${name} | ${tradeLabel} in ${townState}`,
     desc: Lx(((pk.v9 || {}).lede || copyFor(key, m).lede).replaceAll('{town}', town) + ` Ring ${phone}.`), townState, urg: URG[grp], mapq, noun: pk.noun };
   if (L) pages[''] = page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home);
@@ -706,6 +712,7 @@ ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" sty
   pages['contact/'] = page(c, `${Lx('Free quote')} | ${name}`, `${Lx('Get a free quote')} from ${name}.`, phHero(4, '', Lx('Free quote'), 'Usually a reply the same day.', ' / Contact') + contact, 'contact');
   if (!L) Object.assign(pages, v9Pages(c, key, pk, v9x));   // v9 for every page of a demo: these replace the v8 pages built above
   if (L) livePages(c, pages, L, { name, phone, townState, abn: c.abn, phHero });
+  if (key === GENERAL && raw.length && pages[''] != null) pages[''] = heroPhoto(pages[''], photo(raw[0], 1600, 1000), name);
   if (key === GENERAL) for (const k of Object.keys(pages)) for (const [x, y] of PACKS.GEN_SWAPS) pages[k] = pages[k].split(x).join(y);
   return { slug, name, trade: key, knownTrade: knownTrade(lead.Trade), pages, photos: raw.length, reviews: quotes.length, stock: isStock, logo: !!c.logo, market: m };
 }
