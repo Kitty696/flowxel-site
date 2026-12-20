@@ -69,7 +69,10 @@ textarea.in{height:auto;padding:12px 14px;resize:vertical}
 .in.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(192,52,43,.12)}
 .row{display:grid;gap:14px;grid-template-columns:1fr 1fr;margin-top:16px}
 .row.three{grid-template-columns:1.4fr .8fr 1fr}
-@media(max-width:560px){.row,.row.three{grid-template-columns:1fr}}
+.in[hidden]{display:none}
+.row.four{grid-template-columns:1.1fr 1.3fr .9fr 1.2fr}
+@media(max-width:560px){.row,.row.three,.row.four{grid-template-columns:1fr}}
+@media(min-width:561px) and (max-width:860px){.row.four{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.top nav a{display:none}.logo svg{width:104px}.logo small{display:none}.wrap{padding:0 16px}.card>.bd{padding:18px}.card>.hd{padding:16px 18px}}
 .paste{margin-top:18px;background:var(--soft);border:1.5px dashed var(--rule);border-radius:var(--r);padding:14px}
 .paste p{font-size:13px;color:var(--mute);margin-top:4px}
@@ -201,9 +204,10 @@ dialog label.f{margin-top:16px}
             </label>
             <label class="f">Their mobile or phone<input class="in" name="Phone" type="tel" inputmode="tel" placeholder="0412 345 678" required></label>
           </div>
-          <div class="row three">
-            <label class="f">Suburb or town<input class="in" name="Town" placeholder="e.g. Dubbo" required></label>
-            <label class="f">State<select class="in" name="State"><option value="">–</option><option>NSW</option><option>VIC</option><option>QLD</option><option>WA</option><option>SA</option><option>TAS</option><option>ACT</option><option>NT</option></select></label>
+          <div class="row four">
+            <label class="f">Country<select class="in" name="Market" id="market"><option value="AU">Australia</option><option value="US">USA</option><option value="UK">UK</option></select></label>
+            <label class="f"><span id="townLbl">Suburb or town</span><input class="in" name="Town" placeholder="e.g. Dubbo" required></label>
+            <label class="f"><span id="stateLbl">State</span><select class="in" name="State"><option value="">–</option><option>NSW</option><option>VIC</option><option>QLD</option><option>WA</option><option>SA</option><option>TAS</option><option>ACT</option><option>NT</option></select><input class="in" id="county" placeholder="e.g. Somerset" hidden></label>
             <label class="f">Licence no. <span class="o">(optional)</span><input class="in" name="Licence" placeholder="If they tell you"></label>
           </div>
           <div class="sec">Only if you have it</div>
@@ -369,7 +373,20 @@ dialog label.f{margin-top:16px}
   // ---- their Google profile: photos, reviews and logo for the demo (POST /api/google/find)
   let G = null, gFor = '', gOff = false;
   const gLink = () => $('#gLink').value.trim();
-  const gKey = () => norm(f.Business.value + ' ' + f.Town.value) + '|' + gLink();
+  // ---- country: Australia, United States or United Kingdom. It sets the wording, phone format and photos of the demo.
+  const AU_ST = 'NSW VIC QLD WA SA TAS ACT NT'.split(' '), US_ST = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+  const stateVal = () => (f.Market.value === 'UK' ? $('#county').value : f.State.value).trim();
+  function paintMarket(keep) {
+    const m = f.Market.value, uk = m === 'UK';
+    f.State.hidden = uk; $('#county').hidden = !uk;
+    if (!uk) { const was = keep || ''; f.State.innerHTML = '<option value="">–</option>' + (m === 'US' ? US_ST : AU_ST).map((x) => `<option>${x}</option>`).join(''); f.State.value = was; }
+    $('#stateLbl').textContent = uk ? 'County' : 'State';
+    $('#townLbl').textContent = m === 'AU' ? 'Suburb or town' : m === 'US' ? 'City or town' : 'Town or city';
+    f.Town.placeholder = m === 'AU' ? 'e.g. Dubbo' : m === 'US' ? 'e.g. Sarasota' : 'e.g. Bath';
+    f.Phone.placeholder = m === 'AU' ? '0412 345 678' : m === 'US' ? '(941) 555 0141' : '07700 900123';
+  }
+  f.Market.addEventListener('change', () => paintMarket());
+  const gKey = () => norm(f.Business.value + ' ' + f.Town.value) + '|' + f.Market.value + '|' + gLink();
   const gImg = (p) => /^https?:/.test(p) ? p : `https://lh3.googleusercontent.com/${p}=w160-h160-k-no`;
   const sameBiz = (a, b) => { const A = norm(a).split(' ').filter((w) => w.length > 2 && !/^(pty|ltd|and|the)$/.test(w)), B = ' ' + norm(b) + ' '; return A.length > 0 && A.filter((w) => B.includes(' ' + w + ' ')).length / A.length >= 0.5; };
   function gPaint(html) { $('#gres').innerHTML = html || ''; }
@@ -385,7 +402,7 @@ dialog label.f{margin-top:16px}
     const btn = $('#gFind'); btn.disabled = true; btn.textContent = 'Looking…';
     try {
       const r = await fetch('/api/google/find', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ business: f.Business.value.trim(), town: f.Town.value.trim(), state: f.State.value, maps: gLink() || undefined }) });
+        body: JSON.stringify({ business: f.Business.value.trim(), town: f.Town.value.trim(), state: stateVal(), market: f.Market.value, maps: gLink() || undefined }) });
       const j = await r.json().catch(() => ({}));
       G = null; gFor = gKey(); gOff = false;
       if (!r.ok) { gPaint(`<span class="bad">${esc(j.error || 'Google lookup failed.')}</span>`); return null; }
@@ -395,6 +412,10 @@ dialog label.f{margin-top:16px}
       G = j.google;
       // a logo that will not load (blocked or missing on their site) is dropped, so the demo falls back to their initials
       if (G.logo && !(await new Promise((ok) => { const im = new Image(); im.onload = () => ok(im.naturalWidth >= 24); im.onerror = () => ok(false); setTimeout(() => ok(false), 4000); im.src = G.logo; }))) delete G.logo;
+      const cty = /\b(USA|United States)\s*$/i.test(j.place.address) ? 'US' : /\b(UK|United Kingdom)\s*$/i.test(j.place.address) ? 'UK' : /\bAustralia\s*$/i.test(j.place.address) ? 'AU' : '';
+      if (cty && cty !== f.Market.value) { f.Market.value = cty; paintMarket(); gFor = gKey(); }
+      const gst = cty === 'US' ? /,\s*([A-Z]{2})\s+\d{5}/.exec(j.place.address) : cty === 'AU' ? /\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b\s*\d{4}/.exec(j.place.address) : null;
+      if (gst && !f.State.value) f.State.value = gst[1];
       if (!f.Phone.value.trim() && j.place.phone) f.Phone.value = j.place.phone;
       if (j.place.rating) { f['Google rating'].value = j.place.rating; f['Google reviews'].value = j.place.reviews; }
       gShow(j.place); return G;
@@ -414,11 +435,12 @@ dialog label.f{margin-top:16px}
     f.querySelectorAll('.in').forEach((i) => i.classList.remove('err'));
     need.forEach((k) => f[k].classList.add('err'));
     if (need.length) { msg('Still needed: ' + need.map((k) => ({ Business: 'business name', Town: 'suburb or town', Phone: 'their phone' }[k] || k.toLowerCase())).join(', '), true); f[need[0]].focus(); return; }
-    const lead = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'State', 'Licence', 'Google rating', 'Google reviews']) lead[k] = f[k].value.trim();
+    const lead = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'Licence', 'Google rating', 'Google reviews']) lead[k] = f[k].value.trim();
+    lead.State = stateVal(); lead.Market = f.Market.value;
     const go = $('#go'); go.disabled = true; go.textContent = 'Building…'; phone.classList.add('busy'); msg('');
     try {
       if (gFor !== gKey()) { G = null; gOff = false; }
-      if ($('#gOn').checked && !G && !gOff && gFor !== gKey()) { await gFind(false); for (const k of ['Google rating', 'Google reviews']) lead[k] = f[k].value.trim(); }
+      if ($('#gOn').checked && !G && !gOff && gFor !== gKey()) { await gFind(false); for (const k of ['Google rating', 'Google reviews']) lead[k] = f[k].value.trim(); lead.State = stateVal(); lead.Market = f.Market.value; }
       const google = $('#gOn').checked && G ? G : undefined;
       const r = await fetch('/api/demo/build', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify({ lead, google }) });
       const j = await r.json().catch(() => ({}));
@@ -459,7 +481,7 @@ dialog label.f{margin-top:16px}
   }
   f.addEventListener('submit', build);
   addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) build(e); });
-  $('#clear').onclick = () => { f.reset(); gReset(); chosen = null; $('#paste').value = ''; $('#found').textContent = ''; $('#result').classList.remove('on'); msg(''); f.Business.focus(); };
+  $('#clear').onclick = () => { f.reset(); $('#county').value = ''; paintMarket(); gReset(); chosen = null; $('#paste').value = ''; $('#found').textContent = ''; $('#result').classList.remove('on'); msg(''); f.Business.focus(); };
   $('#copy').onclick = () => navigator.clipboard.writeText($('#url').value).then(() => toast('Link copied'));
   $('#copyMsg').onclick = () => navigator.clipboard.writeText(fillTpl(($('#url').value && JSON.parse(localStorage.getItem(LS.recent) || '[]')[0] || {}).name || f.Business.value, $('#url').value)).then(() => toast('Message copied'));
   $('#msgTpl').value = localStorage.getItem(LS.tpl) || DEF_TPL;
@@ -492,7 +514,11 @@ dialog label.f{margin-top:16px}
   fetch('/studio/trades.json').then((r) => r.json()).then((d) => {
     TRADES = d; paintTiles();
     const p = new URLSearchParams(location.search), map = { business: 'Business', town: 'Town', state: 'State', phone: 'Phone', rating: 'Google rating', reviews: 'Google reviews', licence: 'Licence' };
+    const mk = String(p.get('market') || p.get('country') || '').toUpperCase(), mv = { AU: 'AU', AUSTRALIA: 'AU', US: 'US', USA: 'US', UK: 'UK', GB: 'UK' }[mk];
+    if (mv) f.Market.value = mv;
+    paintMarket();
     for (const [k, n] of Object.entries(map)) if (p.get(k)) f[n].value = p.get(k);
+    if (f.Market.value === 'UK' && p.get('state')) $('#county').value = p.get('state');
     $('#gLink').value = p.get('maps') || p.get('google_url') || p.get('google_maps_url') || p.get('maps_url') || '';
     const t = p.get('trade');
     const exact = t && TRADES.find((x) => norm(x.trade) === norm(t));
