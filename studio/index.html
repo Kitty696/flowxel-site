@@ -476,6 +476,9 @@ dialog label.f{margin-top:16px}
     const num = lead.Phone.replace(/[^\d+]/g, '');
     $('#sms').href = `sms:${num}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(body)}`;
     $('#rnote').textContent = [j.note, j.trade_known === false ? `"${lead.Trade}" isn't one of the trades, so the general business layout was used.` : '',
+      j.trade_known === false ? (j.ai_wording ? 'The wording was written for this business by AI, so read it before you send it.'
+        : j.ai_status === 'off' ? '' : j.ai_status === 'key' ? 'AI wording is off: the Anthropic key on the site was not accepted. Standard wording used.'
+        : j.ai_status === 'nothing to go on' ? '' : 'AI wording could not be written this time, so the standard wording was used. Build again to retry.') : '',
       `${j.pages} pages · ${j.stock_photos ? 'sample photos (their own go in before it goes live)' : `${j.photos} of their Google photos`}${j.reviews ? ` · ${j.reviews} Google reviews` : ''}${j.logo ? ' · their logo' : ''}`].filter(Boolean).join(' ');
     $('#result').classList.add('on');
     show(j.url + '?v=' + Date.now(), `Built: <b>${esc(j.name)}</b> · <a href="${j.url}" target="_blank" rel="noopener">open</a>`);

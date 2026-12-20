@@ -8,3 +8,5 @@ worker
 wrangler.jsonc
 README.md
 tools
+package.json
+package-lock.json
