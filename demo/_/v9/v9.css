@@ -478,14 +478,18 @@ i.cur.down:before{transform:scale(.7)}
 .hd:has(~main>.fh):not(.on):not(.open) .b.n{color:#fff;border-color:rgba(255,255,255,.9);background:transparent}
 .hd:has(~main>.fh):not(.on):not(.open) .burger i{background:#fff}
 @media (max-width:960px){
-  .fh{height:calc(100svh + 260vh);margin-top:-64px}
+  .fh{height:calc(100lvh + 260vh);margin-top:-64px}
+  /* the film is as tall as the screen with the address bar away, so nothing shows under it when the bar slides off; the words sit clear of the bar */
+  .fh-s{height:100lvh}
+  .fh-c{bottom:calc(132px + 100lvh - 100svh)}
+  .fh-r{padding-bottom:calc(78px + 100lvh - 100svh)}
   .fh-sc{background:linear-gradient(0deg,rgba(8,12,16,.86) 0%,rgba(8,12,16,.62) 34%,rgba(8,12,16,0) 66%),linear-gradient(180deg,rgba(8,12,16,.5) 0%,rgba(8,12,16,0) 18%)}
-  .fh-c{bottom:132px;left:20px;right:20px}
+  .fh-c{left:20px;right:20px}
   .fh-c h1{font-size:calc(clamp(40px,11.5vw,64px)*var(--k,1));margin:12px 0 14px}
   .fh-c h2{font-size:calc(clamp(38px,11vw,60px)*var(--k,1))}
   .fh-c .lede{font-size:16px}
   .fh-c .ctas{display:none}
-  .fh-r{padding:0 20px 78px;gap:8px}.fh-r li{font-size:0;padding-top:0;height:3px}
+  .fh-r{padding-left:20px;padding-right:20px;gap:8px}.fh-r li{font-size:0;padding-top:0;height:3px}
   .fh-q{display:none}
 }
 @media (prefers-reduced-motion:reduce){.fh-c{transition:none}.fh-q::after{animation:none}}
