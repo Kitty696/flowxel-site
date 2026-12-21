@@ -88,7 +88,9 @@
   if (fhEl) (function () {
     var st = fhEl.querySelector('.fh-s'), cv = st.querySelector('canvas'), cx = cv.getContext('2d');
     var small = W.innerWidth <= 960, N = +(small ? fhEl.dataset.nm : fhEl.dataset.n), SECS = +fhEl.dataset.secs;
-    var dir = fhEl.dataset.src + (small ? 'm/' : ''), imgs = new Array(N), cur = 0, tgt = 0, drawn = '', raf = 0;
+    // frames come packed in sheets: 4 across and 2 down on desktop (8 a sheet), 6 across and 2 down on phones (12 a sheet)
+    var COLS = small ? 6 : 4, PER = COLS * 2, NS = Math.ceil(N / PER);
+    var dir = fhEl.dataset.src + (small ? 'm/' : ''), imgs = new Array(NS), cur = 0, tgt = 0, drawn = '', raf = 0;
     var chs = [].slice.call(fhEl.querySelectorAll('.fh-c')), ticks = [].slice.call(fhEl.querySelectorAll('.fh-r li'));
     var pad = function (n) { return ('00' + n).slice(-3); };
     function size() {
@@ -99,10 +101,12 @@
       cv.width = cw; cv.height = ch; drawn = ''; paint();
     }
     // nearest loaded frame at or below / at or above a position, so any scroll position shows something straight away
-    function near(i, step) { for (var k = i; k >= 0 && k < N; k += step) if (imgs[k] && imgs[k].ok) return k; return -1; }
+    function has(k) { var im = imgs[Math.floor(k / PER)]; return im && im.ok; }
+    function near(i, step) { for (var k = i; k >= 0 && k < N; k += step) if (has(k)) return k; return -1; }
     function put(i, a) {
-      var im = imgs[i], s = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight), dw = im.naturalWidth * s, dh = im.naturalHeight * s;
-      cx.globalAlpha = a; cx.drawImage(im, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
+      var im = imgs[Math.floor(i / PER)], k = i % PER, fw = im.naturalWidth / COLS, fh = im.naturalHeight / 2;
+      var s = Math.max(cv.width / fw, cv.height / fh), dw = fw * s, dh = fh * s;
+      cx.globalAlpha = a; cx.drawImage(im, (k % COLS) * fw, Math.floor(k / COLS) * fh, fw, fh, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
     }
     function paint() {
       var lo = near(Math.floor(cur), -1), hi = near(Math.ceil(cur), 1);
@@ -118,16 +122,16 @@
     }
     var go = function () { if (!raf) raf = requestAnimationFrame(tick); };
     function load(i) {
-      if (imgs[i]) return; var im = new Image(); imgs[i] = im;
+      if (i < 0 || i >= NS || imgs[i]) return; var im = new Image(); imgs[i] = im;
       im.onload = function () { var done = function () { im.ok = true; drawn = ''; go(); }; im.decode ? im.decode().then(done, done) : done(); };
-      im.src = dir + 'f' + pad(i + 1) + '.webp';
+      im.src = dir + 's' + pad(i + 1) + '.webp';
     }
     // a coarse pass first, then the gaps; the frames around where you are jump the queue
-    var order = [], seen = {}; [16, 8, 4, 2, 1].forEach(function (s) { for (var i = 0; i < N; i += s) if (!seen[i]) { seen[i] = 1; order.push(i); } });
-    var q = 0; (function pump() { for (var k = 0; k < (small ? 6 : 10) && q < order.length; k++) load(order[q++]); if (q < order.length) setTimeout(pump, 50); })();
+    var order = [], seen = {}; [8, 4, 2, 1].forEach(function (s) { for (var i = 0; i < NS; i += s) if (!seen[i]) { seen[i] = 1; order.push(i); } });
+    var q = 0; (function pump() { for (var k = 0; k < 2 && q < order.length; k++) load(order[q++]); if (q < order.length) setTimeout(pump, 80); })();
     function onScroll() {
       var r = fhEl.getBoundingClientRect(), span = r.height - W.innerHeight, p = clamp(-r.top / span, 0, 1), t = p * SECS;
-      tgt = p * (N - 1); for (var k = -4; k <= 8; k++) { var j = Math.round(tgt) + k; if (j >= 0 && j < N) load(j); }
+      tgt = p * (N - 1); var sh = Math.floor(Math.round(tgt) / PER); load(sh); load(sh + 1); load(sh - 1);
       go(); st.classList.toggle('moved', p > .012);
       chs.forEach(function (c) { c.classList.toggle('on', t >= +c.dataset.at && t < +c.dataset.to); });
       ticks.forEach(function (li, i) {
