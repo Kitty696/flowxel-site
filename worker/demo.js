@@ -340,6 +340,18 @@ const fact = (a, b, k) => `<div class="fact"><span class="ic">${ICONS[UI[k]]}</s
 // Home page v9. Mirrors home() in tools/demo-builder/v9.py slot for slot; parity.py compares the two.
 const VID9 = (u) => `<video muted loop playsinline preload="none" aria-hidden="true" data-src="${u}"></video>`;
 const copyFor = (key, m) => Object.assign({}, V9.COPY[key], (V9.MCOPY[m] || {})[key]);
+// Wordmark for a business with no logo: the name on two balanced lines (second in the trade colour) over the town.
+function lockup(name, town) {
+  const w = name.split(' ');
+  let k = 0, best = null;
+  for (let i = 1; i < w.length; i++) {
+    const m = Math.max(w.slice(0, i).join(' ').length, w.slice(i).join(' ').length);
+    if (best === null || m < best) { k = i; best = m; }
+  }
+  if (!k) return `<span class="lk"><b>${E(name)}</b><small>${E(town)}</small></span>`;
+  return `<span class="lk"><b>${E(w.slice(0, k).join(' '))}</b> <i>${E(w.slice(k).join(' '))}</i><small>${E(town)}</small></span>`;
+}
+
 function v9Slots(c, key, pk, x) {
   const mk = c.m || 'AU', cp = Object.assign(copyFor(key, mk), pk.v9 || {}), town = c.town;
   let ex = V9.EXTRA[key] || {};
@@ -391,7 +403,8 @@ function v9Slots(c, key, pk, x) {
     title: E(x.title), desc: E(x.desc), ink6: c.ink.slice(1), accent6: c.accent.slice(1), accent: c.accent, ink: c.ink,
     deep: key === 'Pools' ? '#062A3A' : c.ink, ld: x.ld, film, frames: String(x.frames), last: String(last),
     cur: c.cur, name: E(c.name), fx_note: c.stock ? '' : ', using your public Google profile', slug: c.slug, base,
-    mark: c.logo ? `<span class="mark logo"><img src="${E(c.logo)}" alt=""></span>` : `<span class="mark tr">${c.cur}</span>`,
+    mark: c.logo ? `<span class="mark logo"><img src="${E(c.logo)}" alt=""></span>` : `<span class="mark tr v${c.slug.length % 3}">${c.cur}</span>`,
+    brand: c.logo ? E(c.name) : lockup(c.name, x.townState),
     tel: c.tel, phone: E(c.phone), where: `${E(c.tradeLabel)} in ${E(x.townState)}`, h1: T(cp.h1), lede: T(cp.lede),
     proof: c.rating ? `<p class="hx-r"><b>${f1(c.rating)}</b> on Google, from ${c.reviews} reviews</p>` : '',
     water: ex.water ? ' data-water' : '', hint: E(ex.hint || V9.HINT[0]), hint_m: E(ex.hint_m || V9.HINT[1]),
