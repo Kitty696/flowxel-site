@@ -391,7 +391,7 @@ function v9Slots(c, key, pk, x) {
     title: E(x.title), desc: E(x.desc), ink6: c.ink.slice(1), accent6: c.accent.slice(1), accent: c.accent, ink: c.ink,
     deep: key === 'Pools' ? '#062A3A' : c.ink, ld: x.ld, film, frames: String(x.frames), last: String(last),
     cur: c.cur, name: E(c.name), fx_note: c.stock ? '' : ', using your public Google profile', slug: c.slug, base,
-    mark: c.logo ? `<span class="mark logo"><img src="${E(c.logo)}" alt=""></span>` : `<span class="mark"><span>${E(c.ini)}</span></span>`,
+    mark: c.logo ? `<span class="mark logo"><img src="${E(c.logo)}" alt=""></span>` : `<span class="mark tr">${c.cur}</span>`,
     tel: c.tel, phone: E(c.phone), where: `${E(c.tradeLabel)} in ${E(x.townState)}`, h1: T(cp.h1), lede: T(cp.lede),
     proof: c.rating ? `<p class="hx-r"><b>${f1(c.rating)}</b> on Google, from ${c.reviews} reviews</p>` : '',
     water: ex.water ? ' data-water' : '', hint: E(ex.hint || V9.HINT[0]), hint_m: E(ex.hint_m || V9.HINT[1]),

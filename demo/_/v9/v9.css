@@ -527,3 +527,9 @@ i.cur.down:before{transform:scale(.7)}
   .fh~.sv .row .ar{opacity:1;width:40px;height:40px}
 }
 @media (prefers-reduced-motion:reduce){.fh~.sv .row,.fh~.sv .row h3,.fh~.sv .row p{transition:none}}
+
+/* no logo on their Google or website: the trade's own icon on the trade colour stands in for one */
+.mark.tr{width:38px;height:38px;border-radius:10px;background:var(--a);color:#fff}
+.mark.tr:after{display:none}
+.mark.tr svg{width:21px;height:21px;stroke-width:2.1}
+.ft .mark.tr{background:#fff;color:var(--ink)}

@@ -274,7 +274,7 @@ def slots(c, key, pk, x):
         'title': E(x['title']), 'desc': E(x['desc']), 'ink6': c['ink'][1:], 'accent6': c['accent'][1:], 'accent': c['accent'], 'ink': c['ink'],
         'deep': '#062A3A' if key == 'Pools' else c['ink'], 'ld': x['ld'], 'film': film, 'frames': str(x['frames']), 'last': str(last),
         'cur': c['cur'], 'name': E(c['name']), 'fx_note': '' if c['stock'] else ', using your public Google profile', 'slug': c['slug'], 'base': base,
-        'mark': f'<span class="mark logo"><img src="{E(c["logo"])}" alt=""></span>' if c.get('logo') else f'<span class="mark"><span>{E(c["ini"])}</span></span>',
+        'mark': f'<span class="mark logo"><img src="{E(c["logo"])}" alt=""></span>' if c.get('logo') else f'<span class="mark tr">{c["cur"]}</span>',
         'tel': c['tel'], 'phone': E(c['phone']), 'where': f'{E(c["trade_label"])} in {E(x["town_state"])}', 'h1': T(cp['h1']), 'lede': T(cp['lede']),
         'proof': f'<p class="hx-r"><b>{c["rating"]:.1f}</b> on Google, from {c["reviews"]} reviews</p>' if c['rating'] else '',
         'water': ' data-water' if ex.get('water') else '', 'hint': E(ex.get('hint') or HINT[0]), 'hint_m': E(ex.get('hint_m') or HINT[1]),
