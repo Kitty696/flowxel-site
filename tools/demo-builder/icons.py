@@ -9,6 +9,13 @@ To use a new icon: add its Lucide name below, then run
 import re
 from icons_svg import SVG
 
+# Our own drawings, for trades where Lucide has nothing that reads as the trade at cursor size.
+OWN = {
+    'tap': '<path d="M3 5v10" /><path d="M3 8h11a6 6 0 0 1 6 6v1h-4v-1a2 2 0 0 0-2-2H3" /><path d="M10 8V4" /><path d="M7 4h6" />'
+           '<path d="M18 18.5c-.9 1.2-1.3 1.9-1.3 2.4a1.3 1.3 0 0 0 2.6 0c0-.5-.4-1.2-1.3-2.4z" />',
+}
+SVG = dict(SVG, **OWN)
+
 def ic(name, cls='i'):
     return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{SVG[name]}</svg>')
@@ -73,4 +80,5 @@ UI = {'phone': 'phone', 'arr': 'arrow-right', 'check': 'check', 'rating': 'star'
 def all_names():
     names = set(TRADE_ICON.values()) | {n for _, n in SVC_RULES} | {n for v in STEP_ICONS.values() for n in v} | set(UI.values())
     names |= {'chevron-down', 'circle-check'}
+    names |= set(OWN)
     return sorted(names)

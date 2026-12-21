@@ -7,7 +7,7 @@
 import { PACKS } from './demo-packs.js';
 
 // The heading of the second screen when the page opens on the scroll film (the film carries the H1). Same as gen.py.
-const CUR = { drop: 'wrench', brush: 'paint-roller' };
+const CUR = { drop: 'tap', brush: 'paint-roller' };
 const KICK = { urgent: 'Need it sorted <em>today?</em>', craft: 'Built to <em>last.</em>', service: 'Booked in <em>minutes.</em>', outdoor: 'Outside, <em>done right.</em>' };
 const { FILM, FILM_CH, FILM_FRAMES, TRADES, ALIASES, PROBLEMS, STOCK, STEPS, I, URG, ICONS, SVC_ICONS, TRADE_ICON, STEP_ICONS, UI, MSTOCK, MK } = PACKS;
 const { MARKETS } = MK;
@@ -340,6 +340,18 @@ const fact = (a, b, k) => `<div class="fact"><span class="ic">${ICONS[UI[k]]}</s
 // Home page v9. Mirrors home() in tools/demo-builder/v9.py slot for slot; parity.py compares the two.
 const VID9 = (u) => `<video muted loop playsinline preload="none" aria-hidden="true" data-src="${u}"></video>`;
 const copyFor = (key, m) => Object.assign({}, V9.COPY[key], (V9.MCOPY[m] || {})[key]);
+// Wordmark for a business with no logo: the name on two balanced lines (second in the trade colour) over the town.
+function lockup(name, town) {
+  const w = name.split(' ');
+  let k = 0, best = null;
+  for (let i = 1; i < w.length; i++) {
+    const m = Math.max(w.slice(0, i).join(' ').length, w.slice(i).join(' ').length);
+    if (best === null || m < best) { k = i; best = m; }
+  }
+  if (!k) return `<span class="lk"><b>${E(name)}</b><small>${E(town)}</small></span>`;
+  return `<span class="lk"><b>${E(w.slice(0, k).join(' '))}</b> <i>${E(w.slice(k).join(' '))}</i><small>${E(town)}</small></span>`;
+}
+
 function v9Slots(c, key, pk, x) {
   const mk = c.m || 'AU', cp = Object.assign(copyFor(key, mk), pk.v9 || {}), town = c.town;
   let ex = V9.EXTRA[key] || {};
@@ -391,7 +403,8 @@ function v9Slots(c, key, pk, x) {
     title: E(x.title), desc: E(x.desc), ink6: c.ink.slice(1), accent6: c.accent.slice(1), accent: c.accent, ink: c.ink,
     deep: key === 'Pools' ? '#062A3A' : c.ink, ld: x.ld, film, frames: String(x.frames), last: String(last),
     cur: c.cur, name: E(c.name), fx_note: c.stock ? '' : ', using your public Google profile', slug: c.slug, base,
-    mark: c.logo ? `<span class="mark logo"><img src="${E(c.logo)}" alt=""></span>` : `<span class="mark"><span>${E(c.ini)}</span></span>`,
+    mark: c.logo ? `<span class="mark logo"><img src="${E(c.logo)}" alt=""></span>` : `<span class="mark tr v${c.slug.length % 3}">${c.cur}</span>`,
+    brand: c.logo ? E(c.name) : lockup(c.name, x.townState),
     tel: c.tel, phone: E(c.phone), where: `${E(c.tradeLabel)} in ${E(x.townState)}`, h1: T(cp.h1), lede: T(cp.lede),
     proof: c.rating ? `<p class="hx-r"><b>${f1(c.rating)}</b> on Google, from ${c.reviews} reviews</p>` : '',
     water: ex.water ? ' data-water' : '', hint: E(ex.hint || V9.HINT[0]), hint_m: E(ex.hint_m || V9.HINT[1]),
@@ -411,6 +424,12 @@ function v9Slots(c, key, pk, x) {
     town_state: E(x.townState), extra_li: extraLi,
     base_note: c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.',
   };
+  const sc = V9.SCROLL[film];
+  v._sc = !!sc;
+  if (sc) {
+    Object.assign(v, { sf: film + 's/', sfn: String(sc.n), sfnm: String(sc.nm), sfsecs: sc.secs, at2: sc.at[0], at3: sc.at[1], at4: sc.at[2] });
+    for (let i = 0; i < 4; i++) { v['t' + (i + 1)] = E(ticks[i]); v['s' + (i + 1) + 'h'] = E(stages[i][0]); v['s' + (i + 1) + 'p'] = E(stages[i][1]); }
+  }
   v._simg = simg; v._vids = svc.map((s, i) => (ex.svc && i < ex.svc.length ? ex.svc[i][1] : ''));
   return v;
 }
@@ -428,7 +447,8 @@ function v9Pages(c, key, pk, x) {
   for (const k of Object.keys(V9.INNER)) P[k] = au ? V9.INNER[k] : locTemplate(Lx, V9.INNER[k]);
   const base = c.base, town = c.town, name = c.name, svc = c.services.slice(0, 5);
   const simg = v._simg, vids = v._vids, quotes = x.quotes;
-  const out = { '': fill9(au ? V9.TEMPLATE : locTemplate(Lx, V9.TEMPLATE), v) };
+  const tpl = v._sc ? V9.TEMPLATE_F : V9.TEMPLATE;
+  const out = { '': fill9(au ? tpl : locTemplate(Lx, tpl), v) };
   const pg = (part, title, desc, extra) => fill9(P.head + '<main>\n' + P[part] + '</main>' + P.tail, Object.assign({}, v, { title: E(title), desc: E(desc) }, extra));
   const th = (i) => (simg[i] ? `<img class="th" src="${E(simg[i])}" alt="" loading="lazy">` : '');
   const fig = (n, t) => `<figure><blockquote>${E(t)}</blockquote><figcaption>${E(n || 'Google review')}</figcaption></figure>`;

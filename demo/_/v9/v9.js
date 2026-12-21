@@ -17,7 +17,8 @@
 
   // header turns solid once you scroll
   var hd = d.querySelector('.hd');
-  var onHd = function () { hd && hd.classList.toggle('on', W.scrollY > 8); };
+  var fhEl = d.querySelector('.fh');   // over a full-screen film the header stays clear until the film is behind you
+  var onHd = function () { hd && hd.classList.toggle('on', fhEl ? fhEl.getBoundingClientRect().bottom < 80 : W.scrollY > 8); };
   onHd(); W.addEventListener('scroll', onHd, { passive: true });
 
   // phone menu, and which page you're on
@@ -40,7 +41,7 @@
   })();
 
   // hero headline: lines rise out of a mask (one orchestrated moment on load)
-  var h1 = d.querySelector('.hx h1,.ih h1'), h1split = null;
+  var h1 = d.querySelector('.hx h1,.ih h1,.fh h1'), h1split = null;
   // split only once the web fonts are in, so the line breaks are measured with the real type
   var fontsReady = (d.fonts && d.fonts.ready) ? d.fonts.ready : Promise.resolve();
   var started = false;
@@ -77,6 +78,62 @@
   }
   setTimeout(reveal, 900);
 
+  /* ---------- 0. full-screen scroll film: frames on a canvas, driven by how far the section has scrolled ---------- */
+  if (fhEl) (function () {
+    var st = fhEl.querySelector('.fh-s'), cv = st.querySelector('canvas'), cx = cv.getContext('2d');
+    var small = W.innerWidth <= 960, N = +(small ? fhEl.dataset.nm : fhEl.dataset.n), SECS = +fhEl.dataset.secs;
+    var dir = fhEl.dataset.src + (small ? 'm/' : ''), imgs = new Array(N), cur = 0, tgt = 0, drawn = '', raf = 0;
+    var chs = [].slice.call(fhEl.querySelectorAll('.fh-c')), ticks = [].slice.call(fhEl.querySelectorAll('.fh-r li'));
+    var pad = function (n) { return ('00' + n).slice(-3); };
+    function size() {
+      // never draw bigger than the frames themselves: the browser scales the canvas up for free, and each draw stays cheap
+      var r = Math.min(W.devicePixelRatio || 1, 2), k = Math.min(1, (small ? 960 : 1600) / (Math.max(st.clientWidth, st.clientHeight) * r));
+      var cw = Math.round(st.clientWidth * r * k), ch = Math.round(st.clientHeight * r * k);
+      if (cw === cv.width && ch === cv.height) return;   // a phone's address bar sliding away is not a new size: leave the picture alone
+      cv.width = cw; cv.height = ch; drawn = ''; paint();
+    }
+    // nearest loaded frame at or below / at or above a position, so any scroll position shows something straight away
+    function near(i, step) { for (var k = i; k >= 0 && k < N; k += step) if (imgs[k] && imgs[k].ok) return k; return -1; }
+    function put(i, a) {
+      var im = imgs[i], s = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight), dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+      cx.globalAlpha = a; cx.drawImage(im, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
+    }
+    function paint() {
+      var lo = near(Math.floor(cur), -1), hi = near(Math.ceil(cur), 1);
+      if (lo < 0) lo = hi; if (hi < 0) hi = lo; if (lo < 0) return;
+      var f = hi > lo ? clamp((cur - lo) / (hi - lo), 0, 1) : 0; f = Math.round(f * 32) / 32;
+      var key = lo + ':' + hi + ':' + f; if (key === drawn) return; drawn = key;
+      put(lo, 1); if (f > 0) put(hi, f); cx.globalAlpha = 1; st.classList.add('ready');
+    }
+    function tick() {
+      raf = 0;
+      var dlt = tgt - cur; cur = RM || Math.abs(dlt) < .02 ? tgt : cur + dlt * .16;
+      paint(); if (cur !== tgt) raf = requestAnimationFrame(tick);
+    }
+    var go = function () { if (!raf) raf = requestAnimationFrame(tick); };
+    function load(i) {
+      if (imgs[i]) return; var im = new Image(); imgs[i] = im;
+      im.onload = function () { var done = function () { im.ok = true; drawn = ''; go(); }; im.decode ? im.decode().then(done, done) : done(); };
+      im.src = dir + 'f' + pad(i + 1) + '.webp';
+    }
+    // a coarse pass first, then the gaps; the frames around where you are jump the queue
+    var order = [], seen = {}; [16, 8, 4, 2, 1].forEach(function (s) { for (var i = 0; i < N; i += s) if (!seen[i]) { seen[i] = 1; order.push(i); } });
+    var q = 0; (function pump() { for (var k = 0; k < (small ? 6 : 10) && q < order.length; k++) load(order[q++]); if (q < order.length) setTimeout(pump, 50); })();
+    function onScroll() {
+      var r = fhEl.getBoundingClientRect(), span = r.height - W.innerHeight, p = clamp(-r.top / span, 0, 1), t = p * SECS;
+      tgt = p * (N - 1); for (var k = -4; k <= 8; k++) { var j = Math.round(tgt) + k; if (j >= 0 && j < N) load(j); }
+      go(); st.classList.toggle('moved', p > .012);
+      chs.forEach(function (c) { c.classList.toggle('on', t >= +c.dataset.at && t < +c.dataset.to); });
+      ticks.forEach(function (li, i) {
+        var a = +li.dataset.t, b = i + 1 < ticks.length ? +ticks[i + 1].dataset.t : SECS;
+        li.classList.toggle('on', t >= a); li.style.setProperty('--f', clamp((t - a) / (b - a), 0, 1).toFixed(3));
+      });
+    }
+    W.addEventListener('scroll', onScroll, { passive: true });
+    W.addEventListener('resize', function () { size(); onScroll(); });
+    size(); onScroll();
+  })();
+
   /* ---------- 1. floating film + water ---------- */
   var stage = d.querySelector('.stage:not(.ph)');
   if (stage) (function () {
@@ -88,7 +145,7 @@
     var stages = []; try { stages = JSON.parse(d.querySelector('.stages').textContent); } catch (e) {}
     var N = +stage.dataset.n || 72, small = W.innerWidth <= 960;
     var base = stage.dataset.src + (small ? 'm/' : '');
-    var imgs = new Array(N), ok = new Array(N), cur = N - 1, tgt = N - 1, drawn = -1, touched = false, intro = null, raf = 0, dirty = true;
+    var imgs = new Array(N), ok = new Array(N), cur = N - 1, tgt = N - 1, drawn = '', touched = false, intro = null, raf = 0, dirty = true;
 
     // --- WebGL water: the 2D frame is uploaded as a texture and drawn through a ripple shader ---
     var gl = null, glc = null, prog, uDrops, uTime, uAmp, uRes, drops = [], dropI = 0, lastDrop = 0, t0 = performance.now();
@@ -118,7 +175,7 @@
 
     function size() {
       var r = panel.getBoundingClientRect(), k = Math.min(W.devicePixelRatio || 1, 2);
-      cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); drawn = -1;
+      cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); drawn = '';
       if (gl) { glc.width = cv.width; glc.height = cv.height; gl.viewport(0, 0, glc.width, glc.height); }
     }
     function nearest(i) {
@@ -126,11 +183,21 @@
       for (var s = 1; s < N; s++) { if (i - s >= 0 && ok[i - s]) return i - s; if (i + s < N && ok[i + s]) return i + s; }
       return -1;
     }
-    function draw(i) {
-      var j = nearest(i); if (j < 0 || j === drawn) return;
+    function put(j, a) {
       var im = imgs[j], cw = cv.width, ch = cv.height, s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight),
         w = im.naturalWidth * s, h = im.naturalHeight * s;
-      cx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h); drawn = j; dirty = true;
+      cx.globalAlpha = a; cx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h); cx.globalAlpha = 1;
+    }
+    // The film position is a fraction, not a whole frame: the frame below is drawn, then the frame above is laid over it
+    // at the leftover fraction. That cross-fade is what makes 72 stills move like video, and it also hides the gaps
+    // while the in-between frames are still downloading.
+    function below(i) { for (var k = Math.min(N - 1, Math.floor(i)); k >= 0; k--) if (ok[k]) return k; return -1; }
+    function above(i) { for (var k = Math.max(0, Math.ceil(i)); k < N; k++) if (ok[k]) return k; return -1; }
+    function draw(pos) {
+      var a = below(pos), b = above(pos); if (a < 0) a = b; if (b < 0) b = a; if (a < 0) return;
+      var f = b > a ? clamp((pos - a) / (b - a), 0, 1) : 0; if (f < .02) { f = 0; b = a; } else if (f > .98) { f = 0; a = b; }
+      var key = a + '|' + b + '|' + f.toFixed(2); if (key === drawn) return;
+      put(a, 1); if (f) put(b, f); drawn = key; dirty = true;
       if (poster.style.opacity !== '0') poster.style.opacity = '0';
     }
     var waterAmp = function () { return clamp((cur - (N - 1) * .82) / ((N - 1) * .18), 0, 1); };
@@ -154,7 +221,10 @@
     function load(i, cb) {
       if (imgs[i]) return;
       var im = new Image(); im.decoding = 'async';
-      im.onload = function () { ok[i] = true; cb && cb(); if (Math.round(cur) === i || drawn < 0) { draw(Math.round(cur)); go(); } };
+      var ready = function () { if (ok[i]) return; ok[i] = true; cb && cb(); drawn = ''; draw(cur); go(); };
+      // decoded before it is used, so the first time a frame is drawn doesn't stall the animation
+      im.onload = function () { if (im.decode) im.decode().then(ready, ready); else ready(); };
+      im.onerror = function () { cb && cb(); };
       im.src = base + 'f' + (i < 9 ? '0' : '') + (i + 1) + '.webp'; imgs[i] = im;
     }
     // coarse frames first, then fill in, so dragging works early and gets smoother as more arrive
@@ -189,8 +259,8 @@
       if (intro) {
         var k = clamp((t - intro.t0) / intro.dur, 0, 1), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
         cur = tgt = e * (N - 1); if (k >= 1) intro = null; moving = true;
-      } else if (Math.abs(tgt - cur) > 0.02) { cur += (tgt - cur) * 0.16; moving = true; } else cur = tgt;
-      draw(Math.round(cur)); ui();
+      } else if (Math.abs(tgt - cur) > 0.01) { cur += (tgt - cur) * (dragging ? 0.3 : 0.16); moving = true; } else cur = tgt;
+      draw(cur); ui();
       if (FINE && !RM && !small) {
         ex += (tx - ex) * 0.08; ey += (ty - ey) * 0.08;
         if (Math.abs(tx - ex) + Math.abs(ty - ey) > 0.001) moving = true;
@@ -218,7 +288,9 @@
       if (down) {
         var dx = e.clientX - sx;
         if (!dragging && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - sy)) { dragging = true; panel.classList.add('grabbing'); }
-        if (dragging) { user(); tgt = clamp(st0 + dx / panel.clientWidth * (N - 1) * 1.3, 0, N - 1); go(); return; }
+        // The film follows the pointer's place across the picture: left edge is the start, right edge is the finished job.
+        // So dragging back always winds it back, stage by stage, with no dead travel after reaching either end.
+        if (dragging) { user(); var pr = panel.getBoundingClientRect(); tgt = clamp(((e.clientX - pr.left) / pr.width - .08) / .84, 0, 1) * (N - 1); go(); return; }
       }
       if (e.pointerType === 'mouse') drop(e);
     });
@@ -227,15 +299,21 @@
     range.addEventListener('input', function () { user(); tgt = +range.value; go(); });
     labels.forEach(function (l) { l.addEventListener('click', function () { user(); tgt = +l.dataset.f; go(); }); });
 
-    size(); W.addEventListener('resize', function () { size(); draw(Math.round(cur)); go(); });
+    size(); W.addEventListener('resize', function () { size(); draw(cur); go(); });
     // start: show the bare yard, reveal the hero, then build the pool once in front of you; a first drop lands when it fills
     load(0, function () {
       if (!RM) { cur = tgt = 0; draw(0); }
       reveal(); pump(); go();
-      if (!RM) setTimeout(function () {
+      var begin = function () {
         if (touched) return;
         intro = { t0: performance.now(), dur: 4200 }; go();
         setTimeout(function () { if (!touched) { var pr = panel.getBoundingClientRect(); drop({ clientX: pr.left + pr.width * .55, clientY: pr.top + pr.height * .6 }, true); } }, 4400);
+      };
+      // on a phone the film sits below the headline, so the build waits until the film is actually in view
+      if (!RM) setTimeout(function () {
+        if (!('IntersectionObserver' in W)) return begin();
+        var bio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { bio.disconnect(); begin(); } }, { threshold: .5 });
+        bio.observe(panel);
       }, 1300);
     });
     load(N - 1);
@@ -246,7 +324,7 @@
   /* ---------- the drift: the service photos and films slide sideways as you scroll past ---------- */
   var drift = null;
   (function () {
-    var sv = d.querySelector('.sv'), src = d.querySelector('.float'); if (!sv || !src || RM) return;
+    var sv = d.querySelector('.sv'), src = d.querySelector('.float'); if (!sv || !src || RM || fhEl) return;
     var ims = src.querySelectorAll('img'), vs = src.querySelectorAll('video[data-v]'), names = sv.querySelectorAll('.row h3');
     if (ims.length < 4) return;
     var box = d.createElement('div'), tr = d.createElement('div');
@@ -338,12 +416,14 @@
   });
   // on desktop some films follow the scrollbar instead of just playing (all-keyframe encodes, so seeking is instant)
   if (MOTION && FINE) d.querySelectorAll('video[data-scrub]').forEach(function (v) {
-    var box = v.parentNode, want = 0, got = -1, raf = 0, st = null;
+    var box = v.parentNode, want = 0, got = -1, shown = -1, raf = 0, st = null;
     v.removeAttribute('data-src'); v.removeAttribute('loop'); v.preload = 'auto';
     function step() {
       raf = 0; if (!v.duration) return;
       var t = got + (want - got) * .22; if (Math.abs(want - t) < .01) t = want;
-      if (!v.seeking && Math.abs(t - got) > .008) { got = t; v.currentTime = t; }
+      var q = Math.round(t * 15) / 15;   // one seek per real frame
+      if (!v.seeking && Math.abs(q - shown) > .001) { shown = q; v.currentTime = q; }
+      got = t;
       if (Math.abs(want - got) > .008) raf = requestAnimationFrame(step);
     }
     var io = new IntersectionObserver(function (es) {
@@ -357,17 +437,28 @@
   });
   // videos play only while on screen (also without GSAP)
   if (!RM && 'IntersectionObserver' in W) {
+    var lite = !!(navigator.connection && navigator.connection.saveData);
+    var arm = function (v) {
+      if (v.src || lite) return;
+      v.preload = 'auto'; v.src = v.dataset.src;
+      // the still stays up until the film has a frame to show, so there is never a blank or frozen first moment
+      v.addEventListener('playing', function () { v.previousElementSibling && (v.previousElementSibling.style.opacity = 0); }, { once: true });
+    };
+    // one observer fetches a film a screen ahead, the other plays it only while it is really on screen
+    var pre = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (!e.isIntersecting) return; var v = e.target.querySelector('video'); if (v) arm(v); pre.unobserve(e.target); });
+    }, { rootMargin: (FINE ? 900 : 500) + 'px 0px' });
     var vio = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target.querySelector('video'); if (!v) return;
-        if (e.isIntersecting && !(navigator.connection && navigator.connection.saveData)) {
-          if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', function () { v.previousElementSibling && (v.previousElementSibling.style.opacity = 0); }, { once: true }); }
+        if (e.isIntersecting && !lite) {
+          arm(v);
           if (v.hasAttribute('data-once') && v.ended) v.currentTime = 0;
           var p = v.play(); p && p.catch(function () {});
         } else v.pause();
       });
-    }, { rootMargin: '200px 0px' });
-    d.querySelectorAll('video[data-src]').forEach(function (v) { vio.observe(v.parentNode); });
+    }, { rootMargin: '40px 0px' });
+    d.querySelectorAll('video[data-src]').forEach(function (v) { pre.observe(v.parentNode); vio.observe(v.parentNode); });
   }
 
   /* ---------- trade cursor ---------- */
@@ -391,12 +482,42 @@
 
   /* ---------- 3. services: floating photo ---------- */
   var fl = d.querySelector('.float');
-  if (fl && FINE && !RM) (function () {
+  // film pages: the services are photo panels side by side; the one you point at opens and its film plays
+  if (fhEl) (function () {
+    var rows = [].slice.call(d.querySelectorAll('.sv .row')); if (!rows.length) return;
+    var vs = fl ? fl.querySelectorAll('video[data-v]') : [], lite = !!(navigator.connection && navigator.connection.saveData);
+    rows.forEach(function (r, k) {
+      if (!vs[k] || !FINE || RM || lite) return;
+      var v = d.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.dataset.v = vs[k].getAttribute('data-v');
+      v.addEventListener('playing', function () { v.classList.add('on'); });
+      r.insertBefore(v, r.querySelector('h3'));
+    });
+    function open(r) {
+      rows.forEach(function (o) {
+        var on = o === r, v = o.querySelector('video'); o.classList.toggle('on', on); if (!v) return;
+        if (on) { if (!v.src) v.src = v.dataset.v; var p = v.play(); p && p.catch(function () {}); } else v.pause();
+      });
+    }
+    rows.forEach(function (r) { r.addEventListener('mouseenter', function () { if (FINE) open(r); }); r.addEventListener('focus', function () { open(r); }); });
+    rows[0].classList.add('on');
+  })();
+  if (fl && FINE && !RM && !fhEl) (function () {
     var vids = [].slice.call(fl.querySelectorAll('video'));
+    function warm(v) {
+      if (v.src) return;
+      v.preload = 'auto'; v.src = v.dataset.v;
+      v.addEventListener('playing', function () { if (v._want) v.classList.add('on'); });
+    }
+    var svBox = d.querySelector('.sv');
+    if (svBox && 'IntersectionObserver' in W && !(navigator.connection && navigator.connection.saveData)) {
+      var wio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { wio.disconnect(); vids.forEach(warm); } }, { rootMargin: '700px 0px' });
+      wio.observe(svBox);
+    }
     function film(k) {
       vids.forEach(function (v, j) {
         if (j !== k) { v.classList.remove('on'); v.pause(); return; }
-        if (!v.src) { v.src = v.dataset.v; v.addEventListener('playing', function () { if (v._want) v.classList.add('on'); }); }
+        warm(v);
         v._want = true; var p = v.play(); p && p.catch(function () {}); if (!v.paused && v.readyState > 2) v.classList.add('on');
       });
       vids.forEach(function (v, j) { if (j !== k) v._want = false; });
