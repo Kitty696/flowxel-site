@@ -435,6 +435,7 @@ i.cur.down:before{transform:scale(.7)}
 /* footer: the business name as wide as the page, sitting on the bottom edge */
 .ft{overflow:hidden}
 .brand>:first-child{flex:none}
+.ft-n{display:none!important}
 .ft-n{display:block;margin:clamp(40px,6vw,88px) 0 -.14em;font-family:var(--d);font-weight:var(--dw,700);letter-spacing:-.045em;line-height:.86;white-space:nowrap;overflow:hidden;
   font-size:13vw;color:rgba(255,255,255,.1);user-select:none}
 @media (max-width:960px){.ft{padding-bottom:96px}.ft-n{margin-bottom:0}}
