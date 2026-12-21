@@ -336,7 +336,7 @@ def pages(c, key, pk, x):
     rows_inc = '\n'.join(
         f'    <a class="row" href="{base}services/{s["slug"]}/" data-img="{i}">{th(i)}<h3>{E(s["name"])}</h3><div class="rw"><p>{E(s["blurb"])}</p>'
         + ('<ul>' + ''.join(f'<li>{E(z)}</li>' for z in s['inc']) + '</ul>' if s.get('inc') else '') + f'</div><span class="ar">{ARROW}</span></a>' for i, s in enumerate(svc))
-    out['services/'] = pg('services', f'What we do | {name}', c['sub'], dict(rows_inc=rows_inc))
+    out['services/'] = pg('services', f'Services | {name}, {x["noun"]} in {town}', c['sub'], dict(rows_inc=rows_inc))
     for i, s in enumerate(svc):
         media = (f'<img src="{E(simg[i])}" alt="{E(s["name"])}">' if simg[i] else '') + (VID % vids[i] if simg[i] and vids[i] else '')
         inc = ''
@@ -354,7 +354,7 @@ def pages(c, key, pk, x):
     facts.append((E(town), E(Lx('and surrounds'))))
     if c.get('lic'): facts.append((E(c['lic'].split(' ')[-1]), E(' '.join(c['lic'].split(' ')[:-1]))))
     li = lambda a, b: f'<li><b>{a}</b><span>{b}</span></li>'
-    out['about/'] = pg('about', f'About | {name}', f'{name}, {x["noun"]} in {town}.',
+    out['about/'] = pg('about', f'About | {name}, {x["noun"]} in {town}', f'{name}, {x["noun"]} in {town}.',
                        dict(noun=('an ' if x['noun'][:1].lower() in 'aeiou' else 'a ') + E(x['noun']), facts=''.join(li(a, b) for a, b in facts), gallery_top=v['gallery'].replace('<section class="gl">', '<section class="gl top">')))
     if c['rating']: rv_h1, rv_lede = f'{c["rating"]:.1f} ' + E(Lx('on Google')), E(Lx('From')) + f' {c["reviews"]} ' + E(Lx("reviews. Here's some of what people wrote."))
     elif quotes: rv_h1, rv_lede = E(Lx('What customers say')), E(Lx('Straight from their Google reviews.'))
@@ -363,11 +363,11 @@ def pages(c, key, pk, x):
     if quotes:
         rv_body = ('<section class="rv all"><div class="w"><div class="rv-l">' + ''.join(fig(n, t) for n, t in quotes)
                    + f'</div><a class="b o" target="_blank" rel="noopener" href="https://www.google.com/maps?q={x["mapq"]}">' + E(Lx('Read them all on Google')) + '</a></div></section>\n\n')
-    out['reviews/'] = pg('reviews', f'Reviews | {name}', f'What customers say about {name}.', dict(rv_h1=rv_h1, rv_lede=rv_lede, rv_body=rv_body))
+    out['reviews/'] = pg('reviews', f'Reviews | {name}, {x["noun"]} in {town}', f'What customers say about {name}.', dict(rv_h1=rv_h1, rv_lede=rv_lede, rv_body=rv_body))
     chip = lambda n, val, on: f'<label class="chip"><input type="radio" name="{n}" value="{E(val)}"{" checked" if on else ""}><span>{E(val)}</span></label>'
     ct = [li(E(town), E(Lx('and surrounds')))]
     if c.get('lic'): ct.append(li(E(c['lic'].split(' ')[-1]), E(' '.join(c['lic'].split(' ')[:-1]))))
     if c.get('email'): ct.append(f'<li><b><a href="mailto:{E(c["email"])}">{E(c["email"])}</a></b><span>Email</span></li>')
-    out['contact/'] = pg('contact', f'Contact | {name}', f'Ring {name} on {c["phone"]} or send a message.',
+    out['contact/'] = pg('contact', f'Contact | {name}, {x["noun"]} in {town}', f'Ring {name} on {c["phone"]} or send a message.',
                          dict(ct_facts=''.join(ct), f_svc=''.join(chip('j', s['name'], False) for s in svc), f_when=''.join(chip('u', Lx(u), k == 1) for k, u in enumerate(x['urg'])), mapq=x['mapq']))
     return out
