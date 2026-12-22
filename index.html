@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flowxel | Websites and marketing for local businesses</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flowxel.com/">
+<meta property="og:title" content="Flowxel: see your new website before you pay for it">
+<meta property="og:description" content="Websites for tradies and local businesses. We build a working demo with your details first.">
+<meta property="og:image" content="https://flowxel.com/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Flowxel builds comprehensive websites and runs the local marketing that gets them found. See a working demo of your site before you pay for it.">
 <meta name="theme-color" content="#F2EDE3">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -332,6 +340,11 @@ footer :focus-visible { outline-color: var(--linen); }
 .sample .go { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1.5px solid var(--ink); transition: background 0.25s, transform 0.25s; }
 .sample .go svg { width: 1rem; height: 1rem; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s; }
 .sample:hover .go { background: var(--ink); transform: translateX(3px); } .sample:hover .go svg { stroke: #fff; }
+.demo-body { position: relative; }
+.demo-film { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; object-fit: cover; object-position: top; background: #0d1114; transition: opacity 0.3s; }
+.demo.swap .demo-film { opacity: 0; transition-duration: 0.2s; }
+.hero::before, .hero::after, #demo::before, .chip { display: none !important; }
+.demo-url, .mini-tag, .tab, .tab:focus-visible, .payintro .payfor, .for .rot, .askbox, .askbox .btn, .asks button { border-radius: 8px !important; }
 .samples + .fine { margin-top: 1rem; }
 .sample .shot.site { aspect-ratio: 16 / 10; } .sample .shot.site::after { display: none; }
 .sample .meta span b { display: block; color: var(--ink); font-size: 1.0625rem; letter-spacing: -0.02em; margin-bottom: 0.15rem; }
@@ -408,7 +421,7 @@ footer :focus-visible { outline-color: var(--linen); }
         <span class="chip c1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Call button always in reach</span><span class="chip c2" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Built for phones first</span><span class="chip c3" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Quote form included</span>
         <div class="demo">
           <div class="demo-top" aria-hidden="true"><i></i><i></i><i></i><span class="demo-url">yourbusiness.com.au</span></div>
-          <div class="demo-body">
+          <div class="demo-body"><video class="demo-film" muted loop playsinline preload="none" poster="/img/hero/plumber.webp" aria-label="A sample plumber website, scrolling through its opening film"></video>
             <div class="mini-bar" aria-hidden="true"><span class="mini-brand">Your Business Name</span><span class="mini-nav"><span>Services</span><span>Areas</span><span>Contact</span></span><span class="mini-btn call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2 1a11 11 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg><span class="mini-full">0400 000 000</span><span class="mini-short">Call</span></span></div>
             <div class="mini-hero">
               <div class="demo-text">
@@ -841,24 +854,32 @@ footer :focus-visible { outline-color: var(--linen); }
 
   var demoCv = d.querySelector('.demo-art'), demo = d.querySelector('.demo'), demoStarted = performance.now(), seen = false;
   var TRADES = [
-    { label: 'Plumber', scene: 'pipe', head: 'Plumber in Dubbo', line: 'Blocked drains, hot water and gas fitting for homes and businesses.', a: '#FFCB1F', ink: '#12343B' },
-    { label: 'Electrician', scene: 'cable', head: 'Electrician in Wagga Wagga', line: 'Power, lighting, switchboards and fault finding.', a: '#FF9A1F', ink: '#1C2340' },
-    { label: 'Builder', scene: 'frame', head: 'Builder in Orange', line: 'Extensions, renovations, decks and pergolas.', a: '#FFCB1F', ink: '#2B2F36' },
-    { label: 'Landscaper', scene: 'tree', head: 'Landscaper in Bathurst', line: 'Garden design, turf, planting and tree work.', a: '#C6E36B', ink: '#1E3A2B' },
-    { label: 'Painter', scene: 'roller', head: 'Painter in Tamworth', line: 'Interior and exterior painting for homes and shops.', a: '#FF8A5C', ink: '#2A2340' },
-    { label: 'Tiler', scene: 'tiles', head: 'Tiler in Mudgee', line: 'Bathrooms, kitchens, floors and outdoor paving.', a: '#6CCBFF', ink: '#1F2A44' },
-    { label: 'Fencer', scene: 'fence', head: 'Fencing in Armidale', line: 'Timber, steel and pool fencing, gates and repairs.', a: '#FFCB1F', ink: '#33291F' },
-    { label: 'Air con', scene: 'fan', head: 'Air conditioning in Griffith', line: 'Split systems installed, serviced and repaired.', a: '#6CCBFF', ink: '#16324A' }
+    { label: 'Plumber', v: 'plumber', scene: 'pipe', head: 'Plumber in Dubbo', line: 'Blocked drains, hot water and gas fitting for homes and businesses.', a: '#FFCB1F', ink: '#12343B' },
+    { label: 'Electrician', v: 'electrician', scene: 'cable', head: 'Electrician in Wagga Wagga', line: 'Power, lighting, switchboards and fault finding.', a: '#FF9A1F', ink: '#1C2340' },
+    { label: 'Builder', v: 'builder', scene: 'frame', head: 'Builder in Orange', line: 'Extensions, renovations, decks and pergolas.', a: '#FFCB1F', ink: '#2B2F36' },
+    { label: 'Landscaper', v: 'landscaper', scene: 'tree', head: 'Landscaper in Bathurst', line: 'Garden design, turf, planting and tree work.', a: '#C6E36B', ink: '#1E3A2B' },
+    { label: 'Painter', v: 'painter', scene: 'roller', head: 'Painter in Tamworth', line: 'Interior and exterior painting for homes and shops.', a: '#FF8A5C', ink: '#2A2340' },
+    { label: 'Tiler', v: 'tiler', scene: 'tiles', head: 'Tiler in Mudgee', line: 'Bathrooms, kitchens, floors and outdoor paving.', a: '#6CCBFF', ink: '#1F2A44' },
+    { label: 'Fencer', v: 'fencer', scene: 'fence', head: 'Fencing in Armidale', line: 'Timber, steel and pool fencing, gates and repairs.', a: '#FFCB1F', ink: '#33291F' },
+    { label: 'Air con', v: 'aircon', scene: 'fan', head: 'Air conditioning in Griffith', line: 'Split systems installed, serviced and repaired.', a: '#6CCBFF', ink: '#16324A' }
   ];
   var tabs = d.querySelector('.tabs'), tabrow = d.querySelector('.tabrow'), buttons = [];
   var chosen = 0, shown = 0, demoAccent = rgb(TRADES[0].a), swapTimer = 0;
   // Each trade holds the stage for TURN milliseconds. Picking one by hand gives it HOLD longer before the run carries on.
   var TURN = 5200, HOLD = 6000, clock = 0, playing = !reduce, over = false, last = 0;
   function fillIn(i) {
-    var tr = TRADES[i]; shown = i;
+    var tr = TRADES[i]; shown = i; if (film) showFilm(i);
     demo.style.setProperty('--d-ink', tr.ink); demo.style.setProperty('--d-a', tr.a);
     demo.querySelector('.demo-h').textContent = tr.head; demo.querySelector('.demo-line').textContent = tr.line;
     demoAccent = rgb(tr.a); demoStarted = performance.now(); rollAngle = null;
+  }
+  // The real sample site for the trade plays over the drawn mock: a short recording of its opening film, wide or tall to suit the screen.
+  var film = d.querySelector('.demo-film'), tall = demo.clientWidth <= 480;   // the frame turns phone-shaped at 30rem
+  function showFilm(i) {
+    var base = '/img/hero/' + TRADES[i].v + (tall ? '-m' : '');
+    film.poster = base + '.webp'; film.setAttribute('aria-label', 'A sample ' + TRADES[i].label.toLowerCase() + ' website, scrolling through its opening film');
+    if (reduce || (navigator.connection && navigator.connection.saveData)) return;
+    film.src = base + '.mp4'; var pl = film.play(); if (pl && pl.catch) pl.catch(function () {});
   }
   function choose(i, byHand) {
     chosen = i; clock = byHand ? -HOLD : 0;
@@ -876,6 +897,7 @@ footer :focus-visible { outline-color: var(--linen); }
     var b = d.createElement('button'); b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === 0 ? 'true' : 'false'); b.textContent = tr.label;
     b.addEventListener('click', function () { choose(i, true); }); tabs.appendChild(b); buttons.push(b);
   });
+  showFilm(0);
   function drawDemo(now, still) {
     var dpr = Math.min(devicePixelRatio || 1, 2), w = demoCv.clientWidth, h = demoCv.clientHeight, age = still ? 99 : (now - demoStarted) / 1000;
     if (demoCv.width !== Math.round(w * dpr) || demoCv.height !== Math.round(h * dpr)) { demoCv.width = Math.round(w * dpr); demoCv.height = Math.round(h * dpr); }
