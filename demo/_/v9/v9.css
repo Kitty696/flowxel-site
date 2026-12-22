@@ -564,3 +564,13 @@ html:not([data-font=barlow]) .brand .lk{letter-spacing:0}
 
 /* the business's own photos come from many phones and lights: pull them slightly toward one mood */
 .gl-g img{filter:saturate(.9) contrast(1.02)}
+
+/* stage numeral on the film: a big 01 to 04 on a hairline, bottom right (wide screens only) */
+.fh-s{counter-reset:fs}
+.fh-c{counter-increment:fs}
+@media (min-width:961px){
+  .fh-c::after{content:"0" counter(fs);position:absolute;bottom:-8px;left:calc(min(100vw,var(--max)) - 2*clamp(24px,4vw,48px));transform:translateX(-100%);
+    padding-top:16px;min-width:1.6em;text-align:right;border-top:1px solid rgba(255,255,255,.55);
+    font-family:var(--d);font-weight:var(--dw,700);letter-spacing:var(--ls,-.01em);font-size:calc(clamp(72px,9vw,144px)*var(--k,1));line-height:.8;color:var(--paper);font-variant-numeric:tabular-nums;pointer-events:none}
+  .fh-q{bottom:calc(clamp(120px,19vh,200px) + clamp(72px,9vw,144px) + 32px)}
+}
