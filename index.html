@@ -345,6 +345,14 @@ footer :focus-visible { outline-color: var(--linen); }
 .demo.swap .demo-film { opacity: 0; transition-duration: 0.2s; }
 .hero::before, .hero::after, #demo::before, .chip { display: none !important; }
 .demo-url, .mini-tag, .tab, .tab:focus-visible, .payintro .payfor, .for .rot, .askbox, .askbox .btn, .asks button { border-radius: 8px !important; }
+.who { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 2.5rem 4rem; align-items: start; }
+.who-n { margin-top: 1.75rem; } .who-n b { display: block; font-size: 1.375rem; letter-spacing: -0.025em; } .who-n span { color: var(--mute); }
+.who-c { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 0.9rem; } .who-c a { color: var(--ink); font-weight: 600; }
+.who-r { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.who-r li { border-top: 2px solid var(--ink); padding-top: 1rem; } .who-r h3 { font-size: 1.0625rem; letter-spacing: -0.02em; margin: 0 0 0.4rem; } .who-r p { color: var(--mute); font-size: 0.9375rem; line-height: 1.5; margin: 0; }
+.who-f { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 62rem) { .who { grid-template-columns: 1fr; } }
+@media (max-width: 40rem) { .who-r { grid-template-columns: 1fr; gap: 1rem; } }
 .samples + .fine { margin-top: 1rem; }
 .sample .shot.site { aspect-ratio: 16 / 10; } .sample .shot.site::after { display: none; }
 .sample .meta span b { display: block; color: var(--ink); font-size: 1.0625rem; letter-spacing: -0.02em; margin-bottom: 0.15rem; }
@@ -497,6 +505,22 @@ footer :focus-visible { outline-color: var(--linen); }
     </div>
   </section>
 
+  <section id="about" class="sec alt">
+    <div class="wrap who">
+      <div class="who-l">
+        <h2>Who you're dealing with.</h2>
+        <p class="sub">Flowxel is run by Evan Misra, Managing Director. Call or email and you get an answer from the people who build your site.</p>
+        <p class="who-n"><b>Evan Misra</b><span>Managing Director, Flowxel</span></p>
+        <p class="who-c"><a href="tel:+61473953853">0473 953 853</a><a href="mailto:team@flowxel.com">team@flowxel.com</a></p>
+      </div>
+      <ul class="who-r">
+        <li><h3>Australia</h3><p>Level 21, 207 Kent Street<br>Sydney NSW 2001</p></li>
+        <li><h3>United Kingdom</h3><p>Websites and local marketing for UK trades and local businesses.</p></li>
+        <li><h3>United States</h3><p>Websites and local marketing for US contractors and local businesses.</p></li>
+      </ul>
+      <p class="fine who-f">Floxel Pty Ltd trading as Flowxel. ABN 17 681 329 760.</p>
+    </div>
+  </section>
   <section id="questions" class="sec">
     <div class="wrap qa">
       <div class="head"><h2>What people ask first.</h2><p class="sub">Something else? Call <a href="tel:+61473953853">0473 953 853</a> or email <a href="mailto:team@flowxel.com">team@flowxel.com</a>.</p>
