@@ -556,3 +556,7 @@ html:not([data-font=barlow]) .brand .lk{letter-spacing:0}
 .pv{padding:clamp(40px,6vw,88px) 0 clamp(64px,8vw,120px)}.pv .w{max-width:760px}
 .pv h3{font-size:20px;margin:32px 0 8px}.pv p{line-height:1.65;color:var(--t2,inherit)}.pv a,.qf .note a{text-decoration:underline}
 .qf .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* location photo: the town line sits on a soft shade so it reads over any photo */
+.aerial::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(8,12,16,.72) 0%,rgba(8,12,16,.28) 34%,rgba(8,12,16,0) 58%)}
+.aerial figcaption{z-index:1}

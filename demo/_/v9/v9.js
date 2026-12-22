@@ -497,20 +497,37 @@
     var rows = [].slice.call(d.querySelectorAll('.sv .row')); if (!rows.length) return;
     var vs = fl ? fl.querySelectorAll('video[data-v]') : [], lite = !!(navigator.connection && navigator.connection.saveData);
     rows.forEach(function (r, k) {
-      if (!vs[k] || !FINE || RM || lite) return;
+      if (!vs[k] || RM || lite) return;
       var v = d.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.dataset.v = vs[k].getAttribute('data-v');
       v.addEventListener('playing', function () { v.classList.add('on'); });
       r.insertBefore(v, r.querySelector('h3'));
     });
-    function open(r) {
+    // one film at a time: the open panel's, and only while the section is on screen
+    var cur = rows[0], vis = false, box = d.querySelector('.sv .rows');
+    function sync() {
       rows.forEach(function (o) {
-        var on = o === r, v = o.querySelector('video'); o.classList.toggle('on', on); if (!v) return;
-        if (on) { if (!v.src) v.src = v.dataset.v; var p = v.play(); p && p.catch(function () {}); } else v.pause();
+        var on = o === cur, v = o.querySelector('video'); o.classList.toggle('on', on); if (!v) return;
+        if (on && vis) { if (!v.src) v.src = v.dataset.v; var p = v.play(); p && p.catch(function () {}); } else v.pause();
       });
     }
+    function open(r) { if (r !== cur) { cur = r; sync(); } }
     rows.forEach(function (r) { r.addEventListener('mouseenter', function () { if (FINE) open(r); }); r.addEventListener('focus', function () { open(r); }); });
-    rows[0].classList.add('on');
+    if (!FINE && box) {   // phones: the cards swipe sideways, the one nearest the middle plays
+      var tick = 0;
+      box.addEventListener('scroll', function () {
+        if (tick) return;
+        tick = requestAnimationFrame(function () {
+          tick = 0;
+          var mid = box.getBoundingClientRect().left + box.clientWidth / 2, best = cur, gap = 1e9;
+          rows.forEach(function (r) { var b = r.getBoundingClientRect(), g = Math.abs(b.left + b.width / 2 - mid); if (g < gap) { gap = g; best = r; } });
+          open(best);
+        });
+      }, { passive: true });
+    }
+    if ('IntersectionObserver' in W) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; sync(); }, { threshold: 0.35 }).observe(box || rows[0]);
+    else vis = true;
+    sync();
   })();
   if (fl && FINE && !RM && !fhEl) (function () {
     var vids = [].slice.call(fl.querySelectorAll('video'));
