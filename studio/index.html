@@ -176,12 +176,29 @@ dialog label.f{margin-top:16px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-weight:600;padding:13px 18px;border-radius:var(--r);opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:var(--r);border:1px solid var(--line)}
+.in.file{padding:10px;height:auto;font-size:14px}
+#prices .pr{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;margin-top:8px;font-size:14px}
+#prices .pr .in{margin:0;height:42px}
+#prices h3,#live h3{font-size:15px}#prices h3{margin-top:18px}
+#live .hd .o{font-size:13px;color:var(--mute)}
+.ob h3{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ob{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.ob .url,#liveRes .url{display:flex;gap:8px;align-items:center}
+.ob .url input{flex:1;min-width:0;height:42px;border:1.5px solid var(--rule);border-radius:var(--r);padding:0 12px;font-weight:600;color:var(--ink);background:#fff}
+.ob .recent{margin-top:8px}
+#obNotes{margin-top:10px;background:var(--wash);border-radius:var(--r);padding:10px 12px;font-size:14px}
+#obNotes ul{margin:6px 0 0 18px}
+#liveNote ol{margin:8px 0 0 18px;display:grid;gap:4px}
+#live .note{font-size:14px;color:var(--mute)}
+#live [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="/studio/" aria-label="Flowxel Demo Studio"><svg fill="currentColor" viewBox="0 0 1080 276.44" role="img" aria-label="Flowxel"><path d="M434.37,81.69c7.31-.27,14.7-.34,21.94.92.36-6.65.54-13.32,1.63-19.9a81.9,81.9,0,0,0-22.22-2.6c-11.85-.34-24.52,2.47-32.84,11.51-10.05,10.15-9.56,25.35-9.29,38.58-6.19,0-12.37,0-18.56-.08.08,7,0,14.06,0,21.1,6.21,0,12.43.07,18.65,0-.41,21.8.55,43.58.23,65.37a106.38,106.38,0,0,0,.13,17.12c8.44-.13,16.88,0,25.32,0-.16-27.5,0-55-.11-82.49,12.38.07,24.76,0,37.15,0,.15-7,0-14.06.17-21.09-12.42,0-24.83,0-37.24,0,.08-6-.24-12,1-17.93A15.14,15.14,0,0,1,434.37,81.69Z"/><path d="M503.91,61.91c-8.6.25-17.22,0-25.82.08.11,50.55-.11,101.1.11,151.65,8.58,0,17.16.07,25.75,0Q503.68,137.79,503.91,61.91Z"/><path d="M1080,62c-8.59,0-17.16,0-25.74.13.18,50.5.1,101,.1,151.5,8.52.07,17,0,25.57,0C1080,163.08,1079.78,112.53,1080,62Z"/><path d="M604.55,113.11c-11.31-5.46-24.36-6.45-36.67-4.75-17.47,2.72-34.14,13.79-41.15,30.36-9.82,22-4.16,50.46,14.94,65.67,15.11,11.78,35.86,14.44,54.11,9.82a51.57,51.57,0,0,0,27.28-17.34c12.06-15.93,15.07-38.29,7.43-56.78C625.8,128.15,616.12,118.49,604.55,113.11Zm-2,69.93c-10.82,14.85-35.86,15.61-47.27,1.11-6.91-7.54-8.19-18.46-7.12-28.24a30.26,30.26,0,0,1,20.67-25.5c12.57-3.78,27.79.39,34.78,12C611.23,154.55,610.82,171.31,602.58,183Z"/><path d="M972.07,108c-11.77,1.37-23.82,5.77-32.06,14.59-24,23-19.8,69.14,9.63,85.74,13.54,8.38,30.21,8.87,45.58,7.07a51.79,51.79,0,0,0,31.21-16.18c-4.63-5.35-9.54-10.45-14-16-10.05,11.2-26.41,13.79-40.53,10.49A31.11,31.11,0,0,1,949.79,171c27.51.13,55-.05,82.55,0,2.26-16.93-1.09-35.91-13.56-48.36C1007.13,110,988.63,106.34,972.07,108Zm-22.51,45.33c1.8-9.76,8.08-18.76,17.35-22.7a36.82,36.82,0,0,1,23.42-.76c9.84,3.53,16.88,13.1,17.94,23.42C988.69,153.35,969.12,153.23,949.56,153.35Z"/><path d="M780.89,111.78c-7.83,22.61-16.2,45-23.8,67.71-7.44-22.64-15.17-45.19-23-67.72-7.34-.15-14.67-.12-22,0-7.64,22.53-16.19,44.77-23,67.57-3.08-8.62-5.84-17.34-8.73-26-4.21-14.07-9.76-27.69-14.14-41.69-9.23-.06-18.46.16-27.68,0q18.17,51.17,37.31,102c8,0,16,.09,24.09-.05q10.9-32.81,22.85-65.29c7.66,21.76,15.11,43.58,22.7,65.36,8.12,0,16.26,0,24.41-.06,2.83-6.88,5.36-13.87,7.69-20.94,10-26.94,20-53.89,29.66-81C798.52,111.76,789.71,111.61,780.89,111.78Z"/><path d="M914.22,119.61a90.58,90.58,0,0,1,6.76-7.88c-10.16,0-20.31,0-30.46.08-7.57,10.4-16,20.1-23.84,30.31-7.43-10.33-15.64-20.1-23.13-30.36-10.55-.15-21.09,0-31.64,0,13.43,16.21,26.08,33.06,39.25,49.51-14.83,17.08-28.76,34.91-43.22,52.31,10.37.16,20.75,0,31.14.09,8.46-11.77,17.66-23,26.86-34.21,8.87,11.23,17.7,22.52,26.22,34,10.51.56,21.09.06,31.64,0C910,195.57,895.67,178.11,882,160.11,892.32,146.28,903.82,133.37,914.22,119.61Z"/><path d="M145.91,80.14c4.37-3.65,8.38-7.88,13.27-10.84,32.62-.32,65.23,0,97.86-.18C283.43,45.81,310.53,23.31,337.36.51,322.31-.31,307.25.14,292.2.07,246.11,0,200,.09,154,0,102.51,43.1,51.62,86.86,0,129.73c12.58,10.83,25,21.77,37.55,32.66,2,1.18,3.76,5.21,6.43,3.76,12.83-10,24.86-21,37.48-31.27Q113.79,107.64,145.91,80.14Z"/><path d="M273.27,87.49c-38.31.12-76.6-.14-114.89.12q-52.27,44-103.93,88.72c13.38,11.44,26.63,23,40,34.55q33.33-28.26,66.55-56.64c16.34.08,32.67.21,49-.1,25.41-22.42,51.43-44.16,77-66.38C282.41,87.42,277.83,87.46,273.27,87.49Z"/><path d="M164.16,171.59c-19.31,16.51-38.78,32.83-58,49.44,21.61,18.51,42.87,37.47,65,55.41,19.93-17,39.93-34,59.77-51.16C210,207,189.07,188.61,168,170.45,166.71,168.69,165.25,170.84,164.16,171.59Z"/></svg><small>Demo Studio</small></a>
-  <nav><a href="#build">Build a demo</a><a href="#recentCard">Recent</a><a href="#library">Trades</a><button class="chip" id="keyChip" type="button"><b></b><span>Set up</span></button></nav>
+  <nav><a href="#build">Build a demo</a><a href="#live">Go live</a><a href="#recentCard">Recent</a><a href="#library">Trades</a><button class="chip" id="keyChip" type="button"><b></b><span>Set up</span></button></nav>
 </div></header>
 <div class="setup" id="setup"><div class="wrap"><p><b>First time on this computer?</b> Add your name and the studio key once, and you're set.</p><button class="btn sm" type="button" id="setupGo">Set up now</button></div></div>
 
@@ -244,6 +261,41 @@ dialog label.f{margin-top:16px}
             <label class="f" style="margin-top:16px">Your message <span class="o">(saved for next time; [me], [name] and [link] fill themselves in)</span>
               <textarea class="in" id="msgTpl" rows="3"></textarea></label>
             <p class="note" id="rnote"></p>
+          </div>
+        </div>
+      </form>
+
+      <form class="card" id="live" style="margin-top:20px" autocomplete="off" novalidate>
+        <div class="hd"><h2>Go live</h2><span class="o">once they've paid</span></div>
+        <div class="bd">
+          <div class="ob">
+            <h3>1. Send them the details form</h3>
+            <p class="note">After they pay, text or email them this link. They add their logo, photos, prices, areas and domain from their phone. Uses the business details above.</p>
+            <div class="acts" style="margin-top:10px"><button class="btn sm" type="button" id="obMake">Make form link</button></div>
+            <div class="url" id="obLink" hidden style="margin-top:10px"><input id="obUrl" readonly aria-label="Form link"><button class="btn sm" type="button" id="obCopy">Copy</button><a class="btn sm line" id="obSms" href="#">Text it</a></div>
+            <h3 style="margin-top:18px">2. Load what they sent <button class="btn sm line" type="button" id="obRefresh">Refresh</button></h3>
+            <ul class="recent" id="obList"><li class="empty" style="border:0;padding:0">Forms they send back show up here.</li></ul>
+            <div class="note" id="obNotes" hidden></div>
+          </div>
+          <h3 style="margin:18px 0 6px">3. Check and make it live</h3>
+          <p class="note" style="margin:0 0 14px">Uses the business details above. Turns the demo into their real site: no preview banner, a quote form that emails them, their logo, photos and prices, a privacy page and Google indexing.</p>
+          <div class="row">
+            <label class="f">Email for quote requests<input class="in" name="email" type="email" placeholder="owner@theirbusiness.com.au" required></label>
+            <label class="f">ABN <span class="o">(optional)</span><input class="in" name="abn" inputmode="numeric" placeholder="12 345 678 901"></label>
+          </div>
+          <label class="f" style="margin-top:14px">Their domain <span class="o">(optional, add later if they don't have one)</span><input class="in" name="domain" placeholder="smithplumbing.com.au"></label>
+          <div class="row">
+            <label class="f">Logo <span class="o">(optional)</span><input class="in file" name="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+            <label class="f">Their photos <span class="o">(up to 8, replace the samples)</span><input class="in file" name="photos" type="file" accept="image/*" multiple></label>
+          </div>
+          <div class="thumbs" id="thumbs"></div>
+          <div id="prices"></div>
+          <div class="acts"><button class="btn pri" id="goLive" type="submit">Make it live →</button></div>
+          <div class="msg" id="liveMsg" role="status"></div>
+          <div class="result" id="liveRes">
+            <h3>Their site is live</h3>
+            <div class="url"><input id="liveUrl" readonly aria-label="Live site link"><button class="btn sm" type="button" id="liveCopy">Copy link</button><a class="btn sm line" id="liveOpen" href="#" target="_blank" rel="noopener">Open</a></div>
+            <div class="note" id="liveNote"></div>
           </div>
         </div>
       </form>
@@ -351,7 +403,7 @@ dialog label.f{margin-top:16px}
     const t = TRADES.find((x) => x.trade === name); if (!t) return;
     chosen = t; tradeIn.value = t.trade; $('#sw').style.setProperty('--sw', t.accent); tp.classList.remove('open');
     tradeIn.classList.remove('err');
-    paintSteps();
+    paintSteps(); setTimeout(paintPrices, 0);
     show(t.sample, `Sample: <b>${esc(t.trade)}</b> · <a href="${t.sample}" target="_blank" rel="noopener">open</a>`);
     paintGeneral();
   }
@@ -545,7 +597,120 @@ dialog label.f{margin-top:16px}
     paintSteps();
   });
   if (!/Mac|iPhone|iPad/.test(navigator.userAgent)) $('#modKey').textContent = 'Ctrl';
-  paintKey(); paintRecent(); paintSteps(); fit();
+  // ---- go live
+  const lf = $('#live');
+  const lmsg = (t, bad) => { const m = $('#liveMsg'); m.textContent = t; m.className = 'msg' + (bad ? ' bad' : ''); };
+  function paintPrices() {
+    const t = chosen || TRADES.find((x) => x.trade === tradeIn.value);
+    if (!$('#prices')) return;
+    const old = [...document.querySelectorAll('#prices input')].map((i) => i.value);
+    $('#prices').innerHTML = t ? '<h3>Prices <span class="o">(optional, shown as written, e.g. "From $150")</span></h3>' +
+      t.services.map((n, i) => `<label class="pr">${esc(n)}<input class="in" data-i="${i}" placeholder="From $…" value="${esc(old[i] || '')}"></label>`).join('') : '';
+  }
+  // Shrink photos in the browser so uploads are quick on a phone connection.
+  const shrink = (file, max, type) => new Promise((ok, bad) => {
+    const img = new Image(); img.onerror = () => bad(new Error('Could not read ' + file.name));
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src); ok(c.toDataURL(type, 0.82)); };
+    img.src = URL.createObjectURL(file);
+  });
+  const paintThumbs = () => { $('#thumbs').innerHTML = ''; [...(lf.logo.files || []), ...[...(lf.photos.files || [])].slice(0, 8)].forEach((fl) => {
+    const i = document.createElement('img'); i.src = URL.createObjectURL(fl); i.alt = fl.name; $('#thumbs').appendChild(i); }); };
+  lf.logo.addEventListener('change', paintThumbs); lf.photos.addEventListener('change', paintThumbs);
+  lf.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!key()) { $('#keyChip').click(); return; }
+    const need = ['Business', 'Trade', 'Phone', 'Town'].filter((k) => !f[k].value.trim());
+    if (need.length) { lmsg('Fill in the business details above first: ' + need.map((k) => k === 'Town' ? 'suburb' : k.toLowerCase()).join(', '), true); f[need[0]].focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lf.email.value.trim())) { lmsg('Add the email their quote requests should go to.', true); lf.email.focus(); return; }
+    const lead = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'Licence', 'Google rating', 'Google reviews']) lead[k] = f[k].value.trim();
+    lead.State = stateVal(); lead.Market = f.Market.value; lead.ABN = lf.abn.value.trim();
+    if (isGeneral() && f.Services.value.trim()) lead.Services = f.Services.value.trim();
+    const google = $('#gOn').checked && G && gFor === gKey() ? G : undefined;   // their Google reviews and rating carry over to the live site
+    const b = $('#goLive'); b.disabled = true; b.textContent = 'Uploading…'; lmsg('');
+    try {
+      const logo = lf.logo.files[0] ? await shrink(lf.logo.files[0], 400, 'image/png') : loaded.logo;
+      const photos = lf.photos.files.length ? [] : loaded.photos.slice(0, 8);
+      for (const fl of [...lf.photos.files].slice(0, 8)) photos.push(await shrink(fl, 1600, 'image/jpeg'));
+      const prices = [...document.querySelectorAll('#prices input')].map((i) => i.value.trim());
+      b.textContent = 'Building…';
+      const r = await fetch('/api/site/live', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lead, google, live: { email: lf.email.value.trim(), domain: lf.domain.value.trim(), logo, photos, prices } }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401) { localStorage.removeItem(LS.key); paintKey(); throw new Error('The studio key was not accepted. Add it again.'); }
+      if (!r.ok || !j.ok) throw new Error(j.error || 'The site could not be built.');
+      $('#liveUrl').value = j.live_url || j.url; $('#liveOpen').href = j.url;
+      $('#liveNote').innerHTML = `${j.pages} pages${j.photos ? `, ${j.photos} of their photos` : ', sample photos'}${j.logo ? ', their logo' : ''}. Quote requests email <b>${esc(lf.email.value.trim())}</b>.` +
+        (j.domain ? `<br>Works now at <a href="${j.url}" target="_blank" rel="noopener">${esc(j.url)}</a>. To switch on <b>${esc(j.domain)}</b>:<ol>
+<li>The domain must use Cloudflare for its DNS (add it to your Cloudflare account and change the nameservers where they bought it).</li>
+<li>Cloudflare → Workers → flowxel-site → Settings → Domains &amp; Routes → Add → Custom domain: <b>${esc(j.domain)}</b>, then again for <b>www.${esc(j.domain)}</b>.</li>
+<li>Give it a few minutes, open https://${esc(j.domain)}, then add it in Google Search Console with the sitemap ${esc(j.live_url)}sitemap.xml.</li></ol>`
+        : '<br>No domain yet. Rebuild here with their domain when they have one; the link above keeps working.');
+      $('#liveRes').classList.add('on');
+      show(j.url + '?v=' + Date.now(), `Live: <b>${esc(j.name)}</b> · <a href="${j.url}" target="_blank" rel="noopener">open</a>`);
+      toast('Site is live.');
+    } catch (x) { lmsg(x.message || String(x), true); }
+    finally { b.disabled = false; b.textContent = 'Make it live →'; }
+  });
+  // ---- onboarding form: link for the tradie, and their answers loaded into Go live
+  let loaded = { logo: '', photos: [] };
+  const lead5 = () => { const l = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'Licence']) l[k] = f[k].value.trim(); l.State = stateVal(); return l; };
+  $('#obMake').onclick = async () => {
+    if (!key()) { $('#keyChip').click(); return; }
+    const l = lead5();
+    if (!l.Business || !l.Trade) { lmsg('Fill in the business name and trade above first.', true); f.Business.focus(); return; }
+    try {
+      const r = await fetch('/api/onboard/link', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify({ lead: l }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || 'The link could not be made.');
+      $('#obUrl').value = j.url; $('#obLink').hidden = false; lmsg(j.sent ? 'They already sent this form once; it is in the list below.' : '');
+      const text = `Thanks for coming on board with Flowxel! To finish your website, add your logo, photos and a few details here (about 5 minutes): ${j.url}`;
+      const num = l.Phone.replace(/[^\d+]/g, '');
+      $('#obSms').href = `sms:${num}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(text)}`;
+      navigator.clipboard && navigator.clipboard.writeText(j.url).then(() => toast('Form link copied'));
+    } catch (x) { lmsg(x.message || String(x), true); }
+  };
+  $('#obCopy').onclick = () => navigator.clipboard.writeText($('#obUrl').value).then(() => toast('Link copied'));
+  async function obList() {
+    if (!key()) return;
+    const r = await fetch('/api/onboard', { headers: { Authorization: 'Bearer ' + key() } }).catch(() => null);
+    const j = r && r.ok ? await r.json().catch(() => ({})) : {};
+    const forms = j.forms || [];
+    $('#obList').innerHTML = forms.length ? forms.map((x) => `<li><i style="background:${esc((TRADES.find((t) => t.trade === x.trade) || {}).accent || '#999')}"></i><div><b>${esc(x.business || x.slug)}</b><small>${esc(x.trade || '')} · sent ${new Date(x.sent).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · ${x.photos || 0} photos${x.logo ? ', logo' : ''}</small></div>
+      <button class="btn sm" type="button" data-load="${esc(x.token)}">Load</button></li>`).join('')
+      : '<li class="empty" style="border:0;padding:0">Forms they send back show up here.</li>';
+  }
+  $('#obRefresh').onclick = obList;
+  $('#obList').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-load]'); if (!b) return;
+    b.disabled = true; b.textContent = 'Loading…';
+    try {
+      const r = await fetch('/api/onboard/' + b.dataset.load + '/answers', { headers: { Authorization: 'Bearer ' + key() } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || 'Could not load their answers.');
+      const q = j.request, a = j.answers;
+      f.Business.value = a.business || q.business; f.Phone.value = a.phone || q.phone || '';
+      if (q.town) f.Town.value = q.town; if (q.state && f.State && 'value' in f.State) f.State.value = q.state;
+      f.Licence.value = a.licence || q.licence || '';
+      pick(q.trade);
+      lf.email.value = a.quote_email || a.email; lf.abn.value = a.abn || ''; lf.domain.value = a.domain || '';
+      lf.logo.value = ''; lf.photos.value = '';
+      loaded = { logo: a.logo || '', photos: a.photos || [] };
+      setTimeout(() => { document.querySelectorAll('#prices input').forEach((i) => { i.value = (a.prices || [])[+i.dataset.i] || ''; }); }, 10);
+      $('#thumbs').innerHTML = [loaded.logo, ...loaded.photos].filter(Boolean).map((src) => `<img src="${src}" alt="">`).join('');
+      const extra = [['Areas they cover', a.areas], ['Hours', a.hours], ['Service changes', a.extra_services], ['Notes', a.notes], ['Their email', a.email],
+        ['Domain', a.domain_help ? 'They need help registering one' : '']].filter(([, v]) => v);
+      $('#obNotes').innerHTML = `<b>Loaded ${esc(a.business || q.business)}.</b> Check the details, then make it live.` + (q.town ? '' : ' <b>Add their suburb above.</b>') +
+        (extra.length ? '<br>Not on the site automatically, so sort these by hand:<ul>' + extra.map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('') + '</ul>' : '');
+      $('#obNotes').hidden = false; toast('Their answers are loaded');
+    } catch (x) { lmsg(x.message || String(x), true); }
+    finally { b.disabled = false; b.textContent = 'Load'; }
+  });
+  lf.logo.addEventListener('change', () => { loaded.logo = ''; }); lf.photos.addEventListener('change', () => { loaded.photos = []; });
+  $('#liveCopy').onclick = () => navigator.clipboard.writeText($('#liveUrl').value).then(() => toast('Link copied'));
+  tradeIn.addEventListener('change', () => setTimeout(paintPrices, 0));
+  paintKey(); paintRecent(); paintSteps(); fit(); paintPrices(); setTimeout(obList, 300);
 })();
 </script>
 </body>

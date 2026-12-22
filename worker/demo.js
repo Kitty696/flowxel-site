@@ -359,7 +359,7 @@ function v9Slots(c, key, pk, x) {
     const d = ex.dir + mk.toLowerCase() + '/';
     ex = Object.assign({}, ex, { svc: [1, 2, 3, 4, 5].map((i) => [d + 's' + i + '.webp', '']), aerial: [d + 'where.webp', ''] });
   }
-  if (ex.rows_own && !c.stock) ex = Object.assign({}, ex, { svc: null });
+  if ((ex.rows_own && !c.stock) || (c.live && c.own)) ex = Object.assign({}, ex, { svc: null });   // a live site with the client's own photos shows those on its services
   const Lx = c.L || ((s) => s);   // the market's words (US, UK); Australian text passes through unchanged
   const T = (s) => E(Lx(s.replaceAll('{town}', town).replaceAll('{label}', c.tradeLabel)));
   const ph = c.ph, base = c.base, film = x.film;
@@ -398,7 +398,7 @@ function v9Slots(c, key, pk, x) {
   const stV = ex.st_v && !mine ? `<img src="${ex.st_v[0]}" alt="" loading="lazy">` + vid(ex.st_v[1]) : (ph.length ? `<img src="${E(pick(0))}" alt="" loading="lazy">` : '');
   const faqs = pk.faq.length > 3 ? pk.faq : pk.faq.concat([V9.TOWN_FAQ]);
   const night = ex.night;
-  const extraLi = (c.abn && MARKETS[c.m || 'AU'].abn ? `<li>ABN ${E(c.abn)}</li>` : '') + (c.lic ? `<li>${E(c.lic)}</li>` : (c.licNeeded ? `<li class="licph">${E(c.licPh || 'Licence no.')} added before going live</li>` : ''));
+  const extraLi = (c.abn && MARKETS[c.m || 'AU'].abn ? `<li>ABN ${E(c.abn)}</li>` : '') + (c.lic ? `<li>${E(c.lic)}</li>` : (c.licNeeded && !c.live ? `<li class="licph">${E(c.licPh || 'Licence no.')} added before going live</li>` : ''));
   const v = {
     title: E(x.title), desc: E(x.desc), ink6: c.ink.slice(1), accent6: c.accent.slice(1), accent: c.accent, ink: c.ink,
     deep: key === 'Pools' ? '#062A3A' : c.ink, ld: x.ld, film, frames: String(x.frames), last: String(last),
@@ -453,9 +453,10 @@ function v9Pages(c, key, pk, x) {
   const th = (i) => (simg[i] ? `<img class="th" src="${E(simg[i])}" alt="" loading="lazy">` : '');
   const fig = (n, t) => `<figure><blockquote>${E(t)}</blockquote><figcaption>${E(n || 'Google review')}</figcaption></figure>`;
   const hasInc = (s) => s.inc && s.inc.length;
-  const rowsInc = svc.map((s, i) => `    <a class="row" href="${base}services/${s.slug}/" data-img="${i}">${th(i)}<h3>${E(s.name)}</h3><div class="rw"><p>${E(s.blurb)}</p>`
+  const pr = (s) => (c.live && s.price ? ` <b class="pr">${E(s.price)}</b>` : '');   // prices only exist on a live site
+  const rowsInc = svc.map((s, i) => `    <a class="row" href="${base}services/${s.slug}/" data-img="${i}">${th(i)}<h3>${E(s.name)}</h3><div class="rw"><p>${E(s.blurb)}${pr(s)}</p>`
     + (hasInc(s) ? '<ul>' + s.inc.map((z) => `<li>${E(z)}</li>`).join('') + '</ul>' : '') + `</div><span class="ar">${V9.ARROW}</span></a>`).join('\n');
-  out['services/'] = pg('services', `What we do | ${name}`, c.sub, { rows_inc: rowsInc });
+  out['services/'] = pg('services', `Services | ${name}, ${x.noun} in ${town}`, c.sub, { rows_inc: rowsInc });
   svc.forEach((s, i) => {
     const media = (simg[i] ? `<img src="${E(simg[i])}" alt="${E(s.name)}">` : '') + (simg[i] && vids[i] ? VID9(vids[i]) : '');
     let inc = '';
@@ -470,7 +471,7 @@ function v9Pages(c, key, pk, x) {
     }
     const others = svc.map((o, k) => (k === i ? null : `    <a class="row" href="${base}services/${o.slug}/">${th(k)}<h3>${E(o.name)}</h3><p>${E(o.blurb)}</p><span class="ar">${V9.ARROW}</span></a>`)).filter(Boolean).join('\n');
     out[`services/${s.slug}/`] = pg('service', `${s.name} in ${town} | ${name}`, s.blurb,
-      { s_name: E(s.name), s_blurb: E(s.blurb), s_enc: enc9(s.name), s_media: media, s_inc: inc, s_quotes: sq, s_others: others });
+      { s_name: E(s.name), s_blurb: E(s.blurb) + pr(s), s_enc: enc9(s.name), s_media: media, s_inc: inc, s_quotes: sq, s_others: others });
   });
   const licNo = c.lic ? E(c.lic.split(' ').slice(-1)[0]) : '', licLab = c.lic ? E(c.lic.split(' ').slice(0, -1).join(' ')) : '';
   const li = (a, b) => `<li><b>${a}</b><span>${b}</span></li>`;
@@ -478,25 +479,50 @@ function v9Pages(c, key, pk, x) {
   if (c.rating) facts.push([f1(c.rating), E(Lx('on Google, from')) + ` ${c.reviews} ` + E(Lx('reviews'))]);
   facts.push([E(town), E(Lx('and surrounds'))]);
   if (c.lic) facts.push([licNo, licLab]);
-  out['about/'] = pg('about', `About | ${name}`, `${name}, ${x.noun} in ${town}.`,
+  out['about/'] = pg('about', `About | ${name}, ${x.noun} in ${town}`, `${name}, ${x.noun} in ${town}.`,
     { noun: (/^[aeiou]/i.test(x.noun) ? 'an ' : 'a ') + E(x.noun), facts: facts.map(([a, b]) => li(a, b)).join(''), gallery_top: v.gallery.replace('<section class="gl">', '<section class="gl top">') });
   let rvH1, rvLede;
   if (c.rating) { rvH1 = f1(c.rating) + ' ' + E(Lx('on Google')); rvLede = E(Lx('From')) + ` ${c.reviews} ` + E(Lx("reviews. Here's some of what people wrote.")); }
   else if (quotes.length) { rvH1 = E(Lx('What customers say')); rvLede = E(Lx('Straight from their Google reviews.')); }
+  else if (c.live) { rvH1 = E(Lx('Reviews')); rvLede = E(Lx('Find us on Google to read what customers say, or to leave a review of your own.')); }
   else { rvH1 = E(Lx('Reviews')); rvLede = E(Lx("This is a preview. Once the site's live, your Google rating and reviews show up here by themselves.")); }
   let rvBody = '';
+  if (c.live && !quotes.length) rvBody = `<section class="rv all"><div class="w"><a class="b o" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${x.mapq}">` + E(Lx('See us on Google')) + '</a></div></section>\n\n';
   if (quotes.length) {
     rvBody = '<section class="rv all"><div class="w"><div class="rv-l">' + quotes.map(([n, t]) => fig(n, t)).join('')
       + `</div><a class="b o" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${x.mapq}">` + E(Lx('Read them all on Google')) + '</a></div></section>\n\n';
   }
-  out['reviews/'] = pg('reviews', `Reviews | ${name}`, `What customers say about ${name}.`, { rv_h1: rvH1, rv_lede: rvLede, rv_body: rvBody });
+  out['reviews/'] = pg('reviews', `Reviews | ${name}, ${x.noun} in ${town}`, `What customers say about ${name}.`, { rv_h1: rvH1, rv_lede: rvLede, rv_body: rvBody });
   const chip = (n, val, on) => `<label class="chip"><input type="radio" name="${n}" value="${E(val)}"${on ? ' checked' : ''}><span>${E(val)}</span></label>`;
   const ct = [li(E(town), E(Lx('and surrounds')))];
   if (c.lic) ct.push(li(licNo, licLab));
   if (c.email) ct.push(`<li><b><a href="mailto:${E(c.email)}">${E(c.email)}</a></b><span>Email</span></li>`);
-  out['contact/'] = pg('contact', `Contact | ${name}`, `Ring ${name} on ${c.phone} or send a message.`,
+  out['contact/'] = pg('contact', `Contact | ${name}, ${x.noun} in ${town}`, `Ring ${name} on ${c.phone} or send a message.`,
     { ct_facts: ct.join(''), f_svc: svc.map((s) => chip('j', s.name, false)).join(''), f_when: x.urg.map((u, k) => chip('u', Lx(u), k === 1)).join(''), mapq: x.mapq });
+  if (c.live) {   // go-live only (no Python twin): privacy page, then every page loses its preview wording and gets the real form
+    out['privacy/'] = pg('about', `Privacy | ${name}`, `How ${name} handles your details.`, {}).replace(/<main>[\s\S]*<\/main>/, () => '<main>\n<section class="ih"><div class="w"><div class="ih-t"><h1>Privacy</h1><p class="lede">'
+      + E(Lx('How we handle your details.')) + `</p></div></div></section>\n<section class="pv"><div class="w">${x.privacy}</div></section>\n</main>`);
+    for (const k of Object.keys(out)) out[k] = liveV9(out[k], c);
+  }
   return out;
+}
+// A live client site in the v9 design: the demo's pages with the preview bar, preview notes and placeholder form taken out.
+export function liveV9(h, c) {
+  const one = (re, to) => { if (!re.test(h)) throw new Error('live page: missing ' + re); h = h.replace(re, to); };
+  one(/<meta name="robots" content="noindex,nofollow">/, '<meta name="robots" content="index,follow">');
+  one(/<div class="fx">.*\n/, '');
+  // what Google reads about the business: its real category, website, logo, a photo and its Google listing
+  one(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, () => '<script type="application/ld+json">' + JSON.stringify(c.ldLive).replace(/</g, '\\u003c') + '</script>');
+  if (c.ogImg) one(/<meta property="og:type" content="website">/, `$&<meta property="og:image" content="${E(c.ogImg)}"><meta name="twitter:card" content="summary_large_image">`);
+  one(/<span>Preview by <a href="https:\/\/flowxel\.com">Flowxel<\/a>\.[^<]*<\/span>/, '<span>Website by <a href="https://flowxel.com">Flowxel</a></span>');
+  one(/<\/ul><\/div>(\s*<div><h4>[^<]*<\/h4><ul><li><a href="tel:)/, `<li><a href="${c.base}privacy/">Privacy</a></li></ul></div>$1`);
+  if (h.includes('<form class="qf"')) {
+    one(/<form class="qf" action="#" novalidate>/, `<form class="qf" action="#" novalidate data-action="/api/site-lead" data-site="${c.slug}">`);
+    one(/(\s*)<button class="b" type="submit">/, '$1<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>$&');
+    one(/<p class="note">[^<]*<\/p>/, `<p class="note">Goes straight to ${E(c.name)}. Your details are only used to reply to you (<a href="${c.base}privacy/">privacy</a>).</p>`);
+    one(/<div class="ok" hidden>.*<\/div>/, `<div class="ok" hidden><h3>Sent. Thanks.</h3><p>${E(c.firstWord)} will be in touch soon. Need it sooner? Ring <a href="tel:${c.tel}">${E(c.phone)}</a>.</p></div>`);
+  }
+  return h;
 }
 const enc9 = (s) => encodeURIComponent(s);
 
@@ -544,7 +570,7 @@ export function build(lead, g = {}, opts = {}) {
   const ln = licFromName(lead.Business) || (String(lead.Licence || '').trim() ? [null, String(lead.Licence).trim()] : null);
   const c = { slug, base: L ? `/site/${slug}/` : `/demo/${slug}/`, live: !!L, logo: (L && L.logo) || (/^https:\/\/[^\s"'<>]+$/.test(String(g.logo || '')) ? String(g.logo) : ''), name, ini: initials(name), firstWord: name.split(/\s+/)[0], town, state,
     phone, tel: tel(phone, m), m, L: Lx, abn: String(lead.ABN || '').trim(), accent: pk.accent, ink: pk.ink, sub: pk.sub,
-    services, ph, quotes, tradeLabel, stock: isStock, townState, group: pk.group, rating, reviews,
+    services, ph, own: own.length > 0, quotes, tradeLabel, stock: isStock, townState, group: pk.group, rating, reviews,
     cur: ICONS[CUR[pk.emoji] || TRADE_ICON[pk.emoji]],
     lic: '', licNeeded: m === 'AU' ? LIC_TRADES.has(key) : MK.LIC_TRADES[m].includes(key) };
   const lab = m === 'AU' ? licLabel(key, state) : mlicLabel(key, state, m);
@@ -695,8 +721,8 @@ ${tailF}`;
   const pages = {};
   // v9: demos get the "flagship" home for every trade (same slots and data as tools/demo-builder/v9.py). A live client site
   // keeps the v8 home above, which shows their own photos instead of our demo film.
-  const v9x = { film: FILM[key] || '', frames: FILM_FRAMES, chapters: FILM_CH[key] || [], steps: (pk.v9 || {}).steps || STEPS[grp], quotes, raw: raw.length,
-    gal: raw.slice(0, 5).map((p, i) => [photo(p, 900, 700), `Job photo ${i + 1} by ${name}`]), ld: ld(c), title: `${name} | ${tradeLabel} in ${townState}`,
+  const v9x = { film: FILM[key] || '', frames: FILM_FRAMES, chapters: FILM_CH[key] || [], steps: (pk.v9 || {}).steps || STEPS[grp], quotes, raw: own.length || raw.length,
+    gal: (own.length ? own.slice(0, 5) : raw.slice(0, 5).map((p) => photo(p, 900, 700))).map((u, i) => [u, `Job photo ${i + 1} by ${name}`]), ld: ld(c), title: `${name} | ${tradeLabel} in ${townState}`,
     desc: Lx(((pk.v9 || {}).lede || copyFor(key, m).lede).replaceAll('{town}', town) + ` Ring ${phone}.`), townState, urg: URG[grp], mapq, noun: pk.noun };
   if (L) pages[''] = page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home);
   const innerBg = (k) => ph.length ? `style="background-image:url('${ph[k % ph.length]}')"` : '';
@@ -730,25 +756,45 @@ ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" sty
 <div class="facts">${fact(`<a href="tel:${c.tel}">${E(phone)}</a>`, 'Call or text', 'call')}${fact(E(town), state ? E(state) + ' &amp; ' + Lx('surrounds') : Lx('And surrounds'), 'area')}${licFact}${c.email ? fact(`<a href="mailto:${E(c.email)}">${E(c.email)}</a>`, 'Email', 'mail') : ''}</div>
 <div class="map" style="margin-top:20px"><iframe loading="lazy" title="Map" src="https://www.google.com/maps?q=${mapq}&output=embed"></iframe></div></div><div class="r">${quoteForm(c)}</div></div></section>`;
   pages['contact/'] = page(c, `${Lx('Free quote')} | ${name}`, `${Lx('Get a free quote')} from ${name}.`, phHero(4, '', Lx('Free quote'), 'Usually a reply the same day.', ' / Contact') + contact, 'contact');
-  if (!L) Object.assign(pages, v9Pages(c, key, pk, v9x));   // v9 for every page of a demo: these replace the v8 pages built above
-  if (L) livePages(c, pages, L, { name, phone, townState, abn: c.abn, phHero });
+  // v9 for every page, demo or live: these replace the v8 pages built above. A live site (no Python twin) also gets its privacy page, real form, sitemap.
+  if (L) {
+    const origin = L.domain ? 'https://' + L.domain : 'https://flowxel.com' + c.base.replace(/\/$/, '');
+    const abs = (u) => (/^https?:/.test(u) ? u : origin.replace(/(\/site\/.*)$/, '') + u);
+    const d = { '@context': 'https://schema.org', '@type': LD_TYPE[key] || 'LocalBusiness', name, url: origin + '/', telephone: phone,
+      address: { '@type': 'PostalAddress', addressLocality: town, addressRegion: state, addressCountry: MARKETS[m].country }, areaServed: town,
+      hasMap: `https://www.google.com/maps?q=${encodeURIComponent(`${lead.Business} ${town} ${state}`)}`,
+      makesOffer: services.slice(0, 5).map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, url: `${origin}/services/${s.slug}/` } })) };
+    if (c.email) d.email = c.email;
+    if (c.logo) d.logo = abs(c.logo);
+    if (own.length || raw.length) d.image = abs(ph[0]);
+    if (rating && reviews) d.aggregateRating = { '@type': 'AggregateRating', ratingValue: rating, reviewCount: reviews };
+    c.ldLive = d; c.ogImg = own.length || raw.length ? abs(ph[0]) : '';
+  }
+  if (L) v9x.privacy = privacyHtml(c, { name, phone, townState, abn: c.abn });
+  Object.assign(pages, v9Pages(c, key, pk, v9x));
+  if (L) livePages(pages, L);
   if (key === GENERAL && raw.length && pages[''] != null) pages[''] = heroPhoto(pages[''], photo(raw[0], 1600, 1000), name);
   if (key === GENERAL) for (const k of Object.keys(pages)) for (const [x, y] of PACKS.GEN_SWAPS) pages[k] = pages[k].split(x).join(y);
   return { slug, name, trade: key, knownTrade: knownTrade(lead.Trade), pages, photos: raw.length, reviews: quotes.length, stock: isStock, logo: !!c.logo, market: m };
 }
 
-// Go-live extras: privacy page, and with a domain, canonical links, sitemap.xml and robots.txt.
-function livePages(c, pages, L, x) {
+// schema.org business types Google knows, by trade. Anything else is a LocalBusiness.
+const LD_TYPE = { Electrician: 'Electrician', Painter: 'HousePainter', 'Builder and carpenter': 'GeneralContractor', Plumber: 'Plumber', Roofing: 'RoofingContractor',
+  Mechanic: 'AutoRepair', 'Air conditioning': 'HVACBusiness', Removalist: 'MovingCompany', Locksmith: 'Locksmith', 'Car detailing': 'AutoWash',
+  'Handyman and maintenance': 'HomeAndConstructionBusiness', 'Bathroom and tiling': 'HomeAndConstructionBusiness', Concreter: 'HomeAndConstructionBusiness',
+  Fencing: 'HomeAndConstructionBusiness', 'Cabinet maker': 'HomeAndConstructionBusiness', Landscaping: 'HomeAndConstructionBusiness', Sheds: 'HomeAndConstructionBusiness',
+  'Flooring and coatings': 'HomeAndConstructionBusiness', 'Plastering and rendering': 'HomeAndConstructionBusiness', Earthmoving: 'HomeAndConstructionBusiness',
+  Solar: 'HomeAndConstructionBusiness', 'Paving and driveways': 'HomeAndConstructionBusiness', Glazier: 'HomeAndConstructionBusiness', Pools: 'HomeAndConstructionBusiness' };
+// Go-live: the privacy wording, and with a domain, canonical links, sitemap.xml and robots.txt.
+function privacyHtml(c, x) {
   const contactLine = `${E(x.name)}, ${E(x.townState)}${x.abn && c.m === 'AU' ? `, ABN ${E(x.abn)}` : ''}. Phone <a href="tel:${c.tel}">${E(x.phone)}</a>.`;
-  const privacy = `<section class="s"><div class="wrap" style="max-width:760px"><div class="prose">
-<h2>Privacy</h2>
-<p>This website belongs to ${contactLine}</p>
+  return `<p>This website belongs to ${contactLine}</p>
 <h3>What we collect</h3><p>When you send a quote request we receive the details you type in: your name, phone number, ${c.m === 'AU' ? 'suburb' : c.m === 'US' ? 'city or ZIP code' : 'town or postcode'} and a description of the job. Like most websites, our host also keeps basic technical logs (such as browser type) to keep the site running and secure.</p>
 <h3>How we use it</h3><p>Only to reply to your ${c.m === 'US' ? 'inquiry' : 'enquiry'}, quote and do the work you ask for. We don't sell your details or use them for unrelated marketing.</p>
 <h3>Who sees it</h3><p>${E(x.name)}, and the service providers that run this website and deliver your message to us. They may only use it for that purpose.</p>
-<h3>Your choices</h3><p>You can ask us what we hold about you, ask us to correct it or to delete it, by calling ${E(x.phone)}. ${{ AU: "If you're not happy with how we handled your information, you can contact the Office of the Australian Information Commissioner (oaic.gov.au).", UK: 'If you&#39;re not happy with how we handled your information, you can complain to the Information Commissioner&#39;s Office (ico.org.uk).', US: 'Depending on the state you live in, you may have further rights over your personal information. Call us and we&#39;ll help.' }[c.m]}</p>
-</div></div></section>`;
-  pages['privacy/'] = page(c, `Privacy | ${x.name}`, `How ${x.name} handles your details.`, x.phHero(0, '', 'Privacy', 'How we handle your details.', ' / Privacy') + privacy);
+<h3>Your choices</h3><p>You can ask us what we hold about you, ask us to correct it or to delete it, by calling ${E(x.phone)}. ${{ AU: "If you're not happy with how we handled your information, you can contact the Office of the Australian Information Commissioner (oaic.gov.au).", UK: 'If you&#39;re not happy with how we handled your information, you can complain to the Information Commissioner&#39;s Office (ico.org.uk).', US: 'Depending on the state you live in, you may have further rights over your personal information. Call us and we&#39;ll help.' }[c.m]}</p>`;
+}
+function livePages(pages, L) {
   if (!L.domain) return;
   const origin = 'https://' + L.domain;
   for (const k of Object.keys(pages)) {

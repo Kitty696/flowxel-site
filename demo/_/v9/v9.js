@@ -35,7 +35,13 @@
     qf.addEventListener('submit', function (e) {
       e.preventDefault(); var ok = true;
       [].forEach.call(qf.querySelectorAll('input[required]'), function (f) { var bad = !f.value.trim(); f.classList.toggle('bad', bad); if (bad && ok) { f.focus(); ok = false; } });
+      var ph = qf.querySelector('input[name=p]');
+      if (ok && qf.dataset.action && ph && ph.value.replace(/\D/g, '').length < 8) { ph.classList.add('bad'); ph.focus(); ok = false; }
       if (!ok) return;
+      if (qf.dataset.action) {   // a live site: the request really goes to the business
+        var b = new URLSearchParams(new FormData(qf)); b.set('site', qf.dataset.site || ''); b.set('page', location.href);
+        try { fetch(qf.dataset.action, { method: 'POST', mode: 'no-cors', body: b }).catch(function () {}); } catch (x) {}
+      }
       qf.classList.add('sent'); qf.querySelector('.ok').hidden = false;
     });
   })();
