@@ -115,10 +115,22 @@
       var key = lo + ':' + hi + ':' + f; if (key === drawn) return; drawn = key;
       put(lo, 1); if (f > 0) put(hi, f); cx.globalAlpha = 1; st.classList.add('ready');
     }
-    function tick() {
+    // the words and the progress row follow the eased film, not the raw scroll, so picture and words change together
+    function words() {
+      var t = N > 1 ? cur / (N - 1) * SECS : 0;
+      chs.forEach(function (c) { c.classList.toggle('on', t >= +c.dataset.at && t < +c.dataset.to); c.classList.toggle('past', t >= +c.dataset.to); });
+      ticks.forEach(function (li, i) {
+        var a = +li.dataset.t, b = i + 1 < ticks.length ? +ticks[i + 1].dataset.t : SECS;
+        li.classList.toggle('on', t >= a); li.style.setProperty('--f', clamp((t - a) / (b - a), 0, 1).toFixed(3));
+      });
+    }
+    var last = 0;
+    function tick(now) {
       raf = 0;
-      var dlt = tgt - cur; cur = RM || Math.abs(dlt) < .02 ? tgt : cur + dlt * .16;
-      paint(); if (cur !== tgt) raf = requestAnimationFrame(tick);
+      // eased by time, not by frame, so a 120 Hz screen and a slow phone glide at the same speed
+      var dt = last ? Math.min(now - last, 64) : 16.7, dlt = tgt - cur; last = now;
+      cur = RM || Math.abs(dlt) < .02 ? tgt : cur + dlt * (1 - Math.exp(-dt / 120));
+      paint(); words(); if (cur !== tgt) raf = requestAnimationFrame(tick); else last = 0;
     }
     var go = function () { if (!raf) raf = requestAnimationFrame(tick); };
     function load(i) {
@@ -130,18 +142,13 @@
     var order = [], seen = {}; [8, 4, 2, 1].forEach(function (s) { for (var i = 0; i < NS; i += s) if (!seen[i]) { seen[i] = 1; order.push(i); } });
     var q = 0; (function pump() { for (var k = 0; k < 2 && q < order.length; k++) load(order[q++]); if (q < order.length) setTimeout(pump, 80); })();
     function onScroll() {
-      var r = fhEl.getBoundingClientRect(), span = r.height - W.innerHeight, p = clamp(-r.top / span, 0, 1), t = p * SECS;
+      var r = fhEl.getBoundingClientRect(), span = r.height - W.innerHeight, p = clamp(-r.top / span, 0, 1);
       tgt = p * (N - 1); var sh = Math.floor(Math.round(tgt) / PER); load(sh); load(sh + 1); load(sh - 1);
       go(); st.classList.toggle('moved', p > .012);
-      chs.forEach(function (c) { c.classList.toggle('on', t >= +c.dataset.at && t < +c.dataset.to); });
-      ticks.forEach(function (li, i) {
-        var a = +li.dataset.t, b = i + 1 < ticks.length ? +ticks[i + 1].dataset.t : SECS;
-        li.classList.toggle('on', t >= a); li.style.setProperty('--f', clamp((t - a) / (b - a), 0, 1).toFixed(3));
-      });
     }
     W.addEventListener('scroll', onScroll, { passive: true });
     W.addEventListener('resize', function () { size(); onScroll(); });
-    size(); onScroll();
+    size(); onScroll(); cur = tgt; words();
   })();
 
   /* ---------- 1. floating film + water ---------- */

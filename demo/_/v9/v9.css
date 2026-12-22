@@ -574,3 +574,10 @@ html:not([data-font=barlow]) .brand .lk{letter-spacing:0}
     font-family:var(--d);font-weight:var(--dw,700);letter-spacing:var(--ls,-.01em);font-size:calc(clamp(72px,9vw,144px)*var(--k,1));line-height:.8;color:var(--paper);font-variant-numeric:tabular-nums;pointer-events:none}
   .fh-q{bottom:calc(clamp(120px,19vh,200px) + clamp(72px,9vw,144px) + 32px)}
 }
+
+/* film words: the old line lifts away quickly, the new one comes up after it, so two lines never sit on top of each other */
+.fh-c{transition:opacity .26s var(--ease),transform .5s var(--ease),visibility 0s linear .26s}
+.fh-c.past{transform:translateY(-18px)}
+.fh-c.on{transition:opacity .6s var(--ease) .2s,transform .8s var(--ease) .2s,visibility 0s}
+.fh-r li::after{transition:width .2s linear}
+@media (prefers-reduced-motion:reduce){.fh-c,.fh-c.on{transition:none}.fh-r li::after{transition:none}}
