@@ -1,11 +1,11 @@
 // Looks a business up on Google for the Demo Studio, so a demo can be built with their own photos, reviews and logo.
-// POST /api/google/find   (Authorization: Bearer <DEMO_BUILD_KEY or STUDIO_KEY>)
+// POST /api/google/find   (Authorization: Bearer <DEMO_BUILD_KEY, STUDIO_KEY or REP_KEY>)
 //   body: { business, town?, state?, market?, maps? }   market = AU (default), US or UK: where Google looks first   maps = the lead's Google Maps link; when it can be read it decides the match
 //   -> { ok, place: { name, address, phone, website, maps, rating, reviews, type },
 //        google: { n, ph: [photo], rev: [[name, text]], logo? } }   `google` goes straight into POST /api/demo/build.
 // Uses Google's Places API (New) with the GOOGLE_PLACES_KEY Worker secret. One Text Search per lookup, plus one
 // Place Photos call per photo. Google has no logo for a business, so the logo is read from their own website.
-import { authorised } from './demo-api.js';
+import { canBuildDemos } from './demo-api.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
@@ -104,7 +104,7 @@ async function photoUri(name, key) {
 
 export async function handleGoogleFind(request, env) {
   if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
-  if (!authorised(request, env)) return json({ error: 'Not allowed.' }, 401);
+  if (!canBuildDemos(request, env)) return json({ error: 'Not allowed.' }, 401);
   if (!env.GOOGLE_PLACES_KEY) return json({ error: 'Google lookup is not switched on yet: the GOOGLE_PLACES_KEY secret is missing on the worker.', setup: true }, 503);
   let body; try { body = await request.json(); } catch (e) { return json({ error: 'Send JSON.' }, 400); }
   const business = String(body.business || '').trim().slice(0, 120);
