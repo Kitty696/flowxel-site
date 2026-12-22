@@ -88,7 +88,9 @@
   if (fhEl) (function () {
     var st = fhEl.querySelector('.fh-s'), cv = st.querySelector('canvas'), cx = cv.getContext('2d');
     var small = W.innerWidth <= 960, N = +(small ? fhEl.dataset.nm : fhEl.dataset.n), SECS = +fhEl.dataset.secs;
-    var dir = fhEl.dataset.src + (small ? 'm/' : ''), imgs = new Array(N), cur = 0, tgt = 0, drawn = '', raf = 0;
+    // frames come packed in sheets: 4 across and 2 down on desktop (8 a sheet), 6 across and 2 down on phones (12 a sheet)
+    var COLS = small ? 6 : 4, PER = COLS * 2, NS = Math.ceil(N / PER);
+    var dir = fhEl.dataset.src + (small ? 'm/' : ''), imgs = new Array(NS), cur = 0, tgt = 0, drawn = '', raf = 0;
     var chs = [].slice.call(fhEl.querySelectorAll('.fh-c')), ticks = [].slice.call(fhEl.querySelectorAll('.fh-r li'));
     var pad = function (n) { return ('00' + n).slice(-3); };
     function size() {
@@ -99,10 +101,12 @@
       cv.width = cw; cv.height = ch; drawn = ''; paint();
     }
     // nearest loaded frame at or below / at or above a position, so any scroll position shows something straight away
-    function near(i, step) { for (var k = i; k >= 0 && k < N; k += step) if (imgs[k] && imgs[k].ok) return k; return -1; }
+    function has(k) { var im = imgs[Math.floor(k / PER)]; return im && im.ok; }
+    function near(i, step) { for (var k = i; k >= 0 && k < N; k += step) if (has(k)) return k; return -1; }
     function put(i, a) {
-      var im = imgs[i], s = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight), dw = im.naturalWidth * s, dh = im.naturalHeight * s;
-      cx.globalAlpha = a; cx.drawImage(im, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
+      var im = imgs[Math.floor(i / PER)], k = i % PER, fw = im.naturalWidth / COLS, fh = im.naturalHeight / 2;
+      var s = Math.max(cv.width / fw, cv.height / fh), dw = fw * s, dh = fh * s;
+      cx.globalAlpha = a; cx.drawImage(im, (k % COLS) * fw, Math.floor(k / COLS) * fh, fw, fh, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
     }
     function paint() {
       var lo = near(Math.floor(cur), -1), hi = near(Math.ceil(cur), 1);
@@ -111,33 +115,40 @@
       var key = lo + ':' + hi + ':' + f; if (key === drawn) return; drawn = key;
       put(lo, 1); if (f > 0) put(hi, f); cx.globalAlpha = 1; st.classList.add('ready');
     }
-    function tick() {
-      raf = 0;
-      var dlt = tgt - cur; cur = RM || Math.abs(dlt) < .02 ? tgt : cur + dlt * .16;
-      paint(); if (cur !== tgt) raf = requestAnimationFrame(tick);
-    }
-    var go = function () { if (!raf) raf = requestAnimationFrame(tick); };
-    function load(i) {
-      if (imgs[i]) return; var im = new Image(); imgs[i] = im;
-      im.onload = function () { var done = function () { im.ok = true; drawn = ''; go(); }; im.decode ? im.decode().then(done, done) : done(); };
-      im.src = dir + 'f' + pad(i + 1) + '.webp';
-    }
-    // a coarse pass first, then the gaps; the frames around where you are jump the queue
-    var order = [], seen = {}; [16, 8, 4, 2, 1].forEach(function (s) { for (var i = 0; i < N; i += s) if (!seen[i]) { seen[i] = 1; order.push(i); } });
-    var q = 0; (function pump() { for (var k = 0; k < (small ? 6 : 10) && q < order.length; k++) load(order[q++]); if (q < order.length) setTimeout(pump, 50); })();
-    function onScroll() {
-      var r = fhEl.getBoundingClientRect(), span = r.height - W.innerHeight, p = clamp(-r.top / span, 0, 1), t = p * SECS;
-      tgt = p * (N - 1); for (var k = -4; k <= 8; k++) { var j = Math.round(tgt) + k; if (j >= 0 && j < N) load(j); }
-      go(); st.classList.toggle('moved', p > .012);
-      chs.forEach(function (c) { c.classList.toggle('on', t >= +c.dataset.at && t < +c.dataset.to); });
+    // the words and the progress row follow the eased film, not the raw scroll, so picture and words change together
+    function words() {
+      var t = N > 1 ? cur / (N - 1) * SECS : 0;
+      chs.forEach(function (c) { c.classList.toggle('on', t >= +c.dataset.at && t < +c.dataset.to); c.classList.toggle('past', t >= +c.dataset.to); });
       ticks.forEach(function (li, i) {
         var a = +li.dataset.t, b = i + 1 < ticks.length ? +ticks[i + 1].dataset.t : SECS;
         li.classList.toggle('on', t >= a); li.style.setProperty('--f', clamp((t - a) / (b - a), 0, 1).toFixed(3));
       });
     }
+    var last = 0;
+    function tick(now) {
+      raf = 0;
+      // eased by time, not by frame, so a 120 Hz screen and a slow phone glide at the same speed
+      var dt = last ? Math.min(now - last, 64) : 16.7, dlt = tgt - cur; last = now;
+      cur = RM || Math.abs(dlt) < .02 ? tgt : cur + dlt * (1 - Math.exp(-dt / 120));
+      paint(); words(); if (cur !== tgt) raf = requestAnimationFrame(tick); else last = 0;
+    }
+    var go = function () { if (!raf) raf = requestAnimationFrame(tick); };
+    function load(i) {
+      if (i < 0 || i >= NS || imgs[i]) return; var im = new Image(); imgs[i] = im;
+      im.onload = function () { var done = function () { im.ok = true; drawn = ''; go(); }; im.decode ? im.decode().then(done, done) : done(); };
+      im.src = dir + 's' + pad(i + 1) + '.webp';
+    }
+    // a coarse pass first, then the gaps; the frames around where you are jump the queue
+    var order = [], seen = {}; [8, 4, 2, 1].forEach(function (s) { for (var i = 0; i < NS; i += s) if (!seen[i]) { seen[i] = 1; order.push(i); } });
+    var q = 0; (function pump() { for (var k = 0; k < 2 && q < order.length; k++) load(order[q++]); if (q < order.length) setTimeout(pump, 80); })();
+    function onScroll() {
+      var r = fhEl.getBoundingClientRect(), span = r.height - W.innerHeight, p = clamp(-r.top / span, 0, 1);
+      tgt = p * (N - 1); var sh = Math.floor(Math.round(tgt) / PER); load(sh); load(sh + 1); load(sh - 1);
+      go(); st.classList.toggle('moved', p > .012);
+    }
     W.addEventListener('scroll', onScroll, { passive: true });
     W.addEventListener('resize', function () { size(); onScroll(); });
-    size(); onScroll();
+    size(); onScroll(); cur = tgt; words();
   })();
 
   /* ---------- 1. floating film + water ---------- */
@@ -493,20 +504,37 @@
     var rows = [].slice.call(d.querySelectorAll('.sv .row')); if (!rows.length) return;
     var vs = fl ? fl.querySelectorAll('video[data-v]') : [], lite = !!(navigator.connection && navigator.connection.saveData);
     rows.forEach(function (r, k) {
-      if (!vs[k] || !FINE || RM || lite) return;
+      if (!vs[k] || RM || lite) return;
       var v = d.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.dataset.v = vs[k].getAttribute('data-v');
       v.addEventListener('playing', function () { v.classList.add('on'); });
       r.insertBefore(v, r.querySelector('h3'));
     });
-    function open(r) {
+    // one film at a time: the open panel's, and only while the section is on screen
+    var cur = rows[0], vis = false, box = d.querySelector('.sv .rows');
+    function sync() {
       rows.forEach(function (o) {
-        var on = o === r, v = o.querySelector('video'); o.classList.toggle('on', on); if (!v) return;
-        if (on) { if (!v.src) v.src = v.dataset.v; var p = v.play(); p && p.catch(function () {}); } else v.pause();
+        var on = o === cur, v = o.querySelector('video'); o.classList.toggle('on', on); if (!v) return;
+        if (on && vis) { if (!v.src) v.src = v.dataset.v; var p = v.play(); p && p.catch(function () {}); } else v.pause();
       });
     }
+    function open(r) { if (r !== cur) { cur = r; sync(); } }
     rows.forEach(function (r) { r.addEventListener('mouseenter', function () { if (FINE) open(r); }); r.addEventListener('focus', function () { open(r); }); });
-    rows[0].classList.add('on');
+    if (!FINE && box) {   // phones: the cards swipe sideways, the one nearest the middle plays
+      var tick = 0;
+      box.addEventListener('scroll', function () {
+        if (tick) return;
+        tick = requestAnimationFrame(function () {
+          tick = 0;
+          var mid = box.getBoundingClientRect().left + box.clientWidth / 2, best = cur, gap = 1e9;
+          rows.forEach(function (r) { var b = r.getBoundingClientRect(), g = Math.abs(b.left + b.width / 2 - mid); if (g < gap) { gap = g; best = r; } });
+          open(best);
+        });
+      }, { passive: true });
+    }
+    if ('IntersectionObserver' in W) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; sync(); }, { threshold: 0.35 }).observe(box || rows[0]);
+    else vis = true;
+    sync();
   })();
   if (fl && FINE && !RM && !fhEl) (function () {
     var vids = [].slice.call(fl.querySelectorAll('video'));
