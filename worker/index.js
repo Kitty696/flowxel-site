@@ -5,7 +5,7 @@
 // live client sites (POST /api/site/live, served at /site/<slug>/ and on the client's domain),
 // and the onboarding form tradies fill after paying (/start/<token>, see onboard-api.js).
 import { handleGet, handlePost, PHONE } from './domain-access.js';
-import { handleDemoBuild, serveDemo, authorised } from './demo-api.js';
+import { handleDemoBuild, serveDemo, authorised, studioAccess } from './demo-api.js';
 import { makeLink, handleForm, listAnswers, getAnswers } from './onboard-api.js';
 import { handleGoLive, handleSiteLead, fetchSiteLead, serveLivePath, serveCustomHost } from './live-api.js';
 import { handleGoogleFind } from './google-api.js';
@@ -39,6 +39,7 @@ export default {
       }
     }
     if (pathname === '/api/demo/build') return guard('demo-build', () => handleDemoBuild(request, env), 'The demo could not be built.');
+    if (pathname === '/api/studio/access') return studioAccess(request, env);
     if (pathname === '/api/google/find') return guard('google-find', () => handleGoogleFind(request, env), 'Google could not be reached. Build without it or try again.');
     if (pathname === '/api/site/live') return guard('go-live', () => handleGoLive(request, env, authorised(request, env)), 'The site could not be built.');
     // Onboarding form (after payment): link for the tradie, their answers back into Demo Studio.
