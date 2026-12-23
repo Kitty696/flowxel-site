@@ -251,6 +251,7 @@ def page(t):
 </main>
 {FOOTER}
 {LIVE}
+<script src="/chat.js" defer></script>
 </body>
 </html>
 '''
@@ -281,6 +282,7 @@ def hub():
   </section>
 </main>
 {FOOTER}
+<script src="/chat.js" defer></script>
 </body>
 </html>
 '''
