@@ -3,10 +3,13 @@
 Run from the repo root:  python3 tools/trade-pages/build.py
 Styles, header, footer and prices are read from pricing.html, so change them there and run this again.
 Words for each trade are in words.txt, next to this file.
+The other pages (examples, about, advice and so on) are in more.py.
 It also points the home page list of sample sites at these pages.
 """
-import html, json, re
+import html, json, re, sys
 from pathlib import Path
+
+import more
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = 'https://flowxel.com'
@@ -59,6 +62,10 @@ def grab(pattern, what):
 
 STYLE = grab(r'(<style>\n@font-face.*?</style>)', 'the main styles')
 HEADER = grab(r'(<header class="bar">.*?</header>)', 'the header')
+NAV = '<nav aria-label="Main"><a href="/websites-for-tradies">Websites by trade</a><a href="/examples">Examples</a><a href="/how-it-works">How it works</a><a href="/pricing">Pricing</a></nav>'
+HEADER, found = re.subn(r'<nav aria-label="Main">.*?</nav>', NAV, HEADER, flags=re.S)
+if found != 1:
+    raise SystemExit('pricing.html has changed: could not find the menu')
 FOOTER = grab(r'(<footer>.*?</footer>)', 'the footer')
 ANALYTICS = grab(r'(<script defer src="https://analytics[^>]*></script>)', 'the visitor stats tag')
 
@@ -72,6 +79,8 @@ SITE_PRICE, GOOGLE_PRICE, HOST_PRICE = price('Comprehensive website'), price('We
 EXTRA = '''<style>
 /* The home page leaves room for icons here. These lists have none. */
 .feat li, .feat li:hover { padding-left: 0; }
+/* The home page's colour wash would sit on top of the words and the button here. */
+.trade .hero::before, .trade .hero::after { display: none; }
 .crumb { font-size: 0.9375rem; color: var(--mute); margin-bottom: 1.4rem; }
 .trade h1 { font-size: clamp(2.3rem, 5vw, 3.9rem); max-width: 48rem; }
 .trade .lead { max-width: 40rem; }
@@ -174,6 +183,7 @@ def head(name, desc, url, image, *data):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}{image}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 {STYLE}
 {EXTRA}
 {''.join(ld(d) + chr(10) for d in data)}{ANALYTICS}
@@ -302,10 +312,11 @@ def main():
         (ROOT / f'{slug(t)}.html').write_text(page(t), encoding='utf-8')
     (ROOT / f'{HUB[1:]}.html').write_text(hub(), encoding='utf-8')
     link_home()
-    paths = ['/', '/pricing', '/pricing/uk', '/pricing/us', HUB] + ['/' + slug(t) for t in TRADES] + ['/privacy', '/terms', '/sms-terms']
+    more_paths = more.write(sys.modules[__name__])
+    paths = ['/', '/pricing', '/pricing/uk', '/pricing/us'] + more_paths + [HUB] + ['/' + slug(t) for t in TRADES] + ['/privacy', '/terms', '/sms-terms']
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + ''.join(f'  <url><loc>{SITE}{p}</loc></url>\n' for p in paths) + '</urlset>\n', encoding='utf-8')
-    print(f'Wrote {len(TRADES)} trade pages and a sitemap of {len(paths)} pages.')
+    print(f'Wrote {len(TRADES)} trade pages, {len(more_paths)} other pages and a sitemap of {len(paths)} pages.')
 
 
 if __name__ == '__main__':
