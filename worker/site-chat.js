@@ -1,6 +1,7 @@
 // The website chatbot on clients' live sites. Off unless it is switched on for a site.
 // POST /api/site/chat   (Authorization: Bearer <STUDIO_KEY or DEMO_BUILD_KEY>)
-//   body: { slug, on: true|false, notes? }   notes: what the owner wants it to say, or never say. Left out, the saved notes stay.
+//   body: { slug, on: true|false, notes?, mobile? }   notes: what the owner wants it to say, or never say.
+//   mobile: where to text each enquiry, as well as the email ('none' stops the texts). Left out, the saved notes and mobile stay.
 // POST /api/site-chat   the chat on the client's site. { site, type: 'chat', talk } gets a reply from Claude, using only
 //   that site's own pages. { site, type: 'enquiry', ... } goes to the client the same way as their quote form.
 // The setting is kept in the site's livecfg record, so it survives a rebuild. The widget itself is /chat.js, shared with flowxel.com.
@@ -9,12 +10,20 @@ import Anthropic from '@anthropic-ai/sdk';
 const MODEL = 'claude-haiku-5-5';
 const PER_HOUR = { chat: 100, enquiry: 20 };   // for one site, so nobody can run up the AI bill or flood an inbox
 
+const TEXTS_PER_DAY = { site: 20, all: 100 };  // each text costs money. Over the limit, the enquiry is still emailed
+
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
 });
 const line = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
 const SLUG = /^[a-z0-9-]{1,120}$/;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+// An Australian mobile as +614..., or '' if it isn't one. Our Dialpad number is Australian, so it texts only those.
+export const auMobile = (v) => {
+  const m = String(v == null ? '' : v).replace(/[\s().-]/g, '').match(/^(?:\+?61|0)(4\d{8})$/);
+  return m ? '+61' + m[1] : '';
+};
 
 export async function handleChatSwitch(request, env, authorised) {
   if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
@@ -28,9 +37,14 @@ export async function handleChatSwitch(request, env, authorised) {
   if (typeof b.on !== 'boolean') return json({ error: 'Say whether the chatbot is on or off.' }, 400);
   if (b.on && !env.ANTHROPIC_API_KEY) return json({ error: 'The AI key is not set on the worker, so the chatbot could not answer.' }, 503);
   const notes = typeof b.notes === 'string' ? b.notes.trim().slice(0, 3000) : (cfg.chat && cfg.chat.notes) || '';
-  cfg.chat = { on: b.on, notes };
+  let mobile = (cfg.chat && cfg.chat.mobile) || '';
+  if (typeof b.mobile === 'string' && b.mobile.trim()) {
+    mobile = b.mobile.trim().toLowerCase() === 'none' ? '' : auMobile(b.mobile);
+    if (!mobile && b.mobile.trim().toLowerCase() !== 'none') return json({ error: 'That is not an Australian mobile number. It should start with 04.' }, 400);
+  }
+  cfg.chat = { on: b.on, notes, mobile };
   await env.DEMOS.put(`livecfg:${slug}`, JSON.stringify(cfg));
-  return json({ ok: true, slug, name: cfg.name, on: b.on, notes });
+  return json({ ok: true, slug, name: cfg.name, on: b.on, notes, mobile });
 }
 
 // Puts the chat on a page as it is served, and says so on the privacy page. Pages in storage are not changed.
@@ -52,6 +66,27 @@ async function tooMany(env, slug, kind) {
   if (n >= PER_HOUR[kind]) return true;
   await env.DEMOS.put(key, String(n + 1), { expirationTtl: 7200 }).catch((e) => console.log('[site-chat] count ' + e));
   return false;
+}
+
+// True if one more text may go out today (Sydney time). KV can lag, so this is a brake, not an exact limit.
+async function mayText(env, slug) {
+  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' });
+  const keys = [[`chattext:${slug}:${day}`, TEXTS_PER_DAY.site], [`chattext:*:${day}`, TEXTS_PER_DAY.all]];
+  try {
+    const used = await Promise.all(keys.map(async ([k]) => Number(await env.DEMOS.get(k)) || 0));
+    if (used.some((n, i) => n >= keys[i][1])) { console.log('[site-chat] text limit reached for ' + slug); return false; }
+    await Promise.all(keys.map(([k], i) => env.DEMOS.put(k, String(used[i] + 1), { expirationTtl: 172800 })));
+    return true;
+  } catch (e) { console.log('[site-chat] text count ' + e); return false; }   // can't count it, so don't spend it
+}
+
+// Kept under 160 plain characters, so it is charged as one text. Links are broken up so they can't be tapped: a stranger wrote these words.
+export function textWords(name, phone, need) {
+  const tidy = (v, max) => String(v || '').normalize('NFKD').replace(/[\u2018\u2019]/g, "'").replace(/\w+:\/\/|www\./gi, '').replace(/\.(?=[a-z])/gi, '. ')
+    .replace(/[^\x20-\x7e\n]|[\[\]{}|\\^~`]/g, '').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+  const start = `New website enquiry: ${tidy(name, 30) || 'no name'}, ${tidy(phone, 20)}.`, end = ' Full chat is in your email.';
+  const what = tidy(need, 159 - start.length - end.length - 1).replace(/[.\s]+$/, '');
+  return start + (what ? ` ${what}.` : '') + end;
 }
 
 const plain = (html) => [...new Set(String(html || '').replace(/<(script|style|header|footer|form|nav|svg)[\s\S]*?<\/\1>/gi, '\n')
@@ -119,7 +154,9 @@ export async function handleSiteChat(request, env, ctx, saveLead) {
     const top = [String(b.need == null ? '' : b.need).trim().slice(0, 600), email ? 'Email: ' + email : ''].filter(Boolean).join('\n');
     const room = 1500 - top.length - 40;   // the email shows 1,500 characters, so keep the newest part of a long chat
     const details = top + (said ? '\n\nFrom the website chat:\n' + (said.length > room ? '...' + said.slice(-room) : said) : '');
-    await saveLead(env, ctx, cfg, { job: 'Website chat', when: '', suburb: '', details: details.trim(), name, phone, page: line(b.page, 300) });
+    // The n8n workflow that emails the lead also sends the text, if these two are here.
+    const text = cfg.chat.mobile && await mayText(env, slug) ? { text_to: cfg.chat.mobile, text: textWords(name, phone, b.need) } : {};
+    await saveLead(env, ctx, cfg, { ...text, job: 'Website chat', when: '', suburb: '', details: details.trim(), name, phone, page: line(b.page, 300) });
     return json({ ok: true });
   }
 
