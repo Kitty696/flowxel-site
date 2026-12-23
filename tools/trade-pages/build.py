@@ -2,11 +2,13 @@
 
 Run from the repo root:  python3 tools/trade-pages/build.py
 Styles, header, footer and prices are read from pricing.html, so change them there and run this again.
-Words for each trade are in words.txt, next to this file.
+Words for each trade are in words.txt, next to this file. The service pages (local SEO, AI receptionist and so on) are in services.py.
 It also points the home page list of sample sites at these pages.
 """
-import html, json, re
+import html, json, re, sys
 from pathlib import Path
+
+import services
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = 'https://flowxel.com'
@@ -97,6 +99,10 @@ EXTRA = '''<style>
 .cards a:hover span { text-decoration: underline; }
 .more { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
 .end { margin-top: 1.6rem; }
+.note { max-width: 40rem; margin-top: 1.6rem; padding: 0.9rem 1.1rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); }
+.feat h2 { font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.015em; }
+/* The home page's colour wash would sit on top of the words and the button here. */
+.trade .hero::before, .trade .hero::after { display: none; }
 @media (min-width: 60rem) { .try-h { grid-template-columns: minmax(0, 1fr) auto; } .size { display: flex; } }
 @media (max-width: 40rem) { .live { height: 74vh; height: 74svh; } }
 @media (max-width: 52rem) { footer { padding-bottom: 2.5rem; } }
@@ -305,10 +311,11 @@ def main():
         (ROOT / f'{slug(t)}.html').write_text(page(t), encoding='utf-8')
     (ROOT / f'{HUB[1:]}.html').write_text(hub(), encoding='utf-8')
     link_home()
-    paths = ['/', '/pricing', '/pricing/uk', '/pricing/us', HUB] + ['/' + slug(t) for t in TRADES] + ['/privacy', '/terms', '/sms-terms']
+    service_paths = services.write(sys.modules[__name__])
+    paths = ['/', '/pricing', '/pricing/uk', '/pricing/us'] + service_paths + [HUB] + ['/' + slug(t) for t in TRADES] + ['/privacy', '/terms', '/sms-terms']
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + ''.join(f'  <url><loc>{SITE}{p}</loc></url>\n' for p in paths) + '</urlset>\n', encoding='utf-8')
-    print(f'Wrote {len(TRADES)} trade pages and a sitemap of {len(paths)} pages.')
+    print(f'Wrote {len(TRADES)} trade pages, {len(service_paths)} service pages and a sitemap of {len(paths)} pages.')
 
 
 if __name__ == '__main__':
