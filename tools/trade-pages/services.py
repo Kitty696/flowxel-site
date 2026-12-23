@@ -5,6 +5,7 @@ Change the words here, not in the .html files. Prices come from pricing.html.
 
 `status` is the note under the button. SMS auto-reply and the AI receptionist say they are not switched on yet.
 Take that note out (set it to '') on the day the phone automations go live, and not before.
+The website chatbot's note comes out once the first customer's chat is running. `soon` is the short version for the list of services.
 """
 
 HUB = '/services'
@@ -77,6 +78,42 @@ SERVICES = [
             ('Can I stop?', 'Yes. The ads can be paused whenever you like, and the quote will spell out how our fee ends.'),
         ],
         'type': 'Google Ads management',
+    },
+    {
+        'path': '/website-chatbot',
+        'name': 'Website chatbot',
+        'title': 'AI chatbot for small business websites | Flowxel',
+        'desc': 'An AI chatbot for your website that answers questions from your own pages and sends each enquiry to your email and phone. For Australian small businesses.',
+        'card': "Answers questions on your website and sends the visitor's details to your email and phone.",
+        'h1': 'A website chatbot that passes on the job.',
+        'lead': "Someone is on your website at 9pm with one question. The chatbot answers it from your own pages, then gets their name, number and what they need to you.",
+        'status': "We're setting this up for our first customers now. Tell us you're interested and we'll give you a start date before you pay for it.",
+        'soon': 'Taking our first customers now.',
+        'gets_h': 'Try ours first.',
+        'gets_p': 'Press "Ask a question" at the bottom of this page. That is the same kind of chatbot, answering for Flowxel.',
+        'gets': [
+            ('Answers from your website', 'Your services, areas, hours and prices, as they are written on your pages. Change the page and the answers change too.'),
+            ('Takes the enquiry', 'When someone wants a quote or a call back, it shows a short form with what they already typed filled in.'),
+            ('Straight to you', 'The enquiry goes to your email and your mobile, with the whole chat so you know what was said.'),
+            ('Says when it does not know', "It doesn't make up a price or promise a time. It offers to pass the question to you."),
+        ],
+        'steps_h': 'Setting it up.',
+        'steps': [
+            ('Tell us what people ask', 'The questions you get every week, and anything it should never answer.'),
+            ('We check your pages', 'It can only answer what your website says, so we fill the gaps first.'),
+            ('You test it', 'Ask it the hard ones. We fix what sounds wrong before your customers see it.'),
+            ('It goes on your site', 'We send a test enquiry and make sure it reaches you.'),
+        ],
+        'price_h': 'What it costs.',
+        'price': 'The chatbot is quoted, because it depends on your website and what people ask. You get a written price that includes GST before you decide. It is charged on top of a monthly hosting plan, and you can cancel any time.',
+        'faq': [
+            ('Will visitors know it is AI?', 'Yes. It says it is an AI assistant at the top of the chat and in its first message.'),
+            ('Can it get things wrong?', "Yes, any AI can. It is told to use only your website and to pass on anything it isn't sure about. You get the chat with each enquiry, so you can see what it said."),
+            ('Can you add it to a website you did not build?', 'Often, yes. It depends on what your website runs on, so ask us and we will check before quoting.'),
+            ('Is it the same as the AI receptionist?', 'No. The chatbot answers typed questions on your website. The AI receptionist is for phone calls you miss.'),
+            ('Will a chatbot help me rank on Google?', "Not by itself. The useful part is what people ask it: those questions show you what your pages should answer."),
+        ],
+        'type': 'Website chatbot',
     },
     {
         'path': '/sms-auto-reply',
@@ -219,10 +256,10 @@ def write(b):
 ''')
 
     cards = [('Websites', b.HUB, f'Built for phones first, with a page for each job you want. {b.SITE_PRICE} once, including GST.')]
-    cards += [(s['name'], s['path'], s['card'] + (' Not switched on yet.' if s['status'] else '')) for s in SERVICES]
+    cards += [(s['name'], s['path'], s['card'] + (' ' + s.get('soon', 'Not switched on yet.') if s['status'] else '')) for s in SERVICES]
     cards += [('Hosting and care', '/pricing', f'We keep your site online and make small changes when your hours or services move. From {b.HOST_PRICE} a month, including GST.')]
     name = 'Services for tradies and local businesses | Flowxel'
-    desc = 'Websites, local SEO, Google Ads, SMS auto-reply and an AI receptionist for Australian tradies and local businesses. See what each one does and what it costs.'
+    desc = 'Websites, local SEO, Google Ads, chatbots, SMS auto-reply and an AI receptionist for Australian tradies and local businesses, with prices.'
     listing = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
         {'@type': 'ListItem', 'position': i, 'name': s['name'], 'url': b.SITE + s['path']} for i, s in enumerate(SERVICES, 1)]}
     end(HUB, b.head(name, desc, b.SITE + HUB, '/img/showcase/plumber.webp', b.crumbs(('Home', '/'), ('Services', HUB)), listing) + f'''<body>
