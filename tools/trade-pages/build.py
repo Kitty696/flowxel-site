@@ -4,11 +4,13 @@ Run from the repo root:  python3 tools/trade-pages/build.py
 Styles, header, footer and prices are read from pricing.html, so change them there and run this again.
 Words for each trade are in words.txt, next to this file. The service pages (local SEO, AI receptionist and so on) are in services.py.
 Examples, how it works, about, contact, advice and page not found are in more.py.
+The UK and US pages are in intl.py, with their words in words-uk.txt and words-us.txt.
 It also points the home page list of sample sites at these pages.
 """
 import html, json, re, sys
 from pathlib import Path
 
+import intl
 import more
 import services
 
@@ -20,9 +22,9 @@ E = lambda s: html.escape(s, quote=True)
 KEYS = ['desc', 'h1', 'lead', 'try', 'needs', 'pages']
 
 
-def read_words():
+def read_words(name='words.txt'):
     trades = []
-    for n, line in enumerate((Path(__file__).parent / 'words.txt').read_text(encoding='utf-8').splitlines(), 1):
+    for n, line in enumerate((Path(__file__).parent / name).read_text(encoding='utf-8').splitlines(), 1):
         if not line.strip() or line.startswith('#'):
             continue
         try:
@@ -42,11 +44,11 @@ def read_words():
             if any(len(x) != 2 for x in t['points'] + t['jobs'] + t['faq']):
                 raise ValueError
         except (ValueError, AttributeError):
-            raise SystemExit(f'words.txt line {n} is not laid out like the others: {line[:60]}')
+            raise SystemExit(f'{name} line {n} is not laid out like the others: {line[:60]}')
     for t in trades:
         gone = [k for k in KEYS + ['demo', 'shot', 'noun', 'link'] if k not in t]
         if gone or not (ROOT / 'demo' / t['demo'] / 'index.html').exists():
-            raise SystemExit(f"words.txt, {t['plural']}: missing {gone or 'the sample site'}")
+            raise SystemExit(f"{name}, {t['plural']}: missing {gone or 'the sample site'}")
     return trades
 
 
@@ -193,16 +195,16 @@ def title(t):
     return long if len(long) <= 60 else f"Website design for {t['plural']} | Flowxel"
 
 
-def head(name, desc, url, image, *data):
+def head(name, desc, url, image, *data, lang='en-AU'):
     return f'''<!doctype html>
-<html lang="en-AU">
+<html lang="{lang}">
 <!-- Written by tools/trade-pages/build.py. Change the words there, not here. -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(name)}</title>
 <meta name="description" content="{E(desc)}">
-<link rel="canonical" href="{url}">
+<link rel="canonical" href="{url}">{intl.alternates(url[len(SITE):])}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Flowxel">
 <meta property="og:title" content="{E(name)}">
@@ -347,10 +349,11 @@ def main():
     link_home()
     service_paths = services.write(sys.modules[__name__])
     more_paths = more.write(sys.modules[__name__])
-    paths = ['/', '/pricing', '/pricing/uk', '/pricing/us'] + service_paths + more_paths + [HUB] + ['/' + slug(t) for t in TRADES] + ['/privacy', '/terms', '/sms-terms']
+    intl_paths = intl.write(sys.modules[__name__])
+    paths = ['/', '/pricing', '/pricing/uk', '/pricing/us'] + service_paths + more_paths + [HUB] + ['/' + slug(t) for t in TRADES] + intl_paths + ['/privacy', '/terms', '/sms-terms']
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + ''.join(f'  <url><loc>{SITE}{p}</loc></url>\n' for p in paths) + '</urlset>\n', encoding='utf-8')
-    print(f'Wrote {len(TRADES)} trade pages, {len(service_paths)} service pages, {len(more_paths)} other pages and a sitemap of {len(paths)} pages.')
+    print(f'Wrote {len(TRADES)} trade pages, {len(service_paths)} service pages, {len(more_paths)} other pages, {len(intl_paths)} UK and US pages and a sitemap of {len(paths)} pages.')
 
 
 if __name__ == '__main__':

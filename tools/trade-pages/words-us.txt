@@ -1,0 +1,162 @@
+# The words on each US trade page (/us/websites-for-...). Laid out like words.txt. After a change, run:  python3 tools/trade-pages/build.py
+# Use the words and spelling people in the US use, and keep each page about its own trade.
+
+[roofers] demo=copper-canyon-roofers-fort-collins shot=us-roofer noun=roofing company link=Roofers
+desc: Roofing website design with pages for roof replacement, repairs, storm damage and gutters, and your license up front. Try a sample, then see yours free.
+h1: Roofing websites that look local, because you are.
+lead: After a hailstorm, homeowners get a dozen door knocks from companies they've never heard of. A website with your town, your license and your own jobs shows you'll still be here next year.
+try: See how a roofing site works. | This sample has pages for roof replacement, repairs, metal roofing, gutters and storm damage. Its opening film shows a metal roof. Yours would lead with the roofs you install.
+needs: What homeowners check before they sign.
+- That you're from here: Your town, how long you've worked there and jobs in neighborhoods people recognize.
+- License and insurance: Your license number where your state issues one, plus liability and workers' comp if you carry them.
+- The warranty: Which part comes from the manufacturer and which part comes from you.
+- How the money works: Whether you offer financing and when payments are due, in plain words.
+pages: A leak, a hail claim and a planned replacement are three different searches.
+* Roof replacement: Tear-off, decking, underlayment and cleanup, including the nails in the yard.
+* Roof repair: Leaks, missing shingles and flashing, with what happens on the first visit.
+* Storm and hail damage: How you inspect, photograph and document what you find.
+* Metal roofing: Standing seam or panels, and which homes they suit.
+* Gutters: New gutters, guards and downspouts, often added to a roof job.
+? Can the site say we handle insurance claims? = We keep it to inspecting and documenting damage. Some states limit what a contractor can say or do about a claim, so check your state's rules before we go further.
+? Can I list the shingle brands I install? = Yes. If you hold a manufacturer certification, send us proof and we'll show it.
+? We work in several towns. Do we need a page for each? = Only where you have something real to say, such as jobs you've done there. Twenty copied pages with the town name swapped won't help you.
+
+[hvac companies] demo=ironwood-hvac-company-boise shot=us-hvac noun=HVAC company link=HVAC companies
+desc: HVAC website design for heating and cooling contractors, with repair, replacement and tune-up pages. Try a working sample, then see your free demo.
+h1: HVAC websites for the first hot day and the first cold night.
+lead: When the AC quits in July, people call whoever looks open and close by. The rest of the year, your site can fill the schedule with tune-ups and replacements.
+try: Too hot, then just right. | This sample HVAC site has pages for AC installation, ductwork and zoning, tune-ups, repairs, furnaces and heat pumps.
+needs: What a customer needs to see fast.
+- A phone number that stays put: One tap to call, on every page, without hunting through a menu.
+- Your hours: Including nights and weekends if you run them, and what an after-hours call costs.
+- What you service: Central air, mini splits, furnaces, boilers or heat pumps, and any brands you focus on.
+- Credentials: Your state or local license, and technician certifications your team really holds.
+pages: Repair calls are urgent and replacements are researched for weeks. They shouldn't share a page.
+* AC repair: Common problems, what the diagnostic visit costs and what to check first.
+* AC and furnace replacement: How you size a system and what goes into the estimate.
+* Tune-ups and maintenance plans: What's included in spring and fall, and how to join.
+* Heat pumps and mini splits: For additions, garages and homes without ducts.
+* Ductwork and air quality: Hot rooms, leaky ducts and filtration.
+? Can we promote a maintenance plan? = Yes. It can have its own page with the price, what's covered and a sign-up request form.
+? Can we change the site for summer and winter? = Yes. Tell us when to switch the main message from cooling to heating. Small changes are part of the monthly plan.
+? Can you list rebates and tax credits? = We can link to the official program page. We don't list amounts, because they change and depend on the household.
+
+[plumbers] demo=prairie-plumbers-chattanooga shot=us-plumber noun=plumbing company link=Plumbers
+desc: Plumbing website design with tap-to-call buttons and pages for water heaters, drains and repairs. Try a working sample site, then see yours free.
+h1: Plumbing websites built for the call.
+lead: Water is coming through the ceiling and the homeowner is on their phone. Your site has a few seconds to say you're close, licensed and picking up.
+try: A bathroom comes together as you scroll. | This sample plumbing site has pages for water heaters, drain cleaning, leaks, gas lines, and kitchens and bathrooms.
+needs: What people look for in a plumber.
+- Tap to call: The number stays on screen the whole way down.
+- Your license: The number and the state, and your insurance. In California it has to be in your advertising.
+- How you charge: Flat rate or by the hour, and whether the service fee comes off the job.
+- Where you go: Cities and ZIP codes you cover, so you don't get calls from two counties away.
+pages: Someone with a dead water heater won't read about drains. Give each job its own page.
+* Water heaters: Tank or tankless, repair or replace, and how soon you can install.
+* Drain cleaning: Snaking, hydro jetting and camera inspection, if you offer them.
+* Leaks and burst pipes: Where the shutoff usually is, and what you do first.
+* Sewer and gas lines: Bigger jobs where people want to know about digging, permits and time.
+* Kitchens and bathrooms: Fixtures, disposals and remodel rough-ins.
+? We don't run emergency calls. Is that OK? = Sure. We'll lead with scheduled work like water heaters and remodels, and list your hours clearly.
+? Can customers book online? = The site has a request form that goes to you. If you already use scheduling software with a booking link, we can add a button to it.
+? Can you use my truck photos? = Yes. A wrapped truck in a driveway people recognize is one of the best photos a plumber can have.
+
+[electricians] demo=timberline-electricians-reno shot=us-electrician noun=electrical contractor link=Electricians
+desc: Websites for electricians and electrical contractors, with panel upgrade, EV charger and lighting pages. Try a sample site, then see yours free.
+h1: Websites for electricians who want the bigger jobs.
+lead: Outlet calls will always come. Panel upgrades, EV chargers and whole-home rewires go to the electrician who explained them well before the customer called.
+try: Bare wires, then lights on. | This sample electrical site covers panel upgrades, recessed lighting, outlets, ceiling fans, EV chargers and troubleshooting.
+needs: What makes a homeowner comfortable calling.
+- Your license class and number: Master or journeyman, state or city, however your area does it.
+- Permits: Say that you pull them when the job needs one. Buyers and inspectors ask later.
+- Residential or commercial: Being clear about it cuts down on calls you'll turn away.
+- Straight answers on price: A free estimate, a trip charge or a minimum. Say which.
+pages: The jobs worth the most take the most explaining, so they get the most room.
+* Panel upgrades: Signs a panel is due, going to 200 amps and how long the power is off.
+* EV chargers: What the customer needs to have ready and how far you'll run the circuit.
+* Lighting: Recessed, landscape and under-cabinet, with photos of finished rooms.
+* Outlets and circuits: Dedicated circuits, GFCI and outdoor outlets.
+* Troubleshooting: Dead outlets, tripping breakers and flickering lights.
+? Can I show generator installs too? = Yes. If you do standby generators, they should have their own page, since people search for them by name.
+? I work mostly for general contractors. Is a site worth it? = It gives GCs a quick way to check your license, insurance and crew size before they add you to a bid.
+? Who makes sure the technical wording is right? = You do. We write a draft in plain English and nothing goes live until you've read it.
+
+[general contractors] demo=red-rock-contractors-spokane shot=us-contractor noun=general contractor link=General contractors
+desc: General contractor website design for remodelers and home builders. Show your own projects, license and process. Try a sample, then see yours free.
+h1: Websites for general contractors and remodelers.
+lead: A kitchen remodel is one of the biggest checks a homeowner will write. Before they call, they want to see your work, how you run a job and proof that you're licensed.
+try: Framed, closed in, handed over. | This sample contractor site has pages for remodels and additions, kitchens and bathrooms, decks and porches, framing and repairs.
+needs: What homeowners want from a contractor's site.
+- Finished projects: A few jobs shown properly, with the town and what was done, beat a wall of random photos.
+- License and insurance: The exact license name and number your state or city uses. Rules differ on mentioning your bond, and California doesn't allow it in ads.
+- What it's like to work with you: Who is on site, how often they hear from you and how changes are priced.
+- The size of job you take: If you don't do anything under a certain size, say it kindly and early.
+pages: People search for the room they want to change. Those are the pages to have.
+* Kitchen remodels: Layout changes, cabinets and how long they'll be without a sink.
+* Bathroom remodels: Tub to shower, tile and accessibility changes.
+* Additions: Bump-outs, second stories and garage conversions, with your part in permits.
+* Decks and porches: Wood or composite, with photos from more than one angle.
+* Whole-home remodels: How you plan it in stages when people are living there.
+? Can the site filter out small jobs? = It can help. The form asks what the project is, and the page can say the size of job you take on.
+? Do I have to put my license number on it? = In California, yes: the state board requires it in contractor advertising. Other states have their own rules, so check yours. We'd show it either way.
+? Can I add projects later? = Yes. Send photos and a few lines when a job wraps up and we'll add it.
+
+[landscapers] demo=bluebonnet-landscapers-fort-collins shot=us-landscaper noun=landscaping company link=Landscapers
+desc: Landscaping website design with pages for hardscaping, irrigation, sod and yard cleanups. Try a working sample site, then see your own demo free.
+h1: Landscaping websites that show the whole yard.
+lead: Mowing pays the bills, but patios and full installs grow the business. Your site should make it obvious you do more than cut grass.
+try: Bare dirt to finished yard. | This sample landscaping site covers design and installation, hardscaping and retaining walls, irrigation, sod and yard cleanups.
+needs: What gets a homeowner to ask for an estimate.
+- Before and afters: The same spot, the same angle, two photos. Nothing sells a yard better.
+- Plants that survive here: Name the grasses and plants that work in your climate. It shows local knowledge right away.
+- One-time or recurring: Say whether you do installs, weekly service or both.
+- Who does the work: Your own crew or subs, and whether you're insured to be on the property.
+pages: A retaining wall customer may never need mowing. Separate pages keep both happy.
+* Hardscaping: Patios, walkways, retaining walls and fire pits.
+* Landscape design and install: From the first walk-through to planting day.
+* Irrigation: New systems, repairs, spring start-up and winterizing where it freezes.
+* Sod and lawns: Prep, installation and watering in the first weeks.
+* Cleanups and maintenance: Spring and fall cleanups, mulch and weekly routes.
+? Can I turn off mowing requests? = Yes. If you only want installs, the site says so and the form asks about project work.
+? Can we have a page for HOAs and commercial work? = Yes. Property managers want proof of insurance, crew size and a contact name, which is different from a homeowner page.
+? What if my best photos are on Instagram? = Send the originals from your phone. They're sharper, and we'll link your Instagram as well.
+
+[painters] demo=blue-ridge-painters-sarasota shot=us-painter noun=painting company link=Painters
+desc: Painting contractor websites with interior, exterior and cabinet painting pages and your own project photos. Try a sample site, then see yours free.
+h1: Websites for painting contractors.
+lead: Three painters give three prices and the homeowner can't tell why. Your site is where you explain the prep, the paint and the warranty before the estimate lands.
+try: Prep, prime, color. | This sample painting site has pages for interiors, exteriors, cabinets, fences and decks, and getting a house ready to list.
+needs: What separates you from the cheapest bid.
+- Your prep: Washing, scraping, caulking and patching, listed step by step.
+- The paint: The product lines you use and how many coats are in the price.
+- Older homes: For houses built before 1978, whether you're certified for lead-safe work.
+- A clean job site: What gets covered, moved and put back each day.
+pages: Cabinet painting is its own search now, and so is exterior work. Give them room.
+* Interior painting: Rooms, ceilings and trim, and how to get the house ready.
+* Exterior painting: Siding, stucco and trim, with the season that works in your area.
+* Cabinet painting: How the finish is applied and how long the kitchen is out of action.
+* Decks and fences: Stain or paint, and how often it needs doing again.
+* Pre-listing refresh: Fast, neutral work that real estate agents recommend.
+? Can I show color examples? = Yes. Photos of your finished rooms with the color named are useful, and people search for them.
+? Can I offer online estimates? = The form can ask for room count and photos can follow by text or email. We'd avoid a calculator that promises a price you haven't checked.
+? Do realtors look at painter websites? = They look for speed, insurance and before and after photos, so we can give them a short page of their own.
+
+[house cleaners] demo=keystone-house-cleaners-greenville shot=us-cleaner noun=house cleaning company link=House cleaners
+desc: House cleaning website design for cleaning businesses and maid services, with recurring, deep and move-out pages. Try a sample, then see yours free.
+h1: House cleaning websites people feel safe calling.
+lead: You're asking someone to hand over a key. Names, faces, insurance and clear pricing do more for you than a stock photo of a mop.
+try: Lived-in to spotless. | This sample cleaning site has pages for recurring cleaning, deep cleaning, move-outs, offices, and windows, ovens and carpets.
+needs: What customers want settled before you come over.
+- Who's coming: The same person or team each visit, and how you screen them.
+- Bonded and insured: Say it if you are, and what it covers if something breaks.
+- What's included: A checklist by room, so nobody argues about baseboards.
+- Supplies and pets: Whether you bring everything, and whether you're fine with the dog.
+pages: Weekly clients are the goal, but many start with a one-time clean. Give both a way in.
+* Recurring cleaning: Weekly, every two weeks or monthly, and how to pause.
+* Deep cleaning: What's different from a regular visit and when it's worth it.
+* Move-in and move-out: For renters, sellers and property managers with a date to hit.
+* Office cleaning: After-hours work, keys and alarm codes.
+* Add-ons: Inside the oven, the fridge, windows and laundry.
+? Should I put my rates online? = Many customers want at least a starting price. You decide what to show, and we'll update it when it changes.
+? Can I use it to hire cleaners as well? = Yes. A simple page saying what you pay, the hours and how to apply is a common request.
+? I clean vacation rentals. Can that have a page? = Yes. Hosts care about turnaround time, linens and photos after each clean, so it should be separate.
