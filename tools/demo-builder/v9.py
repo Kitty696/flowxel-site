@@ -186,6 +186,11 @@ for _k, _f in FILMS.items():
                      st_v=[_d + 'st.webp', ''], aerial=[_d + 'where.webp', ''])
 # The general layout (any business that isn't a trade): the film is a shopfront opening for the day, and a business with its own
 # Google photos shows those beside its services in place of ours (rows_own), since ours can't know what the business does.
+# Exploded view: a clip of the trade's main bit of gear pulling apart (in "How a job goes"), with each part named where it lands.
+# [still, film, scroll film, caption, [[place across the frame in %, part name]]]. Plumbers only so far.
+_PL = '/demo/_/img/plumber/'
+EXTRA['Plumber']['reel'] = [_PL + 'apart.webp', _PL + 'apart.mp4', _PL + 'apart-scrub.mp4', "What's inside a hot water system",
+    [[13.5, 'Outer jacket'], [29.6, 'Insulation'], [45.2, 'Tank'], [55.2, 'Anode rod'], [60.4, 'Dip tube'], [66.4, 'Relief valve'], [76.6, 'Gas control'], [88.6, 'Burner']]]
 EXTRA['Local business'].update(rows_own=True, hint="Drag to open up for the day", hint_m="Drag across to open up for the day",
                                panel="A local business opening for the day. Drag or use the slider below to move through it.")
 # Trades with their own US and UK photos (demo/_/img/<slug>/us|uk/: s1..s5 + where). Those markets show them in place of the
@@ -295,7 +300,9 @@ def slots(c, key, pk, x):
     reel = ''
     if ex.get('reel'):
         r = ex['reel']
-        reel = f'  <div class="reel"><img src="{r[0]}" alt="" loading="lazy"><video muted playsinline preload="none" aria-hidden="true" data-src="{r[1]}" data-scrub="{r[2]}" data-once></video><span class="reel-tag">{E(r[3])}</span></div>\n'
+        # an exploded view (r[4]): the film pulls a thing apart, and each part's name sits at its place across the frame
+        parts = '<ol class="reel-p">' + ''.join(f'<li style="left:{x}%">{E(Lx(n))}</li>' for x, n in r[4]) + '</ol>' if len(r) > 4 else ''
+        reel = f'  <div class="reel{" x" if parts else ""}"><img src="{r[0]}" alt="" loading="lazy"><video muted playsinline preload="none" aria-hidden="true" data-src="{r[1]}" data-scrub="{r[2]}" data-once></video><span class="reel-tag">{E(Lx(r[3]) if parts else r[3])}</span>{parts}</div>\n'
     reviews = ''
     if x['quotes']:
         qs = ''.join(f'<figure><blockquote>{E(t[:260])}{"…" if len(t) > 260 else ""}</blockquote><figcaption>{E(n or "Google review")}</figcaption></figure>' for n, t in x['quotes'][:3])

@@ -640,3 +640,42 @@ html:not([data-font=barlow]) .brand .lk{letter-spacing:0}
 @media (max-width:960px){.dk-p{transform:none}.dk-st{right:16px}}
 @media (max-width:520px){.dk-top i{display:none}.dk-l button{font-size:17px}.dk-st{padding:8px 12px;border-width:2px}.dk-st b{font-size:20px}.dk-st i{letter-spacing:.06em}}
 @media (prefers-reduced-motion:reduce){.dk-p{transform:none}}
+
+/* Before and after: two stills of the same spot; the "before" is clipped at the handle (--p). Built by v9.js on demo pages. */
+.ba{padding:0 0 clamp(80px,11vw,152px)}
+.ba-h{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:clamp(32px,4vw,56px)}
+.ba-f{position:relative;aspect-ratio:16/9;border-radius:var(--r3);overflow:hidden;background:var(--stone);touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:ew-resize;--p:50%}
+.ba-f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ba-b{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.ba-k{position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:var(--paper)}
+.ba-f.gl .ba-b{transition:clip-path .9s var(--ease)}
+.ba-f.gl .ba-k{transition:left .9s var(--ease)}
+.ba-k i{position:absolute;top:50%;left:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--paper);color:var(--ink);display:grid;place-items:center;box-shadow:var(--s2);transition:transform .2s var(--ease)}
+.ba-f.dn .ba-k i{transform:scale(.88)}
+.ba-k svg{width:24px;height:24px}
+.ba-t{position:absolute;bottom:16px;max-width:42%;font-size:15px;font-weight:600;line-height:1.3;padding:8px 12px;border-radius:var(--r);background:var(--paper);color:var(--ink);pointer-events:none}
+.ba-t.l{left:16px}
+.ba-t.r{right:16px}
+.ba-f:focus-within{outline:2px solid var(--a);outline-offset:3px}
+@media (max-width:960px){.ba-h{display:block}.ba-h .lede{margin-top:16px}.ba-f{aspect-ratio:4/5;border-radius:var(--r2)}.ba-t{font-size:13px;padding:8px;bottom:8px}.ba-t.l{left:8px}.ba-t.r{right:8px}}
+
+/* Depth (mouse only, set by v9.js): the frame tilts towards the pointer and the picture inside shifts the other way */
+.px.st-v,.px.aerial,.px.ba-f{transform:perspective(1000px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));transition:transform .6s var(--ease)}
+.px img,.px video,.px canvas{translate:var(--mx,0px) var(--my,0px);transition:translate .6s var(--ease),opacity .6s var(--ease)}
+.px.st-v img,.px.st-v video,.px.ba-f img{scale:1.06}
+.px.fh-s .poster,.px.fh-s canvas{scale:1.04}
+.px.ba-f.gl .ba-b{transition:clip-path .9s var(--ease),translate .6s var(--ease)}
+
+/* Exploded view (.reel.x): the film pulls a thing apart as you scroll; once it's fully open (.open) each part's name
+   appears where the part has landed, alternating above and below so close neighbours don't collide. */
+.reel.x{background:var(--linen)}
+.reel-p{list-style:none;position:absolute;inset:0;pointer-events:none}
+.reel-p li{position:absolute;top:8%;font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap;padding:4px 8px;border-radius:var(--r);background:var(--paper);color:var(--ink);box-shadow:var(--s1);
+  transform:translate(-50%,8px);opacity:0;transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.reel-p li:nth-child(even){top:auto;bottom:8%}
+.reel.open .reel-p li{opacity:1;transform:translate(-50%,0)}
+.reel.open .reel-p li:nth-child(2){transition-delay:.05s}.reel.open .reel-p li:nth-child(3){transition-delay:.1s}.reel.open .reel-p li:nth-child(4){transition-delay:.15s}
+.reel.open .reel-p li:nth-child(5){transition-delay:.2s}.reel.open .reel-p li:nth-child(6){transition-delay:.25s}.reel.open .reel-p li:nth-child(7){transition-delay:.3s}.reel.open .reel-p li:nth-child(8){transition-delay:.35s}
+@media (min-width:961px){.reel.x .reel-tag{left:50%;right:auto;bottom:auto;top:clamp(14px,2vw,24px);transform:translateX(-50%);transition:opacity .3s var(--ease)}
+  .reel.x.open .reel-tag{opacity:0}}
+@media (max-width:960px){.reel.x{aspect-ratio:16/9}.reel-p{display:none}}

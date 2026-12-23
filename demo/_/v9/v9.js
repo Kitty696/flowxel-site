@@ -101,6 +101,54 @@
     }
   })();
 
+  // Before and after: the film's first and finished stills in one frame, with a handle you drag across to wipe between them.
+  // Demo pages with a trade film only (a live site shows the business's own work, and a shop has no "before").
+  var fhB = d.querySelector('.fh[data-src]'), svB = d.querySelector('.sv'), tk = d.querySelectorAll('.fh-r li');
+  if (fhB && svB && d.querySelector('.fx') && /free (quote|estimate)/i.test((d.querySelector('.fh .ctas .b') || {}).textContent || '')) (function () {
+    var src = fhB.dataset.src, sec = el('section', 'ba'), w = el('div', 'w'), hd2 = el('div', 'ba-h'), f = el('div', 'ba-f');
+    hd2.appendChild(el('h2', '', 'Before and after')); hd2.appendChild(el('p', 'lede', 'Same spot, same camera. Drag the handle across.'));
+    var im = function (u, c) { var i = el('img', c); i.src = src + u; i.alt = ''; i.loading = 'lazy'; i.draggable = false; return i; };
+    var knob = el('span', 'ba-k'), rng = el('input');
+    knob.innerHTML = '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 7-5 5 5 5"/><path d="m15 7 5 5-5 5"/></svg></i>';
+    rng.type = 'range'; rng.min = 0; rng.max = 100; rng.value = 50; rng.className = 'sr'; rng.setAttribute('aria-label', 'Wipe between before and after');
+    f.appendChild(im('after.webp', 'ba-a')); f.appendChild(im('f001.webp', 'ba-b'));
+    f.appendChild(el('span', 'ba-t l', tk.length > 3 ? 'Before: ' + tk[0].textContent.toLowerCase() : 'Before'));
+    f.appendChild(el('span', 'ba-t r', tk.length > 3 ? 'After: ' + tk[3].textContent.toLowerCase() : 'After'));
+    f.appendChild(knob); f.appendChild(rng);
+    w.appendChild(hd2); w.appendChild(f); sec.appendChild(w);
+    svB.parentNode.insertBefore(sec, svB.nextSibling);
+    var set = function (p, glide) { p = clamp(p, 0, 100); f.classList.toggle('gl', !!glide); f.style.setProperty('--p', p + '%'); rng.value = p; };
+    var at = function (e) { var r = f.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+    var down = false;
+    f.addEventListener('pointerdown', function (e) { if (e.button) return; down = true; f.classList.add('dn'); try { f.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
+    f.addEventListener('pointermove', function (e) { if (down) at(e); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { f.addEventListener(n, function () { down = false; f.classList.remove('dn'); }); });
+    rng.addEventListener('input', function () { set(+rng.value, true); });
+    set(50);
+    // one sweep when it arrives, so it's obvious the handle moves
+    if (!RM && 'IntersectionObserver' in W) {
+      var io = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting) return; io.disconnect();
+        setTimeout(function () { if (!down) set(82, true); }, 300); setTimeout(function () { if (!down) set(24, true); }, 1200); setTimeout(function () { if (!down) set(50, true); }, 2200);
+      }, { threshold: .55 });
+      io.observe(f);
+    }
+  })();
+
+  // Depth: photos and the opening film shift a little against the pointer, and their frames tilt towards it (mouse only)
+  if (FINE && !RM) (function () {
+    d.querySelectorAll('.st-v,.aerial,.ba-f,.fh-s').forEach(function (b) {
+      var flat = b.classList.contains('fh-s') || b.classList.contains('ba-f');   // these only shift; a frame you drag shouldn't lean
+      b.classList.add('px');
+      b.addEventListener('pointermove', function (e) {
+        var r = b.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width - .5, -.5, .5), y = clamp((e.clientY - r.top) / r.height - .5, -.5, .5);
+        b.style.setProperty('--mx', (-x * (flat ? 28 : 20)).toFixed(1) + 'px'); b.style.setProperty('--my', (-y * (flat ? 18 : 20)).toFixed(1) + 'px');
+        if (!flat) { b.style.setProperty('--tx', (-y * 5).toFixed(2) + 'deg'); b.style.setProperty('--ty', (x * 6).toFixed(2) + 'deg'); }
+      });
+      b.addEventListener('pointerleave', function () { ['--mx', '--my', '--tx', '--ty'].forEach(function (k) { b.style.removeProperty(k); }); });
+    });
+  })();
+
   // "Stuff people ask" becomes a message thread: tap a question and it's sent as your message, then the answer is typed back.
   // The first one sends itself when the thread scrolls into view, so it's clear what the buttons do.
   d.querySelectorAll('.faq').forEach(function (fq) {
@@ -541,13 +589,15 @@
       v.addEventListener('loadeddata', function () { got = 0; v.previousElementSibling && (v.previousElementSibling.style.opacity = 0); st && st.update(); if (!raf) raf = requestAnimationFrame(step); }, { once: true });
     }, { rootMargin: '600px 0px' });
     io.observe(box);
-    st = ST.create({ trigger: box, start: 'top 85%', end: 'bottom 35%', onUpdate: function (s) { want = s.progress * ((v.duration || 5) - .05); if (!raf) raf = requestAnimationFrame(step); } });
+    var xv = box.classList.contains('x');   // an exploded view is fully apart by the time it sits mid-screen, and its part names show then
+    st = ST.create({ trigger: box, start: 'top 85%', end: xv ? 'center 60%' : 'bottom 35%', onUpdate: function (s) { if (xv) box.classList.toggle('open', s.progress > .96); want = s.progress * ((v.duration || 5) - .05); if (!raf) raf = requestAnimationFrame(step); } });
   });
   // videos play only while on screen (also without GSAP)
   if (!RM && 'IntersectionObserver' in W) {
     var lite = !!(navigator.connection && navigator.connection.saveData);
     var arm = function (v) {
       if (v.src || lite) return;
+      if (v.hasAttribute('data-once')) v.addEventListener('ended', function () { v.parentNode.classList.add('open'); });
       v.preload = 'auto'; v.src = v.dataset.src;
       // the still stays up until the film has a frame to show, so there is never a blank or frozen first moment
       v.addEventListener('playing', function () { v.previousElementSibling && (v.previousElementSibling.style.opacity = 0); }, { once: true });

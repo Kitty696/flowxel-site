@@ -382,7 +382,9 @@ function v9Slots(c, key, pk, x) {
   let reel = '';
   if (ex.reel) {
     const r = ex.reel;
-    reel = `  <div class="reel"><img src="${r[0]}" alt="" loading="lazy"><video muted playsinline preload="none" aria-hidden="true" data-src="${r[1]}" data-scrub="${r[2]}" data-once></video><span class="reel-tag">${E(r[3])}</span></div>\n`;
+    // an exploded view (r[4]): the film pulls a thing apart, and each part's name sits at its place across the frame
+    const parts = r.length > 4 ? '<ol class="reel-p">' + r[4].map(([px, n]) => `<li style="left:${px}%">${E(Lx(n))}</li>`).join('') + '</ol>' : '';
+    reel = `  <div class="reel${parts ? ' x' : ''}"><img src="${r[0]}" alt="" loading="lazy"><video muted playsinline preload="none" aria-hidden="true" data-src="${r[1]}" data-scrub="${r[2]}" data-once></video><span class="reel-tag">${E(parts ? Lx(r[3]) : r[3])}</span>${parts}</div>\n`;
   }
   let reviews = '';
   if (x.quotes.length) {
