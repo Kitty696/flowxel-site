@@ -65,7 +65,7 @@
   var panel = el('div', 'fxc-panel'); panel.id = 'fxc-panel'; panel.hidden = true;
   panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Chat with Flowxel');
   var top = el('div', 'fxc-top'), title = el('p', '', 'Ask Flowxel'), close = button('fxc-x', '\u00d7');
-  title.appendChild(el('small', '', 'AI assistant. Evan reads every enquiry.')); close.setAttribute('aria-label', 'Close chat');
+  title.appendChild(el('small', '', 'AI assistant. Enquiries go straight to Evan.')); close.setAttribute('aria-label', 'Close chat');
   top.appendChild(title); top.appendChild(close);
   var log = el('div', 'fxc-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite');
   var say = el('form', 'fxc-say'), input = el('input'), go = el('button', 'fxc-go', 'Send');
