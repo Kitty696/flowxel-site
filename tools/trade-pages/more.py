@@ -1,4 +1,4 @@
-"""The other pages: examples, how it works, about, contact, Google setup, advice articles and page not found.
+"""The other pages: examples, how it works, about, contact, advice articles and page not found.
 
 Written by build.py, together with the trade pages:  python3 tools/trade-pages/build.py
 Change the words here, not in the .html files. Prices come from pricing.html.
@@ -27,6 +27,9 @@ CSS = '''<style>
 .read li { margin-bottom: 0.45rem; }
 .read .short { padding: 1.3rem 1.5rem; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); }
 .read .short p:last-child { margin: 0; }
+.toc { margin: 2rem 0 2.4rem; }
+.toc p { font-weight: 600; margin-bottom: 0.5rem; }
+.toc ul { margin: 0; }
 .scroll { overflow-x: auto; margin: 0 0 1.3rem; }
 .read table { width: 100%; border-collapse: collapse; }
 .read th, .read td { text-align: left; vertical-align: top; padding: 0.7rem 1rem 0.7rem 0; border-bottom: 1px solid var(--rule); }
@@ -80,7 +83,7 @@ def make(b):
         if hero:
             top = f'<div class="pair"><div>{top}</div><div>{hero}</div></div>'
         page = b.head(name, desc, url, image, b.crumbs(*steps), *data).replace('build.py. Change the words there', 'more.py. Change the words there').replace('</head>', CSS + '\n</head>')
-        return page + f'<body>\n{b.HEADER}\n<main class="trade">\n<section class="hero"><div class="wrap">{top}</div></section>\n{body}\n</main>\n{b.FOOTER}\n</body>\n</html>\n'
+        return page + f'<body>\n{b.HEADER}\n<main class="trade">\n<section class="hero"><div class="wrap">{top}</div></section>\n{body}\n</main>\n{b.FOOTER}\n<script src="/chat.js" defer></script>\n</body>\n</html>\n'
 
     pages = {}
 
@@ -100,7 +103,7 @@ def make(b):
     pages['/examples'] = shell('/examples', 'Website examples: live sites we have built | Flowxel',
         'Three live business websites built by Flowxel, shown on computer and phone, plus working sample sites for plumbers, electricians, builders and more.',
         'Examples', "Websites we've built, live right now.",
-        "Open them on your phone and have a proper look around. All three belong to businesses run by our founder, so they're our own work on our own businesses, not client reviews.",
+        "Open them on your phone and have a proper look around. All three belong to businesses run by [our founder](/about), so they're our own work on our own businesses, not client reviews.",
         sec(jobs, True) + sec(h('See one for your trade.', 'These are samples with made-up business names and computer-generated photos. They show how a site for your trade could look and work.')
             + '<ul class="cards">' + ''.join(f'<li><a href="/{b.slug(x)}"><img src="/img/showcase/{x["shot"]}.webp" width="1120" height="700" alt="" loading="lazy"><span>Websites for {E(x["plural"])}</span></a></li>' for x in b.TRADES[:9])
             + f'</ul><p class="end"><a class="btn plain" href="{b.HUB}">See every trade</a></p>') + close(),
@@ -114,7 +117,7 @@ def make(b):
         sec(h('From first call to live site.') + '<ol class="steps long">' + li([
             ('Tell us the basics', 'Your business name, what you do, where you work and a phone number. We call you to confirm the details.'),
             ('Look at your demo', "We send a link to a working page with your details on it. Open it on your phone and show whoever you'd normally ask."),
-            ('Pick what you want', f"If you'd like to go ahead, choose the website on its own for {SITE_P} or with your Google Business Profile for {GOOGLE_P}. You also pick a monthly plan, from {HOST_P}. Prices include GST and you pay by card through Stripe."),
+            ('Pick what you want', f"If you'd like to go ahead, choose the website on its own for {SITE_P} or with your [Google Business Profile](/local-seo) for {GOOGLE_P}. You also pick a monthly plan, from {HOST_P}. Prices include GST and you pay by card through Stripe."),
             ('Send us your details', "You get a form for your services, areas, licence numbers and photos. Photos from your phone are fine. We write the wording."),
             ('Check it and ask for changes', "Read it through before it goes live. What it says about your licences, services and prices needs to be right, and you're the one who knows."),
             ('Go live on your own domain', "Already have a domain? We point it at the new site once you're happy. If you don't have one, it gets registered in your name."),
@@ -123,38 +126,16 @@ def make(b):
         + sec(h('After it goes live.') + '<ul class="feat">' + li([
             ('Small changes', 'New hours, prices or services? Send us the change and we update the site. It is part of every monthly plan.'),
             ('Hosting and security', 'We keep the site online and looked after.'),
+            ('More ways to be found', 'When the site is live you can add [local SEO](/local-seo) or [Google Ads](/google-ads-management). You can see [every service](/services) in one place.'),
             ('Leaving', 'Cancel the monthly plan any time, with no cancellation fee. It runs to the end of the month you have paid for, then the site goes offline. Your domain stays yours.'),
             ('Changing your mind early', 'Ask before the site goes live on your domain and the website fee is refunded in full.'),
         ]) + '</ul>', True)
         + faq('Questions about the process.', [
-            ('How long does it take?', "Days, not months. The biggest delay is usually waiting for photos and details, so the sooner you send those, the sooner it's live."),
+            ('How long does it take?', "Days, not months. The biggest delay is usually waiting for photos and details, so the sooner you send those, the sooner it's live. [Contact us](/contact) if you have a date in mind."),
             ('Do I have to pay for the demo?', "No. If you don't want the site, there is nothing to pay."),
             ("Will my email stop working when you move my domain?", "It shouldn't. Email settings are separate from the website, and we copy them across before switching anything. Tell us if you use email on your domain so we can check it."),
             ('Can you use my Facebook photos?', 'Yes, if they are photos of your own work. The original files from your phone look better, so send those if you still have them.'),
         ]) + close(), image='/img/pages/deck.webp')
-
-    # ---------------------------------------------------------------- Google setup
-    pages['/google-business-profile-setup'] = shell('/google-business-profile-setup', 'Google Business Profile setup for tradies | Flowxel',
-        f'Get your trade business set up properly on Google Maps, with a website to match. {GOOGLE_P} including GST for both. See a free demo of your site first.',
-        'Google Business Profile setup', 'Google Business Profile setup for tradies.',
-        "When someone nearby searches for your trade, Google often shows a map with a few businesses on it. Your profile is what appears there. We set it up, or fix the one you've got, and build the website it links to.",
-        sec(h('What we set up.') + '<ul class="feat">' + li([
-            ('The right category', 'Your main category tells Google what you do. We pick the closest match, then add your other services.'),
-            ('Your service area', "The towns, suburbs or postcodes you travel to. If customers don't come to you, your home address stays hidden."),
-            ('Hours and phone', 'The same number and hours as your website, so nobody rings the wrong one.'),
-            ('Photos of your work', 'Real jobs, sent from your phone.'),
-            ('A website that agrees with it', 'Your trade, towns and services in the page titles and wording, so the site and the profile say the same thing.'),
-            ('Your name on it', "You stay the owner of the profile. We're added as a manager, and you can remove us any time."),
-        ]) + '</ul>', True)
-        + sec(h("What nobody can promise you.", "Google decides who shows up. It looks at how well you match the search, how close you are and how well known you are. There's no way to pay Google for a better spot in those map results, and nobody can guarantee you one.")
-              + '<div class="read"><p>' + t("The profile itself is free, and you can set it up on your own. Our [step-by-step guide for tradies](/advice/google-business-profile-for-tradies) shows you how. You're paying us to do the work and build the website it sends people to.") + '</p></div>')
-        + sec(h('What it costs.', f'{GOOGLE_P} once for the website and Google setup together, including GST. Hosting starts at {HOST_P} a month and you can cancel any time.') + '<a class="btn plain" href="/pricing">See everything that\'s included</a>', True)
-        + faq('Questions about Google.', [
-            ('I already have a profile. Can you fix it?', 'Yes. We tidy what is there and leave your reviews alone. You need to be able to sign in as the owner, or claim it first.'),
-            ('Will I need to verify it?', 'If it is new, yes. Google chooses the method, which can be a phone call or text, email, a video or a postcard. You do that step yourself and we tell you what to expect.'),
-            ('Can I put my suburb or trade in the business name?', "Only if it's part of your real business name. Google doesn't allow extra words in the name and can suspend a profile for it."),
-            ('Do you run Google Ads too?', 'Yes, quoted separately. It makes more sense once the website is live. Ads are different from the map results: you pay for those.'),
-        ]) + close(), image='/img/pages/town.webp', hero=img('town', 'An Australian country town from above', True), data=[{'@context': 'https://schema.org', '@type': 'Service', 'name': 'Google Business Profile setup', 'serviceType': 'Google Business Profile setup', 'url': b.SITE + '/google-business-profile-setup', 'areaServed': {'@type': 'Country', 'name': 'Australia'}, 'provider': ORG}])
 
     # ---------------------------------------------------------------- about
     pages['/about'] = shell('/about', 'About Flowxel: who builds your website',
@@ -169,7 +150,7 @@ def make(b):
             ('Terms you can read', 'No minimum term and no cancellation fee on the monthly plan. [Read the terms](/terms). They are short.'),
             ("Claims we won't make", "We don't promise a number one spot on Google or a set number of jobs. Nobody honest can."),
         ]) + '</ul>', True)
-        + sec(h('Why the demo comes first.') + '<div class="read"><p>' + t("It's hard to judge a website from a sales call. So we build one with your business name, your trade and your town, and send you the link. You look at the actual thing on your own phone, then decide.") + '</p><p>' + t("The business name and photos on our trade samples are made up, and we say so on every one. The three sites on the [examples page](/examples) are real.") + '</p></div>') + close(),
+        + sec(h('Why the demo comes first.') + '<div class="read"><p>' + t("It's hard to judge a website from a sales call. So we build one with your business name, your trade and your town, and send you the link. You look at the actual thing on your own phone, then decide. Here is [how it works](/how-it-works), or [get in touch](/contact) with a question.") + '</p><p>' + t("The business name and photos on our trade samples are made up, and we say so on every one. The three sites on the [examples page](/examples) are real.") + '</p></div>') + close(),
         data=[{'@context': 'https://schema.org', '@type': 'AboutPage', 'url': b.SITE + '/about', 'mainEntity': dict(ORG, taxID='17 681 329 760', telephone='+61473953853', email='team@flowxel.com')}])
 
     # ---------------------------------------------------------------- contact
@@ -183,7 +164,7 @@ def make(b):
             ('Get a free demo', 'Send your business name, trade and town through the [demo form](/#demo). We call to confirm the details, then send you a link.'),
             ('Already seen your demo?', 'Choose your website and monthly plan on the [payment page](/pay).'),
             ('Already a customer?', 'Email the change you want, with any photos attached. Include your business name so we can find your site.'),
-            ('Want to know more first?', 'See the [prices](/pricing), [how it works](/how-it-works) or [websites we have built](/examples).'),
+            ('Want to know more first?', 'See the [prices](/pricing), [services](/services), [how it works](/how-it-works) or [websites we have built](/examples).'),
         ]) + '</ul><p class="fine end">Floxel Pty Ltd, ABN 17 681 329 760. Sydney, Australia.</p>', True), cta=False,
         data=[{'@context': 'https://schema.org', '@type': 'ContactPage', 'url': b.SITE + '/contact', 'mainEntity': dict(ORG, telephone='+61473953853', email='team@flowxel.com')}])
 
@@ -247,7 +228,7 @@ def make(b):
 <h2>What decides who shows up</h2>
 <p>Google names <a href="https://support.google.com/business/answer/7091" rel="noopener">three things</a>: how relevant you are to the search, how far away you are and how well known you are. You can't move your base, but you can fill in the profile properly and keep earning reviews. Google also says there's no way to pay for a better local ranking, so be wary of anyone who sells one.</p>
 <h2>Where the website fits</h2>
-<p>The profile gets you seen. The website is where people check your licence, look at your work and ask for a quote. If you'd like both done for you, see <a href="/google-business-profile-setup">Google Business Profile setup</a>.</p>'''),
+<p>The profile gets you seen. The website is where people check your licence, look at your work and ask for a quote. If you'd like both done for you, see our <a href="/local-seo">local SEO and Google setup</a>.</p>'''),
         ('what-to-put-on-a-tradie-website', 'What to put on a tradie website: a checklist | Flowxel', 'What to put on a tradie website',
          'A practical checklist for a trade website: phone number, areas, licence number, a page for each job, photos and a quote form that people finish.', 'deck', 'Taking a phone photo of a finished timber deck',
          "You don't need much. You need the few things a customer checks before they ring, where they can find them.", '''
@@ -309,22 +290,39 @@ def make(b):
 <h2>A cheap way to find out</h2>
 <p>Search your own business name, then your trade and town, on your phone. What would you think if you were the customer? If you'd like to see what a site of your own would look like, we can build you a demo for nothing. More on <a href="/advice/tradie-website-cost">what a website costs</a>.</p>'''),
     ]
+    NEXT = {
+        'tradie-website-cost': [('Website prices', '/pricing'), ('How the free demo works', '/how-it-works'), ('Websites for builders', '/websites-for-builders'), ('Websites for painters', '/websites-for-painters'), ('Websites for landscapers', '/websites-for-landscapers')],
+        'google-business-profile-for-tradies': [('Local SEO for tradies', '/local-seo'), ('Google Ads management', '/google-ads-management'), ('Websites for electricians', '/websites-for-electricians'), ('Websites for locksmiths', '/websites-for-locksmiths'), ('Websites for cleaners', '/websites-for-cleaners')],
+        'what-to-put-on-a-tradie-website': [('Live websites we have built', '/examples'), ('Websites for plumbers', '/websites-for-plumbers'), ('Websites for roofers', '/websites-for-roofers'), ('Websites for air conditioning companies', '/websites-for-air-conditioning-companies'), ('Website chatbot', '/website-chatbot')],
+        'website-or-facebook-page': [('Sample websites by trade', '/websites-for-tradies'), ('Websites for small businesses', '/websites-for-small-businesses'), ('Websites for handymen', '/websites-for-handymen'), ('Websites for gardeners', '/websites-for-gardeners'), ('All our services', '/services')],
+    }
     up = [('Advice', '/advice')]
     for key, title, h1, desc, pic, alt, lead, body in ARTICLES:
         path = '/advice/' + key
+        # Contents links, made from the headings.
+        heads = []
+
+        def anchor(m):
+            key_ = re.sub(r'[^a-z0-9]+', '-', m.group(1).lower().replace("'", '')).strip('-')
+            heads.append((key_, m.group(1)))
+            return f'<h2 id="{key_}">{m.group(1)}</h2>'
+        body = re.sub(r'<h2>(.*?)</h2>', anchor, body.strip())
+        toc = '<nav class="toc" aria-label="On this page"><p>On this page</p><ul>' + ''.join(f'<li><a href="#{k}">{w}</a></li>' for k, w in heads) + '</ul></nav>'
+        body = body.replace('</p></div>', '</p></div>' + toc, 1)
+        next_ = ''.join(f'<li><a href="{u}">{E(w)}</a></li>' for w, u in NEXT[key])
         others = ''.join(f'<li><a href="/advice/{o[0]}">{E(o[2])}</a></li>' for o in ARTICLES if o[0] != key)
         art = {'@context': 'https://schema.org', '@type': 'Article', 'headline': h1, 'description': desc, 'image': f'{b.SITE}/img/pages/{pic}.webp',
                'datePublished': UPDATED, 'dateModified': UPDATED, 'author': ORG, 'publisher': ORG, 'mainEntityOfPage': b.SITE + path}
         pages[path] = shell(path, title, desc, h1, h1, lead,
             sec(f'{img(pic, alt, True)}<p class="fine" style="margin:0.7rem 0 2.6rem">Computer-generated photo. Updated 24 December 2026.</p><article class="read">{body.strip()}</article>', True)
-            + sec(f'<div class="head"><h2>See yours before you pay.</h2><p class="sub">We build a working demo with your business name, trade and town. If you don\'t want it, there is nothing to pay.</p><p class="end">{DEMO}</p></div><h3 style="margin-bottom:1rem">More advice</h3><ul class="more">{others}</ul>'),
+            + sec(f'<div class="head"><h2>See yours before you pay.</h2><p class="sub">We build a working demo with your business name, trade and town. If you don\'t want it, there is nothing to pay.</p><p class="end">{DEMO}</p></div><h3 style="margin-bottom:1rem">More advice</h3><ul class="more">{others}</ul><h3 style="margin:2rem 0 1rem">See it done</h3><ul class="more">{next_}</ul>'),
             image=f'/img/pages/{pic}.webp', data=[art], cta=False, up=up)
 
     cards = ''.join(f'<li><a href="/advice/{a[0]}"><img class="shot" src="/img/pages/{a[4]}.webp" width="1376" height="768" alt="" loading="lazy"><h2>{E(a[2])}</h2><p>{E(a[3])}</p></a></li>' for a in ARTICLES)
     pages['/advice'] = shell('/advice', 'Website and Google advice for tradies | Flowxel',
         'Plain-English advice for tradies on website costs, what to put on your site, setting up Google Business Profile and whether Facebook is enough.',
         'Advice', 'Straight answers about websites and Google.',
-        "Written for people who'd rather be on the tools. You can use all of it without buying anything from us.",
+        "Written for people who'd rather be on the tools. You can use all of it without buying anything. Here is [who we are](/about).",
         sec(f'<ul class="arts">{cards}</ul>', True) + close(), cta=False)
 
     # ---------------------------------------------------------------- page not found (not in the sitemap)
