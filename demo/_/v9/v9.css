@@ -3,7 +3,7 @@
    The signature is the floating film: a tilted video panel you move across to watch the job go from before to after. */
 :root{--a:#0096C7;--ink:#0A2233;--deep:#062A3A;--paper:#FBF9F4;--linen:#F2EDE3;--stone:#E9E3D8;--mute:#55636E;--line:rgba(10,34,51,.14);--r:8px;--r2:12px;--r3:16px;
   --s1:0 1px 2px color-mix(in srgb,var(--ink) 6%,transparent);--s2:0 8px 24px color-mix(in srgb,var(--ink) 10%,transparent);--s3:0 20px 50px color-mix(in srgb,var(--ink) 16%,transparent);
-  --f:'Barlow',system-ui,-apple-system,sans-serif;--d:'Barlow Semi Condensed','Arial Narrow',sans-serif;--max:1280px;--ease:cubic-bezier(.16,1,.3,1)}
+  --f:'Barlow',system-ui,-apple-system,sans-serif;--d:'Barlow Semi Condensed','Arial Narrow',sans-serif;--max:1280px;--ease:cubic-bezier(.16,1,.3,1);--in:cubic-bezier(.7,0,.84,0)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{font:17px/1.6 var(--f);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
@@ -581,3 +581,62 @@ html:not([data-font=barlow]) .brand .lk{letter-spacing:0}
 .fh-c.on{transition:opacity .6s var(--ease) .2s,transform .8s var(--ease) .2s,visibility 0s}
 .fh-r li::after{transition:width .2s linear}
 @media (prefers-reduced-motion:reduce){.fh-c,.fh-c.on{transition:none}.fh-r li::after{transition:none}}
+
+/* Job sheet: the quote block's service list as a paper docket. Tap a line to tick it; the first tick lands the stamp.
+   v9.js builds it from the plain links (.pick), so without JS the links stay as they were. */
+.pick.dk{background:none;box-shadow:none;padding:0;border-radius:0;perspective:1200px;filter:drop-shadow(0 8px 12px color-mix(in srgb,var(--ink) 12%,transparent))}
+.dk-p{position:relative;background:var(--paper);padding:clamp(24px,3vw,32px) clamp(24px,3vw,32px) 40px;border-radius:var(--r) var(--r) 0 0;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotate(-1deg);transition:transform .6s var(--ease);
+  -webkit-mask:conic-gradient(from -45deg at bottom,rgba(8,12,16,0),rgba(8,12,16,1) 1deg 89deg,rgba(8,12,16,0) 90deg) bottom/16px 8px repeat-x,linear-gradient(rgba(8,12,16,1) 0 0) top/100% calc(100% - 8px) no-repeat;
+  mask:conic-gradient(from -45deg at bottom,rgba(8,12,16,0),rgba(8,12,16,1) 1deg 89deg,rgba(8,12,16,0) 90deg) bottom/16px 8px repeat-x,linear-gradient(rgba(8,12,16,1) 0 0) top/100% calc(100% - 8px) no-repeat}
+.dk-p.hit{animation:dkhit .32s var(--ease) .2s}
+@keyframes dkhit{0%{translate:0 3px}100%{translate:0 0}}
+.dk-top{display:flex;justify-content:space-between;gap:16px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding-bottom:16px;margin-bottom:24px;border-bottom:1.5px solid var(--ink)}
+.pick.dk,.dk-p{min-width:0}
+.dk-top span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-top span:last-child{flex:none}
+.dk-l{list-style:none}
+.dk-l li{border-bottom:1px dashed var(--line)}
+.dk-l button{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:16px;width:100%;min-height:56px;padding:8px 0;background:none;border:0;text-align:left;font-size:20px;font-weight:500;cursor:pointer;transition:color .2s var(--ease)}
+.dk-l .bx{width:28px;height:28px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--ink);display:grid;place-items:center;color:var(--a);transition:box-shadow .2s var(--ease),transform .2s var(--ease)}
+@media (hover:hover){.dk-l button:hover .bx{box-shadow:inset 0 0 0 1.5px var(--a);transform:scale(1.08)}}
+.dk-l svg{width:24px;height:24px;margin:-4px -4px 0 4px;overflow:visible}
+.dk-l path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .12s var(--ease)}
+.dk-l [aria-pressed=true] path{stroke-dashoffset:0;transition:stroke-dashoffset .42s var(--ease)}
+.dk-l span{position:relative;justify-self:start}
+.dk-l span:after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--a);transform:scaleX(0);transform-origin:0 50%;transition:transform .42s var(--ease)}
+.dk-l [aria-pressed=true] span:after{transform:scaleX(1)}
+.dk-l em{font-style:normal;font-size:13px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.dk-sum{display:flex;align-items:center;min-height:80px;font-size:15px;font-weight:600;color:var(--mute);transition:color .2s var(--ease)}
+.dk.on .dk-sum{color:var(--ink)}
+.dk-top i{font-style:normal}
+.pick.dk .b{margin-top:0}
+.dk-st{position:absolute;right:24px;bottom:128px;display:grid;justify-items:center;gap:4px;padding:8px 16px;border:3px solid var(--a);border-radius:var(--r);outline:1.5px solid var(--a);outline-offset:3px;
+  color:var(--a);text-transform:uppercase;pointer-events:none;opacity:0;transform:rotate(-9deg) scale(1.9);transition:transform .2s var(--in),opacity .1s var(--in)}
+.dk-st b{font-family:var(--d);font-size:28px;font-weight:800;line-height:1;letter-spacing:.02em}
+.dk-st i{font-style:normal;font-size:13px;font-weight:600;letter-spacing:.12em}
+.dk.on .dk-st{opacity:.92;transform:rotate(-9deg) scale(1)}
+
+/* Message thread: "Stuff people ask" as texts. Your question goes right, their answer comes back on the left. */
+.tx{display:grid;gap:16px;padding:24px;border-radius:var(--r3);background:var(--linen)}
+.tx-log{display:flex;flex-direction:column;gap:8px}
+.tx-log:empty{display:none}
+.tx-b{max-width:88%;align-self:flex-start;padding:12px 16px;border-radius:var(--r3);border-bottom-left-radius:4px;background:var(--paper);box-shadow:var(--s1);font-size:17px;line-height:1.45;animation:txin .5s var(--ease) both}
+.tx-b.me{align-self:flex-end;border-radius:var(--r3);border-bottom-right-radius:4px;background:var(--ink);color:var(--paper);font-weight:500;box-shadow:none}
+.tx-b.me:not(:first-child){margin-top:8px}
+.tx-b.ty{display:flex;gap:4px;padding:16px}
+.tx-b.ty i{width:8px;height:8px;border-radius:50%;background:var(--mute);animation:txdot 1s var(--ease) infinite}
+.tx-b.ty i:nth-child(2){animation-delay:.15s}
+.tx-b.ty i:nth-child(3){animation-delay:.3s}
+@keyframes txin{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
+@keyframes txdot{0%,100%{opacity:.25}40%{opacity:1}}
+.tx-qs{display:grid;gap:8px}
+.tx.done .tx-qs{display:none}
+.tx-q{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;padding:12px 16px;border:0;border-radius:var(--r);background:none;box-shadow:inset 0 0 0 1.5px var(--line);text-align:left;font-size:17px;font-weight:600;cursor:pointer;
+  transition:box-shadow .2s var(--ease),color .2s var(--ease),opacity .2s var(--ease),transform .2s var(--ease)}
+@media (hover:hover){.tx-q:hover{box-shadow:inset 0 0 0 1.5px var(--a);color:var(--a)}}
+.tx-q.sent{opacity:0;transform:translateY(-8px)}
+.faq .tx+details{border-top:0}
+@media (max-width:960px){.dk-p{transform:none}.dk-st{right:16px}}
+@media (max-width:520px){.dk-top i{display:none}.dk-l button{font-size:17px}.dk-st{padding:8px 12px;border-width:2px}.dk-st b{font-size:20px}.dk-st i{letter-spacing:.06em}}
+@media (prefers-reduced-motion:reduce){.dk-p{transform:none}}

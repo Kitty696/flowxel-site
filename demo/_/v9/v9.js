@@ -32,6 +32,9 @@
     var j = (location.search.match(/[?&]j=([^&]*)/) || [])[1];
     if (j) { try { j = decodeURIComponent(j.replace(/\+/g, ' ')); } catch (e) { j = ''; }
       [].forEach.call(qf.querySelectorAll('input[name=j]'), function (r) { if (r.value === j) r.checked = true; }); }
+    // a job sheet filled in on the home page arrives with its extra lines already written in the notes
+    var dn = (location.search.match(/[?&]d=([^&]*)/) || [])[1], ta = qf.querySelector('textarea[name=d]');
+    if (dn && ta) { try { ta.value = decodeURIComponent(dn.replace(/\+/g, ' ')).slice(0, 300); } catch (e) {} }
     qf.addEventListener('submit', function (e) {
       e.preventDefault(); var ok = true;
       [].forEach.call(qf.querySelectorAll('input[required]'), function (f) { var bad = !f.value.trim(); f.classList.toggle('bad', bad); if (bad && ok) { f.focus(); ok = false; } });
@@ -45,6 +48,94 @@
       qf.classList.add('sent'); qf.querySelector('.ok').hidden = false;
     });
   })();
+
+  var el = function (t, c, x) { var e = d.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  var enc = function (v) { return encodeURIComponent(v).replace(/%20/g, '+'); };
+
+  // The quote block's list of services becomes a job sheet you fill in: tap a line and it gets ticked, the first tick
+  // lands a rubber stamp, and the button carries the whole sheet to the contact form. Built here from the plain links,
+  // so it also reaches demos that were built before it existed, and the links still work without JS.
+  var pk = d.querySelector('.pick');
+  if (pk && pk.querySelector('a.chip') && pk.querySelector('a.b')) (function () {
+    var chips = [].slice.call(pk.querySelectorAll('a.chip')), go = pk.querySelector('a.b'), h3 = pk.querySelector('h3'), sm = pk.querySelector('small');
+    var base = go.getAttribute('href'), goT = go.textContent, free = /free (quote|estimate)/i.exec(goT);   // a trade; other businesses say "Get in touch"
+    var name = ((d.querySelector('.ft .base span') || {}).textContent || '').replace(/^©\s*/, '');
+    var now = new Date(), day = now.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][now.getMonth()];
+    var paper = el('div', 'dk-p'), top = el('div', 'dk-top'), list = el('ul', 'dk-l'), sum = el('p', 'dk-sum', 'Tick what you need');
+    top.appendChild(el('span', '', name)); var tr = el('span', '', free ? 'Job sheet' : 'Your list'); tr.appendChild(el('i', '', ' · ' + day)); top.appendChild(tr);
+    var picked = [];
+    var draw = function () {
+      var n = picked.length, names = picked.map(function (b) { return b.dataset.n; });
+      sum.textContent = n ? n + (n > 1 ? ' lines' : ' line') + ' ticked' : 'Tick what you need';
+      go.textContent = n && free ? 'Send this job sheet' : goT;
+      go.setAttribute('href', n ? base + '?j=' + enc(names[0]) + (n > 1 ? '&d=' + enc('Also: ' + names.slice(1).join(', ')) : '') : base);
+      picked.forEach(function (b, k) { b.querySelector('em').textContent = '0' + (k + 1); });
+      if (n && !pk.classList.contains('on')) { paper.classList.remove('hit'); void paper.offsetWidth; paper.classList.add('hit'); }
+      pk.classList.toggle('on', n > 0);
+    };
+    chips.forEach(function (c) {
+      var li = el('li'), b = el('button'), bx = el('i', 'bx');
+      b.type = 'button'; b.dataset.n = c.textContent; b.setAttribute('aria-pressed', 'false');
+      bx.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M4 13.5 9.5 19 21 5"/></svg>';
+      b.appendChild(bx); b.appendChild(el('span', '', c.textContent)); b.appendChild(el('em'));
+      b.addEventListener('click', function () {
+        var k = picked.indexOf(b);
+        if (k < 0) picked.push(b); else { picked.splice(k, 1); b.querySelector('em').textContent = ''; }
+        b.setAttribute('aria-pressed', k < 0 ? 'true' : 'false'); draw();
+      });
+      li.appendChild(b); list.appendChild(li);
+    });
+    var st = el('span', 'dk-st'); st.setAttribute('aria-hidden', 'true');
+    st.appendChild(el('b', '', free ? 'Free ' + free[1] : 'Got it')); st.appendChild(el('i', '', free ? 'No pressure' : 'We read every one'));
+        paper.appendChild(top); if (h3) paper.appendChild(h3); paper.appendChild(list); paper.appendChild(sum); paper.appendChild(go); if (sm) paper.appendChild(sm); paper.appendChild(st);
+    pk.textContent = ''; pk.appendChild(paper); pk.classList.add('dk');
+    // the sheet leans a little towards the pointer, like paper on a clipboard
+    var qi = pk.closest('.q-in');
+    if (FINE && !RM && qi) {
+      qi.addEventListener('pointermove', function (e) {
+        var r = pk.getBoundingClientRect();
+        paper.style.setProperty('--rx', clamp((e.clientY - r.top - r.height / 2) / r.height, -1, 1) * -3 + 'deg');
+        paper.style.setProperty('--ry', clamp((e.clientX - r.left - r.width / 2) / r.width, -1, 1) * 4 + 'deg');
+      });
+      qi.addEventListener('pointerleave', function () { paper.style.setProperty('--rx', '0deg'); paper.style.setProperty('--ry', '0deg'); });
+    }
+  })();
+
+  // "Stuff people ask" becomes a message thread: tap a question and it's sent as your message, then the answer is typed back.
+  // The first one sends itself when the thread scrolls into view, so it's clear what the buttons do.
+  d.querySelectorAll('.faq').forEach(function (fq) {
+    var ds = [].slice.call(fq.querySelectorAll('details'));
+    if (ds.length < 2) return;
+    var qa = ds.map(function (x) { return [(x.querySelector('summary') || x).textContent, (x.querySelector('p') || x).textContent]; });
+    var tx = el('div', 'tx'), log = el('div', 'tx-log'), qs = el('div', 'tx-qs'), busy = 0;
+    log.setAttribute('aria-live', 'polite');
+    var ask = function (i, btn) {
+      if (btn) { if (btn.disabled) return; btn.disabled = true; btn.classList.add('sent'); }
+      log.appendChild(el('p', 'tx-b me', qa[i][0]));
+      var a = el('p', 'tx-b ty'); a.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(a);
+      busy++;
+      setTimeout(function () {
+        a.className = 'tx-b'; a.textContent = qa[i][1];
+        if (btn) btn.remove();
+        if (!--busy && !qs.children.length) tx.classList.add('done');
+        if (ST) ST.refresh();
+      }, RM ? 0 : 650 + Math.min(700, qa[i][1].length * 5));
+    };
+    qa.forEach(function (x, i) {
+      var b = el('button', 'tx-q'); b.type = 'button'; b.appendChild(el('span', '', x[0]));
+      b.insertAdjacentHTML('beforeend', '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>');
+      b.addEventListener('click', function () { ask(i, b); });
+      qs.appendChild(b);
+    });
+    tx.appendChild(log); tx.appendChild(qs);
+    ds.forEach(function (x) { x.hidden = true; });
+    fq.insertBefore(tx, ds[0]);
+    var first = function () { ask(0, qs.firstChild); };
+    if ('IntersectionObserver' in W) {
+      var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); setTimeout(first, RM ? 0 : 500); } }, { threshold: .4 });
+      io.observe(tx);
+    } else first();
+  });
 
   // hero headline: lines rise out of a mask (one orchestrated moment on load)
   var h1 = d.querySelector('.hx h1,.ih h1,.fh h1'), h1split = null;
@@ -427,7 +518,7 @@
       if (W.innerWidth > 760) gl.forEach(function (m, k) { if (k) G.fromTo(m, { y: k % 2 ? 26 : 0 }, { y: k % 2 ? -26 : 0, ease: 'none', scrollTrigger: { trigger: '.gl-g', start: 'top bottom', end: 'bottom top', scrub: .6 } }); });
     }
     G.from('.rv-l figure', { y: 30, opacity: 0, duration: .9, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: '.rv-l', start: 'top 82%', once: true } });
-    G.from('.faq details', { y: 20, opacity: 0, duration: .7, ease: 'expo.out', stagger: .06, scrollTrigger: { trigger: '.faq', start: 'top 80%', once: true } });
+    G.from('.faq .tx,.faq details:not([hidden])', { y: 20, opacity: 0, duration: .7, ease: 'expo.out', stagger: .06, scrollTrigger: { trigger: '.faq', start: 'top 80%', once: true } });
     G.from('.pick', { y: 40, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.q-in', start: 'top 80%', once: true } });
     if (d.readyState === 'complete') ST.refresh(); else W.addEventListener('load', function () { ST.refresh(); });
   });
