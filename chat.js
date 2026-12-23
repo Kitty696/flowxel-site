@@ -1,11 +1,24 @@
-// The chat on flowxel.com. It answers questions from what is on the site, and sends enquiries to Flowxel's email and phone.
+// The chat on flowxel.com, and on clients' sites that have the website chatbot. It answers questions from what is on the site and passes on enquiries.
 // Add it to a page with <script src="/chat.js" defer></script>. The replies, rules and alerts are in the n8n workflow "Flowxel - Website chatbot".
+// On a client's site, worker/site-chat.js adds this script with that business's details in data-site, and answers it too.
 (function () {
-  var d = document, ENDPOINT = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-chat', STORE = 'fxChat';
+  var d = document, me = d.currentScript, S = null;
+  try { S = JSON.parse(me.getAttribute('data-site')); } catch (e) {}
+  var ENDPOINT = S ? '/api/site-chat' : 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-chat', STORE = S ? 'fxChat-' + S.site : 'fxChat';
   if (window.top !== window || !window.fetch || !window.URLSearchParams) return;
   var HELLO = "Hi, I'm Flowxel's AI assistant. Ask me about websites, prices or the free demo, or leave your details and Evan will get back to you.";
   var STARTERS = ['What does a website cost?', 'How does the free demo work?', 'Can you replace my old website?'];
   var FAIL = 'That did not go through. Please try again, call 0473 953 853 or email team@flowxel.com.';
+
+  var NAME = 'Flowxel', PHONE = '0473 953 853', TEL = '+61473953853', PRIVACY = '/privacy', UNDER = 'AI assistant. Enquiries go straight to Evan.';
+  var THANKS = 'Thanks, that has gone straight to Evan, who will get back to you. Anything else you would like to know?';
+  if (S) {
+    NAME = S.name; PHONE = S.phone; TEL = String(S.phone).replace(/[^\d+]/g, ''); PRIVACY = S.privacy; UNDER = 'AI assistant. It can make mistakes.';
+    HELLO = "Hi, I'm the AI assistant for " + NAME + '. Ask me a question, or leave your details and they will get back to you.';
+    STARTERS = ['What do you do?', 'What areas do you cover?', 'Can I get a quote?'];
+    FAIL = 'That did not go through. Please try again or call ' + PHONE + '.';
+    THANKS = 'Thanks, that has gone to ' + NAME + '. Anything else you would like to know?';
+  }
 
   // The chat is kept for this visit, so it carries on from page to page.
   var state = { talk: [], open: false, form: false, fill: {}, sent: false };
@@ -16,6 +29,7 @@
   css.textContent = [
     '.fxc,.fxc *{box-sizing:border-box}',
     '.fxc{--ink:#0A0A0A;--linen:#F2EDE3;--paper:#FBF9F4;--indigo:#2D2DFF;--line:rgba(10,10,10,.32);--rule:rgba(10,10,10,.14);--mute:rgba(10,10,10,.68);--up:0px;position:fixed;right:max(1.25rem,env(safe-area-inset-right));bottom:calc(1.25rem + env(safe-area-inset-bottom,0px) + var(--up));z-index:20;font:400 1rem/1.45 "Inter Tight","Helvetica Neue",Arial,sans-serif;color:var(--ink);transition:bottom .25s}',
+    '.fxc.on{z-index:9998}',
     '.fxc [hidden]{display:none!important}',
     '.fxc button,.fxc input,.fxc textarea{font:inherit;color:inherit;margin:0}',
     '.fxc button{cursor:pointer}',
@@ -63,24 +77,25 @@
   var root = el('div', 'fxc'), open = button('fxc-open', 'Ask a question');
   open.setAttribute('aria-expanded', 'false'); open.setAttribute('aria-controls', 'fxc-panel');
   var panel = el('div', 'fxc-panel'); panel.id = 'fxc-panel'; panel.hidden = true;
-  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Chat with Flowxel');
-  var top = el('div', 'fxc-top'), title = el('p', '', 'Ask Flowxel'), close = button('fxc-x', '\u00d7');
-  title.appendChild(el('small', '', 'AI assistant. Enquiries go straight to Evan.')); close.setAttribute('aria-label', 'Close chat');
+  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Chat with ' + NAME);
+  var top = el('div', 'fxc-top'), title = el('p', '', S ? NAME : 'Ask Flowxel'), close = button('fxc-x', '\u00d7');
+  title.appendChild(el('small', '', UNDER)); close.setAttribute('aria-label', 'Close chat');
   top.appendChild(title); top.appendChild(close);
   var log = el('div', 'fxc-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite');
   var say = el('form', 'fxc-say'), input = el('input'), go = el('button', 'fxc-go', 'Send');
   input.maxLength = 500; input.placeholder = 'Type your question'; input.setAttribute('aria-label', 'Your question'); input.autocomplete = 'off'; input.enterKeyHint = 'send'; go.type = 'submit';
   say.appendChild(input); say.appendChild(go);
-  var foot = el('div', 'fxc-foot'), leave = button('', 'Leave my details'), call = el('a', '', 'Call 0473 953 853'); call.href = 'tel:+61473953853';
+  var foot = el('div', 'fxc-foot'), leave = button('', 'Leave my details'), call = el('a', '', 'Call ' + PHONE); call.href = 'tel:' + TEL;
   foot.appendChild(leave); foot.appendChild(call);
   [top, log, say, foot].forEach(function (n) { panel.appendChild(n); });
   root.appendChild(panel); root.appendChild(open); d.body.appendChild(root);
+  if (S && S.ink) { root.style.setProperty('--ink', S.ink); root.style.setProperty('--indigo', S.ink); }
 
   function bubble(who, text) { var p = el('p', 'fxc-m fxc-' + who, text); log.appendChild(p); return p; }
   function down(node) { log.scrollTop = node ? node.offsetTop - log.offsetTop - 12 : log.scrollHeight; }
 
   function post(data) {
-    data.page = location.origin + location.pathname; data.talk = state.talk;
+    data.page = location.origin + location.pathname; data.talk = state.talk; if (S) data.site = S.site;
     var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 40000);
     return fetch(ENDPOINT, { method: 'POST', body: new URLSearchParams({ payload: JSON.stringify(data) }), signal: ctl ? ctl.signal : undefined })
       .then(function (r) { if (!r.ok) throw new Error('refused'); return r.json(); })
@@ -92,7 +107,7 @@
     if (form) form.remove();
     form = el('form', 'fxc-form'); form.noValidate = true;
     var f = {};
-    [['name', 'Your name', 'text', 'name'], ['phone', 'Phone', 'tel', 'tel'], ['email', 'Email (optional if you gave a phone number)', 'email', 'email'], ['business', 'Business name (optional)', 'text', 'organization'], ['need', 'What do you need?', 'textarea', 'off']].forEach(function (x) {
+    [['name', 'Your name', 'text', 'name'], ['phone', 'Phone', 'tel', 'tel'], ['email', S ? 'Email (optional)' : 'Email (optional if you gave a phone number)', 'email', 'email'], ['business', 'Business name (optional)', 'text', 'organization'], ['need', 'What do you need?', 'textarea', 'off']].filter(function (x) { return !S || x[0] !== 'business'; }).forEach(function (x) {
       var label = el('label', '', x[1]), box = el(x[2] === 'textarea' ? 'textarea' : 'input');
       if (x[2] !== 'textarea') box.type = x[2];
       box.name = x[0]; box.autocomplete = x[3]; box.maxLength = x[0] === 'need' ? 1500 : x[0] === 'phone' ? 40 : 120; box.value = state.fill[x[0]] || '';
@@ -102,8 +117,8 @@
     // A box people never see. Only robots fill it in.
     var trap = el('label', 'fxc-hp', 'Leave this empty'), hp = el('input'); hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; trap.setAttribute('aria-hidden', 'true'); trap.appendChild(hp); form.appendChild(trap);
     var err = el('p', 'fxc-err'); err.setAttribute('role', 'alert'); err.hidden = true;
-    var send = el('button', 'fxc-go', 'Send to Flowxel'); send.type = 'submit';
-    var fine = el('small', '', 'This chat is sent with your details. By sending it you agree to us calling, emailing or texting you about your enquiry. '), more = el('a', '', 'Privacy policy'); more.href = '/privacy'; fine.appendChild(more);
+    var send = el('button', 'fxc-go', 'Send to ' + (S ? 'us' : 'Flowxel')); send.type = 'submit';
+    var fine = el('small', '', 'This chat is sent with your details. By sending it you agree to us calling, emailing or texting you about your enquiry. '), more = el('a', '', 'Privacy policy'); more.href = PRIVACY; fine.appendChild(more);
     form.appendChild(err); form.appendChild(send); form.appendChild(fine);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -112,16 +127,17 @@
       if (!f.name.value.trim()) return stop('Please add your name.', f.name);
       if (mail && !mailOk) return stop('That email does not look right.', f.email);
       if (phone && phone.length < 8) return stop('That phone number looks too short.', f.phone);
+      if (S && !phone) return stop('Please add a phone number.', f.phone);
       if (!phone && !mail) return stop('Please add a phone number or an email.', f.phone);
       err.hidden = true; send.disabled = true; send.textContent = 'Sending...';
       var data = { type: 'enquiry', website: hp.value };
       Object.keys(f).forEach(function (k) { data[k] = f[k].value; });
       post(data).then(function (r) {
-        if (!r.ok) { send.disabled = false; send.textContent = 'Send to Flowxel'; return stop(r.reply || FAIL); }
+        if (!r.ok) { send.disabled = false; send.textContent = 'Send to ' + (S ? 'us' : 'Flowxel'); return stop(r.reply || FAIL); }
         form.remove(); form = null; state.form = false; state.sent = true; state.fill = {};
-        var text = 'Thanks, that has gone straight to Evan, who will get back to you. Anything else you would like to know?';
+        var text = THANKS;
         state.talk.push({ r: 'a', t: text }); save(); bubble('a', text); down(); input.focus();
-      }).catch(function () { send.disabled = false; send.textContent = 'Send to Flowxel'; stop(FAIL); });
+      }).catch(function () { send.disabled = false; send.textContent = 'Send to ' + (S ? 'us' : 'Flowxel'); stop(FAIL); });
     });
     log.appendChild(form); state.form = true; save();
   }
@@ -177,7 +193,10 @@
   if (state.open && !small.matches) toggle(true);
 
   // The Call / Get a demo bar slides up on phones. The chat button sits above it.
-  var dock = d.querySelector('.dock');
+  var dock = d.querySelector('.dock'), bar = S && d.querySelector('.mbar');
   function lift() { root.style.setProperty('--up', dock.classList.contains('up') && getComputedStyle(dock).display !== 'none' ? dock.offsetHeight - 8 + 'px' : '0px'); }
   if (dock && window.MutationObserver) { new MutationObserver(lift).observe(dock, { attributes: true, attributeFilter: ['class'] }); window.addEventListener('resize', lift); lift(); }
+  // Clients' sites have a Call / Free quote bar at the bottom of the screen on phones.
+  function clear() { var r = bar.getBoundingClientRect(); root.style.setProperty('--up', r.height ? Math.max(0, r.height - 4) + 'px' : '0px'); }
+  if (bar) { window.addEventListener('resize', clear); clear(); }
 })();
