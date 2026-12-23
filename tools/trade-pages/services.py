@@ -105,7 +105,7 @@ SERVICES = [
             ('It goes on your site', 'We send a test enquiry and make sure it reaches you.'),
         ],
         'price_h': 'What it costs.',
-        'price': 'The chatbot is {chat} a month including GST, on top of any monthly hosting plan. There is no setup fee on a website we built, and you can cancel any time.',
+        'price': 'The chatbot is quoted, because it depends on your website and what people ask. You get a written price that includes GST before you decide. It is charged on top of a monthly hosting plan, and you can cancel any time.',
         'faq': [
             ('Will visitors know it is AI?', 'Yes. It says it is an AI assistant at the top of the chat and in its first message.'),
             ('Can it get things wrong?', "Yes, any AI can. It is told to use only your website and to pass on anything it isn't sure about. You get the chat with each enquiry, so you can see what it said."),
@@ -189,8 +189,7 @@ SERVICES = [
 def write(b):
     """b is build.py, which has the header, footer, prices and page furniture."""
     E = b.E
-    prices = {'google': b.GOOGLE_PRICE, 'sms': b.price('Hosting and SMS auto-reply'), 'ai': b.price('Hosting, SMS auto-reply and AI receptionist'),
-              'chat': b.grab(r'website chatbot</a> is (\$[\d,]+) a month', 'the price of the website chatbot')}
+    prices = {'google': b.GOOGLE_PRICE, 'sms': b.price('Hosting and SMS auto-reply'), 'ai': b.price('Hosting, SMS auto-reply and AI receptionist')}
 
     def items(pairs):
         return ''.join(f'<li><h3>{E(h)}</h3><p>{E(p)}</p></li>' for h, p in pairs)
