@@ -505,7 +505,7 @@ dialog label.f{margin-top:16px}
       if (gFor !== gKey()) { G = null; gOff = false; }
       if ($('#gOn').checked && !G && !gOff && gFor !== gKey()) { await gFind(false); for (const k of ['Google rating', 'Google reviews']) lead[k] = f[k].value.trim(); lead.State = stateVal(); lead.Market = f.Market.value; }
       const google = $('#gOn').checked && G ? G : undefined;
-      const r = await fetch('/api/demo/build', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify({ lead, google }) });
+      const r = await fetch('/api/demo/build', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify({ lead, google, lookup: false }) });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401) { localStorage.removeItem(LS.key); paintKey(); throw new Error('The studio key was not accepted. Add it again.'); }
       if (!r.ok || !j.ok) throw new Error(j.error || 'The demo could not be built.');
