@@ -1,0 +1,667 @@
+# The words on each "Websites for ..." page. After a change, run:  python3 tools/trade-pages/build.py
+# Keep each page about its own trade. Copying text between trades makes the pages worth less to Google.
+#
+# [who the page is for]  demo = the sample site shown on the page, shot = its picture in img/showcase,
+#                        noun = the trade in a few words, link = its name in the home page list
+# desc = the text under the title in Google. try = heading | text beside the demo.
+# needs / pages = section headings, followed by "- point: text" and "* job: text". ? question = answer
+
+[plumbers] demo=banksia-plumbers-port-macquarie shot=plumber noun=plumber link=Plumber
+desc: Websites for Australian plumbers, with call buttons for urgent jobs and a page for each service. Try a working demo here, then see yours free.
+h1: Websites for plumbers, built for the urgent call.
+lead: Someone with a burst pipe won't read much. They want to know you're nearby, licensed and answering the phone. We build your site around that.
+try: A bathroom comes together as you scroll. | This sample plumbing site has five service pages, a quote form and call buttons that stay in reach on a phone.
+needs: What a plumbing customer looks for.
+- A number they can tap: The call button stays on screen, because many urgent customers are on a phone with a wet floor.
+- Your licence number: Shown where people can find it, with your gas licence listed separately if you hold one.
+- Whether you come to them: Your towns and suburbs in plain words, so nobody rings from two hours away.
+- What happens about cost: A clear line on call-out fees and quotes, in your words. It answers the question before they ring.
+pages: A person searching for a new hot water system isn't searching for a blocked drain. Each job gets a page that answers its own questions.
+* Blocked drains: What you use to clear and inspect them, and what to do until you arrive.
+* Hot water: The systems you fit and repair: gas, electric, heat pump or solar.
+* Leaks and burst pipes: How quickly you can usually come, and where to turn the water off.
+* Gas fitting: The appliances you connect and the certificates you provide.
+* Bathrooms and kitchens: Rough-in and fit-off, for owners and for builders who need a plumber.
+? I don't do emergency work. Does this still suit me? = Yes. We lead with the planned jobs you want, such as hot water replacements or renovations, and say plainly that you work by appointment.
+? Can I leave gas off the site? = Yes. We only list work you tell us you're licensed to do.
+? Can customers send a photo of the problem? = They can text one to your mobile number, which is shown on the site. The quote form takes a written description.
+
+[electricians] demo=riverbend-sparkies-launceston shot=electrician noun=electrician link=Electrician
+desc: Websites for Australian electricians that show your licence, your area and the work you want more of. Try a working demo here, then see yours free.
+h1: Websites for electricians who want better jobs.
+lead: Small call-outs find you anyway. A good site brings in the switchboards, rewires and fit-outs too, by giving each one a page of its own.
+try: From bare wires to lights on. | This sample electrical site has pages for switchboards, lighting, power points, fans and fault finding, plus a quote form.
+needs: What people check before letting a sparky in.
+- That you are licensed: Electrical work isn't something people want to gamble on. Your licence number sits near the top, not buried in the footer.
+- That you do their kind of job: Homes, shops, rentals or new builds. Saying which ones saves you calls you would turn down.
+- That it will be safe and tidy: Photos of your own finished boards and fittings show this better than any sentence.
+- How to reach you after hours: If you take urgent calls, we say so. If you don't, we say that too.
+pages: The bigger the job, the more people read before they ring. These pages do the explaining for you.
+* Switchboard upgrades: Why an old board gets replaced, what you fit and how long the power is off.
+* Lighting: Downlights, pendants, outdoor and sensor lights, with photos of rooms you have done.
+* Power and data: New power points, outdoor outlets, TV and network points.
+* Fans and air conditioning circuits: Useful for people who have bought the unit and need the wiring.
+* Faults and safety checks: Tripping power, smoke alarms and inspections for landlords and buyers.
+? I mostly work for builders. Do I need a website? = It helps when a builder looks you up before calling. We can add a page for builders that lists your crew size, licence and the areas you cover.
+? Can you add solar or EV chargers later? = Yes. Send us the details and photos and we add the service to your site.
+? Will you write the technical parts? = We draft the wording and you check it before anything goes live. You know the work better than we do.
+
+[builders] demo=blue-gum-builders-toowoomba shot=builder noun=builder link=Builder and carpenter
+desc: Websites for Australian builders and carpenters that show finished projects and explain how you work. Try a working demo here, then see yours free.
+h1: Websites for builders, led by your finished work.
+lead: People take weeks to choose a builder. They look at photos, compare a few names and check you are real. Your site needs to hold up every time they come back.
+try: From slab to handover, one stage at a time. | This sample building site has pages for renovations, bathrooms and kitchens, decks, carpentry and repairs.
+needs: What makes someone shortlist a builder.
+- Projects like theirs: Before and after photos, with the suburb and what was done. Six good projects beat sixty loose photos.
+- Your licence and insurance: Owners are told to check these. Putting them on the page makes that easy.
+- How the job will run: Who they deal with, how you quote and what happens with approvals, in the order it happens.
+- The size of job you take: If you start at full renovations, saying so filters out the small repairs. If you like small jobs, that is worth saying too.
+pages: A deck and a second storey are different customers with different budgets. Give each one somewhere to land.
+* Renovations and extensions: How you plan the stages, and whether people can live at home while you work.
+* Bathrooms and kitchens: What is included, from strip-out to final fit-off, and which trades you organise.
+* Decks and pergolas: Timber or composite, with photos of ones you have built nearby.
+* Carpentry: Doors, framing and fit-outs, for owners and for other builders.
+* Repairs: Rotten timber and storm damage, if you want this work.
+? My photos are all on my phone. Is that alright? = Yes. Send us your best ones and we pick, crop and arrange them. Clear daylight photos work well.
+? Can I show house plans or packages? = Tell us what you want to show when we build the demo, and we will confirm whether it fits the standard website or needs a quote.
+? I'm a carpenter, not a builder. Can the site say that? = Yes. We use the right name for your trade and only list work you are licensed to do.
+
+[painters] demo=coastline-painters-mackay shot=painter noun=painter link=Painter
+desc: Websites for Australian house painters, built around before and after photos and easy quote requests. Try a working demo here, then see yours free.
+h1: Websites for painters, where the photos do the selling.
+lead: Most painting customers get a few quotes. A site with your own work, a clear process and an easy way to ask gets you onto that list.
+try: Interior, exterior and roof work, each on its own page. | This sample painting site also covers fences and decks, and quick repaints before a sale or a new tenant.
+needs: What sets one painter apart from three quotes.
+- Before and after photos: The same wall or house front, taken from the same spot. Nothing explains good painting faster.
+- Your preparation: Patching, sanding, priming and how many coats. This is where a higher quote earns its price.
+- How you treat the house: Covering floors, moving furniture and cleaning up. People are letting you into their bedroom.
+- When you could start: Even a rough guide, such as booking a few weeks ahead, stops people ringing the next name.
+pages: Inside, outside and roof painting are searched for separately, often at different times of year.
+* Interior painting: Walls, ceilings, doors and trims, and how long a room usually takes you.
+* Exterior painting: Weatherboard, render and brick, and how you prepare each one.
+* Roof painting: Tile and metal roofs, including the cleaning and repairs before a coat goes on.
+* Fences and decks: Smaller jobs that can fill a gap between houses.
+* Before a sale or new tenant: Written for owners, agents and property managers working to a date.
+? Can people get a price from the site? = They can send a quote request with the details of the job. We can show starting prices if you want them, but you decide.
+? I do commercial painting as well. Can you show both? = Yes. Commercial work gets its own section, because those customers ask about access, hours and insurance.
+? What if I have no before photos? = Finished photos are fine to start. Take a quick photo before each job from now on and we can add the pairs later.
+
+[cleaners] demo=wattle-cleaners-bendigo shot=cleaner noun=cleaner link=Cleaner
+desc: Websites for Australian cleaning businesses, with separate pages for regular, bond and office cleans. Try a working demo here, then see yours free.
+h1: Websites for cleaners who want regular bookings.
+lead: A bond clean pays once. A fortnightly clean pays all year. Your site can bring in both, as long as each customer finds the page meant for them.
+try: One site, five kinds of clean. | This sample cleaning site has pages for regular, end-of-lease, deep and office cleaning, plus windows, ovens and carpets.
+needs: What people want to know before handing over a key.
+- Who is coming: A photo and a few words about you or your team. Trust matters more here than in almost any other trade.
+- What is included: A plain checklist for each clean, so there is no argument about the oven afterwards.
+- Insurance and police checks: If you have them, we show them. If you do not, we leave them out.
+- How booking works: What you need to know to quote, whether they must be home and who brings the products.
+pages: Someone moving out on Friday and an office manager have nothing in common except needing a cleaner.
+* Regular house cleaning: Weekly or fortnightly, what gets done each visit and how to change a day.
+* End-of-lease cleaning: What is on your checklist, and what happens if the agent finds something.
+* Deep cleaning: The extra work involved, so people see why it costs more than a regular clean.
+* Office cleaning: After-hours access, supplies and how you handle keys and alarms.
+* Windows, ovens and carpets: Add-ons for regular customers, or jobs on their own.
+? Can I put my prices on the site? = Yes. Set prices by bedroom or by hour both work. If every job is different, we use a quote form instead.
+? I work alone. Will a website make me look too big? = No. We write it as you. Plenty of people prefer the same person every visit, so we say that.
+? Do you make websites for NDIS cleaning providers? = Yes. Tell us exactly which services and registrations you hold and we only describe those.
+
+[air conditioning companies] demo=ironbark-aircon-techs-dubbo shot=aircon noun=air conditioning link=Air conditioning
+desc: Websites for Australian air conditioning businesses, with pages for split systems, ducted and servicing. Try a working demo here, then see yours free.
+h1: Websites for air conditioning companies, ready before the first hot week.
+lead: Half your year arrives in a few hot days. A good site explains the installs, takes the enquiries and keeps servicing work coming in when it cools down.
+try: Watch a split system go on the wall. | Then open the services. Split systems, ducted, servicing, repairs and heating each have a page.
+needs: What people ask before they pick an installer.
+- What size they need: A few words on room size, insulation and sun, so callers arrive with the right idea and fewer cheap-unit comparisons.
+- Who does the electrical: Say whether you handle the wiring yourself or bring in an electrician. People want one point of contact.
+- Your licences: Your refrigerant handling licence and trade licence, shown where a careful buyer will look.
+- How soon you can come: In a heatwave this decides the call. We word it so it stays true when you are booked out.
+pages: Someone with a dead unit and someone pricing a ducted system are different customers. They land on different pages.
+* Split systems: What a standard install includes, and what makes one cost more.
+* Ducted systems: Zoning, roof space and how long the job takes, for people building or renovating.
+* Servicing and cleaning: A reason to book in spring, before the rush.
+* Repairs: The common faults, and the brands you work on.
+* Heating: Reverse-cycle heating, so the site earns its keep in winter too.
+? Can the site list the brands I install? = Yes. Send us the brands you carry and we name them in plain text, because people often search by brand.
+? I do refrigeration as well. Can that go on the same site? = Yes. It gets its own page, written for shops and kitchens, not homeowners.
+? Can I change the message on the site when I'm booked out? = Yes. Tell us and we update it. Small changes are part of the monthly plan.
+
+[tilers] demo=redgum-tilers-ballarat shot=bathroom noun=tiler link=Bathroom and tiling
+desc: Websites for Australian tilers and bathroom renovators that show straight lines and finished rooms. Try a working demo here, then see yours free.
+h1: Websites for tilers whose work speaks in photos.
+lead: Nobody hires a tiler off a paragraph. They zoom in on the corners. Your site puts sharp photos of finished rooms first and keeps the words short.
+try: From bare walls to a finished bathroom. | Scroll the film, then open the services to see waterproofing and tiling on pages of their own.
+needs: What people zoom in on.
+- The cuts and corners: Close-up photos of niches, mitres and drains. This is where good tilers win the job.
+- Waterproofing: Who does it and what paperwork they get. It worries people more than the tiles do.
+- Who supplies the tiles: One line that saves the same question on every call.
+- The whole room or only the tiling: If you run full bathroom renovations, say so early. If you don't, say that too.
+pages: A bathroom renovation takes months to decide. A cracked tile takes a day. Each has its own page.
+* Bathroom renovations: The order of work, how long they will be without a shower, and who organises the other trades.
+* Floor and wall tiling: Large tiles, feature walls and splashbacks, with photos of each.
+* Waterproofing: What you do under the tiles and why it matters later.
+* Regrouting and repairs: Small jobs that lead to bigger ones.
+* Outdoor tiling: Balconies, alfresco areas and pool surrounds.
+? I mostly get work from builders. Is this still worth it? = It gives builders something to forward to their client. It also brings in direct work, where you deal with the owner yourself.
+? My photos are all on my phone. Is that good enough? = Usually. Wipe the tiles, turn the lights on and stand square to the wall. We choose and crop the best ones.
+? Can I show prices per square metre? = You can. Many tilers give a starting price and explain what changes it. We word it so nobody takes it as a fixed quote.
+
+[cabinet makers] demo=coastline-cabinet-makers-bunbury shot=cabinet noun=cabinet maker link=Cabinet maker
+desc: Websites for Australian cabinet makers and kitchen companies, built around finished joinery. Try a working demo here, then see yours free.
+h1: Websites for cabinet makers up against the big kitchen brands.
+lead: The showrooms have the ad budget. You have the workshop, the measurements and the person who builds it. Your site should make that difference obvious.
+try: A kitchen goes from carcasses to finished. | Scroll through the build, then see separate pages for kitchens, robes, vanities and laundries.
+needs: What decides a kitchen shortlist.
+- Kitchens like theirs: Small galley, big island, old house. People look for a room that resembles their own.
+- What it's made from: Boards, benchtops and hardware in plain words, with the brands you use.
+- How the process runs: Measure, drawings, build and install, with a rough time for each.
+- Where it's made: If it comes from your own workshop, show the workshop.
+pages: A kitchen might be the biggest thing someone buys that year. A laundry might be how they find you.
+* Kitchens: Layouts, finishes and a gallery of finished rooms.
+* Wardrobes: Built-in and walk-in robes for awkward walls and high ceilings.
+* Bathroom vanities: Made to fit, for rooms where standard sizes don't.
+* Laundries and storage: Smaller jobs that fill gaps between kitchens.
+* Study and TV units: Desks, shelves and entertainment units for people working from home.
+? Can customers send their measurements? = Yes. The quote form has room for a description and rough sizes. You still do the final measure.
+? Can I show drawings next to finished photos? = Yes, if you send us both. It is a good way to show people what they are paying for.
+? I also do shop fit-outs. Should that be separate? = Give it its own page. A shop owner wants to know about deadlines and after-hours work, which a homeowner doesn't.
+
+[car detailers] demo=ridgeway-detailers-mount-gambier shot=detailing noun=car detailer link=Car detailing
+desc: Websites for Australian car detailers that explain each package and show the finish. Try a working demo here, then see yours free.
+h1: Websites for car detailers, with every package explained.
+lead: Most people don't know what separates a wash from a paint correction. When the site explains it, they stop asking for the cheapest one.
+try: Watch dull paint come back to a shine. | Then open the services. Each package has a page listing what you get.
+needs: What car owners want sorted first.
+- What each package includes: A clear list for each, so nobody expects a ceramic coating at wash prices.
+- A price to start from: Even a "from" price by car size filters out the wrong enquiries.
+- Whether you come to them: Mobile or workshop, and what you need on site, such as power and water.
+- How long you need the car: Half a day or two days makes a difference to someone who drives to work.
+pages: Someone selling a car and someone who just bought one want different things. So they get different pages.
+* Full details: The inside-and-out clean most people start with.
+* Interior details: Stains, pet hair and smells, with photos that show the change.
+* Paint correction: What polishing can fix and what it can't.
+* Ceramic coating: How long it lasts, how to look after it and what it won't do.
+* Regular washes: Turns a one-off customer into a monthly one.
+? People can already book me on Instagram. Why have a site? = Instagram shows the work to people who follow you. A site is what turns up when someone nearby searches for a detailer.
+? Can you link to my booking page? = Yes. If you already use a booking tool, we put the link on your buttons.
+? Can the site cover fleet or dealership work? = Yes. We write a page for it that talks about volume, turnaround and invoicing.
+
+[carpet cleaners] demo=southern-cross-carpet-cleaners-tamworth shot=carpet noun=carpet cleaner link=Carpet cleaning
+desc: Websites for Australian carpet cleaners, with pages for steam cleaning, stains and end of lease. Try a working demo here, then see yours free.
+h1: Websites for carpet cleaners, made for the spill that just happened.
+lead: Some people plan a carpet clean. Many are standing over a stain with a phone in hand. The site has to help both within a few seconds.
+try: One carpet, cleaned as you scroll. | Then open the stain page and the end of lease page. Two different customers, two different pages.
+needs: What tips someone into calling.
+- A price they can follow: By room or by area, whichever way you quote. Surprise extras are what people fear.
+- How long until it's dry: A simple range, and what they can do to speed it up.
+- Whether that stain will shift: An honest line on what usually comes out and what may not.
+- Safe for kids and pets: What you use, and when it is fine to walk on it again.
+pages: Each of these is its own search, often made in a hurry.
+* Steam cleaning: Your method, room by room, and what to move before you arrive.
+* Stains and smells: Wine, coffee and pets, with what to do before you get there.
+* Rugs and lounges: Fabric types you clean and any you turn down.
+* End of lease: The receipt tenants need for their agent.
+* Tile and grout: An easy add-on while the machine is already there.
+? Can I run a special on the site? = Yes. Give us the wording and the end date. We put it up and take it down again.
+? Do I need a page for every suburb? = No. Near-identical suburb pages can work against you on Google. One clear list of the areas you cover does the job.
+? I clean carpets for real estate agents. Can that be on there? = Yes. A short page for agents can cover invoicing, keys and how quickly you can turn a property around.
+
+[concreters] demo=banksia-concreters-mackay shot=concreter noun=concreter link=Concreter
+desc: Websites for Australian concreters that show finished driveways and slabs, and explain the job. Try a working demo here, then see yours free.
+h1: Websites for concreters, because the driveway is what sells the next one.
+lead: People want to see the finish and know it won't crack. Your site shows the first with photos and answers the second in plain English.
+try: Watch a slab poured, trowelled and cured. | Then open the driveway page to see what a customer gets, from base prep to sealing.
+needs: What people want settled before the truck is booked.
+- The finish options: Plain, coloured, exposed aggregate or honed, each with a photo of a real job.
+- What's in the price: Digging out, base, reinforcing and pump. Spelling it out makes your quote easier to compare.
+- When they can park on it: The question every driveway customer asks.
+- Cracks and control joints: A short, honest explanation builds more trust than a promise that it will never crack.
+pages: A shed slab and a decorative driveway attract very different people. Give each one its own page.
+* Driveways: Finishes, thickness and access, with photos taken after the cars are back.
+* Slabs: House, shed and extension slabs, including work to an engineer's drawings.
+* Paths and patios: Smaller pours, and the minimum job you will take on.
+* Exposed and decorative: Your best photos, with the mix named so people can ask for it.
+* Removal and replacement: Breaking out the old slab, and where it goes.
+? Can I say what my minimum job is? = Yes, and you should. One friendly line saves you a lot of calls about small pads.
+? Can people get a rough price online? = They can send the size and type of job through the quote form. You set the price after you have seen it.
+? I have hundreds of photos. How many do you need? = Ten good ones is plenty to start. Choose wide shots in daylight, with the finish clear.
+
+[dog groomers] demo=northline-groomers-geraldton shot=groomer noun=dog groomer link=Dog groomer
+desc: Websites for Australian dog groomers that calm nervous owners and explain each groom. Try a working demo here, then see yours free.
+h1: Websites for dog groomers that put nervous owners at ease.
+lead: Owners aren't only choosing a haircut. They're choosing who to leave their dog with. Your site should feel as calm as your salon does.
+try: From muddy to ready for a photo. | Scroll the groom, then open the page on first visits for puppies.
+needs: What owners need to hear.
+- How you treat an anxious dog: Say it plainly and early. For many people this is the whole decision.
+- Price by size and coat: A simple guide, with a note that matting takes longer.
+- How long their dog will be there: Drop-off and pick-up, or whether they can wait.
+- Salon, mobile or home: Where the groom happens, with a photo so it feels familiar on the day.
+pages: A puppy owner and someone with a shedding labrador are worried about different things.
+* Full grooms: What's included from bath to final tidy.
+* Bath and tidy: The visit between full grooms that keeps regulars coming.
+* Puppy visits: What age to start, and what happens the first time.
+* De-shedding: Which breeds it helps and how often to do it.
+* Nails and extras: Quick jobs people will pop in for.
+? Can people book online? = If you use a booking tool, we link straight to it. If not, they call, text or send the form.
+? Can I ask for vaccination details first? = Yes. We put your rules on the site in friendly wording, so people arrive with what you need.
+? Do you groom cats too? Can the site say so? = If you do, it gets a mention or a page of its own. If you don't, we say dogs only and save you the calls.
+
+[earthmoving companies] demo=saltbush-earthmovers-wagga-wagga shot=earthmoving noun=earthmoving link=Earthmoving
+desc: Websites for Australian earthmoving and excavation businesses, with machines, services and areas set out clearly. Try a working demo here, then see yours free.
+h1: Websites for earthmoving companies, with the machines up front.
+lead: Builders and farmers want three facts: what you run, how far you travel and when you're free. Your site answers all three before the first scroll.
+try: A rough block becomes a level pad. | Then see how machine hire has its own page, apart from site cuts and clearing.
+needs: What gets checked before you get the call.
+- Your machines: Sizes, attachments and access widths. A builder may be checking whether you fit down the side.
+- Wet or dry hire: And whether the operator is included, so nobody has to ask.
+- How far you travel: And whether there's a float fee past a certain distance.
+- Insurance and tickets: The details a site manager needs before letting you through the gate.
+pages: Homeowners describe the problem. Builders name the job. The pages speak to both.
+* Site cuts: House and shed pads, and how you check levels.
+* Trenching: For plumbers, electricians and drainage work.
+* Driveways and access: Rural entries, tracks and base preparation.
+* Clearing: What happens to the trees, stumps and spoil.
+* Machine hire with operator: Hourly or daily, with the minimum spelled out.
+? Can I list each machine? = Yes. Send us the make, size and attachments and we set them out in a simple table or list.
+? Most of my work is rural. Will the site work for that? = Yes. We name the towns and districts you travel to and keep the pages light for patchy reception.
+? Do I need drone photos? = They help, but no. A clear before and after from the same corner of the block does the same job.
+
+[fencing contractors] demo=granite-fencers-port-macquarie shot=fencing noun=fencing link=Fencing
+desc: Websites for Australian fencing contractors, with a page for each fence type and photos of real jobs. Try a working demo here, then see yours free.
+h1: Websites for fencing contractors, sorted by the fence people want.
+lead: Customers arrive knowing the fence, not the fencer. Give each type its own page and they find you by searching for the thing they want.
+try: Posts in, boards on, gate swinging. | Then compare the Colorbond and timber pages. Same business, different customer.
+needs: What holds up a yes.
+- Price per metre: A guide, plus what changes it: slope, rock, removal and access.
+- Sharing the cost with a neighbour: Say that you can send the quote to both sides. It makes the talk over the fence easier.
+- Removing the old one: Whether it's included, and what you do about old asbestos sheeting.
+- How long the yard is open: This matters to anyone with a dog.
+pages: These are the words people type, so they are the pages worth having.
+* Colorbond: Heights, colours and plinths for slopes.
+* Timber: Paling, lapped and capped, and front fences with character.
+* Slats and pool fencing: What you supply, and how pool rules shape the design.
+* Gates: Side, double, sliding and automatic.
+* Repairs: Storm damage, leaning posts and photos for the insurer.
+? Can I explain pool fence rules on the site? = We can cover the basics and tell people to check with their council or inspector, because rules differ between states.
+? I do rural fencing too. Same site? = Yes, on its own page. Farmers want to know about strainers, wire and kilometres, not colours.
+? Will people know my service area? = Yes. We list your towns in plain text on the site, which also helps Google understand where you work.
+
+[flooring companies] demo=bluestone-flooring-specialists-dubbo shot=flooring noun=flooring link=Flooring and coatings
+desc: Websites for Australian flooring, epoxy and floor sanding businesses that help people choose a finish. Try a working demo here, then see yours free.
+h1: Websites for flooring companies that help people choose.
+lead: Epoxy, hybrid, polished concrete, sanded boards. Customers get stuck on the options. The business that explains them clearly tends to get the call.
+try: A stained garage floor turns to gloss. | Then open the epoxy, polished concrete and timber pages. Each finish stands on its own.
+needs: What people are trying to work out.
+- Which floor suits the room: Garage, kitchen, shop or rental. Start from the room and not the product.
+- How long they're off it: Including drying time, and whether furniture has to go.
+- Slippery when wet: One of the first worries with coatings. Name the grip options.
+- What's under the old floor: Why you need to see it before giving a firm price.
+pages: Most people search for a finish, so every finish gets a page.
+* Epoxy and flake: Garages, workshops and shop floors, with colour options.
+* Polished concrete: Gloss levels, stone exposure and what the slab has to be like.
+* Timber and hybrid: Where each works, and where it doesn't.
+* Sanding and recoating: Bringing old boards back, with photos by timber type.
+* Repairs: Matching a damaged patch to the rest.
+? I only do epoxy. Is a site still worth it? = Yes. A site about one thing can be very clear. We split it by garages, commercial floors and outdoor areas instead.
+? Can I show colour charts? = Yes. Send us the swatches you offer. We add a note that screens show colour differently from the real thing.
+? Can the site help with commercial jobs? = Yes. A commercial page covers after-hours work, downtime and slip ratings, which is what shop and warehouse managers ask about.
+
+[glaziers] demo=kookaburra-glaziers-ballarat shot=glazier noun=glazier link=Glazier
+desc: Websites for Australian glaziers, with a fast path for broken glass and pages for showers and splashbacks. Try a working demo here, then see yours free.
+h1: Websites for glaziers: one door for emergencies, another for new work.
+lead: A smashed shopfront needs a phone number now. A frameless shower needs photos and time. Your site should handle both without mixing them up.
+try: An empty frame becomes a clear new window. | Then open the services. Broken glass and new shower screens are kept apart.
+needs: What people need from the first screen.
+- Can you come today: Say if you do urgent work, and during which hours.
+- What to do right now: Keep clear, tape it, keep the kids away. Helpful advice makes you the one they ring.
+- Will insurance cover it: Say that you can supply an invoice or report for a claim.
+- Measured to fit: For showers and splashbacks, explain the measure and the wait.
+pages: Repairs bring the calls. New glass brings the bigger jobs. Both deserve space.
+* Broken glass: Homes, shops and doors, with board-up if you offer it.
+* Shower screens: Framed, semi-frameless and frameless, side by side.
+* Splashbacks: Colours, cut-outs and what has to be finished first.
+* Mirrors: Bathrooms, gyms and wardrobes, cut to size.
+* Double glazing and security glass: For noise, heat and safety, in plain language.
+? I do 24-hour call-outs. How will the site show that? = Your number sits at the top of every page with your after-hours wording beside it. We never say 24 hours unless you do.
+? Can customers send me the size of the pane? = Yes, through the quote form. It gives you a head start before you go out and measure.
+? Can we show glass types without confusing people? = Yes. We describe each by what it does, such as quieter or safer, and leave the code numbers for the quote.
+
+[handymen] demo=highfield-handymen-toowoomba shot=handyman noun=handyman link=Handyman and maintenance
+desc: Websites for Australian handymen that show what you do, what you don't and how you charge. Try a working demo here, then see yours free.
+h1: Websites for handymen with a clear list of what you'll fix.
+lead: "Do you do this?" is most of your phone calls. A good list answers it, brings in the jobs you like and quietly turns away the ones you don't.
+try: A tired room gets its list ticked off. | Scroll through, then open the services. Small jobs are grouped the way people think of them.
+needs: What people wonder before they ring.
+- Is my job too small: Tell them it isn't, or give them your minimum.
+- How you charge: Hourly, half-day or by the job. Say it once and stop explaining it on the phone.
+- What you can't do: Electrical, plumbing and larger building work need the right licence. Saying so makes you look careful.
+- Can I send a list: Yes is a great answer. The form has room for one.
+pages: Nobody searches for "handyman" only. They search for the shelf, the door and the gutter.
+* Repairs around the house: Doors, walls, flyscreens and the rest of the pile.
+* Assembly and hanging: Flat-pack, TVs, shelves and blinds.
+* Getting ready to sell or rent: A one-visit tidy-up for owners and agents.
+* Gutters and outdoors: Seasonal work, with how high you will go.
+* Small carpentry: Skirting, deck boards and gates.
+? I work alone. Should the site say "we"? = Say "I" if it's just you. People like knowing exactly who is going to turn up.
+? Can you help me get regular work from agents? = The site can. A short page for property managers covers invoicing, keys, photos and how fast you respond.
+? What if I want to stop offering something? = Send us a message and we take it off. Small changes are covered by the monthly plan.
+
+[landscapers] demo=westwind-landscapers-bunbury shot=landscaping noun=landscaper link=Landscaping
+desc: Websites for Australian landscapers that show finished gardens and how a project runs. Try a working demo here, then see yours free.
+h1: Websites for landscapers, where the after photo does the talking.
+lead: A garden looks best a year after you leave it. Go back, take the photo and let the site show people what they're really paying for.
+try: Bare dirt grows into a garden. | Scroll the whole build, then see design, turf, paving and watering each given a page.
+needs: What people picture before they enquire.
+- Gardens on blocks like theirs: Small courtyard, steep slope or a bare new build. Label the photos that way.
+- What it might cost: A starting figure or two example projects. It saves you quoting dreams.
+- Design or build only: Say whether you draw it, build it or do both.
+- When to start: Good planting seasons, and how far ahead you book.
+pages: Whole-yard projects and a weekend of turf sit a long way apart in budget. Give each a proper page.
+* Design and construction: How it runs from first visit to planting day.
+* Turf: Varieties for your climate, and how to keep it alive for the first month.
+* Paving and walls: Materials, drainage and when a wall needs an engineer.
+* Watering systems: What gets installed, and local watering rules.
+* Clean-ups and care: Repeat work between the larger projects.
+? My best jobs are years old. Can I still use them? = Yes. Older gardens often photograph better. We just don't call them recent.
+? Should I show prices? = A guide helps. "Most of our full backyards start around" is a sentence that filters enquiries kindly.
+? Can the site show one project in detail? = Yes. Give us a few photos from start to finish and a sentence on each stage.
+
+[gardeners] demo=ironbark-gardeners-mount-gambier shot=lawn noun=gardener link=Lawn and garden
+desc: Websites for Australian gardeners and lawn mowing businesses that want regular rounds. Try a working demo here, then see yours free.
+h1: Websites for gardeners and mowing rounds that want full weeks.
+lead: One-off jobs keep you busy. Regulars keep you paid. The site can steer people towards a fortnightly visit without a hard sell.
+try: An overgrown yard gets its stripes back. | Then open the services. One-off clean-ups and regular mowing each have a page.
+needs: What a new customer wants to know.
+- What a visit costs: A price by block size, or a starting price for an average yard.
+- How often you come: And what happens when it rains or the grass stops growing.
+- Whether you take the clippings: Small detail, frequent question.
+- If they need to be home: Usually not. Explain gates, dogs and payment.
+pages: Mowing is how they find you. The other pages show what else you can do while you're there.
+* Lawn mowing: What's included, from edges to the final blow-down.
+* Hedges and pruning: How high you go and the best time of year for it.
+* Garden clean-ups: For sales, rentals and yards that got away.
+* Lawn care: Feeding, weeds and bare patches.
+* Rentals and strata: Reliable visits for managers who don't live nearby.
+? I'm already busy. Why would I need a site? = It lets you choose. You can swap far-away or awkward jobs for ones that sit on your existing route.
+? Can I list only the suburbs I want? = Yes. We name those and leave out the rest. You can change the list as your round fills up.
+? Can it say I'm not taking new customers? = Yes. We can switch it to a waiting list message so you still collect names.
+
+[locksmiths] demo=redgum-locksmiths-tamworth shot=locksmith noun=locksmith link=Locksmith
+desc: Websites for Australian locksmiths that earn trust fast, with a call button for lockouts. Try a working demo here, then see yours free.
+h1: Websites for locksmiths, for the person stuck outside right now.
+lead: They're cold, it's dark and they've heard about locksmith rip-offs. A real name, a local address area and a clear price will beat a vague ad.
+try: An old lock comes out, a new one goes in. | Then open the services. Lockouts, rekeying and security upgrades each have a page.
+needs: What a locked-out person looks for.
+- A real local business: Your name, your town and a photo of you or the van.
+- The call-out price: What it costs to turn up, and what might add to it.
+- How long you'll be: A normal range for your area, not a promise you can't keep.
+- Your security licence: Several states require one. If you hold one, the number goes on every page.
+pages: Lockouts are urgent. Everything else is planned, and often worth more.
+* Lockouts: Homes, cars and shops. Phone number first, details second.
+* Rekeying and lock changes: For new owners, lost keys and tenants moving out.
+* Key cutting: Which keys you can copy, and which need proof of ownership.
+* Security upgrades: Deadlocks, digital locks and windows.
+* Safes and business: Master keys, access control and safe opening.
+? How do I look different from the national call centres? = By being specific. We use your real name, licence, town and photos, which a call centre can't copy.
+? Can I hide my home address? = Yes. We show your service area and your phone number and leave the street address off.
+? Should I put prices on the site? = For lockouts, yes if you can. A clear after-hours rate builds trust quickly.
+
+[mechanics] demo=blue-gum-mechanics-bendigo shot=mechanic noun=mechanic link=Mechanic
+desc: Websites for Australian mechanics and workshops, with pages for servicing, brakes and inspections. Try a working demo here, then see yours free.
+h1: Websites for mechanics that sound like an honest one.
+lead: People are afraid of being sold work they don't need. A site that explains things the way you would at the counter does a lot to fix that.
+try: Worn parts off, new parts on, back on the road. | Then open the diagnostics page. It promises a clear quote before any work starts.
+needs: What drivers want to know first.
+- Will it keep my warranty: Explain logbook servicing by an independent workshop in two sentences.
+- What a service costs: A price for small, medium and large cars, or what's included at each level.
+- Do you work on my car: List the makes you know well and any you don't take.
+- How I get around meanwhile: Loan car, drop-off, train station or a place to wait.
+pages: A warning light, a rego check and a due service are three separate searches.
+* Logbook servicing: What gets checked and how the book gets stamped.
+* Brakes and suspension: The noises people hear and what they usually mean.
+* Diagnostics and repairs: What the scan costs, and what happens next.
+* Inspections: Roadworthy, safety or pre-purchase checks, named the way your state does.
+* Tyres, batteries and air con: Quick jobs that bring in new customers.
+? Can customers book a service online? = They can send a request through the form, or we link to your booking system if you have one.
+? Can we show our team? = Please do. A photo of the people in the workshop beats any stock picture of a spanner.
+? We're a mobile mechanic. Does the layout still suit? = Yes. We lead with the areas you cover and what you can fix in a driveway.
+
+[paving contractors] demo=ridgeway-pavers-geraldton shot=paving noun=paving link=Paving and driveways
+desc: Websites for Australian paving contractors that show the finish and explain the base. Try a working demo here, then see yours free.
+h1: Websites for paving contractors who do the base properly.
+lead: Two quotes can look the same and be very different underneath. Your site is the place to explain what the cheaper one leaves out.
+try: From compacted base to swept and finished. | Follow the job, then open the page on relaying sunken pavers.
+needs: What helps people compare quotes.
+- What goes underneath: Depth, compaction and edging, explained so a homeowner can follow.
+- The paver options: Clay, concrete and stone, with real photos and the good and bad of each.
+- Where the water goes: Falls and drains, before it becomes an argument.
+- Supply or lay only: Whether they buy the pavers or you do.
+pages: A pool surround and a driveway have different rules, so they get different pages.
+* Driveways: Load, thickness and turning areas.
+* Paths and courtyards: Small spaces where pattern matters most.
+* Pool surrounds: Grip, heat and salt, and what to choose for each.
+* Relaying and repairs: Lifting, fixing the base and putting the same pavers back.
+* Cleaning and sealing: What it costs to keep it looking new.
+? Should I explain laying patterns? = A few photos with the names under them is enough. Customers will point at the one they like.
+? Can I show work from ten years ago? = That's one of the best things you can show. A path that is still flat after ten years proves the base was right.
+? I also lay artificial turf. Can that go on? = Yes. It gets its own page so people searching for turf can find it.
+
+[pest control companies] demo=southern-cross-pest-controllers-wagga-wagga shot=pest noun=pest control link=Pest control
+desc: Websites for Australian pest control businesses, with pages for termites, rodents and general pests. Try a working demo here, then see yours free.
+h1: Websites for pest control companies, one pest at a time.
+lead: Nobody searches for "pest management solutions". They search for what just ran across the kitchen. Each pest gets a page and each page gets a call button.
+try: Found, treated and safe again. | Then open the termite pages. Inspections and treatment are kept apart because people need them at different times.
+needs: What worried people want answered.
+- Is it safe for kids and pets: What you use, and how long to stay out. Put it near the top.
+- How soon it works: What they will see in the first few days, so nobody panics when more appear.
+- What if they come back: Your warranty or return visit terms, in one clear line.
+- Your licence: The pest management licence your state gives you, with the number.
+pages: Termites pay for the year. Ants and spiders fill the week. The site makes room for both.
+* General pests: Cockroaches, ants and spiders in one visit.
+* Termite inspections: What you check, what the report includes and how often to do it.
+* Termite treatment: Barriers and baits compared, without scare tactics.
+* Rats and mice: Getting rid of them and closing up how they got in.
+* Wasps and birds: What you handle, and when bees should go to a beekeeper.
+? Can the site bring in yearly inspections? = Yes. We explain why the visit repeats, and people can ask for a reminder in the form.
+? Do I need gruesome photos? = No. People already feel bad. Clean photos of you at work do better than close-ups of cockroaches.
+? I do pre-purchase inspections. Is that a separate page? = Yes. Buyers are on a deadline and want to know how fast they'll have the report.
+
+[plasterers] demo=wattle-plasterers-launceston shot=plaster noun=plasterer link=Plastering and rendering
+desc: Websites for Australian plasterers and renderers, from small patches to full houses. Try a working demo here, then see yours free.
+h1: Websites for plasterers, whose best work is invisible.
+lead: A perfect patch leaves nothing to photograph. So the site shows the before, the after and the light running flat along the wall.
+try: Rough wall to a crisp rendered finish. | Then open the services. Plasterboard, patching and rendering are split up, because different people search for them.
+needs: What people ask a plasterer first.
+- Do you do small jobs: Many don't. If you do, make it the first thing they read.
+- How messy it gets: Dust sheets, sanding and clean-up. This settles a lot of nerves.
+- Is painting included: Usually not, so say where your work ends.
+- How many visits: Drying time surprises people. Explain why a small hole can take more than one trip.
+pages: Homeowners bring patches. Builders bring houses. Each finds their own page.
+* New plasterboard: Walls and ceilings for builds, extensions and garages.
+* Patches and repairs: Door-handle holes, cracks and water stains.
+* Cornices and ceilings: Matching old profiles and fixing sagging sheets.
+* Rendering: Finishes, colours and what the wall needs first.
+* Renovations: Fitting in with the other trades in a kitchen or bathroom.
+? Can people text me a photo of the hole? = Yes. Your mobile number is on the site, so they can text a photo to it. The form is for written details.
+? I work with ornate old ceilings. Can we feature that? = Yes. Heritage work deserves its own page, because owners of old homes look hard for someone who can do it.
+? I only want work from builders. Can the site do that? = Yes. We write it for them: crew size, square metres you can handle and how you price.
+
+[pool companies] demo=northline-pool-specialists-dubbo shot=pools noun=pool link=Pools
+desc: Websites for Australian pool builders, cleaners and repairers, with a page for each service. Try a working demo here, then see yours free.
+h1: Websites for pool companies, from green water to new tiles.
+lead: Pool work has seasons. The site can push rescues in spring, regular cleaning in summer and renovations once the water turns cold.
+try: A hole in the ground fills with water. | Then open the green pool page and the renovations page. One is a rescue, the other is a project.
+needs: What pool owners want to find.
+- What a regular visit covers: Testing, chemicals, baskets and vacuuming, with chemicals in or out of the price.
+- How long to fix a green one: A usual range and what affects it.
+- Which gear you repair: Pump, filter, chlorinator and heater brands you know.
+- Fence and safety checks: Whether you inspect, and what certificate they get where you work.
+pages: An owner with a dead pump doesn't want to read about new pools.
+* Regular cleaning: Weekly, fortnightly or monthly, and what each suits.
+* Green pool rescue: What you do on day one and what happens after.
+* Equipment repairs: Fix or replace, explained simply.
+* Inspections: For buyers, sellers and landlords.
+* Renovations: Resurfacing, tiles, lights and coping, with photos.
+? We build new pools too. Can the site cover that? = Yes. New builds get a gallery and a page on how the project runs, from council approval to the first swim.
+? Can we sell chemicals through the site? = Our sites are made for calls and enquiries, not online shops. We can link to a shop you already run.
+? Can the front page change with the season? = Yes. Ask us before spring and we move green pool rescues to the top.
+
+[pressure cleaning companies] demo=saltbush-pressure-cleaners-ballarat shot=pressure noun=pressure cleaning link=Pressure cleaning
+desc: Websites for Australian pressure washing and soft washing businesses, led by before and after photos. Try a working demo here, then see yours free.
+h1: Websites for pressure cleaning companies. Nothing sells like a clean stripe.
+lead: You have the easiest before and after photos in any trade. The site's job is to show them fast, then make booking just as quick.
+try: A filthy driveway, cleaned stripe by stripe. | Then open the soft washing page, which explains why low pressure is safe for paint and render.
+needs: What makes people hesitate.
+- Will it damage anything: Explain when you use high pressure and when you don't.
+- Whose water you use: And whether you need them at home to turn it on.
+- What it costs: By area or by job, with one example driveway to compare against.
+- How long it stays clean: An honest answer, and whether you offer a treatment to slow the mould.
+pages: One visit can cover several of these. The site helps people think of the next one.
+* Driveways and paths: Oil, moss and tyre marks, and what won't fully lift.
+* House washing: Low-pressure washing for render, weatherboard and brick.
+* Roof cleaning: Tile and metal, and how you look after the gutters and tanks.
+* Decks and patios: Timber needs a lighter touch. Show that you know.
+* Fences, bins and extras: Easy add-ons while the machine is running.
+? Can I put videos on the site? = Yes, short clips work well here. Send us one and we keep it small so the page still loads fast.
+? I want strata and commercial work. Will this help? = It can. A page for managers covers insurance, after-hours cleaning and regular contracts.
+? Is one page enough to start? = You get more than that. Driveways, house washing and roofs are searched for separately, so each has its own page.
+
+[removalists] demo=riverbend-removalists-toowoomba shot=removalist noun=removalist link=Removalist
+desc: Websites for Australian removalists that make pricing clear and moving day feel organised. Try a working demo here, then see yours free.
+h1: Websites for removalists that take the stress down a notch.
+lead: Moving is already a bad week. The removalist who explains the price, the time and the piano plan looks like the safe choice.
+try: Out of one house and settled into the next. | Then compare the pages for house moves and small moves. A single couch is a job too.
+needs: What movers compare.
+- How the price works: Hourly or fixed, minimum hours, travel time and stairs. Leave nothing for the day itself.
+- What happens if something breaks: Your insurance and what it covers, in ordinary words.
+- Truck and crew size: So they can picture their three-bedroom house in it.
+- What to do beforehand: A short packing list saves you an hour on the day.
+pages: Moving house, moving an office and moving a fridge are three different phone calls.
+* House moves: How the day runs, from first box to last bed.
+* Office moves: Weekend work, labels and getting desks running by Monday.
+* Packing: Full packing, fragile only or just the boxes.
+* Small moves: One item, a few rooms or a marketplace pick-up.
+* Furniture disposal: What you take away, and where it goes.
+? Can people get a quote without a call? = They can send the from, the to and what needs moving through the form. You reply with a price or a question.
+? We do interstate moves. Can the site say which routes? = Yes. We list the routes you run regularly and explain backloading if you offer it.
+? How do I stand out from the cheap ads? = Show your own truck and crew, state your insurance and put your full pricing in writing.
+
+[roofers] demo=granite-roofers-bunbury shot=roofing noun=roofer link=Roofing
+desc: Websites for Australian roofers, with pages for leaks, restoration, re-roofing and storm damage. Try a working demo here, then see yours free.
+h1: Websites for roofers, ready for the morning after a storm.
+lead: Customers can't see their own roof, so they have to trust what you tell them. Photos from up there, explained simply, earn that trust.
+try: Old roof off, new roof on and capped. | Then open the leaks page and the restoration page. One is urgent and one is planned.
+needs: What people can't check for themselves.
+- What you found up there: Promise photos with the quote if you take them. It changes the conversation.
+- Repair or replace: Explain how you decide, so it doesn't feel like a sales pitch.
+- Working safely at height: Your insurance and how you set up. Owners worry about being responsible.
+- How long it lasts: Your warranty on the work, separate from the maker's warranty on the roof.
+pages: A drip in the hallway and a tired tile roof lead to very different jobs.
+* Leaks and repairs: What to do tonight, and what you do tomorrow.
+* Restoration: Cleaning, repointing and coating, and which roofs suit it.
+* Metal re-roofing: Tile to metal, colours and how long the roof is open.
+* Gutters: Replacement, guards and downpipes.
+* Storm damage: Making it safe, then photos and a report for the insurer.
+? Can the site change quickly after a storm? = Yes. Send us a message and we put a storm notice at the top, with what to do first.
+? People think roofers knock on doors and overcharge. How do I beat that? = Show your licence, your real name, local jobs and a written process. Door-knockers rarely have any of those.
+? Do you need drone shots? = They're useful for big roofs. Phone photos from the ladder are fine for repairs.
+
+[rubbish removal companies] demo=bluestone-rubbish-removalists-mount-gambier shot=rubbish noun=rubbish removal link=Rubbish removal
+desc: Websites for Australian rubbish removal businesses that show load prices and what you take. Try a working demo here, then see yours free.
+h1: Websites for rubbish removal companies that get the same-day call.
+lead: By the time they search, they've stopped caring about the junk and just want it gone. Price, what you take and when you can come: that's the page.
+try: A packed garage, empty by the end. | Then open the services. Single items have a page too, because people search for one mattress.
+needs: What gets the booking.
+- Price by load: Quarter, half and full, with a photo of each in your truck or trailer.
+- What you won't take: Paint, asbestos, gas bottles. Say it now and avoid it in the driveway.
+- Who does the lifting: You do. Make that the headline if you like.
+- Where it ends up: What you recycle or donate, only if you really do.
+pages: People describe their mess in different ways. The pages use their words.
+* House clean-outs: Moves, estates and end of lease, handled with some care.
+* Green waste: Branches, palms and that pile behind the shed.
+* Garages and sheds: One visit, and they can park inside again.
+* Builders' waste: Regular pick-ups for renovators and small sites.
+* Single items: Fridge, couch or mattress, with a flat price if you have one.
+? Can people text me photos of the pile? = Yes. Your mobile is on every page, so they can text you photos and you can price from those.
+? How do I compete with skip bins? = By explaining the difference: no permit, no loading and no bin on the lawn for a week. We give that its own section.
+? Can I show different prices for different towns? = Yes, if you charge for distance. A short list by town is clearer than "price on application".
+
+[shed builders] demo=kookaburra-shed-builders-tamworth shot=sheds noun=shed link=Sheds
+desc: Websites for Australian shed and garage builders that show real sizes, uses and finished jobs. Try a working demo here, then see yours free.
+h1: Websites for shed builders who do more than drop off a kit.
+lead: Customers compare your price to a kit online. The site has to show the slab, the approval and the build, so they compare the right things.
+try: Frame up, sheets on, doors in. | Then see the approvals and slabs page. It covers the part most buyers dread.
+needs: What a shed buyer is weighing up.
+- What size they need: Show sheds with a car, a boat or a caravan inside. Metres mean little on their own.
+- Kit or installed: Exactly what each price includes, side by side.
+- Council approval: Who does the paperwork, and roughly how long it takes locally.
+- Built for the wind: How you match the design to the wind rating of their site.
+pages: The use comes first. The size follows.
+* Garden sheds: Small, quick and often the first job for a new customer.
+* Garages and workshops: Doors, power, benches and insulation.
+* Carports: Heights for vans, boats and four-wheel drives.
+* Patios and verandahs: Attached or freestanding, with matching colours.
+* Slabs and approvals: The groundwork, and the order it happens in.
+? I'm a dealer for a shed brand. Can you still build my site? = Yes, as long as you follow the brand's rules on its name and photos. We focus on you as the local builder.
+? Can people design a shed on the site? = Not in 3D. They can send the size, use and colours through the form, and we can link to your supplier's design tool.
+? We build farm sheds as well. Does that need its own page? = Yes. Machinery and hay sheds are a different buyer, with different spans and budgets.
+
+[solar installers] demo=highfield-solar-installers-bendigo shot=solar noun=solar installer link=Solar
+desc: Websites for Australian solar and battery installers that explain the system without the hard sell. Try a working demo here, then see yours free.
+h1: Websites for solar installers people don't have to be wary of.
+lead: Most buyers have had the pushy phone call. Being the local installer who explains things calmly is worth more than another discount banner.
+try: Rails, panels, power on. | Then open the services. Batteries, inverters and car chargers each have a page beside new systems.
+needs: What careful buyers check.
+- Who turns up: Your own team or subcontractors. Local installers should say so proudly.
+- Your accreditation: And your electrical licence, both easy to find and check.
+- What the rebate does: Explained simply, with a link to the government page, because the rules change.
+- Who fixes it later: What happens in year six if the inverter fails.
+pages: New systems get the attention. Batteries, chargers and repairs are often easier to win.
+* Solar systems: How you size one, using their bill and their roof.
+* Batteries: What one will and won't run in a blackout.
+* Inverter replacement: Signs it has failed, and the options.
+* Checks and cleaning: For older systems nobody is looking after.
+* EV chargers: At home and at work, with or without solar.
+? Can you put a savings calculator on the site? = We'd rather not promise people a figure. The form can collect their usual bill and roof type so your quote is based on real numbers.
+? Can we name the panels and batteries we use? = Yes. Buyers research brands heavily, so a short note on why you chose each one is useful.
+? What happens when a rebate changes? = Tell us and we update the wording. We link to the official page so visitors can always check the current rules.
+
+[arborists] demo=westwind-arborists-mackay shot=tree noun=arborist link=Tree services
+desc: Websites for Australian arborists and tree services that show qualifications, insurance and safe work. Try a working demo here, then see yours free.
+h1: Websites for arborists, so people stop hiring a bloke with a chainsaw.
+lead: From the ground, every tree quote looks the same. Your site is where you show the training, the insurance and what happens when it goes right.
+try: Climbed, pruned and safely lowered. | Then open the services. Removal, pruning and stumps are kept apart, the way people search for them.
+needs: What should make them choose you.
+- Your qualification: What it means in one sentence. Most people don't know there are levels.
+- Your insurance: The amount, and that you can send the certificate.
+- Council permission: Whether they need it and whether you help with the application.
+- What's left behind: Logs, mulch and the stump. Say what's included.
+pages: Someone with a branch through the roof reads one page. Someone planning a prune reads another.
+* Tree removal: Tight yards, cranes and trees near wires.
+* Pruning: What good pruning looks like, and why you don't top trees.
+* Stump grinding: Depth, access width and what to do with the chips.
+* Storm work: What to do first, and how you make it safe.
+* Mulch and green waste: Chipped and left, or taken away.
+? I write arborist reports. Can the site promote them? = Yes. Reports for councils and developers get their own page, covering your qualification and turnaround.
+? Can I show big jobs without scaring people? = Yes. A sequence of photos with the drop zone roped off shows control. That's what people want to see.
+? Do I need to list every tree species? = No. Mention the few that cause trouble in your area. Locals will recognise them straight away.
+
+[small businesses] demo=ironbark-books-geraldton shot=general noun=small business link=Local business
+desc: Websites for Australian small businesses and local shops, written and built for you. Try a working demo here, then see yours free.
+h1: Websites for small businesses that aren't tradies.
+lead: Shops, studios, clinics and clubs need the same few things: what you do, where you are, when you're open and how to get in touch. We build that, and write it for you.
+try: A local bookshop opens for the day. | This one is a shop, not a trade. It has pages for bookings, prices, questions and how to find it.
+needs: What a local customer is looking for.
+- Are you open: Hours that are right today, including public holidays.
+- Where to park: Directions, parking and access, which big websites never cover.
+- What you sell or do: In the words your customers use at the counter.
+- What it costs: A price list, a range or how to ask.
+pages: A small business rarely needs fifty pages. It needs a handful of good ones.
+* What you do: Your main products or services, one clear section for each.
+* Bookings: A form, a phone number or a link to the booking tool you use.
+* Prices: As much detail as you're comfortable showing.
+* Common questions: The ten things you answer every week.
+* Find us: Map directions, hours and the best way to reach you.
+? Can I sell products online? = Our sites are built for visits, calls and enquiries. If you already have an online shop, we link to it.
+? My business isn't on your list. Can you still help? = Probably. If you rely on local customers finding you, ask for a demo and see what we make of it.
+? I only have a Facebook page. Is that enough? = It helps, but you don't control it, and not everyone uses it. A site gives Google and your customers one reliable place to check.
