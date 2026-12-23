@@ -1,0 +1,183 @@
+// The chat on flowxel.com. It answers questions from what is on the site, and sends enquiries to Flowxel's email and phone.
+// Add it to a page with <script src="/chat.js" defer></script>. The replies, rules and alerts are in the n8n workflow "Flowxel - Website chatbot".
+(function () {
+  var d = document, ENDPOINT = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-chat', STORE = 'fxChat';
+  if (window.top !== window || !window.fetch || !window.URLSearchParams) return;
+  var HELLO = "Hi, I'm Flowxel's AI assistant. Ask me about websites, prices or the free demo, or leave your details and Evan will get back to you.";
+  var STARTERS = ['What does a website cost?', 'How does the free demo work?', 'Can you replace my old website?'];
+  var FAIL = 'That did not go through. Please try again, call 0473 953 853 or email team@flowxel.com.';
+
+  // The chat is kept for this visit, so it carries on from page to page.
+  var state = { talk: [], open: false, form: false, fill: {}, sent: false };
+  try { var kept = JSON.parse(sessionStorage.getItem(STORE)); if (kept && Array.isArray(kept.talk)) state = kept; } catch (e) {}
+  function save() { try { sessionStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+  var css = d.createElement('style');
+  css.textContent = [
+    '.fxc,.fxc *{box-sizing:border-box}',
+    '.fxc{--ink:#0A0A0A;--linen:#F2EDE3;--paper:#FBF9F4;--indigo:#2D2DFF;--line:rgba(10,10,10,.32);--rule:rgba(10,10,10,.14);--mute:rgba(10,10,10,.68);--up:0px;position:fixed;right:max(1.25rem,env(safe-area-inset-right));bottom:calc(1.25rem + env(safe-area-inset-bottom,0px) + var(--up));z-index:20;font:400 1rem/1.45 "Inter Tight","Helvetica Neue",Arial,sans-serif;color:var(--ink);transition:bottom .25s}',
+    '.fxc [hidden]{display:none!important}',
+    '.fxc button,.fxc input,.fxc textarea{font:inherit;color:inherit;margin:0}',
+    '.fxc button{cursor:pointer}',
+    '.fxc :focus-visible{outline:2px solid var(--indigo);outline-offset:2px}',
+    '.fxc-open{display:flex;align-items:center;gap:.55rem;min-height:3rem;padding:.7rem 1.1rem;border:0;border-radius:8px;background:var(--ink);color:#fff!important;font-weight:600!important;box-shadow:0 6px 24px rgba(10,10,10,.22)}',
+    '.fxc-open:hover{background:var(--indigo)}',
+    '.fxc-panel{display:flex;flex-direction:column;width:min(23.5rem,calc(100vw - 2.5rem));height:min(36rem,calc(100vh - 2.5rem));background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 16px 48px rgba(10,10,10,.24)}',
+    '.fxc-top{display:flex;align-items:center;gap:.75rem;padding:.8rem .6rem .8rem 1rem;border-bottom:1px solid var(--rule);background:var(--linen)}',
+    '.fxc-top p{margin:0 auto 0 0;font-weight:600;line-height:1.2}',
+    '.fxc-top small{display:block;font-size:.8125rem;font-weight:400;color:var(--mute);margin-top:.15rem}',
+    '.fxc-x{width:2.75rem;height:2.75rem;border:0;background:none;border-radius:8px;font-size:1.5rem!important;line-height:1!important}',
+    '.fxc-x:hover{background:var(--rule)}',
+    '.fxc-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:1rem;display:flex;flex-direction:column;gap:.6rem}',
+    '.fxc-log>*{flex:none}',
+    '.fxc-m{margin:0;max-width:86%;padding:.6rem .8rem;border-radius:10px;overflow-wrap:anywhere;white-space:pre-line}',
+    '.fxc-a{align-self:flex-start;background:var(--linen)}',
+    '.fxc-u{align-self:flex-end;background:var(--indigo);color:#fff}',
+    '.fxc-wait::after{content:"";animation:fxc-dots 1.2s steps(1) infinite}',
+    '@keyframes fxc-dots{0%{content:"."}33%{content:".."}66%{content:"..."}}',
+    '.fxc-picks{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem}',
+    '.fxc-picks button{min-height:2.75rem;padding:.5rem .85rem;border:1.5px solid var(--line);border-radius:8px;background:none;text-align:left}',
+    '.fxc-picks button:hover{border-color:var(--ink)}',
+    '.fxc-form{display:grid;gap:.6rem;padding:.9rem;border:1px solid var(--line);border-radius:10px;background:#fff}',
+    '.fxc-form label{display:grid;gap:.2rem;font-size:.875rem;font-weight:500}',
+    '.fxc-form input,.fxc-form textarea,.fxc-say input{width:100%;min-width:0;min-height:2.75rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:1rem!important;font-weight:400}',
+    '.fxc-form textarea{resize:vertical;min-height:4.2rem}',
+    '.fxc-form small{font-size:.8125rem;line-height:1.4;color:var(--mute)}',
+    '.fxc-form .fxc-hp{position:absolute;left:-999em}',
+    '.fxc-err{margin:0;font-size:.875rem;color:#B00020}',
+    '.fxc-go{min-height:2.75rem;padding:.55rem 1rem;border:0;border-radius:8px;background:var(--indigo);color:#fff!important;font-weight:600!important}',
+    '.fxc-go:disabled{opacity:.55;cursor:default}',
+    '.fxc-say{display:flex;gap:.5rem;padding:.7rem .7rem .4rem;border-top:1px solid var(--rule)}',
+    '.fxc-foot{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:0 .9rem .5rem;font-size:.875rem;color:var(--mute)}',
+    '.fxc-foot button{min-height:2.5rem;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:.2em;color:var(--ink)}',
+    '.fxc-foot a{color:var(--ink);text-underline-offset:.2em;padding:.5rem 0}',
+    '@media (max-width:40rem){.fxc.on{inset:0;bottom:0;right:0}.fxc-panel{position:absolute;inset:auto 0 0 0;width:100%;height:var(--vh,100%);max-height:100%;border:0;border-radius:0}}',
+    '@media (prefers-reduced-motion:reduce){.fxc{transition:none}.fxc-wait::after{animation:none;content:"..."}}',
+    '@media print{.fxc{display:none}}'
+  ].join('\n');
+  d.head.appendChild(css);
+
+  function el(tag, cls, text) { var n = d.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+  function button(cls, text) { var b = el('button', cls, text); b.type = 'button'; return b; }
+
+  var root = el('div', 'fxc'), open = button('fxc-open', 'Ask a question');
+  open.setAttribute('aria-expanded', 'false'); open.setAttribute('aria-controls', 'fxc-panel');
+  var panel = el('div', 'fxc-panel'); panel.id = 'fxc-panel'; panel.hidden = true;
+  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Chat with Flowxel');
+  var top = el('div', 'fxc-top'), title = el('p', '', 'Ask Flowxel'), close = button('fxc-x', '\u00d7');
+  title.appendChild(el('small', '', 'AI assistant. Enquiries go straight to Evan.')); close.setAttribute('aria-label', 'Close chat');
+  top.appendChild(title); top.appendChild(close);
+  var log = el('div', 'fxc-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite');
+  var say = el('form', 'fxc-say'), input = el('input'), go = el('button', 'fxc-go', 'Send');
+  input.maxLength = 500; input.placeholder = 'Type your question'; input.setAttribute('aria-label', 'Your question'); input.autocomplete = 'off'; input.enterKeyHint = 'send'; go.type = 'submit';
+  say.appendChild(input); say.appendChild(go);
+  var foot = el('div', 'fxc-foot'), leave = button('', 'Leave my details'), call = el('a', '', 'Call 0473 953 853'); call.href = 'tel:+61473953853';
+  foot.appendChild(leave); foot.appendChild(call);
+  [top, log, say, foot].forEach(function (n) { panel.appendChild(n); });
+  root.appendChild(panel); root.appendChild(open); d.body.appendChild(root);
+
+  function bubble(who, text) { var p = el('p', 'fxc-m fxc-' + who, text); log.appendChild(p); return p; }
+  function down(node) { log.scrollTop = node ? node.offsetTop - log.offsetTop - 12 : log.scrollHeight; }
+
+  function post(data) {
+    data.page = location.origin + location.pathname; data.talk = state.talk;
+    var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 40000);
+    return fetch(ENDPOINT, { method: 'POST', body: new URLSearchParams({ payload: JSON.stringify(data) }), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('refused'); return r.json(); })
+      .then(function (r) { clearTimeout(timer); return r || {}; }, function (e) { clearTimeout(timer); throw e; });
+  }
+
+  var form = null;
+  function showForm() {
+    if (form) form.remove();
+    form = el('form', 'fxc-form'); form.noValidate = true;
+    var f = {};
+    [['name', 'Your name', 'text', 'name'], ['phone', 'Phone', 'tel', 'tel'], ['email', 'Email (optional if you gave a phone number)', 'email', 'email'], ['business', 'Business name (optional)', 'text', 'organization'], ['need', 'What do you need?', 'textarea', 'off']].forEach(function (x) {
+      var label = el('label', '', x[1]), box = el(x[2] === 'textarea' ? 'textarea' : 'input');
+      if (x[2] !== 'textarea') box.type = x[2];
+      box.name = x[0]; box.autocomplete = x[3]; box.maxLength = x[0] === 'need' ? 1500 : x[0] === 'phone' ? 40 : 120; box.value = state.fill[x[0]] || '';
+      box.addEventListener('input', function () { state.fill[x[0]] = box.value; save(); });
+      label.appendChild(box); form.appendChild(label); f[x[0]] = box;
+    });
+    // A box people never see. Only robots fill it in.
+    var trap = el('label', 'fxc-hp', 'Leave this empty'), hp = el('input'); hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; trap.setAttribute('aria-hidden', 'true'); trap.appendChild(hp); form.appendChild(trap);
+    var err = el('p', 'fxc-err'); err.setAttribute('role', 'alert'); err.hidden = true;
+    var send = el('button', 'fxc-go', 'Send to Flowxel'); send.type = 'submit';
+    var fine = el('small', '', 'This chat is sent with your details. By sending it you agree to us calling, emailing or texting you about your enquiry. '), more = el('a', '', 'Privacy policy'); more.href = '/privacy'; fine.appendChild(more);
+    form.appendChild(err); form.appendChild(send); form.appendChild(fine);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      function stop(text, box) { err.textContent = text; err.hidden = false; if (box) box.focus(); }
+      var phone = f.phone.value.replace(/\D/g, ''), mail = f.email.value.trim(), mailOk = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(mail);
+      if (!f.name.value.trim()) return stop('Please add your name.', f.name);
+      if (mail && !mailOk) return stop('That email does not look right.', f.email);
+      if (phone && phone.length < 8) return stop('That phone number looks too short.', f.phone);
+      if (!phone && !mail) return stop('Please add a phone number or an email.', f.phone);
+      err.hidden = true; send.disabled = true; send.textContent = 'Sending...';
+      var data = { type: 'enquiry', website: hp.value };
+      Object.keys(f).forEach(function (k) { data[k] = f[k].value; });
+      post(data).then(function (r) {
+        if (!r.ok) { send.disabled = false; send.textContent = 'Send to Flowxel'; return stop(r.reply || FAIL); }
+        form.remove(); form = null; state.form = false; state.sent = true; state.fill = {};
+        var text = 'Thanks, that has gone straight to Evan, who will get back to you. Anything else you would like to know?';
+        state.talk.push({ r: 'a', t: text }); save(); bubble('a', text); down(); input.focus();
+      }).catch(function () { send.disabled = false; send.textContent = 'Send to Flowxel'; stop(FAIL); });
+    });
+    log.appendChild(form); state.form = true; save();
+  }
+
+  var busy = false, picks = null;
+  function ask(q) {
+    q = (q || '').replace(/\s+/g, ' ').trim();
+    if (busy) return;
+    if (q.length < 2) { input.focus(); return; }
+    busy = true; go.disabled = true; input.value = '';
+    if (picks) { picks.remove(); picks = null; }
+    state.talk.push({ r: 'u', t: q.slice(0, 500) }); state.talk = state.talk.slice(-30); save();
+    var mine = bubble('u', q), wait = bubble('a', 'One moment'); wait.classList.add('fxc-wait'); down();
+    post({ type: 'chat' }).then(function (r) {
+      wait.classList.remove('fxc-wait'); wait.textContent = r.reply || FAIL;
+      if (!r.ok) { state.talk.pop(); save(); return; }
+      state.talk.push({ r: 'a', t: r.reply });
+      // Details they typed are filled in for them, but never over something they changed in the form.
+      Object.keys(r.fill || {}).forEach(function (k) { if (r.fill[k] && !state.fill[k]) state.fill[k] = r.fill[k]; });
+      if ((r.form && !state.sent) || form) showForm();
+      save(); down(mine);
+    }).catch(function () { wait.classList.remove('fxc-wait'); wait.textContent = FAIL; state.talk.pop(); save(); down(); })
+      .then(function () { busy = false; go.disabled = false; });
+  }
+
+  bubble('a', HELLO);
+  state.talk.forEach(function (m) { bubble(m.r, m.t); });
+  if (!state.talk.length) {
+    picks = el('div', 'fxc-picks');
+    STARTERS.forEach(function (q) { var b = button('', q); b.addEventListener('click', function () { ask(q); input.focus(); }); picks.appendChild(b); });
+    log.appendChild(picks);
+  }
+  if (state.form) showForm();
+
+  // On phones the chat fills the space above the keyboard.
+  var view = window.visualViewport;
+  function fit() { if (view) { root.style.setProperty('--vh', view.height + 'px'); panel.style.bottom = small.matches ? Math.max(0, window.innerHeight - view.height - view.offsetTop) + 'px' : ''; } }
+  var small = window.matchMedia('(max-width: 40rem)');
+  if (view) { view.addEventListener('resize', fit); view.addEventListener('scroll', fit); }
+
+  function toggle(on, focus) {
+    state.open = on; save();
+    panel.hidden = !on; open.hidden = on; root.classList.toggle('on', on); open.setAttribute('aria-expanded', String(on));
+    d.documentElement.style.overflow = on && small.matches ? 'hidden' : '';
+    if (on) { fit(); down(); }
+    if (focus) (on ? (small.matches ? close : input) : open).focus();
+  }
+  open.addEventListener('click', function () { toggle(true, true); });
+  close.addEventListener('click', function () { toggle(false, true); });
+  panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false, true); });
+  say.addEventListener('submit', function (e) { e.preventDefault(); ask(input.value); });
+  leave.addEventListener('click', function () { if (!form) { if (picks) { picks.remove(); picks = null; } showForm(); } down(form); form.querySelector('input').focus(); });
+  if (state.open && !small.matches) toggle(true);
+
+  // The Call / Get a demo bar slides up on phones. The chat button sits above it.
+  var dock = d.querySelector('.dock');
+  function lift() { root.style.setProperty('--up', dock.classList.contains('up') && getComputedStyle(dock).display !== 'none' ? dock.offsetHeight - 8 + 'px' : '0px'); }
+  if (dock && window.MutationObserver) { new MutationObserver(lift).observe(dock, { attributes: true, attributeFilter: ['class'] }); window.addEventListener('resize', lift); lift(); }
+})();
