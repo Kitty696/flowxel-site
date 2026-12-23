@@ -6,6 +6,10 @@
 <title>Pricing | Flowxel</title>
 <meta name="description" content="What a Flowxel website costs: one fee for the website, then a monthly plan you can cancel any time.">
 <link rel="canonical" href="https://flowxel.com/pricing">
+<link rel="alternate" hreflang="en-AU" href="https://flowxel.com/pricing">
+<link rel="alternate" hreflang="en-GB" href="https://flowxel.com/pricing/uk">
+<link rel="alternate" hreflang="en-US" href="https://flowxel.com/pricing/us">
+<link rel="alternate" hreflang="x-default" href="https://flowxel.com/pricing">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 @font-face { font-family: "Inter Tight"; font-weight: 400; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-400-normal.woff2") format("woff2"); }
@@ -376,6 +380,8 @@ footer :focus-visible { outline-color: var(--linen); }
   var here = "/pricing", to = {"AU": "/pricing", "US": "/pricing/us", "GB": "/pricing/uk"}, h = document.documentElement, done = false;
   try { if (sessionStorage.getItem('fxMarket')) return; } catch (e) {}
   if (!window.fetch) return;
+  // Search engines mostly visit from the US. Let them read each country's page instead of being sent to the US one.
+  if (/bot|crawl|spider|slurp/i.test(navigator.userAgent)) return;
   h.className += ' routing';
   var show = function () { if (!done) { done = true; h.className = h.className.replace(' routing', ''); } };
   setTimeout(show, 1500);
