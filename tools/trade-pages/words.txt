@@ -2,7 +2,7 @@
 # Keep each page about its own trade. Copying text between trades makes the pages worth less to Google.
 #
 # [who the page is for]  demo = the sample site shown on the page, shot = its picture in img/showcase,
-#                        noun = the trade in a few words, link = its name in the home page list
+#                        noun = the trade in a few words, link = its name on the home page
 # desc = the text under the title in Google. try = heading | text beside the demo.
 # needs / pages = section headings, followed by "- point: text" and "* job: text". ? question = answer
 

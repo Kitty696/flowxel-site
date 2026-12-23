@@ -287,13 +287,14 @@ def hub():
 
 
 def link_home():
-    # The home page list of sample sites leads to these pages, where each sample can be tried.
+    # Every sample site on the home page leads to its trade's page, where it can be tried.
     path = ROOT / 'index.html'
     text = path.read_text(encoding='utf-8')
-    links = ''.join(f'<li><a href="/{slug(t)}">{E(t["link"])}</a></li>' for t in BY_NAME) + f'<li><a href="{HUB}">See every trade</a></li>'
-    text, n = re.subn(r'<ul class="all">.*?</ul>', lambda m: f'<ul class="all">{links}</ul>', text, flags=re.S)
+    arrow = '<span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'
+    cards = ''.join(f'''<a class="sample" href="/{slug(t)}"><span class="shot site"><img src="/img/showcase/{t['shot']}.webp" width="1120" height="700" alt="Sample {E(t['noun'])} website" loading="lazy"></span><span class="meta"><span><b>{E(t['link'])}</b></span>{arrow}</span></a>''' for t in BY_NAME)
+    text, n = re.subn(r'<div class="samples all33">.*?</div>', lambda m: f'<div class="samples all33">{cards}</div>', text, flags=re.S)
     if n != 1:
-        raise SystemExit('index.html has changed: could not find the list of sample sites')
+        raise SystemExit('index.html has changed: could not find the sample sites')
     path.write_text(text, encoding='utf-8')
 
 
