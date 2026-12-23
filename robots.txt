@@ -1,3 +1,6 @@
+# Demos and samples are kept out of Google by a noindex tag on each page.
+# Don't block /demo/ here: Google can only obey that tag if it is allowed to open the page.
 User-agent: *
 Allow: /
-Disallow: /demo/
+
+Sitemap: https://flowxel.com/sitemap.xml

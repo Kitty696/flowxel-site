@@ -21,6 +21,10 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
+    // One address for Google and customers: www goes to flowxel.com. Forms and webhooks (POST) are left alone.
+    if (url.hostname === 'www.flowxel.com' && (request.method === 'GET' || request.method === 'HEAD')) {
+      return Response.redirect(`https://flowxel.com${pathname}${url.search}`, 301);
+    }
     // Quote forms on live sites post here, from flowxel.com or the client's domain.
     if (pathname === '/api/site-lead') return guard('site-lead', () => handleSiteLead(request, env, ctx), 'Could not send.');
     if (pathname.startsWith('/api/site-lead/')) return guard('site-lead', () => fetchSiteLead(request, env, pathname.slice(15)), 'Could not load.');
