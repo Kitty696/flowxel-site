@@ -32,6 +32,9 @@
     var j = (location.search.match(/[?&]j=([^&]*)/) || [])[1];
     if (j) { try { j = decodeURIComponent(j.replace(/\+/g, ' ')); } catch (e) { j = ''; }
       [].forEach.call(qf.querySelectorAll('input[name=j]'), function (r) { if (r.value === j) r.checked = true; }); }
+    // a job sheet filled in on the home page arrives with its extra lines already written in the notes
+    var dn = (location.search.match(/[?&]d=([^&]*)/) || [])[1], ta = qf.querySelector('textarea[name=d]');
+    if (dn && ta) { try { ta.value = decodeURIComponent(dn.replace(/\+/g, ' ')).slice(0, 300); } catch (e) {} }
     qf.addEventListener('submit', function (e) {
       e.preventDefault(); var ok = true;
       [].forEach.call(qf.querySelectorAll('input[required]'), function (f) { var bad = !f.value.trim(); f.classList.toggle('bad', bad); if (bad && ok) { f.focus(); ok = false; } });
@@ -45,6 +48,142 @@
       qf.classList.add('sent'); qf.querySelector('.ok').hidden = false;
     });
   })();
+
+  var el = function (t, c, x) { var e = d.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  var enc = function (v) { return encodeURIComponent(v).replace(/%20/g, '+'); };
+
+  // The quote block's list of services becomes a job sheet you fill in: tap a line and it gets ticked, the first tick
+  // lands a rubber stamp, and the button carries the whole sheet to the contact form. Built here from the plain links,
+  // so it also reaches demos that were built before it existed, and the links still work without JS.
+  var pk = d.querySelector('.pick');
+  if (pk && pk.querySelector('a.chip') && pk.querySelector('a.b')) (function () {
+    var chips = [].slice.call(pk.querySelectorAll('a.chip')), go = pk.querySelector('a.b'), h3 = pk.querySelector('h3'), sm = pk.querySelector('small');
+    var base = go.getAttribute('href'), goT = go.textContent, free = /free (quote|estimate)/i.exec(goT);   // a trade; other businesses say "Get in touch"
+    var name = ((d.querySelector('.ft .base span') || {}).textContent || '').replace(/^©\s*/, '');
+    var now = new Date(), day = now.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][now.getMonth()];
+    var paper = el('div', 'dk-p'), top = el('div', 'dk-top'), list = el('ul', 'dk-l'), sum = el('p', 'dk-sum', 'Tick what you need');
+    top.appendChild(el('span', '', name)); var tr = el('span', '', free ? 'Job sheet' : 'Your list'); tr.appendChild(el('i', '', ' · ' + day)); top.appendChild(tr);
+    var picked = [];
+    var draw = function () {
+      var n = picked.length, names = picked.map(function (b) { return b.dataset.n; });
+      sum.textContent = n ? n + (n > 1 ? ' lines' : ' line') + ' ticked' : 'Tick what you need';
+      go.textContent = n && free ? 'Send this job sheet' : goT;
+      go.setAttribute('href', n ? base + '?j=' + enc(names[0]) + (n > 1 ? '&d=' + enc('Also: ' + names.slice(1).join(', ')) : '') : base);
+      picked.forEach(function (b, k) { b.querySelector('em').textContent = '0' + (k + 1); });
+      if (n && !pk.classList.contains('on')) { paper.classList.remove('hit'); void paper.offsetWidth; paper.classList.add('hit'); }
+      pk.classList.toggle('on', n > 0);
+    };
+    chips.forEach(function (c) {
+      var li = el('li'), b = el('button'), bx = el('i', 'bx');
+      b.type = 'button'; b.dataset.n = c.textContent; b.setAttribute('aria-pressed', 'false');
+      bx.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M4 13.5 9.5 19 21 5"/></svg>';
+      b.appendChild(bx); b.appendChild(el('span', '', c.textContent)); b.appendChild(el('em'));
+      b.addEventListener('click', function () {
+        var k = picked.indexOf(b);
+        if (k < 0) picked.push(b); else { picked.splice(k, 1); b.querySelector('em').textContent = ''; }
+        b.setAttribute('aria-pressed', k < 0 ? 'true' : 'false'); draw();
+      });
+      li.appendChild(b); list.appendChild(li);
+    });
+    var st = el('span', 'dk-st'); st.setAttribute('aria-hidden', 'true');
+    st.appendChild(el('b', '', free ? 'Free ' + free[1] : 'Got it')); st.appendChild(el('i', '', free ? 'No pressure' : 'We read every one'));
+        paper.appendChild(top); if (h3) paper.appendChild(h3); paper.appendChild(list); paper.appendChild(sum); paper.appendChild(go); if (sm) paper.appendChild(sm); paper.appendChild(st);
+    pk.textContent = ''; pk.appendChild(paper); pk.classList.add('dk');
+    // the sheet leans a little towards the pointer, like paper on a clipboard
+    var qi = pk.closest('.q-in');
+    if (FINE && !RM && qi) {
+      qi.addEventListener('pointermove', function (e) {
+        var r = pk.getBoundingClientRect();
+        paper.style.setProperty('--rx', clamp((e.clientY - r.top - r.height / 2) / r.height, -1, 1) * -3 + 'deg');
+        paper.style.setProperty('--ry', clamp((e.clientX - r.left - r.width / 2) / r.width, -1, 1) * 4 + 'deg');
+      });
+      qi.addEventListener('pointerleave', function () { paper.style.setProperty('--rx', '0deg'); paper.style.setProperty('--ry', '0deg'); });
+    }
+  })();
+
+  // Before and after: the film's first and finished stills in one frame, with a handle you drag across to wipe between them.
+  // Demo pages with a trade film only (a live site shows the business's own work, and a shop has no "before").
+  var fhB = d.querySelector('.fh[data-src]'), svB = d.querySelector('.sv'), tk = d.querySelectorAll('.fh-r li');
+  if (fhB && svB && d.querySelector('.fx') && /free (quote|estimate)/i.test((d.querySelector('.fh .ctas .b') || {}).textContent || '')) (function () {
+    var src = fhB.dataset.src, sec = el('section', 'ba'), w = el('div', 'w'), hd2 = el('div', 'ba-h'), f = el('div', 'ba-f');
+    hd2.appendChild(el('h2', '', 'Before and after')); hd2.appendChild(el('p', 'lede', 'Same spot, same camera. Drag the handle across.'));
+    var im = function (u, c) { var i = el('img', c); i.src = src + u; i.alt = ''; i.loading = 'lazy'; i.draggable = false; return i; };
+    var knob = el('span', 'ba-k'), rng = el('input');
+    knob.innerHTML = '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 7-5 5 5 5"/><path d="m15 7 5 5-5 5"/></svg></i>';
+    rng.type = 'range'; rng.min = 0; rng.max = 100; rng.value = 50; rng.className = 'sr'; rng.setAttribute('aria-label', 'Wipe between before and after');
+    f.appendChild(im('after.webp', 'ba-a')); f.appendChild(im('f001.webp', 'ba-b'));
+    f.appendChild(el('span', 'ba-t l', tk.length > 3 ? 'Before: ' + tk[0].textContent.toLowerCase() : 'Before'));
+    f.appendChild(el('span', 'ba-t r', tk.length > 3 ? 'After: ' + tk[3].textContent.toLowerCase() : 'After'));
+    f.appendChild(knob); f.appendChild(rng);
+    w.appendChild(hd2); w.appendChild(f); sec.appendChild(w);
+    svB.parentNode.insertBefore(sec, svB.nextSibling);
+    var set = function (p, glide) { p = clamp(p, 0, 100); f.classList.toggle('gl', !!glide); f.style.setProperty('--p', p + '%'); rng.value = p; };
+    var at = function (e) { var r = f.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+    var down = false;
+    f.addEventListener('pointerdown', function (e) { if (e.button) return; down = true; f.classList.add('dn'); try { f.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
+    f.addEventListener('pointermove', function (e) { if (down) at(e); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { f.addEventListener(n, function () { down = false; f.classList.remove('dn'); }); });
+    rng.addEventListener('input', function () { set(+rng.value, true); });
+    set(50);
+    // one sweep when it arrives, so it's obvious the handle moves
+    if (!RM && 'IntersectionObserver' in W) {
+      var io = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting) return; io.disconnect();
+        setTimeout(function () { if (!down) set(82, true); }, 300); setTimeout(function () { if (!down) set(24, true); }, 1200); setTimeout(function () { if (!down) set(50, true); }, 2200);
+      }, { threshold: .55 });
+      io.observe(f);
+    }
+  })();
+
+  // Depth: photos and the opening film shift a little against the pointer, and their frames tilt towards it (mouse only)
+  if (FINE && !RM) (function () {
+    d.querySelectorAll('.st-v,.aerial,.ba-f,.fh-s').forEach(function (b) {
+      var flat = b.classList.contains('fh-s') || b.classList.contains('ba-f');   // these only shift; a frame you drag shouldn't lean
+      b.classList.add('px');
+      b.addEventListener('pointermove', function (e) {
+        var r = b.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width - .5, -.5, .5), y = clamp((e.clientY - r.top) / r.height - .5, -.5, .5);
+        b.style.setProperty('--mx', (-x * (flat ? 28 : 20)).toFixed(1) + 'px'); b.style.setProperty('--my', (-y * (flat ? 18 : 20)).toFixed(1) + 'px');
+        if (!flat) { b.style.setProperty('--tx', (-y * 5).toFixed(2) + 'deg'); b.style.setProperty('--ty', (x * 6).toFixed(2) + 'deg'); }
+      });
+      b.addEventListener('pointerleave', function () { ['--mx', '--my', '--tx', '--ty'].forEach(function (k) { b.style.removeProperty(k); }); });
+    });
+  })();
+
+  // "Stuff people ask" becomes a message thread: tap a question and it's sent as your message, then the answer is typed back.
+  // The first one sends itself when the thread scrolls into view, so it's clear what the buttons do.
+  d.querySelectorAll('.faq').forEach(function (fq) {
+    var ds = [].slice.call(fq.querySelectorAll('details'));
+    if (ds.length < 2) return;
+    var qa = ds.map(function (x) { return [(x.querySelector('summary') || x).textContent, (x.querySelector('p') || x).textContent]; });
+    var tx = el('div', 'tx'), log = el('div', 'tx-log'), qs = el('div', 'tx-qs'), busy = 0;
+    log.setAttribute('aria-live', 'polite');
+    var ask = function (i, btn) {
+      if (btn) { if (btn.disabled) return; btn.disabled = true; btn.classList.add('sent'); }
+      log.appendChild(el('p', 'tx-b me', qa[i][0]));
+      var a = el('p', 'tx-b ty'); a.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(a);
+      busy++;
+      setTimeout(function () {
+        a.className = 'tx-b'; a.textContent = qa[i][1];
+        if (btn) btn.remove();
+        if (!--busy && !qs.children.length) tx.classList.add('done');
+        if (ST) ST.refresh();
+      }, RM ? 0 : 650 + Math.min(700, qa[i][1].length * 5));
+    };
+    qa.forEach(function (x, i) {
+      var b = el('button', 'tx-q'); b.type = 'button'; b.appendChild(el('span', '', x[0]));
+      b.insertAdjacentHTML('beforeend', '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>');
+      b.addEventListener('click', function () { ask(i, b); });
+      qs.appendChild(b);
+    });
+    tx.appendChild(log); tx.appendChild(qs);
+    ds.forEach(function (x) { x.hidden = true; });
+    fq.insertBefore(tx, ds[0]);
+    var first = function () { ask(0, qs.firstChild); };
+    if ('IntersectionObserver' in W) {
+      var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); setTimeout(first, RM ? 0 : 500); } }, { threshold: .4 });
+      io.observe(tx);
+    } else first();
+  });
 
   // hero headline: lines rise out of a mask (one orchestrated moment on load)
   var h1 = d.querySelector('.hx h1,.ih h1,.fh h1'), h1split = null;
@@ -427,7 +566,7 @@
       if (W.innerWidth > 760) gl.forEach(function (m, k) { if (k) G.fromTo(m, { y: k % 2 ? 26 : 0 }, { y: k % 2 ? -26 : 0, ease: 'none', scrollTrigger: { trigger: '.gl-g', start: 'top bottom', end: 'bottom top', scrub: .6 } }); });
     }
     G.from('.rv-l figure', { y: 30, opacity: 0, duration: .9, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: '.rv-l', start: 'top 82%', once: true } });
-    G.from('.faq details', { y: 20, opacity: 0, duration: .7, ease: 'expo.out', stagger: .06, scrollTrigger: { trigger: '.faq', start: 'top 80%', once: true } });
+    G.from('.faq .tx,.faq details:not([hidden])', { y: 20, opacity: 0, duration: .7, ease: 'expo.out', stagger: .06, scrollTrigger: { trigger: '.faq', start: 'top 80%', once: true } });
     G.from('.pick', { y: 40, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.q-in', start: 'top 80%', once: true } });
     if (d.readyState === 'complete') ST.refresh(); else W.addEventListener('load', function () { ST.refresh(); });
   });
@@ -450,13 +589,15 @@
       v.addEventListener('loadeddata', function () { got = 0; v.previousElementSibling && (v.previousElementSibling.style.opacity = 0); st && st.update(); if (!raf) raf = requestAnimationFrame(step); }, { once: true });
     }, { rootMargin: '600px 0px' });
     io.observe(box);
-    st = ST.create({ trigger: box, start: 'top 85%', end: 'bottom 35%', onUpdate: function (s) { want = s.progress * ((v.duration || 5) - .05); if (!raf) raf = requestAnimationFrame(step); } });
+    var xv = box.classList.contains('x');   // an exploded view is fully apart by the time it sits mid-screen, and its part names show then
+    st = ST.create({ trigger: box, start: 'top 85%', end: xv ? 'center 60%' : 'bottom 35%', onUpdate: function (s) { if (xv) box.classList.toggle('open', s.progress > .96); want = s.progress * ((v.duration || 5) - .05); if (!raf) raf = requestAnimationFrame(step); } });
   });
   // videos play only while on screen (also without GSAP)
   if (!RM && 'IntersectionObserver' in W) {
     var lite = !!(navigator.connection && navigator.connection.saveData);
     var arm = function (v) {
       if (v.src || lite) return;
+      if (v.hasAttribute('data-once')) v.addEventListener('ended', function () { v.parentNode.classList.add('open'); });
       v.preload = 'auto'; v.src = v.dataset.src;
       // the still stays up until the film has a frame to show, so there is never a blank or frozen first moment
       v.addEventListener('playing', function () { v.previousElementSibling && (v.previousElementSibling.style.opacity = 0); }, { once: true });
