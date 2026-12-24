@@ -234,7 +234,7 @@
     var pad = function (n) { return ('00' + n).slice(-3); };
     function size() {
       // never draw bigger than the frames themselves: the browser scales the canvas up for free, and each draw stays cheap
-      var r = Math.min(W.devicePixelRatio || 1, 2), k = Math.min(1, (small ? 960 : 1600) / (Math.max(st.clientWidth, st.clientHeight) * r));
+      var r = Math.min(W.devicePixelRatio || 1, 2), k = Math.min(1, (small ? 1280 : 1920) / (Math.max(st.clientWidth, st.clientHeight) * r));
       var cw = Math.round(st.clientWidth * r * k), ch = Math.round(st.clientHeight * r * k);
       if (cw === cv.width && ch === cv.height) return;   // a phone's address bar sliding away is not a new size: leave the picture alone
       cv.width = cw; cv.height = ch; drawn = ''; paint();
