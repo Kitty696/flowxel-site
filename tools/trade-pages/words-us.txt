@@ -141,7 +141,7 @@ pages: Cabinet painting is its own search now, and so is exterior work. Give the
 ? Can I offer online estimates? = The form can ask for room count and photos can follow by text or email. We'd avoid a calculator that promises a price you haven't checked.
 ? Do realtors look at painter websites? = They look for speed, insurance and before and after photos, so we can give them a short page of their own.
 
-[house cleaners] demo=keystone-house-cleaners-greenville shot=us-cleaner noun=house cleaning company link=House cleaners
+[house cleaners] demo=keystone-house-cleaners-greenville shot=us-cleaner noun=house cleaning company link=House cleaners title=Cleaning business website design
 desc: House cleaning website design for cleaning businesses and maid services, with recurring, deep and move-out pages. Try a sample, then see yours free.
 h1: House cleaning websites people feel safe calling.
 lead: You're asking someone to hand over a key. Names, faces, insurance and clear pricing do more for you than a stock photo of a mop.

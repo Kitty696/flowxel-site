@@ -646,7 +646,7 @@ pages: Someone with a branch through the roof reads one page. Someone planning a
 ? Can I show big jobs without scaring people? = Yes. A sequence of photos with the drop zone roped off shows control. That's what people want to see.
 ? Do I need to list every tree species? = No. Mention the few that cause trouble in your area. Locals will recognise them straight away.
 
-[small businesses] demo=ironbark-books-geraldton shot=general noun=small business link=Local business
+[small businesses] demo=ironbark-books-geraldton shot=general noun=small business link=Local business title=Small business website design in Australia
 desc: Websites for Australian small businesses and local shops, written and built for you. Try a working demo here, then see yours free.
 h1: Websites for small businesses that aren't tradies.
 lead: Shops, studios, clinics and clubs need the same few things: what you do, where you are, when you're open and how to get in touch. We build that, and write it for you.

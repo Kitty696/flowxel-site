@@ -192,6 +192,8 @@ def ld(data):
 
 
 def title(t):
+    if t.get('title'):
+        return t['title'] + ' | Flowxel'
     long = f"Website design for {t['plural']} in Australia | Flowxel"
     return long if len(long) <= 60 else f"Website design for {t['plural']} | Flowxel"
 
@@ -300,7 +302,7 @@ def page(t):
 
 
 def hub():
-    name = 'Tradie website samples: find your trade | Flowxel'
+    name = 'Tradie website design: samples for 33 trades | Flowxel'
     desc = f'Websites for tradies and local businesses. Pick your trade from {len(TRADES)}, try a working sample site and see what yours could look like before you pay.'
     items = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
         {'@type': 'ListItem', 'position': i, 'name': f"Websites for {t['plural']}", 'url': f'{SITE}/{slug(t)}'} for i, t in enumerate(BY_NAME, 1)]}
@@ -311,7 +313,7 @@ def hub():
   <section class="hero">
     <div class="wrap">
       <p class="crumb"><a href="/">Home</a> / Websites by trade</p>
-      <h1>Websites for tradies, sorted by trade.</h1>
+      <h1>Tradie website design, sorted by trade.</h1>
       <p class="lead">A locksmith's customer is in a hurry. A builder's customer takes weeks. Pick your trade to see what we'd put on your site, and try a working sample.</p>
       <div class="cta"><a class="btn" href="/#demo">Get my free demo</a><a class="tel" href="tel:+61473953853">or call 0473 953 853</a></div>
     </div>

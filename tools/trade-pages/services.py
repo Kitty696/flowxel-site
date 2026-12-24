@@ -14,10 +14,10 @@ SERVICES = [
     {
         'path': '/local-seo',
         'name': 'Local SEO and Google Business Profile',
-        'title': 'Local SEO for tradies and local businesses | Flowxel',
+        'title': 'SEO for tradies: local SEO and Google setup | Flowxel',
         'desc': 'Local SEO for Australian tradies and local businesses: your Google Business Profile, your website wording and honest reviews. No ranking promises.',
         'card': 'Your Google listing, website wording and reviews, set up so people nearby can find you.',
-        'h1': 'Local SEO, so people nearby can find you.',
+        'h1': 'SEO for tradies, so people nearby can find you.',
         'lead': "When someone searches your trade and town, Google looks at your listing, your website and your reviews. We get all three in order and show you where you stand.",
         'status': '',
         'gets_h': 'What gets set up.',
@@ -48,10 +48,10 @@ SERVICES = [
     {
         'path': '/google-ads-management',
         'name': 'Google Ads management',
-        'title': 'Google Ads management for tradies | Flowxel',
+        'title': 'Google Ads for tradies: setup and management | Flowxel',
         'desc': 'Small local Google Ads campaigns for Australian tradies and local businesses. Your own account, a budget you set, and a plain report every month.',
         'card': 'Small local campaigns for the jobs you want more of, with a plain monthly report.',
-        'h1': 'Google Ads for the jobs you want more of.',
+        'h1': 'Google Ads for tradies who want more of the right jobs.',
         'lead': 'Ads put you in front of people who are searching right now. We keep the campaign small, local and aimed at the work you actually want.',
         'status': '',
         'gets_h': 'What we look after.',
@@ -270,7 +270,7 @@ def write(b):
     cards = [('Websites', b.HUB, f'Built for phones first, with a page for each job you want. {b.SITE_PRICE} once, including GST.')]
     cards += [(s['name'], s['path'], s['card'] + (' ' + s.get('soon', 'Not switched on yet.') if s['status'] else '')) for s in SERVICES]
     cards += [('Hosting and care', '/pricing', f'We keep your site online and make small changes when your hours or services move. From {b.HOST_PRICE} a month, including GST.')]
-    name = 'Services for tradies and local businesses | Flowxel'
+    name = 'Marketing for tradies and local businesses | Flowxel'
     desc = 'Websites, local SEO, Google Ads, chatbots, SMS auto-reply and an AI receptionist for Australian tradies and local businesses, with prices.'
     listing = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
         {'@type': 'ListItem', 'position': i, 'name': s['name'], 'url': b.SITE + s['path']} for i, s in enumerate(SERVICES, 1)]}
