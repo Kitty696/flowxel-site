@@ -10,5 +10,24 @@
    ["Brian Knowles", "Great service and everything works as per their recommendations. They were punctual , explaining the job and making sure the installation was where we expected it, then went to work with minimal disruptions and left the worksite (our home) as they found it."],
    ["Jeremy Wiltshire", "Josh was personable and professional."]
   ]
+ },
+ "photos": {
+  "source": "Fallon Solutions' own website (fallonsolutions.com.au), looked at 24 Dec 2026",
+  "services": [
+   ["https://fallonsolutions.com.au/wp-content/uploads/2024/04/Drain-clearing-IMG_0875-1536x1024.jpg", "A Fallon plumber clearing a kitchen sink drain", "38% 50%"],
+   ["https://fallonsolutions.com.au/wp-content/uploads/2025/08/IMG_2663-1536x1024.jpg", "A Fallon plumber connecting a Rinnai hot water unit", "58% 50%"],
+   ["https://fallonsolutions.com.au/wp-content/uploads/2025/04/fallon-plumber-1.webp", "A Fallon plumber working under a kitchen sink", "68% 50%"],
+   ["https://fallonsolutions.com.au/wp-content/uploads/2024/06/Gas-Fitting.webp", "A Fallon gas fitter hooking up a gas hot water unit", "46% 50%"],
+   ["https://fallonsolutions.com.au/wp-content/uploads/2024/06/IMG_8513-1536x1024.jpg", "A Fallon plumber fitting a toilet", "62% 50%"]
+  ],
+  "close": ["https://fallonsolutions.com.au/wp-content/uploads/2024/08/IMG_8828-1536x1024.jpg", "One of the Fallon team beside a Fallon van", "30% 30%"],
+  "wide": ["https://fallonsolutions.com.au/wp-content/uploads/2026/07/fallon-plumbers-1536x1024.webp", "Four of the Fallon team in front of a Fallon van", "50% 60%"],
+  "team": [
+   ["https://fallonsolutions.com.au/wp-content/uploads/2026/07/IMG_7194-1536x1308.webp", "The Fallon team sharing a laugh", "60% 50%"],
+   ["https://fallonsolutions.com.au/wp-content/uploads/2024/06/IMG_0867-1536x1024.jpg", "One of the Fallon team at a customer's home", "45% 40%"],
+   ["https://fallonsolutions.com.au/wp-content/uploads/2024/10/unnamed-1-1-rotated-1.jpg", "A Fallon plumber plumbing in a hot water system", "50% 60%"],
+   ["https://fallonsolutions.com.au/wp-content/uploads/2024/04/IMG_8145-1536x1024.jpg", "The Fallon team catching up over coffee", "70% 40%"],
+   ["https://fallonsolutions.com.au/wp-content/uploads/2024/06/Plumbing-Services.webp", "A Fallon plumber fixing pipes under a sink", "40% 50%"]
+  ]
  }
 }

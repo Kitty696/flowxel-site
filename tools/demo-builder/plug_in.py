@@ -6,7 +6,7 @@ The JSON file holds {"lead": {...}, "google": {...}} as for gen.py. On top of th
 - /demo/<slug>/plugged-in/, a page for the owner showing the missed-call text, the AI receptionist, the chat and the Google
   setup, linked from the preview bar.
 Everything on that page is a sample. It must keep saying so: no text is sent and no call is answered from a demo."""
-import glob, json, os, sys
+import glob, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import gen, trades
 from html import escape as E
@@ -29,6 +29,8 @@ CSS = """<style>
 .pg-l{margin-top:24px;list-style:none}.pg-l li{padding:16px 0;border-top:1px solid var(--line)}
 @media (max-width:960px){.pg .w{grid-template-columns:minmax(0,1fr)}.pg.f .w>div:first-child{order:0}}
 </style>"""
+
+DIR = '/demo/_/img/plumber/'   # our sample photos for the trade, swapped for the business's own when the JSON has "photos"
 
 def bubbles(rows):
     return '<div class="tx-log">' + ''.join(f'<p class="tx-b{" me" if me else ""}">' + (f'<small>{E(who)}</small>' if who else '') + f'{E(t)}</p>' for me, who, t in rows) + '</div>'
@@ -75,6 +77,30 @@ def extras(name, phone, town, state, title, desc, base):
 </main>
 <script>document.querySelector('[data-chat]').addEventListener('click',function(){{var b=document.querySelector('.fxc-open');if(b)b.click();}});</script>"""
 
+def own_photos(h, p, name, page):
+    """The business's own photos in place of our sample ones. p: {services: [5], close, wide, team: [...]}, each photo [url, what it
+    shows, where to keep the crop centred]. They load from the business's own website, so check them again before a demo is shown."""
+    img = lambda r: f'<img src="{E(r[0])}" alt="{E(r[1])}" loading="lazy" style="object-position:{r[2]}">'
+    deco = lambda r: re.sub(r' alt="[^"]*"', ' alt=""', img(r))
+    d = re.escape(DIR)
+    h = re.sub(rf'<video [^>]*(?:data-v|data-src)="{d}s\d\.mp4"[^>]*></video>', '', h)   # hover films of our sample plumber
+    def swap(m):
+        r = p['services'][int(m.group(1)) - 1]
+        out = deco(r) if 'alt=""' in m.group(0) else img(r).replace(' loading="lazy"', '')
+        return out.replace('<img ', '<img class="th" ', 1) if 'class="th"' in m.group(0) else out
+    h = re.sub(rf'<img [^>]*src="{d}s(\d)\.webp"[^>]*>', swap, h)
+    for f, r in (('st', p['close']), ('where', p['wide'])):
+        h = re.sub(rf'<img [^>]*src="{d}{f}\.webp"[^>]*>', lambda m: img(r), h)
+    before = {'index.html': '<section class="lc">', 'about/index.html': '<section class="q">'}.get(page)
+    if before:
+        assert before in h, page
+        team = f'<section class="gl{" top" if page.startswith("about") else ""}"><div class="w"><h2>The {E(name.split()[0])} team</h2><div class="gl-g">' + ''.join(img(r) for r in p['team']) + '</div></div></section>\n\n'
+        h = h.replace(before, team + before, 1)
+    h = h.replace('Your logo, photos and prices go in before', 'Your prices and licence number go in before')
+    old = 'Sample photos shown until your own are added.'
+    assert old in h
+    return h.replace(old, f'Photos of the team are from {E(name)}&#39;s own website. The films are samples.')
+
 def main():
     conf, out = json.load(open(sys.argv[1])), sys.argv[2]
     lead, g = conf['lead'], conf['google']
@@ -101,6 +127,7 @@ def main():
     for f in glob.glob(os.path.join(root, '**', 'index.html'), recursive=True):
         h = open(f).read(); assert h.count(old) == 1 and h.count('</body>') == 1, f
         h = h.replace(old, link).replace('</body>', tag).replace('</head>', '<style>.fxc-open{outline:1px solid rgba(255,255,255,.28);outline-offset:-1px}.fx-a{display:flex;gap:24px}@media (min-width:961px){.fh-r{bottom:56px}.fh-c{bottom:clamp(168px,24vh,240px)}}@media (max-width:960px){.fh-c{bottom:calc(188px + 100lvh - 100svh)}.fh-r{bottom:56px}}@media (max-width:700px){.fx .w>span:first-child{display:none}.fx-a{flex:1;justify-content:space-between}}</style></head>', 1)
+        if conf.get('photos'): h = own_photos(h, conf['photos'], name, os.path.relpath(f, root))
         open(f, 'w').write(h); n += 1
     print(f'{base}: {n} pages')
 
