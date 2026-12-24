@@ -297,6 +297,15 @@ dialog label.f{margin-top:16px}
             <div class="url"><input id="liveUrl" readonly aria-label="Live site link"><button class="btn sm" type="button" id="liveCopy">Copy link</button><a class="btn sm line" id="liveOpen" href="#" target="_blank" rel="noopener">Open</a></div>
             <div class="note" id="liveNote"></div>
           </div>
+          <details class="how" style="margin-top:22px"><summary>Website chatbot (add-on)</summary>
+            <p class="note" style="margin:10px 0">Only for customers who have agreed to it. The site must be live first. It answers from their own pages and emails them each enquiry. Add a mobile to text them too.</p>
+            <label class="f">Site name <span class="o">(the part after flowxel.com/site/)</span><input class="in" id="chSlug" placeholder="smith-plumbing-dubbo"></label>
+            <label class="f" style="margin-top:14px">What should it say, or never say? <span class="o">(leave empty to keep what's saved)</span><textarea class="in" id="chNotes" rows="4" maxlength="3000" placeholder="We don't do gas work. Call-out fee is $90. Never give a price for hot water systems."></textarea></label>
+            <label class="f" style="margin-top:14px">Mobile to text <span class="o">(leave empty to keep what's saved, or type none to stop texts)</span><input class="in" id="chMobile" autocomplete="off" placeholder="0400 000 000"></label>
+            <p class="note" style="margin:8px 0 0">Up to 20 texts a day for each site. After that, enquiries still arrive by email.</p>
+            <div class="acts"><button class="btn sm" type="button" id="chOn">Switch on</button><button class="btn sm line" type="button" id="chOff">Switch off</button></div>
+            <div class="msg" id="chMsg" role="status"></div>
+          </details>
         </div>
       </form>
 
@@ -653,6 +662,25 @@ dialog label.f{margin-top:16px}
     } catch (x) { lmsg(x.message || String(x), true); }
     finally { b.disabled = false; b.textContent = 'Make it live →'; }
   });
+  // ---- website chatbot: on or off for one live site
+  const chat = async (on) => {
+    const say = (t, bad) => { const m = $('#chMsg'); m.textContent = t; m.className = 'msg' + (bad ? ' bad' : ''); };
+    if (!key()) { $('#keyChip').click(); return; }
+    const slug = $('#chSlug').value.trim().replace(/^.*\/site\//, '').replace(/\/.*$/, '').toLowerCase(), notes = $('#chNotes').value.trim(), mobile = $('#chMobile').value.trim();
+    if (!slug) { say('Add the site name.', true); $('#chSlug').focus(); return; }
+    say('Saving…');
+    try {
+      const r = await fetch('/api/site/chat', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ slug, on }, notes ? { notes } : {}, mobile ? { mobile } : {})) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || 'That did not save.');
+      chatFor = j.slug; $('#chNotes').value = j.notes; $('#chMobile').value = j.mobile ? j.mobile.replace('+61', '0') : '';
+      say(`The chatbot is ${j.on ? 'on' : 'off'} for ${j.name}. ${!j.on ? '' : j.mobile ? 'Enquiries are emailed and texted. ' : 'Enquiries are emailed only. '}It can take 5 minutes to show.`);
+    } catch (x) { say(x.message || String(x), true); }
+  };
+  // the boxes are filled with the saved site's details, so empty them when another site is typed: one client must never get another's enquiries
+  let chatFor = '';
+  $('#chSlug').addEventListener('input', () => { if (chatFor) { chatFor = ''; $('#chNotes').value = $('#chMobile').value = $('#chMsg').textContent = ''; } });
+  $('#chOn').onclick = () => chat(true); $('#chOff').onclick = () => chat(false);
   // ---- onboarding form: link for the tradie, and their answers loaded into Go live
   let loaded = { logo: '', photos: [] };
   const lead5 = () => { const l = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'Licence']) l[k] = f[k].value.trim(); l.State = stateVal(); return l; };
