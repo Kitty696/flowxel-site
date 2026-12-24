@@ -1,0 +1,162 @@
+# The words on each UK trade page (/uk/websites-for-...). Laid out like words.txt. After a change, run:  python3 tools/trade-pages/build.py
+# Use the words people in the UK use, and keep each page about its own trade.
+
+[builders] demo=hawthorn-builders-chester shot=uk-builder noun=builder link=Builders
+desc: Websites for UK builders that show extensions, loft conversions and renovations properly, with your company details in place. See a working demo free.
+h1: Websites for builders with bigger jobs to win.
+lead: Nobody picks a builder for an extension in five minutes. They look you up, compare photos and check the company is real. Your website should pass that check.
+try: A house goes up as you scroll. | This sample builder's site has pages for extensions and loft conversions, kitchens and bathrooms, garden rooms, carpentry and repairs.
+needs: What a homeowner checks before letting a builder quote.
+- Jobs like theirs: A loft conversion in a terrace says more to a terrace owner than ten new builds. We group your photos by type of job.
+- That the company exists: Your registered name, company number and registered office, which a limited company has to show on its website anyway.
+- Who runs the job: Whether you are on site yourself, and which trades you bring in.
+- Insurance and memberships: Public liability cover, and any trade body you belong to. We list only what you actually hold.
+pages: People search for the project, not the word builder. Each project gets a page.
+* Extensions: Single storey, side return and double storey, with what you handle and what the architect does.
+* Loft conversions: Dormer, hip to gable or rooflight only, and how long the house is disrupted.
+* Kitchens and bathrooms: Strip out to finish, including who does the plumbing and electrics.
+* Garden rooms and porches: Popular with people who need space but don't want to move.
+* Repairs and smaller jobs: Listed if you want them, left off if you don't.
+? Can the site explain planning permission? = It can say how you help, such as working from the architect's drawings. We don't write planning advice, because the rules depend on the property and the council.
+? I get all my work by word of mouth. Why bother? = People still look up a builder they have been recommended. A site with your own jobs on it backs up what they were told.
+? I'm on Checkatrade. Do I need this too? = They do different things. A directory shows you next to other builders. On your own site, the enquiry goes only to you.
+
+[roofers] demo=ivy-lane-roofers-bath shot=uk-roofer noun=roofer link=Roofers
+desc: Websites for UK roofers with pages for repairs, re-roofs, flat roofs and chimneys, and a call button for leaks. Try a sample, then see yours free.
+h1: Websites for roofers, for the leak and the full re-roof.
+lead: One customer has a bucket on the landing. Another is saving for a new roof next summer. Your site needs a fast answer for the first and proof of good work for the second.
+try: See how a roofing site works. | This sample has pages for repairs, re-roofing, flat roofs, guttering and chimneys. Its opening film shows a metal roof. Yours would show the slate, tile or flat roofs you work on.
+needs: What people want to know before you go up the ladder.
+- That you're not a cold caller: Homeowners are wary of roofers who knock on the door. A real address area, a landline or mobile and named reviews help.
+- What is wrong, with photos: Say that you photograph the problem from the roof. Most customers will never see it for themselves.
+- Which roofs you do: Slate, clay or concrete tile, felt, EPDM or GRP. The right words match what people type.
+- Your guarantee: How long it lasts and whether it is backed by an insurer, in your own terms.
+pages: A slipped slate and a rubber roof on a garage are different searches. Each one gets its own page.
+* Roof repairs: Slipped slates and tiles, leaks around valleys, and what happens on the first visit.
+* Re-roofing: Strip and re-cover, with scaffolding and waste included in the explanation.
+* Flat roofs: The systems you fit over extensions, dormers and garages.
+* Fascias, soffits and guttering: Often the first job a customer trusts you with.
+* Chimneys and storm damage: Repointing, lead flashing and making safe after high winds.
+? Can you show before and after photos? = Yes, and roofing suits it well. Phone photos from the scaffold are fine as long as they are your own jobs.
+? Should I put prices on the site? = Only if you want to. A line on what changes the price, such as access and scaffolding, is often more useful than a figure.
+? Do you add my trade memberships? = Yes, if you are a current member. Send us the details and we show them as text or with the logo the scheme lets you use.
+
+[landscapers] demo=wessex-landscapers-bath shot=uk-landscaper noun=landscaper link=Landscapers
+desc: Websites for UK landscapers and garden designers that put patios, turfing and full garden makeovers first. Try a working sample, then see yours free.
+h1: Websites for landscapers that sell the finished garden.
+lead: People start planning the garden while it is still raining. A site with your best patios and planting on it gives them someone to ring before spring fills up.
+try: Bare ground turns into a garden. | This sample landscaping site covers design and build, patios and retaining walls, turfing, irrigation and garden clearance.
+needs: What helps someone choose their landscaper.
+- Gardens the size of theirs: Most customers don't have half an acre. Show the small back gardens too.
+- The materials: Porcelain, Indian sandstone, sleepers or gravel. Naming them brings in people who already know what they want.
+- What is under the patio: A sentence on your sub-base and drainage sets you apart from the cheap quote.
+- When you can start: If you are booked for eight weeks, say so. It saves you explaining it on every call.
+pages: A patio customer and a mowing customer want different things. Separate pages let you go after the one you prefer.
+* Patios and paths: Your materials, how you prepare the ground and how you deal with drainage.
+* Garden design and build: How a full project runs, from the first visit to planting.
+* Turfing and lawns: Ground preparation, real or artificial, and looking after it in the first weeks.
+* Walls, steps and sleepers: Useful for sloping gardens, which are hard to picture without photos.
+* Clearance and maintenance: One-off tidy ups or regular visits, if you offer them.
+? My work is seasonal. When should the site go live? = Before the season starts, so Google has time to find it. Winter is a good time to sort photos from the year just gone.
+? I do driveways as well. Can they have a page? = Yes. Driveways are searched for separately, so they should have their own page rather than a line under patios.
+? Can I only show certain types of job? = Yes. If you no longer want hedge cutting, we leave it off.
+
+[plasterers] demo=thistle-plasterers-perth shot=uk-plasterer noun=plasterer link=Plasterers
+desc: Websites for UK plasterers covering skimming, rendering, ceilings and repairs, with an easy way to ask for a quote. Try a sample, then see yours free.
+h1: Websites for plasterers. Smooth finish, clear quotes.
+lead: Most plastering enquiries start with "how much for one room?" Your site can tell people what you need to know, so the first message is one you can actually price.
+try: Rough wall to clean render. | This sample plastering site has pages for skimming and plasterboard, rendering, ceilings and coving, patching and full renovations.
+needs: What people ask a plasterer first.
+- Whether you do small jobs: One ceiling or a patch after the electrician. If you take them, say so, because many plasterers don't.
+- How much mess there will be: Sheeting up and clearing away is a real worry in a lived-in house.
+- When they can paint: A plain line on drying time answers a question you get every week.
+- The finish: Close photos in good light. Flat walls are hard to photograph, and we can tell you which shots work.
+pages: Skimming a bedroom and rendering a house are nearly two trades. Give each its own space.
+* Skimming and boarding: Over old plaster, new plasterboard or textured ceilings.
+* Rendering: Sand and cement, silicone or monocouche, and which one suits which wall.
+* Ceilings and coving: Repairs, overboarding and new coving to match the old.
+* Patch repairs: Damp work, chased-out walls and damage after other trades.
+* Whole house renovations: For builders and landlords who need several rooms done in order.
+? What about older houses with lime plaster? = If you work with lime, it deserves its own page. Owners of old houses look specifically for people who do.
+? Can customers send me photos? = They can message photos to the mobile number on your site. The quote form takes a written description and room sizes.
+? I work alone. Will the site make me look like a big firm? = No. We write it as you. A lot of customers prefer to know exactly who is coming.
+
+[plumbers] demo=westgate-heating-engineers-swansea shot=uk-plumber noun=plumbing and heating engineer link=Plumbers and heating engineers
+desc: Websites for UK plumbers and heating engineers, with boiler and bathroom pages and your Gas Safe number up front. Try a sample, then see yours free.
+h1: Websites for plumbers and heating engineers.
+lead: The boiler goes out on the coldest night of the year and the customer has a phone in one hand. They want a Gas Safe engineer nearby who answers. That comes first on your site.
+try: From stripped back to running clear. | This sample plumbing and heating site has pages for boiler repairs, new boilers, central heating, leaks and bathrooms.
+needs: What a customer looks for with no hot water.
+- Your Gas Safe number: Near the top if you do gas work, so people can look you up on the register before they ring.
+- The boilers you work on: List the makes you repair and any you are accredited to install.
+- Whether you come out tonight: If you do emergencies, give the hours. If you don't, say when you can come.
+- Your call-out charge: Explained in one line, so there is no awkward chat at the door.
+pages: Boiler service, new boiler and leaking tap are three searches by three different people.
+* Boiler repairs and servicing: Common faults, what a service includes and when to stop using it.
+* New boilers: Combi, system or heat only, with how you work out the size.
+* Central heating: Radiators, controls, power flushing and cold spots.
+* Leaks, taps and toilets: Small jobs that turn into regular customers.
+* Landlord gas safety checks: A page for landlords and letting agents who need them every year.
+? I don't do gas. Can you still build it? = Yes. We leave gas and boilers off completely and lead with bathrooms, leaks and general plumbing.
+? Can you add heat pumps? = Yes, if you install them. Send us your certification details and we give them a page of their own.
+? Can I have one page for landlords? = Yes, and it is worth having. Landlords want certificates, reminders and an invoice, which is a different pitch from a homeowner.
+
+[electricians] demo=holloway-electricians-perth shot=uk-electrician noun=electrician link=Electricians
+desc: Websites for UK electricians with pages for consumer units, EICRs, rewires and lighting, and your registration shown clearly. See a demo free.
+h1: Websites for electricians, from EICRs to rewires.
+lead: A landlord needs a report by Friday. A family wants the kitchen lights done. They search in different words, so your site needs a page for each of them.
+try: Bare wires, then lights on. | This sample electrician's site covers consumer units, EICRs and landlord certificates, rewires, lighting, sockets and data.
+needs: What tells people you're the right spark.
+- Your registration: NICEIC, NAPIT or another scheme, with your number, if you are registered.
+- The paperwork they get: Say which certificate comes with which job. Customers selling a house will ask.
+- Homes, landlords or commercial: Say who you work for and you will get fewer calls you can't use.
+- Tidy work: A neat consumer unit, labelled properly, photographed straight on.
+pages: The certificate jobs bring steady work and the bigger jobs bring the money. Both need room.
+* EICRs and landlord certificates: What is tested, how long it takes and what happens if something fails.
+* Consumer unit upgrades: Why an old fuse box gets replaced and how long the power is off.
+* Rewires and fault finding: Full or partial, and what a lived-in rewire is really like.
+* Lighting: Downlights, outdoor and garden lighting, with photos of finished rooms.
+* Sockets, data and EV chargers: Extra sockets, network points, and charge points if you install them.
+? Can I list a price for an EICR? = Yes. Many landlords compare on price, so a "from" figure by number of bedrooms can save you calls. You set it and we update it when it changes.
+? I cover Scotland. Is anything different? = The building rules are, so we use the terms and schemes that apply where you work. You check the wording before it goes live.
+? Do letting agents use websites like this? = They look for your registration, your turnaround time and an email address. We can put all three on one page.
+
+[joiners and carpenters] demo=millbrook-joiners-bath shot=uk-joiner noun=joiner link=Joiners and carpenters
+desc: Websites for UK joiners and carpenters that show fitted kitchens, wardrobes and bespoke joinery up close. Try a working sample, then see yours free.
+h1: Websites for joiners and carpenters who make it to measure.
+lead: Your customer has already been to the big showroom and wasn't sure. Photos of your own joints, doors and finishes are what bring them to you.
+try: Measured, built, fitted. | This sample joinery site has pages for kitchens, fitted wardrobes, bathroom units, studies and utility rooms.
+needs: What sells bespoke work.
+- The details: Close photos of edges, hinges and grain. They explain the price better than words do.
+- Whether you make it or fit it: Your own workshop, supplied units or both. Customers often can't tell and don't like to ask.
+- How it goes, step by step: Measure, drawing, deposit, making and fitting, with a rough idea of the wait.
+- Awkward spaces: Alcoves, eaves and wonky walls are where you beat a flat pack.
+pages: Someone wanting alcove cupboards rarely searches for a joiner. They search for the cupboards.
+* Kitchens: New, or new doors and worktops on what is already there.
+* Fitted wardrobes: Sliding, hinged and under the eaves.
+* Alcove and media units: A common first job in older houses.
+* Doors, stairs and skirting: The everyday work, if you want it listed.
+* Studies and utility rooms: Small rooms where made to measure makes the most difference.
+? Joiner or carpenter: which should the site say? = Whichever your customers say. It changes around the country, so we use the local word first and the other one naturally in the text.
+? I mostly do kitchens. Should the site be about kitchens? = Yes. If kitchens are the work you want, they lead the home page and the rest goes further down.
+? Can I show drawings as well as photos? = Yes. A sketch beside the finished piece shows people what they are paying for.
+
+[painters and decorators] demo=millbrook-decorators-lincoln shot=uk-decorator noun=painter and decorator link=Painters and decorators
+desc: Websites for UK painters and decorators, with interior, exterior and wallpapering pages and your own photos. Try a sample, then see your demo free.
+h1: Websites for painters and decorators.
+lead: Anyone can say they paint. A site that shows clean lines, careful prep and a tidy house at the end gives people a reason to choose you over the cheapest quote.
+try: Prep, prime, paint. | This sample decorating site has pages for interiors, exteriors, wallpapering, fences and decking, and getting a home ready to sell or let.
+needs: What makes someone trust you with their front room.
+- The prep: Filling, sanding and caulking is most of the job. Say that you do it.
+- How you look after the house: Dust sheets, moved furniture and a clean up every evening.
+- What is included: Whether paint is in the price and which brands you like to use.
+- Period features: Sash windows, picture rails and panelling, if you have done them.
+pages: Splitting inside, outside and wallpaper lets each page show the right photos.
+* Interior decorating: Rooms, hallways and stairwells, with how long each usually takes.
+* Exterior painting: Masonry, windows and front doors, and the months you work outside.
+* Wallpapering: Feature walls, murals and stripping what is there now.
+* Fences, sheds and decking: Smaller summer jobs that lead to bigger ones.
+* Selling or letting: Quick, neutral redecoration for landlords and people about to move.
+? My phone photos aren't great. Is that a problem? = Usually not. Daylight, a straight angle and a tidy room are enough. We pick the strongest ones and leave out the rest.
+? Can I say I'm fully booked? = Yes. We can show your next free month and change it when you tell us. Being busy is not a bad advert.
+? Do people really look at a decorator's website? = Many will look you up after a recommendation, and that is when photos of your own work count.
