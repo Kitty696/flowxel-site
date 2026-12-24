@@ -19,6 +19,7 @@ export function loc(s, m) {
   if (!MRX[m] || !s) return s;
   return String(s).replace(MRX[m], (w) => {
     const t = MMAP[m][w.toLowerCase()];
+    if (m === 'US' && w === 'Reno') return w; // the city in Nevada, not a renovation
     if (w.length > 1 && /[A-Za-z]/.test(w) && w === w.toUpperCase()) return t.toUpperCase();
     if (w.slice(0, 1) !== w.slice(0, 1).toLowerCase()) return t.slice(0, 1).toUpperCase() + t.slice(1);
     return t;
