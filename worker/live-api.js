@@ -8,6 +8,7 @@
 // Any other host that was registered with a domain serves that site at its root.
 // POST /api/site-lead             the live sites' quote form. Kept in KV; n8n is pinged and emails the tradie.
 import { build, slugify } from './demo.js';
+import { addChat } from './site-chat.js';
 
 const LEAD_WEBHOOK = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-site-lead';
 const OUR_HOSTS = /(^|\.)flowxel\.com$|\.workers\.dev$|^localhost$|^127\.0\.0\.1$/;
@@ -61,7 +62,7 @@ export async function handleGoLive(request, env, authorised) {
   const old = await env.DEMOS.get(`livecfg:${slug}`, 'json');
   await Promise.all(Object.entries(r.pages).map(([path, html]) => env.DEMOS.put(`live:${slug}/${path}`, html)));
   const cfg = { slug, name: r.name, trade: r.trade, email: String(live.email).trim(), phone: String(lead.Phone).trim(),
-    domain, built: new Date().toISOString(), pages: Object.keys(r.pages) };
+    domain, built: new Date().toISOString(), pages: Object.keys(r.pages), chat: (old && old.chat) || undefined };
   await env.DEMOS.put(`livecfg:${slug}`, JSON.stringify(cfg));
   if (old && old.domain && old.domain !== domain) { await env.DEMOS.delete(`host:${old.domain}`); await env.DEMOS.delete(`host:www.${old.domain}`); }
   if (domain) { await env.DEMOS.put(`host:${domain}`, slug); await env.DEMOS.put(`host:www.${domain}`, slug); }
@@ -93,9 +94,10 @@ async function serveSite(request, env, slug, rest, prefix) {
   if (body == null) return null;
   if (prefix === '/') body = body.split(`/site/${slug}/`).join('/');   // links and photos at the domain's root
   const headers = { 'Content-Type': typeOf(rest), 'Cache-Control': 'public, max-age=300' };
-  if (prefix !== '/') {
-    const cfg = await env.DEMOS.get(`livecfg:${slug}`, 'json');
-    if (cfg && cfg.domain) headers['X-Robots-Tag'] = 'noindex';   // the domain is the copy Google should list
+  if (prefix !== '/' || !/\.(xml|txt)$/.test(rest)) {
+    const cfg = await env.DEMOS.get(`livecfg:${slug}`, 'json').catch(() => null);
+    body = addChat(body, cfg, prefix, rest);
+    if (prefix !== '/' && cfg && cfg.domain) headers['X-Robots-Tag'] = 'noindex';   // the domain is the copy Google should list
   }
   return new Response(request.method === 'HEAD' ? null : body, { headers });
 }
@@ -133,16 +135,20 @@ export async function handleSiteLead(request, env, ctx) {
   const slug = v('site', 120);
   const cfg = env.DEMOS && /^[a-z0-9-]+$/.test(slug) ? await env.DEMOS.get(`livecfg:${slug}`, 'json') : null;
   if (!cfg) return json({ error: 'Unknown site.' }, 404);
-  const lead = { site: slug, business: cfg.name, to_email: cfg.email, to_phone: cfg.phone, domain: cfg.domain || '',
-    job: v('j', 120), when: v('u', 60), suburb: v('s', 80), details: v('d', 1500), name: v('n', 80), phone: v('p', 40),
-    page: v('page', 300), at: new Date().toISOString() };
+  const lead = { job: v('j', 120), when: v('u', 60), suburb: v('s', 80), details: v('d', 1500), name: v('n', 80), phone: v('p', 40), page: v('page', 300) };
   if (!lead.name || lead.phone.replace(/\D/g, '').length < 8) return json({ error: 'Name and phone needed.' }, 400);
+  await saveLead(env, ctx, cfg, lead);
+  return json({ ok: true });
+}
+
+// Also used by the website chatbot (site-chat.js).
+export async function saveLead(env, ctx, cfg, answers) {
+  const lead = Object.assign({ site: cfg.slug, business: cfg.name, to_email: cfg.email, to_phone: cfg.phone, domain: cfg.domain || '' }, answers, { at: new Date().toISOString() });
   const id = crypto.randomUUID();
   await env.DEMOS.put(`lead:${id}`, JSON.stringify(lead), { expirationTtl: 60 * 60 * 24 * 365 });
-  const send = fetch(env.LEAD_WEBHOOK || LEAD_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, site: slug }) })
+  const send = fetch(env.LEAD_WEBHOOK || LEAD_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, site: cfg.slug }) })
     .then((r) => { if (!r.ok) console.log('[site-lead] webhook ' + r.status); }).catch((e) => console.log('[site-lead] webhook ' + e));
   if (ctx && ctx.waitUntil) ctx.waitUntil(send); else await send;
-  return json({ ok: true });
 }
 
 // n8n picks up a lead to email it. Each lead can be picked up once.
