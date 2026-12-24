@@ -269,17 +269,32 @@
       // eased by time, not by frame, so a 120 Hz screen and a slow phone glide at the same speed
       var dt = last ? Math.min(now - last, 64) : 16.7, dlt = tgt - cur; last = now;
       cur = RM || Math.abs(dlt) < .02 ? tgt : cur + dlt * (1 - Math.exp(-dt / 120));
-      paint(); words(); if (cur !== tgt) raf = requestAnimationFrame(tick); else last = 0;
+      paint(); seek(); words(); if (cur !== tgt) raf = requestAnimationFrame(tick); else last = 0;
     }
     var go = function () { if (!raf) raf = requestAnimationFrame(tick); };
+    // Desktop plays the real film file and seeks it to the scroll position: every frame of the master, no blending between
+    // stills. Phones seek video too slowly, and a trade without the file falls back, so both keep the frame sheets.
+    var vid = null, vok = false, sheets = false;
+    function seek() {
+      if (!vok || vid.seeking) return;
+      var du = vid.duration || SECS, t = Math.min(N > 1 ? cur / (N - 1) * du : 0, du - .04);
+      if (Math.abs(vid.currentTime - t) > .012) vid.currentTime = t;
+    }
     function load(i) {
-      if (i < 0 || i >= NS || imgs[i]) return; var im = new Image(); imgs[i] = im;
+      if (!sheets || i < 0 || i >= NS || imgs[i]) return; var im = new Image(); imgs[i] = im;
       im.onload = function () { var done = function () { im.ok = true; drawn = ''; go(); }; im.decode ? im.decode().then(done, done) : done(); };
       im.src = dir + 's' + pad(i + 1) + '.webp';
     }
     // a coarse pass first, then the gaps; the frames around where you are jump the queue
     var order = [], seen = {}; [8, 4, 2, 1].forEach(function (s) { for (var i = 0; i < NS; i += s) if (!seen[i]) { seen[i] = 1; order.push(i); } });
-    var q = 0; (function pump() { for (var k = 0; k < 2 && q < order.length; k++) load(order[q++]); if (q < order.length) setTimeout(pump, 80); })();
+    var q = 0; function pump() { for (var k = 0; k < 2 && q < order.length; k++) load(order[q++]); if (q < order.length) setTimeout(pump, 80); }
+    function useSheets() { if (sheets) return; sheets = true; if (vid) { vid.remove(); vid = null; vok = false; } pump(); onScroll(); }
+    if (small) useSheets(); else {
+      vid = d.createElement('video'); vid.muted = true; vid.playsInline = true; vid.preload = 'auto'; vid.setAttribute('aria-hidden', 'true');
+      vid.addEventListener('loadeddata', function () { vok = true; st.classList.add('ready', 'vid'); seek(); });
+      vid.addEventListener('seeked', seek); vid.addEventListener('error', useSheets);
+      vid.src = dir + 'film.mp4'; st.insertBefore(vid, cv);
+    }
     function onScroll() {
       var r = fhEl.getBoundingClientRect(), span = r.height - W.innerHeight, p = clamp(-r.top / span, 0, 1);
       tgt = p * (N - 1); var sh = Math.floor(Math.round(tgt) / PER); load(sh); load(sh + 1); load(sh - 1);
