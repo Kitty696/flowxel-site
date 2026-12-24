@@ -66,3 +66,8 @@ Every home page now has a hero video loop and a scroll film for "How it works": 
 - **Google Maps link from the lead list**: put it in the Studio's "Google Maps link" box, or on the Studio link as `&maps=<link>` (also read as
   `google_url`, `google_maps_url` or `maps_url`). When the link can be read it decides which listing is used; short maps.app.goo.gl links are followed.
   A link that only carries a `cid` number can't be read, so the business name and suburb are used instead.
+
+## Google-ready check
+`node tools/google-check/check.mjs https://customerdomain.com.au --preview <their Flowxel preview address> --speed` reads a finished site the way
+Google first sees it and lists what to fix. Test it with `npm ci && node --test tools/google-check/check.test.mjs`.
+`n8n-build-step.js` is a copy of the "Build in the new design" step: a change here does nothing until it is pasted into n8n.

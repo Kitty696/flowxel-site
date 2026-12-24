@@ -769,7 +769,7 @@ ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" sty
     if (c.email) d.email = c.email;
     if (c.logo) d.logo = abs(c.logo);
     if (own.length || raw.length) d.image = abs(ph[0]);
-    if (rating && reviews) d.aggregateRating = { '@type': 'AggregateRating', ratingValue: rating, reviewCount: reviews };
+    // No aggregateRating here: Google says not to mark up ratings copied from other sites, or a business's own rating of itself.
     c.ldLive = d; c.ogImg = own.length || raw.length ? abs(ph[0]) : '';
   }
   if (L) v9x.privacy = privacyHtml(c, { name, phone, townState, abn: c.abn });
