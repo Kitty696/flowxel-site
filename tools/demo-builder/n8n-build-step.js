@@ -122,7 +122,7 @@ function buildV3(t, PACKS) {
   const phone = String(t.phone || '').trim(), TEL = tel(phone), base = V3_ROOT;
   const label = pk.noun.charAt(0).toUpperCase() + pk.noun.slice(1);
   const ld = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name, telephone: phone, address: { '@type': 'PostalAddress', addressLocality: town, addressRegion: state || undefined, addressCountry: 'AU' }, areaServed: town };
-  if (ratingOk) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: rating, reviewCount: reviews };
+  // No aggregateRating here: Google says not to mark up ratings copied from other sites, or a business's own rating of itself.
   const nav = (active) => [['services', 'services/', 'Services']].concat(quotes.length ? [['reviews', 'reviews/', 'Reviews']] : [], [['about', 'about/', 'About'], ['contact', 'contact/', 'Contact']])
     .map(([k, h, l]) => '<a href="' + base + h + '"' + (k === active ? ' aria-current="page"' : '') + '>' + l + '</a>').join('');
   const svcLinks = services.map((s) => '<li><a href="' + base + 'services/' + s.slug + '/">' + E(s.name) + '</a></li>').join('');
