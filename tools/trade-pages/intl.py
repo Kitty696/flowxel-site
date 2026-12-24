@@ -3,7 +3,7 @@
 Written by build.py, together with the Australian pages:  python3 tools/trade-pages/build.py
 Trade words are in words-uk.txt and words-us.txt. The rest of the words are here. Prices come from pricing/uk.html and pricing/us.html.
 Each page tells Google which country it is for, and points to the same page for the other countries (PAIRS).
-SMS auto-reply and the AI receptionist are left out on purpose until they can be sold in these countries.
+SMS auto-reply and the AI receptionist can be chosen on the UK and US price and payment pages. These pages don't promote them until the phone setup is finished.
 The Flowxel chat is left out too, because it answers with Australian prices.
 """
 import re
@@ -41,8 +41,8 @@ UK = {
     'key': 'uk', 'lang': 'en-GB', 'country': 'United Kingdom', 'words': 'words-uk.txt', 'pricing': 'pricing/uk.html', 'sign': '£',
     'tel': '+442045717439', 'phone': '020 4571 7439', 'intl_phone': '+44 20 4571 7439',
     'cost': '/uk/tradesman-website-cost', 'by': 'Trades', 'cost_nav': 'Website cost',
-    'home_title': 'Websites for tradesmen in the UK | Flowxel',
-    'home_desc': 'Websites for UK tradesmen and local businesses, priced in pounds. See a working demo with your business name on it before you pay anything.',
+    'home_title': 'Website design for tradesmen in the UK | Flowxel',
+    'home_desc': 'Websites for UK tradesmen, trades and local businesses, priced in pounds. See a working demo with your business name on it before you pay anything.',
     'home_h1': 'Websites for tradesmen, seen before you pay.',
     'home_lead': "We build a working demo with your business name, trade and town on it. Look at it on your phone, then decide. If you don't want it, there's nothing to pay.",
     'trades_h': 'Pick your trade.',
@@ -109,7 +109,7 @@ US = {
 
 SEO = {
     'uk': {
-        'title': 'Local SEO for tradesmen and small businesses UK | Flowxel',
+        'title': 'SEO for tradesmen: local SEO in the UK | Flowxel',
         'desc': 'Local SEO for UK tradesmen: your Google Business Profile, service areas, website wording and honest reviews, set up once with your new website.',
         'h1': 'Local SEO for tradesmen, so your town can find you.',
         'lead': 'Search "electrician near me" and Google shows a map before it shows websites. Getting on that map takes a complete listing, a clear website and reviews from real customers.',
@@ -135,7 +135,7 @@ SEO = {
         ],
     },
     'us': {
-        'title': 'Local SEO for contractors and home services | Flowxel',
+        'title': 'Contractor SEO: local SEO for contractors | Flowxel',
         'desc': 'Local SEO for US contractors: Google Business Profile, service areas, service pages and honest reviews, set up along with your new website.',
         'h1': 'Local SEO for contractors who want calls from nearby.',
         'lead': 'When a homeowner searches "roofer near me," Google puts a map and a few businesses at the top. We get your listing, your website and your reviews ready to compete for those spots.',
@@ -164,7 +164,7 @@ SEO = {
 
 COST = {
     'uk': {
-        'title': 'How much does a tradesman website cost in the UK? | Flowxel',
+        'title': 'Website cost UK: what tradesmen pay in 2026 | Flowxel',
         'desc': 'What UK tradesmen pay for a website in 2026, one-off and monthly, with first-year totals and the questions to ask before you say yes.',
         'h1': 'How much does a website cost for a tradesman?',
         'lead': "Some designers want a one-off fee. Others want so much a month for as long as you have the site. Here's how to compare the two.",
@@ -183,7 +183,7 @@ COST = {
     },
     'us': {
         'title': 'How much does a contractor website cost? (2026) | Flowxel',
-        'desc': 'What a contractor website costs in the US in 2026: published price ranges for freelancers and agencies, first-year totals and what to ask first.',
+        'desc': 'What a contractor or small business website costs in the US in 2026: price ranges for freelancers and agencies, first-year totals and what to ask first.',
         'h1': 'How much does a contractor website cost?',
         'lead': "You can pay a few hundred dollars or more than ten thousand for a website that does the same job. Here's what's behind the gap.",
         'short': 'Published US guides put a freelancer at roughly $500 to $5,000 and up, and an agency at $3,000 to $15,000 and up. Ours is {site} once, plus hosting from {host} a month.',
@@ -336,8 +336,8 @@ def write(b):
         # ---------------------------------------------------------------- a page for each trade
         for i, x in enumerate(trades):
             path, who = slug(x), name_of(x)
-            title = f"{'Websites for ' + who if c is UK else x.get('title') or 'Website design for ' + who} | Flowxel"
-            if c is UK and len(title) < 46:
+            title = f"{x.get('title') or 'Website design for ' + who} | Flowxel"
+            if c is UK and len(title) <= 50:
                 title = title.replace(' | ', ' in the UK | ')
             phone = re.search(r'(/demo/_/film/[^ "]+/m/f001\.webp) 540w', (b.ROOT / 'demo' / x['demo'] / 'index.html').read_text(encoding='utf-8')).group(1)
             try_h, try_p = x['try'].split(' | ')

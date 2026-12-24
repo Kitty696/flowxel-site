@@ -3,8 +3,8 @@
 Written by build.py, together with the trade pages:  python3 tools/trade-pages/build.py
 Change the words here, not in the .html files. Prices come from pricing.html.
 
-`status` is the note under the button. SMS auto-reply and the AI receptionist say they are not switched on yet.
-Take that note out (set it to '') on the day the phone automations go live, and not before.
+`status` is the note under the button. SMS auto-reply and the AI receptionist can be chosen, and say the start date is confirmed first.
+Take that note out (set it to '') on the day the phone automations go live, and not before. `plan` is the choice their button makes on /pay.
 The website chatbot's note comes out once the first customer's chat is running. `soon` is the short version for the list of services.
 """
 
@@ -14,10 +14,10 @@ SERVICES = [
     {
         'path': '/local-seo',
         'name': 'Local SEO and Google Business Profile',
-        'title': 'Local SEO for tradies and local businesses | Flowxel',
+        'title': 'SEO for tradies: local SEO and Google setup | Flowxel',
         'desc': 'Local SEO for Australian tradies and local businesses: your Google Business Profile, your website wording and honest reviews. No ranking promises.',
         'card': 'Your Google listing, website wording and reviews, set up so people nearby can find you.',
-        'h1': 'Local SEO, so people nearby can find you.',
+        'h1': 'SEO for tradies, so people nearby can find you.',
         'lead': "When someone searches your trade and town, Google looks at your listing, your website and your reviews. We get all three in order and show you where you stand.",
         'status': '',
         'gets_h': 'What gets set up.',
@@ -48,10 +48,10 @@ SERVICES = [
     {
         'path': '/google-ads-management',
         'name': 'Google Ads management',
-        'title': 'Google Ads management for tradies | Flowxel',
+        'title': 'Google Ads for tradies: setup and management | Flowxel',
         'desc': 'Small local Google Ads campaigns for Australian tradies and local businesses. Your own account, a budget you set, and a plain report every month.',
         'card': 'Small local campaigns for the jobs you want more of, with a plain monthly report.',
-        'h1': 'Google Ads for the jobs you want more of.',
+        'h1': 'Google Ads for tradies who want more of the right jobs.',
         'lead': 'Ads put you in front of people who are searching right now. We keep the campaign small, local and aimed at the work you actually want.',
         'status': '',
         'gets_h': 'What we look after.',
@@ -123,7 +123,9 @@ SERVICES = [
         'card': 'Miss a call and the caller gets a text straight back asking what the job is.',
         'h1': 'Miss a call. Keep the job.',
         'lead': "You're up a ladder and the phone rings out. The caller gets a text asking what they need and where, and the answer comes to your phone.",
-        'status': "Not switched on yet. We're finishing the phone setup. Tell us you're interested and we'll give you a start date before you pay for it.",
+        'status': "You can choose this with your website now. We're finishing the phone setup, so we'll confirm your start date with you.",
+        'soon': 'You can choose it now. We confirm your start date with you.',
+        'plan': 'sms',
         'gets_h': 'What happens when you miss a call.',
         'gets_p': 'The aim is simple: the caller hears back before they try the next name on the list.',
         'gets': [
@@ -157,7 +159,9 @@ SERVICES = [
         'card': 'Answers the calls you miss, finds out what the job is and texts it to you.',
         'h1': 'An AI receptionist for the calls you miss.',
         'lead': "Some people won't leave a voicemail or answer a text. The AI receptionist picks up, finds out what they need and passes it to you.",
-        'status': "Not switched on yet. We're finishing the phone setup. Tell us you're interested and we'll give you a start date before you pay for it.",
+        'status': "You can choose this with your website now. We're finishing the phone setup, so we'll confirm your start date with you.",
+        'soon': 'You can choose it now. We confirm your start date with you.',
+        'plan': 'ai',
         'gets_h': 'What it does on a call.',
         'gets_p': 'It only picks up when you do not.',
         'gets': [
@@ -218,7 +222,7 @@ def write(b):
                    'serviceType': s['type'], 'areaServed': {'@type': 'Country', 'name': 'Australia'},
                    'provider': {'@type': 'Organization', 'name': 'Flowxel', 'url': b.SITE + '/'}}
         waiting = bool(s['status'])
-        ask = f'<a class="btn" href="/#demo">{"Ask about a start date" if waiting else "Ask about this"}</a>'
+        ask = f'<a class="btn" href="/pay?plan={s["plan"]}">Choose this plan</a>' if s.get('plan') else f'<a class="btn" href="/#demo">{"Ask about a start date" if waiting else "Ask about this"}</a>'
         faq = ''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in s['faq'])
         others = ''.join(f'<li><a href="{o["path"]}">{E(o["name"])}</a></li>' for o in SERVICES if o is not s)
         read = ''.join(f'<li><a href="{u}">{E(n)}</a></li>' for n, u in READ[s['path']])
@@ -270,7 +274,7 @@ def write(b):
     cards = [('Websites', b.HUB, f'Built for phones first, with a page for each job you want. {b.SITE_PRICE} once, including GST.')]
     cards += [(s['name'], s['path'], s['card'] + (' ' + s.get('soon', 'Not switched on yet.') if s['status'] else '')) for s in SERVICES]
     cards += [('Hosting and care', '/pricing', f'We keep your site online and make small changes when your hours or services move. From {b.HOST_PRICE} a month, including GST.')]
-    name = 'Services for tradies and local businesses | Flowxel'
+    name = 'Marketing for tradies and local businesses | Flowxel'
     desc = 'Websites, local SEO, Google Ads, chatbots, SMS auto-reply and an AI receptionist for Australian tradies and local businesses, with prices.'
     listing = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
         {'@type': 'ListItem', 'position': i, 'name': s['name'], 'url': b.SITE + s['path']} for i, s in enumerate(SERVICES, 1)]}
