@@ -227,6 +227,7 @@ function bestPart(t) {
 function tel(p, m = 'AU') {
   const d = String(p).replace(/\D/g, '');
   if (String(p).trim().startsWith('+')) return '+' + d;
+  if (m === 'AU' && /^1[38]/.test(d)) return d;   // 13, 1300 and 1800 numbers have no international form
   if (m === 'US') return d.length === 11 && d[0] === '1' ? '+' + d : '+1' + d;
   return d.startsWith('0') ? '+' + MARKETS[m].cc + d.slice(1) : '+' + d;
 }
