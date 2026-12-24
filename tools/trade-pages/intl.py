@@ -3,7 +3,7 @@
 Written by build.py, together with the Australian pages:  python3 tools/trade-pages/build.py
 Trade words are in words-uk.txt and words-us.txt. The rest of the words are here. Prices come from pricing/uk.html and pricing/us.html.
 Each page tells Google which country it is for, and points to the same page for the other countries (PAIRS).
-SMS auto-reply and the AI receptionist are left out on purpose until they can be sold in these countries.
+SMS auto-reply and the AI receptionist can be chosen on the UK and US price and payment pages. These pages don't promote them until the phone setup is finished.
 The Flowxel chat is left out too, because it answers with Australian prices.
 """
 import re

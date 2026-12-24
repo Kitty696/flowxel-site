@@ -353,7 +353,7 @@ def main():
     service_paths = services.write(sys.modules[__name__])
     more_paths = more.write(sys.modules[__name__])
     intl_paths = intl.write(sys.modules[__name__])
-    paths = ['/', '/pricing', '/pricing/uk', '/pricing/us'] + service_paths + more_paths + [HUB] + ['/' + slug(t) for t in TRADES] + intl_paths + ['/privacy', '/terms', '/sms-terms']
+    paths = ['/', '/pricing', '/pricing/uk', '/pricing/us'] + service_paths + more_paths + [HUB] + ['/' + slug(t) for t in TRADES] + intl_paths + ['/privacy', '/terms', '/data-processing', '/sms-terms']
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + ''.join(f'  <url><loc>{SITE}{p}</loc></url>\n' for p in paths) + '</urlset>\n', encoding='utf-8')
     print(f'Wrote {len(TRADES)} trade pages, {len(service_paths)} service pages, {len(more_paths)} other pages, {len(intl_paths)} UK and US pages and a sitemap of {len(paths)} pages.')
