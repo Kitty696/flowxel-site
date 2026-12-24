@@ -7,7 +7,7 @@
   var css = d.createElement('style');
   css.textContent =
     '.menu{display:none;position:relative;border:0}' +
-    '.menu summary{display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:1.5px solid var(--ink);border-radius:var(--r)}' +
+    '.menu summary{display:grid;place-items:center;justify-content:center;width:2.75rem;height:2.75rem;padding:0;border:1.5px solid var(--ink);border-radius:var(--r)}' +
     '.menu summary::after{content:none}' +
     '.menu svg{width:1.25rem;height:1.25rem;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}' +
     '.menu path{transition:transform .2s ease-out,opacity .15s;transform-origin:12px 12px}' +
@@ -18,6 +18,7 @@
     '.menu a+a[href^="tel:"]{margin-top:.4rem;border-top:1px solid var(--rule);border-radius:0 0 8px 8px}' +
     '.size button{min-height:2.75rem}' +
     '@media (max-width:52rem){.bar{position:relative}.bar-in{gap:.6rem}.bar .logo{width:6.6rem;flex:none}.bar .btn{min-height:2.75rem;padding:.5rem .8rem;white-space:nowrap}.menu{display:block;flex:none}}' +
+    '@media (max-width:22rem){.bar .logo{width:5.6rem}.bar .btn{padding:.5rem .65rem;font-size:.875rem}}' +
     '@media (prefers-reduced-motion:no-preference){' +
     '.menu[open] div{animation:menu-in .18s ease-out}@keyframes menu-in{from{opacity:0;transform:translateY(-.4rem)}}' +
     '.btn:active{transform:scale(.97)}' +
