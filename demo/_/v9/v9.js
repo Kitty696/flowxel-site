@@ -281,19 +281,26 @@
       if (Math.abs(vid.currentTime - t) > .012) vid.currentTime = t;
     }
     function load(i) {
-      if (!sheets || i < 0 || i >= NS || imgs[i]) return; var im = new Image(); imgs[i] = im;
+      if (!sheets || vok || i < 0 || i >= NS || imgs[i]) return; var im = new Image(); imgs[i] = im;
       im.onload = function () { var done = function () { im.ok = true; drawn = ''; go(); }; im.decode ? im.decode().then(done, done) : done(); };
       im.src = dir + 's' + pad(i + 1) + '.webp';
     }
     // a coarse pass first, then the gaps; the frames around where you are jump the queue
     var order = [], seen = {}; [8, 4, 2, 1].forEach(function (s) { for (var i = 0; i < NS; i += s) if (!seen[i]) { seen[i] = 1; order.push(i); } });
-    var q = 0; function pump() { for (var k = 0; k < 2 && q < order.length; k++) load(order[q++]); if (q < order.length) setTimeout(pump, 80); }
-    function useSheets() { if (sheets) return; sheets = true; if (vid) { vid.remove(); vid = null; vok = false; } pump(); onScroll(); }
-    if (small) useSheets(); else {
-      vid = d.createElement('video'); vid.muted = true; vid.playsInline = true; vid.preload = 'auto'; vid.setAttribute('aria-hidden', 'true');
-      vid.addEventListener('loadeddata', function () { vok = true; st.classList.add('ready', 'vid'); seek(); });
-      vid.addEventListener('seeked', seek); vid.addEventListener('error', useSheets);
-      vid.src = dir + 'film.mp4'; st.insertBefore(vid, cv);
+    // Desktop: a coarse pass of sheets shows the film at once while the whole film file comes down in the background.
+    // The file is held in memory (a blob), so every seek is instant and it needs nothing special from the server.
+    var q = 0, lim = order.length;
+    function pump() { for (var k = 0; k < 2 && q < lim; k++) load(order[q++]); if (q < lim) setTimeout(pump, 80); }
+    function allSheets() { lim = order.length; pump(); }
+    sheets = true;
+    if (small || !W.fetch || !W.URL) pump(); else {
+      lim = Math.ceil(NS / 8); pump();
+      fetch(dir + 'film.mp4').then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+        vid = d.createElement('video'); vid.muted = true; vid.playsInline = true; vid.preload = 'auto'; vid.setAttribute('aria-hidden', 'true');
+        vid.addEventListener('loadeddata', function () { vok = true; st.classList.add('ready', 'vid'); seek(); });
+        vid.addEventListener('seeked', seek); vid.addEventListener('error', function () { vok = false; st.classList.remove('vid'); allSheets(); });
+        vid.src = URL.createObjectURL(b); st.insertBefore(vid, cv);
+      }).catch(allSheets);
     }
     function onScroll() {
       var r = fhEl.getBoundingClientRect(), span = r.height - W.innerHeight, p = clamp(-r.top / span, 0, 1);
