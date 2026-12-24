@@ -349,7 +349,9 @@ footer :focus-visible { outline-color: var(--linen); }
   .ticker div { flex-wrap: wrap; width: auto; justify-content: center; } .ticker span[aria-hidden] { display: none; }
 }
 </style>
+<script src="/measure.js"></script>
 <script defer src="https://analytics.srv2284570.hstgr.cloud/script.js" data-website-id="92f0a25b-728b-4651-9a33-1ec4746f957e" data-domains="flowxel.com,www.flowxel.com"></script>
+<script defer src="/site.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Flowxel","url":"https://flowxel.com/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Flowxel","legalName":"Floxel Pty Ltd","url":"https://flowxel.com/","logo":"https://flowxel.com/favicon.svg","description":"Websites and local marketing for tradies and local businesses. See a working demo of your site before you pay.","telephone":"+61473953853","email":"team@flowxel.com","address":{"@type":"PostalAddress","addressLocality":"Sydney","addressRegion":"NSW","addressCountry":"AU"}}</script>
 </head>
@@ -531,7 +533,9 @@ footer :focus-visible { outline-color: var(--linen); }
     if (ctl) stop = setTimeout(function () { ctl.abort(); }, 15000);
     fetch(ENDPOINT, { method: 'POST', body: data, signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.ok ? r.text() : Promise.reject(new Error('refused')); })
-      .then(function () { form.classList.add('sent'); status.textContent = 'Got it. We will call you to confirm the details, then build your demo.'; })
+      .then(function () { form.classList.add('sent'); status.textContent = 'Got it. We will call you to confirm the details, then build your demo.';
+        // Counts the enquiry for ChatGPT ads (measure.js). Skipped when the hidden field is filled, which only bots do.
+        try { if (window.oaiq && !f.website.value) window.oaiq('measure', 'lead_created', { type: 'customer_action' }); } catch (err) {} })
       .catch(function () {
         button.disabled = false; status.textContent = '';
         status.appendChild(d.createTextNode('That did not send. Call '));
