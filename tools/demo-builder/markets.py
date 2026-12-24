@@ -359,6 +359,7 @@ def loc(s, m):
     mp = _MAP[m]
     def r(x):
         w = x.group(0); t = mp[w.lower()]
+        if m == 'US' and w == 'Reno': return w   # the city in Nevada, not a renovation
         if len(w) > 1 and re.search('[A-Za-z]', w) and w == w.upper(): return t.upper()
         if w[:1] != w[:1].lower(): return t[:1].upper() + t[1:]
         return t
