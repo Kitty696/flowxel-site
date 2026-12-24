@@ -68,7 +68,8 @@ HEADER, found = re.subn(r'<nav aria-label="Main">.*?</nav>', NAV, HEADER, flags=
 if found != 1:
     raise SystemExit('pricing.html has changed: could not find the menu')
 FOOTER = grab(r'(<footer>.*?</footer>)', 'the footer')
-ANALYTICS = grab(r'(<script defer src="https://analytics[^>]*></script>)', 'the visitor stats tag')
+# Ad measurement, visitor stats, and the phone menu and movement (site.js), as on the home page.
+ANALYTICS = grab(r'(<script src="/measure.js"></script>\n<script defer src="https://analytics[^>]*></script>\n<script defer src="/site.js"></script>)', 'the measurement, visitor stats and site.js tags')
 
 
 def price(plan):
