@@ -217,7 +217,7 @@ SCROLL = {
  '/demo/_/film/general/': dict(n=181, nm=120, secs='15.0', at=['2.5', '6.5', '10.7']),
  '/demo/_/film/handyman/': dict(n=361, nm=181, secs='15.0', at=['2.5', '6.5', '10.7']),
  '/demo/_/film/fencing/': dict(n=181, nm=120, secs='15.0', at=['2.5', '6.5', '10.7']),
- '/demo/_/film/groomer/': dict(n=181, nm=120, secs='15.0', at=['2.5', '6.5', '10.7']),
+ '/demo/_/film/groomer/': dict(n=361, nm=181, secs='15.0', at=['2.5', '6.5', '10.7']),
  '/demo/_/film/aircon/': dict(n=361, nm=181, secs='15.0', at=['2.5', '6.5', '10.7']),
  '/demo/_/film/pressure/': dict(n=181, nm=120, secs='15.0', at=['2.5', '6.5', '10.7']),
  '/demo/_/film/detailing/': dict(n=361, nm=181, secs='15.0', at=['2.5', '6.5', '10.7']),
