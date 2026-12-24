@@ -3,8 +3,8 @@
 Written by build.py, together with the trade pages:  python3 tools/trade-pages/build.py
 Change the words here, not in the .html files. Prices come from pricing.html.
 
-`status` is the note under the button. SMS auto-reply and the AI receptionist say they are not switched on yet.
-Take that note out (set it to '') on the day the phone automations go live, and not before.
+`status` is the note under the button. SMS auto-reply and the AI receptionist can be chosen, and say the start date is confirmed first.
+Take that note out (set it to '') on the day the phone automations go live, and not before. `plan` is the choice their button makes on /pay.
 The website chatbot's note comes out once the first customer's chat is running. `soon` is the short version for the list of services.
 """
 
@@ -123,7 +123,9 @@ SERVICES = [
         'card': 'Miss a call and the caller gets a text straight back asking what the job is.',
         'h1': 'Miss a call. Keep the job.',
         'lead': "You're up a ladder and the phone rings out. The caller gets a text asking what they need and where, and the answer comes to your phone.",
-        'status': "Not switched on yet. We're finishing the phone setup. Tell us you're interested and we'll give you a start date before you pay for it.",
+        'status': "You can choose this with your website now. We're finishing the phone setup, so we'll confirm your start date with you.",
+        'soon': 'You can choose it now. We confirm your start date with you.',
+        'plan': 'sms',
         'gets_h': 'What happens when you miss a call.',
         'gets_p': 'The aim is simple: the caller hears back before they try the next name on the list.',
         'gets': [
@@ -157,7 +159,9 @@ SERVICES = [
         'card': 'Answers the calls you miss, finds out what the job is and texts it to you.',
         'h1': 'An AI receptionist for the calls you miss.',
         'lead': "Some people won't leave a voicemail or answer a text. The AI receptionist picks up, finds out what they need and passes it to you.",
-        'status': "Not switched on yet. We're finishing the phone setup. Tell us you're interested and we'll give you a start date before you pay for it.",
+        'status': "You can choose this with your website now. We're finishing the phone setup, so we'll confirm your start date with you.",
+        'soon': 'You can choose it now. We confirm your start date with you.',
+        'plan': 'ai',
         'gets_h': 'What it does on a call.',
         'gets_p': 'It only picks up when you do not.',
         'gets': [
@@ -218,7 +222,7 @@ def write(b):
                    'serviceType': s['type'], 'areaServed': {'@type': 'Country', 'name': 'Australia'},
                    'provider': {'@type': 'Organization', 'name': 'Flowxel', 'url': b.SITE + '/'}}
         waiting = bool(s['status'])
-        ask = f'<a class="btn" href="/#demo">{"Ask about a start date" if waiting else "Ask about this"}</a>'
+        ask = f'<a class="btn" href="/pay?plan={s["plan"]}">Choose this plan</a>' if s.get('plan') else f'<a class="btn" href="/#demo">{"Ask about a start date" if waiting else "Ask about this"}</a>'
         faq = ''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in s['faq'])
         others = ''.join(f'<li><a href="{o["path"]}">{E(o["name"])}</a></li>' for o in SERVICES if o is not s)
         read = ''.join(f'<li><a href="{u}">{E(n)}</a></li>' for n, u in READ[s['path']])
