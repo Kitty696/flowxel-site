@@ -582,6 +582,48 @@ html:not([data-font=barlow]) .brand .lk{letter-spacing:0}
 .fh-r li::after{transition:width .2s linear}
 @media (prefers-reduced-motion:reduce){.fh-c,.fh-c.on{transition:none}.fh-r li::after{transition:none}}
 
+/* ---- Finish (Dec 26): the small things that separate a cheap site from an expensive one. CSS only, so every demo and live site already built gets it. ---- */
+/* Page to page: the old page eases out and the new one eases in, and the header stays put, so a click never flashes white. */
+@view-transition{navigation:auto}
+.hd{view-transition-name:hd}
+::view-transition-old(root){animation:.18s var(--ease) both pg-out}
+::view-transition-new(root){animation:.34s var(--ease) .06s both pg-in}
+@keyframes pg-out{to{opacity:0}}
+@keyframes pg-in{from{opacity:0;transform:translateY(16px)}}
+/* No word left alone on the last line of a heading or a paragraph. */
+h2,h3,.lede{text-wrap:balance}
+p,li,summary,figcaption{text-wrap:pretty}
+/* One button: on a computer the phone number beside "Get a free quote" is a plain link, not a second button (the header already has the call button). Phones keep both, a thumb apart. */
+@media (min-width:961px){
+  .ctas .b+.b.o{height:auto;padding:4px 0;margin-left:12px;border:0;border-bottom:1.5px solid currentColor;border-radius:0;background:none;color:inherit;font-weight:600}
+  .ctas .b+.b.o:hover{background:none;color:inherit;transform:none;border-color:var(--a)}
+  .fh-c .ctas,.hx .ctas,.ih .ctas{align-items:center}
+}
+/* Buttons answer the hand: an arrow slides out on the main button, and every button dips when pressed. */
+.b:not(.o):not(.n)::after{content:"\2192";display:inline-block;width:0;opacity:0;margin-left:-8px;overflow:hidden;transition:width .25s var(--ease),opacity .25s var(--ease),margin .25s var(--ease)}
+.b:not(.o):not(.n):hover::after,.b:not(.o):not(.n):focus-visible::after{width:1em;opacity:1;margin-left:0}
+.b:active{transform:translateY(0) scale(.97);transition-duration:.06s}
+/* Menu and footer links draw a line under themselves from the left. */
+.nav a,.ft li a{background:linear-gradient(currentColor,currentColor) no-repeat 0 100%/0 1.5px;transition:background-size .3s var(--ease),color .2s var(--ease);padding-bottom:4px}
+.nav a:hover,.nav a[aria-current],.ft li a:hover{background-size:100% 1.5px}
+@media (max-width:960px){.nav a{background:none}}
+/* Section to section: the dark "how a job goes" block rises over the page as a sheet and widens to the edges as it arrives. */
+.how{border-radius:var(--r3) var(--r3) 0 0}
+@supports (animation-timeline:view()){
+  .how{animation:sheet linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+  @keyframes sheet{from{clip-path:inset(0 4% 0 4% round var(--r3) var(--r3) 0 0)}to{clip-path:inset(0 0 0 0 round var(--r3) var(--r3) 0 0)}}
+}
+/* The footer waits underneath and the page lifts off it (computers with room for it only). */
+@media (min-width:961px) and (min-height:760px){
+  main{position:relative;z-index:1;background:var(--paper)}
+  .ft{position:sticky;bottom:0}
+}
+@media (prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  .how{animation:none}
+  .b::after,.nav a,.ft li a{transition:none}
+}
+
 /* Job sheet: the quote block's service list as a paper docket. Tap a line to tick it; the first tick lands the stamp.
    v9.js builds it from the plain links (.pick), so without JS the links stay as they were. */
 .pick.dk{background:none;box-shadow:none;padding:0;border-radius:0;perspective:1200px;filter:drop-shadow(0 8px 12px color-mix(in srgb,var(--ink) 12%,transparent))}
