@@ -20,3 +20,30 @@ Source: Evan's "Expensive Look" blueprint (Dec 2026), applied where it agrees wi
 - Pure #fff or #000, a second accent, accent as a section background.
 - Pill buttons, glass blur, decorative gradients, serif italics, bounce or spring motion.
 - Invented reviews, prices, years in business, insurance or guarantees.
+
+## Before it ships
+Two scripts check most of this for you. Both must pass before a design or worker change goes live.
+- `node tools/checks/design.mjs` reads the stylesheet, templates and wording.
+- `node tools/checks/security.mjs` tries the 14 things a stranger tries first (in the security pull request).
+
+By eye, on a computer and a phone, for anything the scripts can't see:
+
+Does it look made by AI? (reel: "How to sell websites worth $30K with AI")
+1. A real photo up top, of the trade, with the subject in the middle so phones still see it.
+2. No colour-wash gradients, no gradient text, no glow, no emoji cards, no "AI" badge.
+3. The headline says what they sell and where. No hype line.
+4. The accent colour sits comfortably with the top photo.
+5. No word alone on the last line of a headline.
+6. Any number shown is real (from Google or the owner). No made-up "spots left".
+7. One main button, and it says what happens: "Get a free quote".
+8. The business name is the logo, with small corner details (trade and town line, stage counter).
+
+Does it look expensive? (reel: "$500 vs $20,000 website")
+1. Section transitions: sections arrive, they don't just stop and start (film stages, the dark sheet, the footer underneath).
+2. Page transitions: clicking a menu link fades to the next page with the header staying put.
+3. Parallax: photos glide inside their frames. Keep it subtle.
+4. Scroll animations: words and photos come in as you reach them, once.
+5. Cursor: the trade pointer follows exactly, no lag.
+6. Media showcase: service panels play their films where you look.
+7. Micro interactions: every button and link answers a hover and a press.
+All of it must switch off under "reduce motion", and none of it may flicker on a phone.
