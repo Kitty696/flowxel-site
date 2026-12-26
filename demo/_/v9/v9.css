@@ -448,7 +448,8 @@ i.cur.down:before{transform:scale(.7)}
 /* FULL-SCREEN SCROLL FILM (trades in v9.py SCROLL): the film fills the screen and the job happens as you scroll */
 .fh{position:relative;height:calc(100svh + 300vh);background:var(--ink);margin-top:-76px}
 .fh-s{position:sticky;top:0;height:100svh;overflow:hidden;color:var(--paper)}
-.fh-s .poster,.fh-s canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fh-s .poster,.fh-s canvas,.fh-s video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fh-s video{opacity:0;transition:opacity .3s var(--ease)}.fh-s.vid video{opacity:1}.fh-s.vid canvas{display:none}
 .fh-s canvas{opacity:0;transition:opacity .3s var(--ease)}.fh-s.ready canvas{opacity:1}
 .fh-sc{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,12,16,.7) 0%,rgba(8,12,16,.4) 32%,rgba(8,12,16,0) 58%),linear-gradient(0deg,rgba(8,12,16,.5) 0%,rgba(8,12,16,0) 24%),linear-gradient(180deg,rgba(8,12,16,.45) 0%,rgba(8,12,16,0) 16%)}
 .fh-s .w{position:absolute;inset:0;margin:0 auto;pointer-events:none}
@@ -663,7 +664,7 @@ html:not([data-font=barlow]) .brand .lk{letter-spacing:0}
 .px.st-v,.px.aerial,.px.ba-f{transform:perspective(1000px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));transition:transform .6s var(--ease)}
 .px img,.px video,.px canvas{translate:var(--mx,0px) var(--my,0px);transition:translate .6s var(--ease),opacity .6s var(--ease)}
 .px.st-v img,.px.st-v video,.px.ba-f img{scale:1.06}
-.px.fh-s .poster,.px.fh-s canvas{scale:1.04}
+.px.fh-s .poster,.px.fh-s canvas,.px.fh-s video{scale:1.04}
 .px.ba-f.gl .ba-b{transition:clip-path .9s var(--ease),translate .6s var(--ease)}
 
 /* Exploded view (.reel.x): the film pulls a thing apart as you scroll; once it's fully open (.open) each part's name

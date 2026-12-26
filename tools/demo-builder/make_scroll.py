@@ -5,14 +5,15 @@
 
 Each argument is one scene. Clips joined with + share a keyframe (the last frame of one is the first of the next),
 so they are butted together with no cut; scenes are cross-faded. Frames are packed 8 to a sheet (12 on phones). Clips are read from tools/demo-builder/hf/scroll/<slug>/
-(not in git; the masters stay in the Higgsfield library). Frames go to demo/_/film/<slug>/s/ (1440x810, every frame of the
-24 a second master) and s/m/ (540x960 centre crop, 12 a second: the page blends between frames, so phones need half as many).
+(not in git; the masters stay in the Higgsfield library). Frames go to demo/_/film/<slug>/s/ (1920x1080, every frame of the
+24 a second master) and s/m/ (720x1280 centre crop, 12 a second: the page blends between frames, so phones need half as many).
 Prints the numbers to put in v9.py SCROLL.
 """
 import glob, os, subprocess, sys
 
-FPS, FADE, Q, QM = 24, 0.5, 56, 54
-MAX_MB, MAX_MB_M = 13.0, 3.0   # whole film, desktop and phone
+FPS, FADE, Q, QM = 24, 0.5, 74, 70
+FW, FH, MW, MH = 1920, 1080, 720, 1280   # one frame: desktop at the master's full size, phone a centre crop
+MAX_MB, MAX_MB_M = 30.0, 6.0   # whole film, desktop and phone
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 
@@ -47,11 +48,11 @@ def main():
     base = list(parts)
     def graph(fd, fm, soft):   # busy footage (trees, gravel) gets fewer frames (the page blends between them) and, last, a light denoise
         dn = 'hqdn3d=4:4:8:8,' if soft else ''
-        return base + [f'{cur}split=4[a][b][pa][pb];[a]fps={fd},{dn}scale=1440:810:flags=lanczos,tile=4x2[d];[b]fps={fm},crop=608:1080,{dn}scale=540:960:flags=lanczos,tile=6x2[m];'
-                       f'[pa]trim=end_frame=1,scale=1440:810:flags=lanczos[pd];[pb]trim=end_frame=1,crop=608:1080,scale=540:960:flags=lanczos[pm]']
+        return base + [f'{cur}split=4[a][b][pa][pb];[a]fps={fd},{dn}scale={FW}:{FH}:flags=lanczos,tile=4x2[d];[b]fps={fm},crop=608:1080,{dn}scale={MW}:{MH}:flags=lanczos,tile=6x2[m];'
+                       f'[pa]trim=end_frame=1,scale={FW}:{FH}:flags=lanczos[pd];[pb]trim=end_frame=1,crop=608:1080,scale={MW}:{MH}:flags=lanczos[pm]']
     mb = lambda fs: sum(os.path.getsize(f) for f in fs) / 1e6
     total = round(sum(lengths) - FADE * (len(lengths) - 1), 3)
-    MODES = [(24, 12, Q, QM, 0), (24, 12, 40, 42, 0), (12, 8, 46, 44, 0), (12, 8, 34, 34, 0), (12, 8, 34, 34, 1), (12, 8, 26, 28, 1)]
+    MODES = [(24, 12, Q, QM, 0), (24, 12, 62, 60, 0), (12, 8, 72, 68, 0), (12, 8, 60, 58, 0), (12, 8, 48, 48, 0), (12, 8, 48, 48, 1)]
     i = 0
     while True:
         fd, fm, q, qm, soft = MODES[i]
@@ -60,8 +61,8 @@ def main():
         subprocess.check_call(['ffmpeg', '-v', 'error', '-y'] + inputs + ['-filter_complex', ';'.join(graph(fd, fm, soft)),
             '-map', '[d]', '-c:v', 'libwebp', '-quality', str(q), '-start_number', '1', os.path.join(out, 's%03d.webp'),
             '-map', '[m]', '-c:v', 'libwebp', '-quality', str(qm), '-start_number', '1', os.path.join(out, 'm', 's%03d.webp'),
-            '-map', '[pd]', '-c:v', 'libwebp', '-quality', '70', '-frames:v', '1', os.path.join(out, 'f001.webp'),
-            '-map', '[pm]', '-c:v', 'libwebp', '-quality', '70', '-frames:v', '1', os.path.join(out, 'm', 'f001.webp')])
+            '-map', '[pd]', '-c:v', 'libwebp', '-quality', '84', '-frames:v', '1', os.path.join(out, 'f001.webp'),
+            '-map', '[pm]', '-c:v', 'libwebp', '-quality', '82', '-frames:v', '1', os.path.join(out, 'm', 'f001.webp')])
         fr, mf = sorted(glob.glob(os.path.join(out, 's*.webp'))), sorted(glob.glob(os.path.join(out, 'm', 's*.webp')))
         over = max(mb(fr) / MAX_MB, mb(mf) / MAX_MB_M)
         if over <= 1 or i == len(MODES) - 1:
