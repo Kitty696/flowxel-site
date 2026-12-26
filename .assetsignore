@@ -10,3 +10,10 @@ README.md
 tools
 package.json
 package-lock.json
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.md
+__pycache__

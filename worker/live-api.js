@@ -9,6 +9,7 @@
 // POST /api/site-lead             the live sites' quote form. Kept in KV; n8n is pinged and emails the tradie.
 import { build, slugify } from './demo.js';
 import { addChat } from './site-chat.js';
+import { isPhoto } from './limits.js';
 
 const LEAD_WEBHOOK = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-site-lead';
 const OUR_HOSTS = /(^|\.)flowxel\.com$|\.workers\.dev$|^localhost$|^127\.0\.0\.1$/;
@@ -29,7 +30,7 @@ async function saveImage(env, slug, name, src) {
   const m = src.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
   if (!m) return '';
   const bin = Uint8Array.from(atob(m[2]), (ch) => ch.charCodeAt(0));
-  if (bin.length > 4 * 1024 * 1024) return '';
+  if (bin.length > 4 * 1024 * 1024 || !isPhoto(bin, m[1])) return '';   // a file that only calls itself a photo is dropped
   const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp'}[m[1]];
   const file = `${name}.${ext}`;
   await env.DEMOS.put(`liveimg:${slug}/${file}`, bin, { metadata: { type: m[1] } });
@@ -137,8 +138,20 @@ export async function handleSiteLead(request, env, ctx) {
   if (!cfg) return json({ error: 'Unknown site.' }, 404);
   const lead = { job: v('j', 120), when: v('u', 60), suburb: v('s', 80), details: v('d', 1500), name: v('n', 80), phone: v('p', 40), page: v('page', 300) };
   if (!lead.name || lead.phone.replace(/\D/g, '').length < 8) return json({ error: 'Name and phone needed.' }, 400);
+  if (await siteFull(env, slug)) return json({ error: 'Too many requests just now. Please call instead.' }, 429);
   await saveLead(env, ctx, cfg, lead);
   return json({ ok: true });
+}
+
+// At most LEADS_PER_HOUR quote requests for one site in an hour, whoever sends them, so a script can't bury a
+// tradie's inbox. Kept in KV, which can lag by a few seconds: a brake, not an exact limit.
+const LEADS_PER_HOUR = 30;
+async function siteFull(env, slug) {
+  const key = `leadcount:${slug}:${Math.floor(Date.now() / 3600000)}`;
+  const n = Number(await env.DEMOS.get(key)) || 0;
+  if (n >= LEADS_PER_HOUR) return true;
+  await env.DEMOS.put(key, String(n + 1), { expirationTtl: 7200 }).catch((e) => console.log('[site-lead] count ' + e));
+  return false;
 }
 
 // Also used by the website chatbot (site-chat.js).

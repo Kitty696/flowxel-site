@@ -259,7 +259,7 @@ function ld(c) {
   const d = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: c.name, telephone: c.phone,
     address: { '@type': 'PostalAddress', addressLocality: c.town, addressRegion: c.state, addressCountry: MARKETS[c.m].country }, areaServed: c.town };
   if (c.rating && c.reviews) d.aggregateRating = { '@type': 'AggregateRating', ratingValue: { __float: c.rating }, reviewCount: c.reviews };
-  return '<script type="application/ld+json">' + pyJson(d).replace(/<\//g, '<\\/') + '</script>';
+  return '<script type="application/ld+json">' + pyJson(d).replace(/</g, '\\u003c') + '</script>';   // no '<' at all inside the block, so nothing typed in a name can close it or open a tag
 }
 
 const ASSET = '/demo/_/';
