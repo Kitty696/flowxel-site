@@ -10,6 +10,7 @@ import { makeLink, handleForm, listAnswers, getAnswers } from './onboard-api.js'
 import { handleGoLive, handleSiteLead, fetchSiteLead, saveLead, serveLivePath, serveCustomHost } from './live-api.js';
 import { handleSiteChat, handleChatSwitch } from './site-chat.js';
 import { handleGoogleFind } from './google-api.js';
+import { withSafetyHeaders } from './safety-headers.js';
 
 const json = (data, status, extra) => new Response(JSON.stringify(data), {
   status,
@@ -18,7 +19,7 @@ const json = (data, status, extra) => new Response(JSON.stringify(data), {
 
 const guard = (tag, fn, msg) => fn().catch((e) => { console.log(`[${tag}] ` + (e && e.stack ? e.stack : e)); return json({ error: msg }, 500); });
 
-export default {
+const site = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
@@ -76,4 +77,9 @@ export default {
     }
     return asset;
   },
+};
+
+// Every answer goes out with the standard safety headers.
+export default {
+  fetch: async (request, env, ctx) => withSafetyHeaders(await site.fetch(request, env, ctx), new URL(request.url).hostname),
 };
