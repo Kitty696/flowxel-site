@@ -41,11 +41,23 @@
       var ph = qf.querySelector('input[name=p]');
       if (ok && qf.dataset.action && ph && ph.value.replace(/\D/g, '').length < 8) { ph.classList.add('bad'); ph.focus(); ok = false; }
       if (!ok) return;
+      var fin = function () { qf.classList.add('sent'); qf.querySelector('.ok').hidden = false; };
       if (qf.dataset.action) {   // a live site: the request really goes to the business
         var b = new URLSearchParams(new FormData(qf)); b.set('site', qf.dataset.site || ''); b.set('page', location.href);
-        try { fetch(qf.dataset.action, { method: 'POST', mode: 'no-cors', body: b }).catch(function () {}); } catch (x) {}
+        // Only say it went once it has. If not, keep what they typed and give them the number.
+        var bt = qf.querySelector('[type=submit]') || qf.querySelector('button:not([type=button])'), er = qf.querySelector('.qerr');
+        if (bt) bt.disabled = true; if (er) er.remove();
+        fetch(qf.dataset.action, { method: 'POST', body: b }).then(function (r) { if (!r.ok) throw 0; fin(); }).catch(function () {
+          if (bt) bt.disabled = false;
+          var t = d.querySelector('a[href^="tel:"]'), p = d.createElement('p');
+          p.className = 'qerr'; p.setAttribute('role', 'alert'); p.style.cssText = 'margin:12px 0 0;font-weight:600;color:#B42318';
+          p.textContent = "That didn't send. Please try again shortly" + (t ? ', or call us on ' : '.');
+          if (t) { var a = d.createElement('a'); a.href = t.getAttribute('href'); a.textContent = decodeURIComponent(a.getAttribute('href').slice(4)); a.style.textDecoration = 'underline'; p.appendChild(a); p.appendChild(d.createTextNode('.')); }
+          if (bt && bt.parentNode) bt.parentNode.insertBefore(p, bt.nextSibling); else qf.appendChild(p);
+        });
+        return;
       }
-      qf.classList.add('sent'); qf.querySelector('.ok').hidden = false;
+      fin();
     });
   })();
 

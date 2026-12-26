@@ -97,11 +97,17 @@
       ['n','p'].forEach(function(nm){var el=f.querySelector('[name='+nm+']');var bad=!el.value.trim()||(nm=='p'&&el.value.replace(/\D/g,'').length<8);
         el.classList.toggle('bad',bad);if(bad)ok=false});
       if(!ok)return;
+      var fin=function(){f.classList.add('done');var m=M();if(m)m.animate(f.querySelectorAll('.ok h3,.ok p'),{opacity:[0,1],transform:['translateY(10px)','none']},{duration:.5,ease:EASE,delay:m.stagger(.08,{startDelay:.2})})};
       if(f.dataset.action){var b=new URLSearchParams(new FormData(f));b.set('site',f.dataset.site||'');b.set('page',location.href);
-        try{fetch(f.dataset.action,{method:'POST',mode:'no-cors',body:b}).catch(function(){})}catch(x){}}
+        // Only say it went once it has. If not, keep what they typed and give them the number.
+        var bt=f.querySelector('[type=submit]'),er=f.querySelector('.qerr');if(bt)bt.disabled=true;if(er)er.remove();
+        fetch(f.dataset.action,{method:'POST',body:b}).then(function(r){if(!r.ok)throw 0;fin()}).catch(function(){
+          if(bt)bt.disabled=false;var t=d.querySelector('a[href^="tel:"]'),p=d.createElement('p');p.className='qerr';p.setAttribute('role','alert');p.style.cssText='margin:12px 0 0;font-weight:600;color:#B42318';
+          p.textContent="That didn't send. Please try again shortly"+(t?', or call us on ':'.');if(t){var a=d.createElement('a');a.href=t.getAttribute('href');a.textContent=decodeURIComponent(a.getAttribute('href').slice(4));a.style.textDecoration='underline';p.appendChild(a);p.appendChild(d.createTextNode('.'))}
+          if(bt&&bt.parentNode)bt.parentNode.insertBefore(p,bt.nextSibling);else f.appendChild(p)});return}
       else if(f.dataset.sms){var v=function(n){var el=f.querySelector('[name='+n+']:checked')||f.querySelector('[name='+n+']');return el?el.value:''};
         location.href='sms:'+f.dataset.sms+'?&body='+encodeURIComponent('Quote request: '+v('j')+' ('+v('u')+'), '+v('s')+'. '+v('d')+' - '+v('n')+' '+v('p'))}
-      f.classList.add('done');var m=M();if(m)m.animate(f.querySelectorAll('.ok h3,.ok p'),{opacity:[0,1],transform:['translateY(10px)','none']},{duration:.5,ease:EASE,delay:m.stagger(.08,{startDelay:.2})})});
+      fin()});
   });
 
   // ---- v5 motion: premium touches. All skipped with "reduce motion". ----
