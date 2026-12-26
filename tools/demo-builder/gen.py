@@ -113,7 +113,7 @@ def ld(c):
     d = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": c['name'], "telephone": c['phone'],
          "address": {"@type": "PostalAddress", "addressLocality": c['town'], "addressRegion": c['state'], "addressCountry": MARKETS[c['m']]['country']}, "areaServed": c['town']}
     if c.get('rating') and c.get('reviews'): d["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": c['rating'], "reviewCount": c['reviews']}
-    return '<script type="application/ld+json">' + json.dumps(d).replace('</', '<\\/') + '</script>'
+    return '<script type="application/ld+json">' + json.dumps(d).replace('<', '\\u003c') + '</script>'
 
 def page(ctx, title, desc, body, active=''):
     c = ctx

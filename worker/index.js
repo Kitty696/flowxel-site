@@ -10,6 +10,7 @@ import { makeLink, handleForm, listAnswers, getAnswers } from './onboard-api.js'
 import { handleGoLive, handleSiteLead, fetchSiteLead, saveLead, serveLivePath, serveCustomHost } from './live-api.js';
 import { handleSiteChat, handleChatSwitch } from './site-chat.js';
 import { handleGoogleFind } from './google-api.js';
+import { allowIp, keyLocked, noteBadKey, harden } from './limits.js';
 
 const json = (data, status, extra) => new Response(JSON.stringify(data), {
   status,
@@ -18,8 +19,17 @@ const json = (data, status, extra) => new Response(JSON.stringify(data), {
 
 const guard = (tag, fn, msg) => fn().catch((e) => { console.log(`[${tag}] ` + (e && e.stack ? e.stack : e)); return json({ error: msg }, 500); });
 
+// Requests that need the studio key. A wrong key is counted, and too many from one address locks that address out for a while.
+const KEYED = /^\/api\/(demo\/build|google\/find|site\/live|site\/chat|onboard\/link|onboard|onboard\/[A-Za-z0-9_-]+\/answers)$/;
+const busy = () => json({ error: 'Too many tries. Wait ten minutes and try again.' }, 429, { 'Retry-After': '600' });
+
 export default {
   async fetch(request, env, ctx) {
+    return harden(await route(request, env, ctx));
+  },
+};
+
+async function route(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
     // One address for Google and customers: www goes to flowxel.com. Forms and webhooks (POST) are left alone.
@@ -27,6 +37,16 @@ export default {
       return Response.redirect(`https://flowxel.com${pathname}${url.search}`, 301);
     }
     // Quote forms on live sites post here, from flowxel.com or the client's domain.
+    if (KEYED.test(pathname) && request.headers.has('Authorization')) {
+      if (await keyLocked(request)) return busy();
+      if (!authorised(request, env)) await noteBadKey(request);
+    }
+    // The public forms: a brake per address, so one visitor can't flood a tradie's inbox or our storage.
+    if (request.method === 'POST') {
+      const cap = pathname === '/api/site-lead' ? ['lead', 6] : pathname === '/api/site-chat' ? ['chat', 40]
+        : /^\/api\/onboard\/[A-Za-z0-9_-]{22}$/.test(pathname) ? ['onboard', 10] : null;
+      if (cap && !(await allowIp(request, cap[0], cap[1]))) return busy();
+    }
     if (pathname === '/api/site-lead') return guard('site-lead', () => handleSiteLead(request, env, ctx), 'Could not send.');
     if (pathname.startsWith('/api/site-lead/')) return guard('site-lead', () => fetchSiteLead(request, env, pathname.slice(15)), 'Could not load.');
     // The website chatbot, on sites that have it switched on.
@@ -75,5 +95,4 @@ export default {
       if (res) return res;
     }
     return asset;
-  },
-};
+}

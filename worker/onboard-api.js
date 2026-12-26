@@ -7,6 +7,7 @@
 // GET  /api/onboard             (Bearer key)  forms sent back, newest first, for Demo Studio.
 // GET  /api/onboard/<token>/answers (Bearer key)  everything they sent, for the studio's Go live panel.
 import { slugify, pack, resolveTrade, cleanName } from './demo.js';
+import { isPhotoData } from './limits.js';
 
 const HOOK = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-onboarded';
 const KEEP = { expirationTtl: 60 * 60 * 24 * 365 };
@@ -76,8 +77,8 @@ export async function handleForm(request, env, ctx, token) {
     abn: t('abn', 20), licence: t('licence', 60), areas: t('areas', 500), domain: t('domain', 120), domain_help: !!b.domain_help,
     hours: t('hours', 200), extra_services: t('extra_services', 800), notes: t('notes', 1500),
     prices: (Array.isArray(b.prices) ? b.prices : []).slice(0, 12).map((x) => String(x || '').trim().slice(0, 40)),
-    logo: IMG.test(String(b.logo || '')) ? String(b.logo) : '',
-    photos: (Array.isArray(b.photos) ? b.photos : []).filter((x) => IMG.test(String(x))).slice(0, 8),
+    logo: IMG.test(String(b.logo || '')) && isPhotoData(b.logo) ? String(b.logo) : '',
+    photos: (Array.isArray(b.photos) ? b.photos : []).filter((x) => IMG.test(String(x)) && isPhotoData(x)).slice(0, 8),
   };
   const missing = [];
   if (a.phone.replace(/\D/g, '').length < 8) missing.push('phone number');
