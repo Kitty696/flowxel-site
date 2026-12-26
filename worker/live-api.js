@@ -9,9 +9,15 @@
 // POST /api/site-lead             the live sites' quote form. Kept in KV; n8n is pinged and emails the tradie.
 import { build, slugify } from './demo.js';
 import { addChat } from './site-chat.js';
+import { allow } from './domain-access.js';
 
 const LEAD_WEBHOOK = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-site-lead';
 const OUR_HOSTS = /(^|\.)flowxel\.com$|\.workers\.dev$|^localhost$|^127\.0\.0\.1$/;
+
+// Quote form limits, so nobody can flood a client's inbox. Both are brakes, not exact meters.
+const LEADS_PER_VISITOR = 5;    // from one connection, in 10 minutes
+const LEADS_PER_SITE = 30;      // for one site, in an hour
+const MAX_LEAD_BYTES = 20000;
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
@@ -122,12 +128,13 @@ export async function serveCustomHost(request, env, url) {
   return new Response(home ? await home.text() : 'Not found', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
-// Quote requests from live sites. The form posts with mode no-cors, so the answer is not read.
+// Quote requests from live sites. The form reads the answer: if it wasn't taken, the visitor is asked to ring instead.
 // The lead is kept in KV under a random id. n8n is only told the id, then fetches the lead (and the
 // tradie's email) back from GET /api/site-lead/<id>, once. So the n8n webhook can't be used to send
 // email anywhere else, even if someone finds its address.
 export async function handleSiteLead(request, env, ctx) {
   if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
+  if (Number(request.headers.get('Content-Length')) > MAX_LEAD_BYTES) return json({ error: 'That is too long to send.' }, 413);
   let f;
   try { f = await request.formData(); } catch (e) { return json({ error: 'Send the form.' }, 400); }
   const v = (k, n = 500) => String(f.get(k) || '').trim().slice(0, n);
@@ -137,8 +144,26 @@ export async function handleSiteLead(request, env, ctx) {
   if (!cfg) return json({ error: 'Unknown site.' }, 404);
   const lead = { job: v('j', 120), when: v('u', 60), suburb: v('s', 80), details: v('d', 1500), name: v('n', 80), phone: v('p', 40), page: v('page', 300) };
   if (!lead.name || lead.phone.replace(/\D/g, '').length < 8) return json({ error: 'Name and phone needed.' }, 400);
+  if (await tooManyLeads(request, env, cfg.slug)) {
+    console.log('[site-lead] limit reached for ' + cfg.slug);
+    return json({ error: 'Too many requests. Please ring instead.' }, 429);
+  }
   await saveLead(env, ctx, cfg, lead);
   return json({ ok: true });
+}
+
+// Checked after the form itself, so a typo never counts. If the counting fails, the request goes through.
+async function tooManyLeads(request, env, slug) {
+  const visitor = { cache: typeof caches !== 'undefined' && caches.default ? caches.default : null, now: () => Date.now(),
+    origin: new URL(request.url).origin, ip: request.headers.get('CF-Connecting-IP') || '' };
+  if (!(await allow(visitor, 'lead', LEADS_PER_VISITOR))) return true;
+  const key = `leadcount:${slug}:${Math.floor(Date.now() / 3600000)}`;
+  try {
+    const n = Number(await env.DEMOS.get(key)) || 0;
+    if (n >= LEADS_PER_SITE) return true;
+    await env.DEMOS.put(key, String(n + 1), { expirationTtl: 7200 });
+  } catch (e) { console.log('[site-lead] count ' + e); }
+  return false;
 }
 
 // Also used by the website chatbot (site-chat.js).
