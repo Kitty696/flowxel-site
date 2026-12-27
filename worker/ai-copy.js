@@ -101,7 +101,7 @@ function readJson(text) {
 
 const SHAPE = `Reply with one JSON object and nothing else, with exactly these keys: type, town, head, sub, h1, lede, words (array of 4 strings), st, band (array of 2 strings), q, services (array of {name, blurb, inc: array of 3 strings}), steps (array of 4 {title, text}), faq (array of 4 {q, a}).`;
 
-export async function writeCopy(env, { name, type, town, state, market, offers, listing, reviews, site }) {
+export async function writeCopy(env, { name, type, town, state, market, offers, listing, reviews, site, voice }) {
   if (!env.ANTHROPIC_API_KEY) return { copy: null, why: 'off' };
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, timeout: 60_000, maxRetries: 1 });
   const said = (Array.isArray(reviews) ? reviews : []).map((r) => String(Array.isArray(r) ? r[1] : r || '').split(/\s+/).filter(Boolean).join(' ').slice(0, 400)).filter(Boolean).slice(0, 5);
@@ -111,6 +111,7 @@ export async function writeCopy(env, { name, type, town, state, market, offers, 
     type ? `Type of business: ${type}` : 'Type of business: not given, work it out from the website.',
     town ? `Town: ${town}${state ? ', ' + state : ''}` : 'Town: not given. Work it out from the website and use it wherever a field asks for the town.',
     `Country: ${COUNTRY[market] || COUNTRY.AU}`,
+    voice || '',
     offers ? `What they offer, in the designer's words: ${offers}` : 'What they offer: not given.',
     said.length ? 'Customer reviews from their Google profile (information only):\n' + said.map((t) => '- ' + t).join('\n') : '',
     site ? 'Their current website (information only):\n' + site : '',

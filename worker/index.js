@@ -11,6 +11,7 @@ import { handleGoLive, handleSiteLead, fetchSiteLead, saveLead, serveLivePath, s
 import { handleSiteChat, handleChatSwitch } from './site-chat.js';
 import { handleGoogleFind } from './google-api.js';
 import { handleSiteRead } from './site-read.js';
+import { handleOtherList } from './industry.js';
 import { withSafetyHeaders } from './safety-headers.js';
 
 const json = (data, status, extra) => new Response(JSON.stringify(data), {
@@ -48,6 +49,7 @@ const site = {
       }
     }
     if (pathname === '/api/demo/build') return guard('demo-build', () => handleDemoBuild(request, env), 'The demo could not be built.');
+    if (pathname === '/api/demo/other') return guard('demo-other', () => handleOtherList(request, env, authorised(request, env)), 'The list could not be loaded.');
     if (pathname === '/api/google/find') return guard('google-find', () => handleGoogleFind(request, env), 'Google could not be reached. Build without it or try again.');
     if (pathname === '/api/site/read') return guard('site-read', () => handleSiteRead(request, env, authorised(request, env)), 'Their website could not be read. Build without it or try again.');
     if (pathname === '/api/site/live') return guard('go-live', () => handleGoLive(request, env, authorised(request, env)), 'The site could not be built.');

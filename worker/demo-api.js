@@ -7,12 +7,15 @@
 //   our trades then gets its wording, services, type, photos, logo and main colour from it, and Business, Phone, Town
 //   and Email are filled from it when the lead left them out. A trade keeps its trade pack and only takes the logo and
 //   missing contact details. Send site: false to skip the read. The answer's `website` says what was used.
+//   Not one of our trades: the answer's `industry` says which group it was sorted into (worker/industry.js) and the
+//   business joins the list at GET /api/demo/other. Send 'Lead id' on the lead to carry the CRM's id onto that list.
 //   Builds the 10-page demo from the trade masters, stores it in KV (DEMOS) and returns its link.
 // GET /demo/<slug>/...    serves a stored demo. Demos that are static files in this repo are
 //   served by Cloudflare before this code runs, so those always win.
 import { build, slugify, TRADE_NAMES, knownTrade, generalLabel, GENERAL, marketOf } from './demo.js';
 import { writeCopy } from './ai-copy.js';
 import { readSite, siteBrief } from './site-read.js';
+import { sortIndustry, voiceFor, noteOther } from './industry.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
@@ -52,6 +55,7 @@ function readLead(body) {
     Email: pick('Email', 'email', 'email_address'),
     Website: pick('Website', 'website', 'Website URL', 'website_url', 'url', 'site', 'domain'),
     Accreditations: pick('Accreditations', 'accreditations', 'badges', 'memberships'),
+    'Lead id': pick('Lead id', 'lead_id', 'leadId', 'crm_id', 'opportunityId'),
   };
 }
 
@@ -101,7 +105,7 @@ export async function handleDemoBuild(request, env) {
     if (body.ai === false) ai = { copy: null, why: 'skipped' };
     else if (!site && (!typed || typed === GENERAL) && !lead.Services && !reviews.length) ai = { copy: null, why: 'nothing to go on' };
     else ai = await writeCopy(env, { name: lead.Business, type: typed === GENERAL ? '' : typed, town: lead.Town, state: lead.State, market: marketOf(lead), offers: lead.Services,
-      listing: typeof google.n === 'string' ? google.n : '', reviews, site: siteBrief(site) });
+      listing: typeof google.n === 'string' ? google.n : '', reviews, site: siteBrief(site), voice: typed && typed !== GENERAL ? voiceFor(typed) : '' });
     // No type was given: the website says what they are. If that turns out to be one of our trades, the trade pack is used.
     if ((!typed || typed === GENERAL) && ai.copy && ai.copy.type) { lead.Trade = ai.copy.type; web.type = ai.copy.type; }
     if (!lead.Trade) lead.Trade = GENERAL;
@@ -123,9 +127,16 @@ export async function handleDemoBuild(request, env) {
   await Promise.all(Object.entries(r.pages).map(([path, html]) =>
     env.DEMOS.put(`${r.slug}/${path}`, html, { metadata: meta })));
   const url = `https://flowxel.com/demo/${r.slug}/`;
+  // Not one of our trades: sort it into a group and add it to the list of other industries.
+  let industry;
+  if (r.trade === GENERAL) {
+    const type = generalLabel(lead.Trade) === GENERAL ? '' : generalLabel(lead.Trade);
+    industry = await noteOther(env, { slug: r.slug, name: r.name, type, town: lead.Town, state: lead.State, market: r.market, website: site ? site.url : lead.Website, ai: !!ai.copy, lead_id: lead['Lead id'] }) || sortIndustry(type);
+    industry.type = type || 'Not given';
+  }
   const isStatic = await env.ASSETS.fetch(new Request(url)).then((res) => res.ok).catch(() => false);
   return json({ ok: true, url, slug: r.slug, name: r.name, trade: r.trade, market: r.market, trade_known: r.trade !== GENERAL,
-    ai_wording: !!ai.copy, ai_status: ai.why, website: web, photos: r.photos, reviews: r.reviews, logo: r.logo, stock_photos: r.stock, pages: Object.keys(r.pages).length,
+    ai_wording: !!ai.copy, ai_status: ai.why, industry, website: web, photos: r.photos, reviews: r.reviews, logo: r.logo, stock_photos: r.stock, pages: Object.keys(r.pages).length,
     note: isStatic ? 'A hand-built demo already exists at this link, so that version is the one shown.' : undefined,
     trades: r.knownTrade ? undefined : TRADE_NAMES });
 }
