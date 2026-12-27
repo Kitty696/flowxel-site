@@ -361,6 +361,7 @@ GEN_SWAPS = [
   ("We do the job", "We look after you"), ("Book again when you like", "Come back when you like"),
   ("Tell us about the job.", "Tell us what you need."),
   ("Move through the job, from start to finish", "Move through the day, from start to finish"),
+  ("Scroll to watch the job", "Scroll to see the day"),
   ("Get my free quote", "Send it"), ("Get my free estimate", "Send it"), ("No fuss, no upsell.", "No fuss."),
   ("You deal with the people doing the work, get a clear price up front, and the job is finished the way it was promised.", "You deal with the people who run the place, and you get a straight answer."),
 ]

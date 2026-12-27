@@ -277,7 +277,7 @@ function page(c, title, desc, body, active = '') {
 <meta property="og:title" content="${E(c.name)}"><meta property="og:description" content="${E(desc)}">${c.ph.length ? `<meta property="og:image" content="${c.ph[0]}">` : ''}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${ASSET}site.css?v=9">
 <style>:root{--a:${c.accent};--ink:${c.ink}}</style>${ld(c)}</head><body class="g-${c.group}${body.includes('<section class="open"') ? ' has-open' : ''}">
-${c.live ? '' : `<div class="fx"><div class="wrap"><span><b>Preview built for ${E(c.name)}</b> <span class="t2">by Flowxel${!c.stock ? ', using your public Google profile' : ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site=${c.slug}">Make it yours →</a></div></div>`}
+${c.live ? '' : `<div class="fx"><div class="wrap"><span><b>Preview built for ${E(c.name)}</b> <span class="t2">by Flowxel${!c.stock ? (c.fromSite ? ', using your current website' : ', using your public Google profile') : ''}. Your logo, photos and prices go in before it&#39;s live.</span></span><a class="go" href="https://flowxel.com/pay?site=${c.slug}">Make it yours →</a></div></div>`}
 <header class="hd"><div class="wrap"><a class="brand" href="${c.base}">${mark}<span>${E(c.name)}<small>${E(c.tradeLabel)} · ${E(c.town)}</small></span></a>
 <nav class="nav" id="nav">${nav}</nav><a class="btn" href="tel:${c.tel}">${I.phone}${E(c.phone)}</a>
 <button class="burger" aria-label="Menu" aria-controls="nav" aria-expanded="false"><i></i><i></i><i></i></button></div></header>
@@ -287,7 +287,7 @@ ${c.live ? '' : `<div class="fx"><div class="wrap"><span><b>Preview built for ${
 <div><h4>Services</h4><ul>${svcLinks}</ul></div>
 <div><h4>Company</h4><ul><li><a href="${c.base}about/">About</a></li><li><a href="${c.base}reviews/">Reviews</a></li><li><a href="${c.base}contact/">${L('Free quote')}</a></li>${c.live ? `<li><a href="${c.base}privacy/">Privacy</a></li>` : ''}</ul></div>
 <div><h4>Contact</h4><ul><li><a href="tel:${c.tel}">${E(c.phone)}</a></li><li>${E(c.townState)} &amp; ${L('surrounds')}</li>${c.abn && M.abn ? `<li>ABN ${E(c.abn)}</li>` : ''}${licLine}${c.badges.map((b) => `<li>${E(b)}</li>`).join('')}</ul></div>
-</div><div class="base"><span>© ${E(c.name)}</span>${c.live ? '<span>Website by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a></span>' : `<span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. ${c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.'}</span>`}</div></div></footer>
+</div><div class="base"><span>© ${E(c.name)}</span>${c.live ? '<span>Website by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a></span>' : `<span>Preview by <a href="https://flowxel.com" style="text-decoration:underline">Flowxel</a>. ${c.stock ? 'Sample photos shown until your own are added.' : c.fromSite ? 'Photos are from this business&#39;s current website.' : 'Photos and reviews are from this business&#39;s Google profile.'}</span>`}</div></div></footer>
 <div class="mbar"><a class="c" href="tel:${c.tel}">${I.phone}Call</a><a class="k" href="${c.base}contact/">${L('Free quote')}</a></div>
 <div class="lb" role="dialog" aria-label="Photo"><img alt=""></div>
 <i class="cur" aria-hidden="true">${c.cur}</i><a class="fcta" href="${c.base}contact/">${L('Get a free quote')} ${I.arr}</a><script src="${ASSET}site.js?v=9" defer></script></body></html>`;
@@ -405,7 +405,7 @@ function v9Slots(c, key, pk, x) {
   const v = {
     title: E(x.title), desc: E(x.desc), ink6: c.ink.slice(1), accent6: c.accent.slice(1), accent: c.accent, ink: c.ink,
     deep: key === 'Pools' ? '#062A3A' : c.ink, ld: x.ld, film, frames: String(x.frames), last: String(last),
-    cur: c.cur, name: E(c.name), fx_note: c.stock ? '' : ', using your public Google profile', slug: c.slug, base,
+    cur: c.cur, name: E(c.name), fx_note: c.stock ? '' : c.fromSite ? ', using your current website' : ', using your public Google profile', slug: c.slug, base,
     mark: c.logo ? `<span class="mark logo"><img src="${E(c.logo)}" alt=""></span>` : `<span class="mark tr v${c.slug.length % 3}">${c.cur}</span>`,
     brand: c.logo ? E(c.name) : lockup(c.name, x.townState),
     tel: c.tel, phone: E(c.phone), where: `${E(c.tradeLabel)} in ${E(x.townState)}`, h1: T(cp.h1), lede: T(cp.lede),
@@ -425,7 +425,7 @@ function v9Slots(c, key, pk, x) {
     q_h2: T(cp.q), chips: svc.map((s) => `    <a class="chip" href="${base}contact/?j=${enc9(s.name)}">${E(s.name)}</a>`).join('\n'),
     sub: E(c.sub), svc_links: c.services.map((s) => `<li><a href="${base}services/${s.slug}/">${E(s.name)}</a></li>`).join(''),
     town_state: E(x.townState), extra_li: extraLi,
-    base_note: c.stock ? 'Sample photos shown until your own are added.' : 'Photos and reviews are from this business&#39;s Google profile.',
+    base_note: c.stock ? 'Sample photos shown until your own are added.' : c.fromSite ? 'Photos are from this business&#39;s current website.' : 'Photos and reviews are from this business&#39;s Google profile.',
   };
   const sc = V9.SCROLL[film];
   v._sc = !!sc;
@@ -541,6 +541,8 @@ export function build(lead, g = {}, opts = {}) {
     // Wording written for this one business (worker/ai-copy.js). Already checked there; anything it left out keeps the standard wording.
     const ai = opts.ai;
     if (ai) pk = Object.assign({}, pk, { head: ai.head || pk.head, sub: ai.sub || pk.sub, services: ai.services || pk.services, faq: ai.faq || pk.faq, v9: ai.copy || null });
+    // Their own main colour, read from their website (worker/site-read.js makes sure white text reads on it).
+    if (/^#[0-9A-Fa-f]{6}$/.test(String(opts.accent || ''))) pk = Object.assign({}, pk, { accent: String(opts.accent).toUpperCase() });
   }
   const name = cleanName(lead.Business);
   const town = String(lead.Town || '').trim(), state = String(lead.State || '').trim();
@@ -575,7 +577,7 @@ export function build(lead, g = {}, opts = {}) {
     phone, tel: tel(phone, m), m, L: Lx, abn: String(lead.ABN || '').trim(), accent: pk.accent, ink: pk.ink, sub: pk.sub,
     services, ph, own: own.length > 0, quotes, tradeLabel, stock: isStock, townState, group: pk.group, rating, reviews,
     cur: ICONS[CUR[pk.emoji] || TRADE_ICON[pk.emoji]],
-    lic: '', licNeeded: m === 'AU' ? LIC_TRADES.has(key) : MK.LIC_TRADES[m].includes(key) };
+    fromSite: opts.from === 'site', lic: '', licNeeded: m === 'AU' ? LIC_TRADES.has(key) : MK.LIC_TRADES[m].includes(key) };
   const lab = m === 'AU' ? licLabel(key, state) : mlicLabel(key, state, m);
   if (ln && m !== 'AU' && !ln[0] && /[A-Za-z]{2}/.test(ln[1])) c.lic = ln[1];   // "Gas Safe 123456", "CSLB #1012345": shown as given
   else c.lic = ln ? (ln[0] || lab) + ' ' + ln[1] : '';

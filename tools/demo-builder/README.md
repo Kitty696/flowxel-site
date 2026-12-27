@@ -66,3 +66,18 @@ Every home page now has a hero video loop and a scroll film for "How it works": 
 - **Google Maps link from the lead list**: put it in the Studio's "Google Maps link" box, or on the Studio link as `&maps=<link>` (also read as
   `google_url`, `google_maps_url` or `maps_url`). When the link can be read it decides which listing is used; short maps.app.goo.gl links are followed.
   A link that only carries a `cid` number can't be read, so the business name and suburb are used instead.
+
+## From their current website (any business, not only the trades)
+- Demo Studio has a **Their current website** box. For a business that isn't one of the trades, the demo takes its services,
+  wording, type of business, photos, logo and main colour from that site; the name, phone, town and email are filled in from it
+  when they were left out. So a website address on its own is enough to build from. `Read website` shows what was found first.
+- A trade keeps its trade pack, film and photos. From the website it only takes the logo and any missing contact details.
+- `worker/site-read.js` opens their home page and up to three more (services, about, contact) once, as any visitor would.
+  Photos are measured and only used when at least 700 by 400; a colour is only used when white text reads on it.
+- `worker/ai-copy.js` is given the site's words and writes new wording in our voice. It may not carry over numbers, prices,
+  hours, years, staff names, reviews or guarantees, even when their site states them. Needs `ANTHROPIC_API_KEY`; without it
+  the photos, logo, colour and contact details are still used and the wording is the standard general wording.
+- API: put `Website` on the lead sent to `/api/demo/build` (also read as `website`, `url`, `domain`). The answer's `website`
+  says what was read and used. `site: false` skips the read. `POST /api/site/read {website}` is the Studio's preview.
+- Studio link: add `&website=<address>`. Find on Google fills the box from the listing when it is empty.
+- Check: `node tools/demo-builder/site_read_test.mjs` (no internet needed).

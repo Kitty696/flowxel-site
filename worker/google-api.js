@@ -6,6 +6,8 @@
 // Uses Google's Places API (New) with the GOOGLE_PLACES_KEY Worker secret. One Text Search per lookup, plus one
 // Place Photos call per photo. Google has no logo for a business, so the logo is read from their own website.
 import { authorised } from './demo-api.js';
+import { findLogo } from './site-read.js';
+export { findLogo };   // lives with the rest of the website reading now
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
@@ -39,22 +41,6 @@ export function pickReviews(reviews) {
     if ((r.rating || 0) >= 4 && text.length >= 20) out.push([who, text]);
   }
   return out;
-}
-
-// Their logo, from the home page of their own website. Returns an https address or ''.
-export function findLogo(html, base) {
-  const abs = (u) => { try { const x = new URL(u.replace(/&amp;/g, '&'), base); return x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; } };
-  const attr = (tag, k) => { const m = new RegExp('\\s' + k + '\\s*=\\s*("([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i').exec(tag); return m ? (m[2] ?? m[3] ?? m[4] ?? '') : ''; };
-  const imgs = html.match(/<img\b[^>]*>/gi) || [];
-  for (const tag of imgs) {
-    const src = attr(tag, 'src') || attr(tag, 'data-src') || (attr(tag, 'srcset') || attr(tag, 'data-srcset')).split(/[\s,]+/)[0];
-    if (!src || /^data:/i.test(src)) continue;
-    const hay = [attr(tag, 'class'), attr(tag, 'id'), attr(tag, 'alt'), src].join(' ');
-    if (/logo/i.test(hay) && !/(facebook|instagram|google|payment|visa|mastercard|afterpay|hipages|badge|award|partner|member)/i.test(hay)) { const u = abs(src); if (u) return u; }
-  }
-  const links = html.match(/<link\b[^>]*>/gi) || [];
-  const touch = links.find((t) => /apple-touch-icon/i.test(attr(t, 'rel')));
-  return touch ? abs(attr(touch, 'href')) : '';
 }
 
 // What a Google Maps link from the lead list says about the business: its place id, its name and where it is.
