@@ -64,8 +64,14 @@ Every home page now has a hero video loop and a scroll film for "How it works": 
   business up with Google's Places API and returns `google: { n, ph, rev, logo }` for `/api/demo/build`.
 - Needs the Worker secret `GOOGLE_PLACES_KEY`: a Google Cloud API key with "Places API (New)" switched on. Without it the Studio says so and builds with sample photos.
 - Google gives at most 5 reviews and 10 photos per business; only 4 and 5 star reviews with real wording are used. Google has no logo,
-  so the logo is read from the business's own website (an image marked "logo", else its touch icon). No website, no logo: the initials mark stays.
+  so the logo is read from the business's own website by `worker/logo.js`: a picture marked "logo" in the header, the picture that links back to the home page, the logo named in the site's structured data, then its touch icon. Each one is opened and the first that really is a picture is used. No website, no logo: the name mark stays. Checks: `node tools/demo-builder/logo_test.mjs`.
 - On build, a Google match whose name doesn't look like the typed business is left out; pressing Find on Google uses it anyway.
 - **Google Maps link from the lead list**: put it in the Studio's "Google Maps link" box, or on the Studio link as `&maps=<link>` (also read as
   `google_url`, `google_maps_url` or `maps_url`). When the link can be read it decides which listing is used; short maps.app.goo.gl links are followed.
   A link that only carries a `cid` number can't be read, so the business name and suburb are used instead.
+
+## Contact form: taps, not typing
+- `demo/_/v9/v9.js` turns the contact page's form into one question a step: what they need, when, then name and phone.
+  Tapping an answer moves on by itself; the note box stays closed until asked for. It is built from the plain form in
+  `v9_inner.html`, so demos and live sites built earlier get it too, and the form still works with JS off.
+- Field names are unchanged (`j`, `u`, `n`, `p`, `d`), so live sites send the same request to `/api/site-lead`.
