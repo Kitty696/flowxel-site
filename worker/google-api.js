@@ -6,6 +6,7 @@
 // Uses Google's Places API (New) with the GOOGLE_PLACES_KEY Worker secret. One Text Search per lookup, plus one
 // Place Photos call per photo. Google has no logo for a business, so the logo is read from their own website.
 import { authorised } from './demo-api.js';
+import { pickLogo } from './logo.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
@@ -90,7 +91,7 @@ async function logoFrom(site) {
     const res = await fetch(u.origin + '/', { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; site-preview)', Accept: 'text/html' }, signal: AbortSignal.timeout(4000), redirect: 'follow' });
     if (!res.ok || !/html/i.test(res.headers.get('Content-Type') || '')) return '';
     const html = (await res.text()).slice(0, 400000);
-    return findLogo(html, res.url || u.origin + '/');
+    return await pickLogo(html, res.url || u.origin + '/');   // the first candidate that really opens as a picture
   } catch (e) { return ''; }
 }
 

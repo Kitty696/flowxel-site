@@ -35,6 +35,54 @@
     // a job sheet filled in on the home page arrives with its extra lines already written in the notes
     var dn = (location.search.match(/[?&]d=([^&]*)/) || [])[1], ta = qf.querySelector('textarea[name=d]');
     if (dn && ta) { try { ta.value = decodeURIComponent(dn.replace(/\+/g, ' ')).slice(0, 300); } catch (e) {} }
+    // One question at a time, answered with a tap: what they need, when, then a name and a number. Each question in the
+    // form becomes a step and the typed fields become the last one, so the only typing is two boxes. Built here from the
+    // plain form, so it also reaches demos and live sites made before it existed, and the form still works without JS.
+    var qsets = [].slice.call(qf.querySelectorAll('fieldset')), qsend = qf.querySelector('[type=submit]');
+    if (qsets.length && qsend) (function () {
+      var el = function (t, c, x) { var e = d.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+      var okBox = qf.querySelector('.ok'), last = el('div', 'qs-last'), lh = el('h2', 'qs-h', 'Where can we reach you?');
+      [].slice.call(qf.children).forEach(function (n) { if (n !== okBox && qsets.indexOf(n) < 0) last.appendChild(n); });
+      last.insertBefore(lh, last.firstChild);
+      // the notes box is there for anyone who wants it, closed until asked for (or already written by the job sheet)
+      if (ta && ta.parentNode && ta.parentNode.tagName === 'LABEL') {
+        var lab = ta.parentNode, det = el('details', 'qs-note'), sm = el('summary', '', 'Add a note (optional)');
+        lab.parentNode.insertBefore(det, lab); det.appendChild(sm); det.appendChild(lab); if (ta.value) det.open = true;
+      }
+      var steps = qsets.concat([last]), n = steps.length, at = 0;
+      var top = el('div', 'qs-top'), cnt = el('span'), bar = el('div', 'qs-bar'), fill = el('i'), nav = el('div', 'qs-nav'), back = el('button', 'qs-back', 'Back'), next = el('button', 'qs-next', 'Next');
+      back.type = next.type = 'button'; bar.setAttribute('aria-hidden', 'true'); bar.appendChild(fill); top.appendChild(cnt); top.appendChild(bar); nav.appendChild(back); nav.appendChild(next);
+      qsets.forEach(function (fs) {
+        // nothing is ticked for them: the tap is the answer
+        [].forEach.call(fs.querySelectorAll('input[type=radio]'), function (r) { if (r.name !== 'j') r.checked = false; });
+        var lg = fs.querySelector('legend'); if (lg) lg.tabIndex = -1;
+      });
+      lh.tabIndex = -1;
+      qf.insertBefore(top, qf.firstChild); qf.insertBefore(last, okBox); qf.insertBefore(nav, okBox);
+      var show = function (k, user) {
+        at = Math.max(0, Math.min(n - 1, k));
+        steps.forEach(function (s, i) { s.hidden = i !== at; });
+        cnt.textContent = 'Step ' + (at + 1) + ' of ' + n; fill.style.width = ((at + 1) / n * 100) + '%';
+        back.hidden = at === 0;
+        next.hidden = at === n - 1 || !steps[at].querySelector('input:checked');
+        if (!user) return;
+        var h = steps[at].querySelector('legend') || lh, r = qf.getBoundingClientRect();
+        try { h.focus({ preventScroll: true }); } catch (e) {}
+        if (r.top < 72 || r.top > innerHeight * .6) scrollTo({ top: r.top + (window.pageYOffset || 0) - 96, behavior: RM ? 'auto' : 'smooth' });
+      };
+      qsets.forEach(function (fs, i) {
+        fs.addEventListener('click', function (e) {
+          var r = e.target; if (!r || r.type !== 'radio') return;
+          // a tap moves on by itself; arrow keys only pick, and Next takes it from there
+          if (e.detail) setTimeout(function () { show(i + 1, true); }, 180); else next.hidden = false;
+        });
+      });
+      back.addEventListener('click', function () { show(at - 1, true); });
+      next.addEventListener('click', function () { show(at + 1, true); });
+      qf.classList.add('qs');
+      // a service picked on another page is already answered, so they land on the next question
+      show(qsets[0].querySelector('input[name=j]:checked') ? 1 : 0);
+    })();
     qf.addEventListener('submit', function (e) {
       e.preventDefault(); var ok = true;
       [].forEach.call(qf.querySelectorAll('input[required]'), function (f) { var bad = !f.value.trim(); f.classList.toggle('bad', bad); if (bad && ok) { f.focus(); ok = false; } });
