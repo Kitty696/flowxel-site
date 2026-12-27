@@ -131,12 +131,12 @@ export async function handleDemoBuild(request, env) {
   let industry;
   if (r.trade === GENERAL) {
     const type = generalLabel(lead.Trade) === GENERAL ? '' : generalLabel(lead.Trade);
-    industry = await noteOther(env, { slug: r.slug, name: r.name, type, town: lead.Town, state: lead.State, market: r.market, website: site ? site.url : lead.Website, ai: !!ai.copy, lead_id: lead['Lead id'] }) || sortIndustry(type);
+    industry = await noteOther(env, { slug: r.slug, name: r.name, type, town: lead.Town, state: lead.State, market: r.market, website: site ? site.url : lead.Website, ai: !!ai.copy, lead_id: lead['Lead id'], copy: ai.copy, check: ai.check }) || sortIndustry(type);
     industry.type = type || 'Not given';
   }
   const isStatic = await env.ASSETS.fetch(new Request(url)).then((res) => res.ok).catch(() => false);
   return json({ ok: true, url, slug: r.slug, name: r.name, trade: r.trade, market: r.market, trade_known: r.trade !== GENERAL,
-    ai_wording: !!ai.copy, ai_status: ai.why, industry, website: web, photos: r.photos, reviews: r.reviews, logo: r.logo, stock_photos: r.stock, pages: Object.keys(r.pages).length,
+    ai_wording: !!ai.copy, ai_status: ai.why, wording_check: ai.check ? { found: ai.check.found, rewritten: ai.check.rewritten, left_out: ai.check.left_out.length } : undefined, industry, website: web, photos: r.photos, reviews: r.reviews, logo: r.logo, stock_photos: r.stock, pages: Object.keys(r.pages).length,
     note: isStatic ? 'A hand-built demo already exists at this link, so that version is the one shown.' : undefined,
     trades: r.knownTrade ? undefined : TRADE_NAMES });
 }

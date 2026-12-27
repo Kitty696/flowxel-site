@@ -5,6 +5,11 @@
 // /demo/ only ever reads keys that end in "/", so a list entry can never be served as a page.
 // GET /api/demo/other (Authorization: Bearer <build key>) returns the list, newest first, with counts by type and group.
 //   ?format=csv gives the same rows as a spreadsheet file.
+//   ?slug=<slug> gives one business with every line of its AI wording and what the wording check found, for a person to read.
+// POST /api/demo/other { slug, read: true, by: "Sam" } records that a person has read the wording (read: false undoes it).
+//   Building the business again clears it, because the wording is new.
+
+import { linesToRead } from './copy-check.js';
 
 export const GROUPS = {
   trade: 'Trades and outdoor work',
@@ -66,17 +71,20 @@ const KEY = 'x-other/';
 const slugOk = (s) => typeof s === 'string' && /^[a-z0-9-]{1,120}$/.test(s);
 
 // Write (or refresh) the list entry for a demo that used the general layout. Never stops a build.
-export async function noteOther(env, { slug, name, type, town, state, market, website, ai, lead_id }) {
+export async function noteOther(env, { slug, name, type, town, state, market, website, ai, lead_id, copy, check }) {
   try {
     if (!env.DEMOS || !slugOk(slug)) return null;
     const s = sortIndustry(type);
     const row = { name: tidy(name, 80), type: tidy(type, 60) || 'Not given', group: s.group, regulated: s.regulated, town: tidy(town, 60), state: tidy(state, 30),
       market: /^(AU|US|UK)$/.test(market) ? market : 'AU', website: tidy(website, 120), ai: !!ai, lead_id: tidy(lead_id, 60), built: new Date().toISOString() };
+    const left = check && Array.isArray(check.left_out) ? check.left_out.slice(0, 20).map((p) => ({ text: tidy(p.text, 220), why: tidy(p.why, 80) })) : [];
+    row.left_out = left.length; row.read = ''; row.read_by = '';   // read = when a person read the wording; empty until they do
     if (!row.lead_id && env.DEMOS.getWithMetadata) {   // built again without the CRM's id: keep the one already on the list
       const old = await env.DEMOS.getWithMetadata(KEY + slug).catch(() => null);
       if (old && old.metadata && old.metadata.lead_id) row.lead_id = tidy(old.metadata.lead_id, 60);
     }
-    await env.DEMOS.put(KEY + slug, '1', { metadata: row });   // everything is in the metadata, so the list is one call
+    const body = { lines: ai ? linesToRead(copy).map((l) => ({ part: tidy(l.part, 40), text: tidy(l.text, 600) })) : [], found: check ? Number(check.found) || 0 : 0, rewritten: check ? Number(check.rewritten) || 0 : 0, left_out: left };
+    await env.DEMOS.put(KEY + slug, JSON.stringify(body), { metadata: row });   // the list reads only the metadata, so it is one call
     return Object.assign({ group_name: s.group_name }, s);
   } catch (e) { console.log('[other] ' + (e && e.message ? e.message : e)); return null; }
 }
@@ -87,9 +95,33 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 const cell = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };   // a leading = + - @ would run as a formula in a spreadsheet
 
 export async function handleOtherList(request, env, allowed) {
-  if (request.method !== 'GET') return json({ error: 'Use GET.' }, 405);
+  if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Use GET or POST.' }, 405);
   if (!allowed) return json({ error: 'Not allowed.' }, 401);
   if (!env.DEMOS) return json({ error: 'The DEMOS storage is not connected to the worker.' }, 503);
+  const one = async (slug) => {
+    if (!slugOk(slug)) return null;
+    const hit = await env.DEMOS.getWithMetadata(KEY + slug);
+    if (!hit || hit.value == null) return null;
+    let body = {}; try { body = JSON.parse(hit.value) || {}; } catch (e) { body = {}; }
+    return { value: hit.value, row: hit.metadata || {}, body };
+  };
+  if (request.method === 'POST') {
+    let b; try { b = await request.json(); } catch (e) { return json({ error: 'Send JSON.' }, 400); }
+    const hit = await one(b && b.slug);
+    if (!hit) return json({ error: 'That business is not on the list.' }, 404);
+    const by = tidy(b.by, 30);
+    if (b.read !== false && !by) return json({ error: 'Say who read it.' }, 400);
+    const row = Object.assign({}, hit.row, b.read === false ? { read: '', read_by: '' } : { read: new Date().toISOString(), read_by: by });
+    await env.DEMOS.put(KEY + b.slug, hit.value, { metadata: row });
+    return json({ ok: true, slug: b.slug, read: row.read, read_by: row.read_by });
+  }
+  const want = new URL(request.url).searchParams.get('slug');
+  if (want != null) {
+    const hit = await one(want);
+    if (!hit) return json({ error: 'That business is not on the list.' }, 404);
+    return json({ ok: true, row: Object.assign({}, hit.row, { slug: want, group_name: GROUPS[hit.row.group] || GROUPS.other, url: `https://flowxel.com/demo/${want}/` }),
+      lines: Array.isArray(hit.body.lines) ? hit.body.lines : [], found: hit.body.found || 0, rewritten: hit.body.rewritten || 0, left_out: Array.isArray(hit.body.left_out) ? hit.body.left_out : [] });
+  }
   const items = [];
   let cursor;
   for (let page = 0; page < 5; page++) {   // up to 5,000 entries
@@ -105,9 +137,9 @@ export async function handleOtherList(request, env, allowed) {
   const tally = (key) => Object.entries(items.reduce((o, i) => { const k = i[key] || 'Not given'; o[k] = (o[k] || 0) + 1; return o; }, {}))
     .map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   if (new URL(request.url).searchParams.get('format') === 'csv') {
-    const cols = ['built', 'name', 'type', 'group_name', 'regulated', 'town', 'state', 'market', 'website', 'url', 'lead_id'];
+    const cols = ['built', 'name', 'type', 'group_name', 'regulated', 'town', 'state', 'market', 'website', 'url', 'lead_id', 'ai', 'left_out', 'read', 'read_by'];
     const csv = [cols.join(',')].concat(items.map((i) => cols.map((c) => cell(i[c])).join(','))).join('\n');
     return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="other-industries.csv"', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
   }
-  return json({ ok: true, total: items.length, by_type: tally('type'), by_group: tally('group_name'), items });
+  return json({ ok: true, total: items.length, to_read: items.filter((i) => i.ai && !i.read).length, by_type: tally('type'), by_group: tally('group_name'), items });
 }

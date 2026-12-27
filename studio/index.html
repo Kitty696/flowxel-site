@@ -581,12 +581,13 @@ dialog label.f{margin-top:16px}
     const wb = j.website || {};
     if (wb.type && !tradeIn.value.trim()) tradeIn.value = wb.type;
     $('#rnote').textContent = [j.note, j.trade_known === false ? (lead.Trade ? `"${lead.Trade}" isn't one of the trades, so the general business layout was used.` : `Worked out from their website: ${wb.type || 'a local business'}. The general business layout was used.`) : '',
+      j.wording_check && j.wording_check.found ? `The wording check caught ${j.wording_check.found} line${j.wording_check.found > 1 ? 's' : ''} that sounded like an advert or stated something we weren't told: ${j.wording_check.rewritten} rewritten${j.wording_check.left_out ? `, ${j.wording_check.left_out} left out` : ''}.` : '',
       j.industry ? `Sorted as: ${j.industry.group_name}.${j.industry.regulated ? ' This type of business has advertising rules, so Evan reads the wording before it is sent.' : ''} Added to Other industries below.` : '',
       wb.read === 'ok' ? `From their website: ${[wb.photos ? wb.photos + ' photo' + (wb.photos > 1 ? 's' : '') : '', wb.logo ? 'logo' : '', wb.colour ? 'their colour' : '', (wb.filled || []).length ? wb.filled.join(', ').toLowerCase() : ''].filter(Boolean).join(', ') || 'nothing usable'}.${j.trade_known === false && !wb.photos ? ' No photos big enough, so sample photos are showing.' : ''}`
         : lead.Website && wb.read && wb.read !== 'skipped' ? `Their website could not be read (${wb.read}), so this was built without it.` : '',
       j.trade_known === false ? (j.ai_wording ? 'The wording was written for this business by AI, so read it before you send it.'
         : j.ai_status === 'off' ? '' : String(j.ai_status).startsWith('key') ? 'AI wording is off: the Anthropic key on the site was not accepted. Standard wording used.'
-        : j.ai_status === 'nothing to go on' ? '' : `AI wording could not be written this time, so the standard wording was used. Build again to retry. (${j.ai_status || 'no reason given'})`) : '',
+        : j.ai_status === 'nothing to go on' ? '' : j.ai_status === 'check' ? 'The AI wording sounded too much like an advert, so the standard wording was used. Type what they offer and build again.' : `AI wording could not be written this time, so the standard wording was used. Build again to retry. (${j.ai_status || 'no reason given'})`) : '',
       `${j.pages} pages · ${j.stock_photos ? 'sample photos (their own go in before it goes live)' : `${j.photos} of their own photos`}${j.reviews ? ` · ${j.reviews} Google reviews` : ''}${j.logo ? ' · their logo' : ''}`].filter(Boolean).join(' ');
     $('#result').classList.add('on');
     show(j.url + '?v=' + Date.now(), `Built: <b>${esc(j.name)}</b> · <a href="${j.url}" target="_blank" rel="noopener">open</a>`);
@@ -765,11 +766,32 @@ dialog label.f{margin-top:16px}
     const r = await fetch('/api/demo/other', { headers: { Authorization: 'Bearer ' + key() } }).catch(() => null);
     const j = r && r.ok ? await r.json().catch(() => ({})) : {};
     const items = j.items || [];
-    $('#otherSum').textContent = items.length ? `${j.total} built so far. Most common: ${(j.by_type || []).slice(0, 5).map((x) => `${x.name} (${x.count})`).join(', ')}.`
+    $('#otherSum').textContent = items.length ? `${j.total} built so far. Most common: ${(j.by_type || []).slice(0, 5).map((x) => `${x.name} (${x.count})`).join(', ')}.${j.to_read ? ` ${j.to_read} with AI wording nobody has read yet.` : ''}`
       : "Every business built that isn't one of the trades is listed here, so you can see which kinds keep turning up.";
-    $('#otherList').innerHTML = items.slice(0, 12).map((x) => `<li><i style="background:${x.regulated ? '#B4532A' : '#999'}"></i><div><b>${esc(x.name || x.slug)}</b><small>${esc(x.type || '')} · ${esc(x.group_name || '')}${x.regulated ? ' · has advertising rules' : ''} · ${esc(x.town || '')} · ${new Date(x.built).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}</small></div>
-      <a class="btn sm line" href="${esc(x.url)}" target="_blank" rel="noopener">Open</a></li>`).join('');
+    const day = (d) => new Date(d).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
+    $('#otherList').innerHTML = items.slice(0, 12).map((x) => `<li><i style="background:${x.ai && !x.read ? '#B4532A' : '#999'}"></i><div><b>${esc(x.name || x.slug)}</b><small>${esc(x.type || '')} · ${esc(x.group_name || '')}${x.regulated ? ' · has advertising rules' : ''} · ${esc(x.town || '')} · ${day(x.built)}<br>${
+        !x.ai ? 'Standard wording' : x.read ? `Wording read by ${esc(x.read_by || 'someone')}, ${day(x.read)}` : `AI wording, not read yet${x.left_out ? ` · ${x.left_out} line${x.left_out > 1 ? 's' : ''} left out by the check` : ''}`}</small></div>
+      ${x.ai ? `<button class="btn sm${x.read ? ' line' : ''}" type="button" data-read="${esc(x.slug)}">Read wording</button>` : ''}<a class="btn sm line" href="${esc(x.url)}" target="_blank" rel="noopener">Open</a><div class="note" data-lines="${esc(x.slug)}" hidden style="flex:1 1 100%"></div></li>`).join('');
   }
+  // Read wording: every AI-written line on one screen, what the check left out, and a button to say you've read it
+  $('#otherList').onclick = async (e) => {
+    const slug = e.target.dataset.read, done = e.target.dataset.done;
+    if (done) {
+      const r = await fetch('/api/demo/other', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: done, by: localStorage.getItem(LS.me) || 'Studio' }) }).catch(() => null);
+      toast(r && r.ok ? 'Marked as read.' : 'That could not be saved.'); if (r && r.ok) otherList(); return;
+    }
+    if (!slug) return;
+    const box = $('#otherList').querySelector(`[data-lines="${slug}"]`);
+    if (!box.hidden) { box.hidden = true; return; }
+    const r = await fetch('/api/demo/other?slug=' + encodeURIComponent(slug), { headers: { Authorization: 'Bearer ' + key() } }).catch(() => null);
+    const j = r && r.ok ? await r.json().catch(() => null) : null;
+    if (!j) return toast('The wording could not be loaded.');
+    box.innerHTML = `<p>Read it aloud. Would the owner say this to a customer? Is every line true of this business?${j.row.regulated ? ' <b>This type of business has advertising rules, so Evan reads it.</b>' : ''}</p>`
+      + j.lines.map((l) => `<p><small>${esc(l.part)}</small><br>${esc(l.text)}</p>`).join('')
+      + (j.found ? `<p><small>The check</small><br>${j.found} line${j.found > 1 ? 's' : ''} sounded like an advert or stated something we weren't told. ${j.rewritten} rewritten.${j.left_out.length ? ' Left out, so the standard wording shows there:' : ''}</p>` + j.left_out.map((l) => `<p><s>${esc(l.text)}</s> <small>${esc(l.why)}</small></p>`).join('') : '<p><small>The check</small><br>Nothing sounded like an advert.</p>')
+      + `<p><button class="btn sm" type="button" data-done="${esc(slug)}">I've read it, it's fine to send</button> Not right? Build it again, or type what they offer and build again.</p>`;
+    box.hidden = false;
+  };
   $('#otherRefresh').onclick = otherList;
   $('#otherCsv').onclick = async () => {
     if (!key()) return toast('Add the studio key first.');
