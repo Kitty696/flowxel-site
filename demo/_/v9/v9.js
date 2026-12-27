@@ -71,10 +71,13 @@
         if (r.top < 72 || r.top > innerHeight * .6) scrollTo({ top: r.top + (window.pageYOffset || 0) - 96, behavior: RM ? 'auto' : 'smooth' });
       };
       qsets.forEach(function (fs, i) {
+        // a tap or click moves on by itself; arrow keys only pick, and Next takes it from there
+        var keys = false;
+        fs.addEventListener('keydown', function () { keys = true; });
+        ['pointerdown', 'touchstart', 'mousedown'].forEach(function (t) { fs.addEventListener(t, function () { keys = false; }, { passive: true }); });
         fs.addEventListener('click', function (e) {
           var r = e.target; if (!r || r.type !== 'radio') return;
-          // a tap moves on by itself; arrow keys only pick, and Next takes it from there
-          if (e.detail) setTimeout(function () { show(i + 1, true); }, 180); else next.hidden = false;
+          if (!keys) setTimeout(function () { show(i + 1, true); }, 180); else next.hidden = false;
         });
       });
       back.addEventListener('click', function () { show(at - 1, true); });
