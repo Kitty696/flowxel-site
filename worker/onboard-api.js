@@ -5,8 +5,8 @@
 // GET  /api/onboard/<token>     what the form needs to show (business, trade, services) and whether it was sent.
 // POST /api/onboard/<token>     the tradie's answers (logo and photos already shrunk in their browser).
 // GET  /api/onboard             (Bearer key)  forms sent back, newest first, for Demo Studio.
-// GET  /api/onboard/<token>/answers (Bearer key)  everything they sent, for the studio's Go live panel.
-import { slugify, pack, resolveTrade, cleanName } from './demo.js';
+// GET  /api/onboard/<token>/answers (Bearer key)  everything they sent, plus a kick-off brief to copy and a list of what is still missing.
+import { slugify, pack, resolveTrade, cleanName, marketOf } from './demo.js';
 
 const HOOK = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-onboarded';
 const KEEP = { expirationTtl: 60 * 60 * 24 * 365 };
@@ -18,6 +18,16 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 const isEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || '').trim());
 const newToken = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const IMG = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
+// Choices on the form, and how the brief words them.
+const LISTING = { manage: 'Has one and can get into it', locked: "Has one but can't get into it", none: "Doesn't have one", unsure: 'Not sure' };
+const YESNO = { yes: 'Yes', no: 'No' };
+const LOGO_FILE = { yes: 'Yes, ask them to email it', no: 'No', unsure: 'Not sure' };
+const BRAND_ON = ['Van or ute', 'Shirts', 'Business cards', 'Signs', 'Invoices'];
+// What they tick on the form. Keep these the same as start/index.html, because the brief quotes them as the customer's written yes.
+export const GOOGLE_OK = "Flowxel can be a manager of my Google listing and connect my website to Google Search Console. I stay the owner and can remove Flowxel at any time. Google doesn't charge for this, I pay Flowxel for its work, and nobody has promised me a position on Google.";
+export const PHOTOS_OK = 'These photos are mine to use, and Flowxel can put them on my website, Google listing and printed cards.';
+const pick = (map, v) => (Object.hasOwn(map, String(v)) ? String(v) : '');
 
 async function readJson(request, max) {
   const text = await request.text();
@@ -74,7 +84,12 @@ export async function handleForm(request, env, ctx, token) {
   const a = {
     business: t('business', 120) || req.business, phone: t('phone', 40), email: t('email', 120), quote_email: t('quote_email', 120),
     abn: t('abn', 20), licence: t('licence', 60), areas: t('areas', 500), domain: t('domain', 120), domain_help: !!b.domain_help,
-    hours: t('hours', 200), extra_services: t('extra_services', 800), notes: t('notes', 1500),
+    hours: t('hours', 200), extra_services: t('extra_services', 800), notes: t('notes', 1350),
+    name: t('name', 80), base: t('base', 160), visits: pick(YESNO, b.visits), started: t('started', 20), insured: pick(YESNO, b.insured),
+    want: t('want', 300), gbp: pick(LISTING, b.gbp), gbp_link: t('gbp_link', 300), google_email: t('google_email', 120),
+    google_ok: b.google_ok === true, photos_ok: b.photos_ok === true, colours: t('colours', 200), slogan: t('slogan', 160),
+    brand_on: BRAND_ON.filter((x) => Array.isArray(b.brand_on) && b.brand_on.includes(x)), logo_file: pick(LOGO_FILE, b.logo_file),
+    links: t('links', 500), registrar: t('registrar', 80), enquiries: t('enquiries', 60),
     prices: (Array.isArray(b.prices) ? b.prices : []).slice(0, 12).map((x) => String(x || '').trim().slice(0, 40)),
     logo: IMG.test(String(b.logo || '')) ? String(b.logo) : '',
     photos: (Array.isArray(b.photos) ? b.photos : []).filter((x) => IMG.test(String(x))).slice(0, 8),
@@ -83,7 +98,12 @@ export async function handleForm(request, env, ctx, token) {
   if (a.phone.replace(/\D/g, '').length < 8) missing.push('phone number');
   if (!isEmail(a.email)) missing.push('email address');
   if (a.quote_email && !isEmail(a.quote_email)) missing.push('a working email for quote requests');
+  if (a.google_email && !isEmail(a.google_email)) missing.push('your Google account email');
   if (missing.length) return json({ error: 'Please check: ' + missing.join(', ') + '.' }, 400);
+  // Sent again without pictures: the earlier ones stay, with the yes that came with them. The CRM does the same.
+  const was = await env.DEMOS.get(`obans:${token}`, 'json');
+  if (was && !a.logo) a.logo = was.logo || '';
+  if (was && !a.photos.length && (was.photos || []).length) { a.photos = was.photos; a.photos_ok = a.photos_ok || !!was.photos_ok; }
   a.sent = new Date().toISOString();
   a.slug = req.slug;
   await env.DEMOS.put(`obans:${token}`, JSON.stringify(a), { ...KEEP, metadata: { business: a.business, trade: req.trade, slug: req.slug, sent: a.sent, photos: a.photos.length, logo: !!a.logo } });
@@ -92,6 +112,58 @@ export async function handleForm(request, env, ctx, token) {
     .then((r) => { if (!r.ok) console.log('[onboard] webhook ' + r.status); }).catch((e) => console.log('[onboard] webhook ' + e));
   if (ctx && ctx.waitUntil) ctx.waitUntil(ping); else await ping;
   return json({ ok: true });
+}
+
+// Everything they told us as plain text, to paste into a prompt or a customer record.
+export function brief(req, a) {
+  const prices = pack(req.trade).services.map((x, i) => [x.name, (a.prices || [])[i]]).filter(([, v]) => v).map(([n, v]) => `${n}: ${v}`).join('; ');
+  const day = new Date(a.sent).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Sydney' });
+  const parts = [
+    ['Business', [['Name', a.business], ['Contact', a.name], ['Trade', req.trade], ['Phone', a.phone], ['Email', a.email], ['Quote requests go to', a.quote_email || a.email],
+      ['ABN', a.abn], ['Licence', a.licence], ['Public liability insurance', YESNO[a.insured]], ['Year started', a.started],
+      ['Based at', a.base], ['Customers visit that address', YESNO[a.visits]]]],
+    ['Work', [['Jobs they want more of', a.want], ['Starting prices', prices], ['Service changes', a.extra_services], ['Areas', a.areas], ['Hours', a.hours], ['Enquiries a week now', a.enquiries]]],
+    ['Google', [['Listing', LISTING[a.gbp]], ['Listing or review link', a.gbp_link], ['Google account email', a.google_email],
+      ['Permission', a.google_ok ? `Ticked on ${day}: "${GOOGLE_OK}"` : 'NOT GIVEN. Get a written yes before touching their Google accounts.']]],
+    ['Brand', [['Logo sent', a.logo ? 'Yes' : 'No'], ['Has the original logo file', LOGO_FILE[a.logo_file]], ['Colours', a.colours], ['Slogan', a.slogan], ['Brand appears on', (a.brand_on || []).join(', ')],
+      ['Website and social pages', a.links], ['Photos sent', String((a.photos || []).length)],
+      ['Photo permission', !(a.photos || []).length ? '' : a.photos_ok ? `Ticked on ${day}: "${PHOTOS_OK}"` : 'NOT GIVEN. Ask before using them.']]],
+    ['Web address', [['Domain', a.domain], ['Bought from', a.registrar], ['Needs help registering one', a.domain_help ? 'Yes' : '']]],
+    ['Notes', [['They also said', a.notes]]],
+  ];
+  return `KICK-OFF BRIEF: ${a.business}\nForm sent ${day}. These are the customer's own answers. Don't add facts that aren't here.\n` +
+    parts.map(([h, rows]) => [h, rows.filter(([, v]) => v)]).filter(([, rows]) => rows.length)
+      .map(([h, rows]) => `\n${h.toUpperCase()}\n` + rows.map(([k, v]) => `- ${k}: ${v}`).join('\n') + '\n').join('');
+}
+
+// What to ask for before the work can start.
+export function gaps(a) {
+  const n = (a.photos || []).length;
+  return [
+    [!a.logo, 'Logo, or a yes to using their name in plain lettering'],
+    [n < 10, `More photos of their own work: ${n} sent. The website needs 5 and the Google listing needs 10. The form takes 8, so get the rest by text`],
+    [n > 0 && !a.photos_ok, 'Permission to use their photos'],
+    [!a.licence, 'Licence number, or a yes that their trade doesn\'t need one'],
+    [!a.areas, 'Suburbs or towns they cover'],
+    [!a.hours, 'Opening hours'],
+    [!a.want, 'The jobs they want more of'],
+    [!a.domain, a.domain_help ? 'A web address: they want help registering one' : 'Their web address'],
+    [a.domain && !a.registrar, 'Where they bought their web address, and whether they can log in there'],
+    [!a.gbp || a.gbp === 'unsure', 'Whether they have a Google listing: search their name and suburb in Google Maps'],
+    [a.gbp === 'locked', "Access to their Google listing: they can't get into it"],
+    [!a.google_ok, 'Written yes for Flowxel to manage their Google listing and connect Search Console'],
+    [!a.google_email, 'The Google account email they want to use'],
+    [!a.base || !a.visits, 'Where they are based, and whether customers visit'],
+    [!a.colours, 'Brand colours, or a yes to taking them from the logo'],
+  ].filter(([m]) => m).map(([, x]) => x);
+}
+
+// The same answers under the names the review and brand kit reads. Only a real review link goes in, because it becomes a QR code.
+export function kit(req, a) {
+  const hex = String(a.colours || '').match(/#[0-9a-f]{6}\b/gi) || [];
+  return { businessName: a.business, trade: req.trade, phone: a.phone, website: a.domain || '', licence: a.licence || '',
+    reviewLink: /^https:\/\/(g\.page\/r\/[\w-]+|search\.google\.com\/local\/writereview\?)/.test(a.gbp_link || '') ? a.gbp_link : '',
+    country: marketOf({ State: req.state, Phone: a.phone }), colourMain: hex[0] || '', colourAccent: hex[1] || '' };
 }
 
 export async function listAnswers(request, env, authorised) {
@@ -112,5 +184,8 @@ export async function getAnswers(request, env, authorised, token) {
   if (!TOKEN.test(token)) return json({ error: 'Not found.' }, 404);
   const [req, a] = await Promise.all([env.DEMOS.get(`obreq:${token}`, 'json'), env.DEMOS.get(`obans:${token}`, 'json')]);
   if (!req || !a) return json({ error: 'Not sent yet.' }, 404);
-  return json({ ok: true, request: req, answers: a });
+  // The CRM keeps the website details and the notes only, so the notes say where the rest is.
+  const more = 'Google and branding answers: open Demo Studio, Go live, then Load.';
+  const answers = { ...a, notes: [String(a.notes || '').slice(0, 1350), more].filter(Boolean).join('\n\n') };
+  return json({ ok: true, request: req, answers, brief: brief(req, a), gaps: gaps(a), kit: kit(req, a) });
 }
