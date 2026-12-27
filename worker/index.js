@@ -33,7 +33,7 @@ const site = {
     // The website chatbot, on sites that have it switched on.
     if (pathname === '/api/site-chat') return guard('site-chat', () => handleSiteChat(request, env, ctx, saveLead), 'Could not send.');
     // Shared files (demo CSS and JS, the chat) are the same on every host.
-    if (pathname.startsWith('/demo/_/') || pathname === '/chat.js') return env.ASSETS.fetch(request);
+    if (pathname.startsWith('/demo/_/') || pathname === '/chat.js') return keepMedia(await env.ASSETS.fetch(request), pathname);
     const own = await serveCustomHost(request, env, url).catch((e) => { console.log('[host] ' + e); return null; });
     if (own) return own;
     if (pathname === '/api/domain-access') {
@@ -78,6 +78,15 @@ const site = {
     return asset;
   },
 };
+
+// Demo photos, film frames and clips are kept by the browser for a day, then re-checked in the background for a week.
+// Without this every one of them is asked for again on every visit. Styles and scripts are left alone: they change often.
+export function keepMedia(res, pathname) {
+  if (!/^\/demo\/_\/(film|img)\/.+\.(webp|jpe?g|png|mp4)$/.test(pathname) || (res.status !== 200 && res.status !== 206)) return res;
+  const out = new Response(res.body, res);
+  out.headers.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+  return out;
+}
 
 // Every answer goes out with the standard safety headers.
 export default {
