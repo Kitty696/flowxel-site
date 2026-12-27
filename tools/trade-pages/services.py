@@ -249,7 +249,7 @@ def write(b):
   </section>
   <section class="sec alt">
     <div class="wrap">
-      <div class="head"><h2>It starts with a good website.</h2><p class="sub">Tell us your business name, what you do and where you work. We build a working demo with your details, and you see it before you pay.</p><p class="end"><a class="btn" href="/#demo">Get my free demo</a></p></div>
+      <div class="head"><h2>It starts with a good website.</h2><p class="sub">Tell us your business name, what you do and where you work. We build a working demo with your details, and you see it before you pay.</p><p class="end"><a class="btn" href="/#demo">Get expert consultation</a></p></div>
       <ul class="more">{others}<li><a href="{b.HUB}">Websites by trade</a></li></ul>
     </div>
   </section>
@@ -270,7 +270,7 @@ def write(b):
       <p class="crumb"><a href="/">Home</a> / Services</p>
       <h1>Get found, get chosen, get the call.</h1>
       <p class="lead">A website is where most people start. Add the rest when you need it, one piece at a time.</p>
-      <div class="cta"><a class="btn" href="/#demo">Get my free demo</a><a class="tel" href="tel:+61473953853">or call 0473 953 853</a></div>
+      <div class="cta"><a class="btn" href="/#demo">Get expert consultation</a><a class="tel" href="tel:+61473953853">or call 0473 953 853</a></div>
     </div>
   </section>
   <section class="sec alt">
