@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Any business · Flowxel Studio</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0B0D12">
+<link rel="icon" href="/favicon.svg">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap');
+/* Same look as Demo Studio: Soft Linen page, Black text, Bright Indigo for the one thing to press. */
+:root{--ink:#0A0A0A;--body:#26241F;--mute:#69655C;--line:rgba(10,10,10,.16);--rule:rgba(10,10,10,.32);--soft:#F2EDE3;--paper:#FBF9F4;--a:#2D2DFF;--ad:#1E1EDB;--wash:#EBE9F5;--ok:#1B7F46;--bad:#C0342B;--warn:#8A5A00;--r:8px;--sans:'Inter Tight','Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.5 var(--sans);color:var(--body);background:var(--soft);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px;border-radius:4px}
+::selection{background:var(--a);color:#fff}
+h1,h2,h3{font-weight:600;color:var(--ink);letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+.top{background:var(--soft);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:16px;height:68px;max-width:1240px}
+.logo{display:flex;align-items:center;gap:14px;color:var(--ink);text-decoration:none;margin-right:auto}
+.logo svg{display:block;width:136px;height:auto}
+.logo small{font:600 15px/1 var(--sans);color:var(--ink);padding-left:14px;border-left:1.5px solid var(--rule);white-space:nowrap}
+.top nav{display:flex;gap:4px;align-items:center}
+.top nav a{font-weight:600;font-size:15px;color:var(--ink);text-decoration:none;padding:9px 12px;border-radius:var(--r)}
+.top nav a:hover{background:rgba(10,10,10,.06)}
+.chip{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:600;height:42px;padding:0 14px;border-radius:var(--r);border:1.5px solid var(--ink);cursor:pointer;background:transparent;color:var(--ink);margin-left:8px;white-space:nowrap}
+.chip:hover{background:var(--ink);color:var(--soft)}
+.chip b{width:9px;height:9px;border-radius:50%;background:#D9822B;display:block}
+.chip.ok b{background:#22A45D}
+.intro{padding:48px 0 0}
+.intro h1{font-size:clamp(34px,5vw,58px);letter-spacing:-.035em}
+.intro p{max-width:620px;margin-top:14px;color:var(--mute);font-size:18px;line-height:1.45}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 18px;border-radius:var(--r);border:1.5px solid var(--ink);background:var(--ink);color:var(--soft);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#000}
+.btn.line{background:transparent;color:var(--ink)}
+.btn.line:hover{background:var(--ink);color:var(--soft)}
+.btn.pri{background:var(--a);border-color:var(--a);color:#fff}
+.btn.pri:hover{background:var(--ad);border-color:var(--ad)}
+.btn.big{height:54px;padding:0 24px;font-size:17px}
+.btn.sm{height:38px;padding:0 13px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:default}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin-top:28px}
+label.f{display:block;font-weight:600;color:var(--ink);font-size:15px}
+label.f span.o{font-weight:500;color:var(--mute)}
+.in{display:block;width:100%;margin-top:8px;padding:12px 14px;border:1.5px solid var(--rule);border-radius:var(--r);background:#fff;font-size:16px}
+.in:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 3px rgba(45,45,255,.16)}
+.in.err{border-color:var(--bad)}
+textarea.in{resize:vertical;min-height:112px;line-height:1.5}
+.eg{margin-top:10px;font-size:14px;color:var(--mute)}
+.eg b{font-weight:600;color:var(--body)}
+.acts{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;font-size:15px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--a)}
+.msg{margin-top:14px;font-weight:600;color:var(--bad)}
+.msg:empty{display:none}
+/* one row per business */
+.jobs{list-style:none;margin:22px 0 72px;display:grid;gap:14px}
+.job{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--rule);border-radius:var(--r);padding:18px 20px}
+.job.run{border-left-color:var(--a)}.job.ok{border-left-color:var(--ok)}.job.ask{border-left-color:#D9822B}.job.bad{border-left-color:var(--bad)}
+.job .hd{display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.job h2{font-size:20px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.job .st{font-size:14px;font-weight:600;color:var(--mute);white-space:nowrap}
+.job.run .st{color:var(--a)}.job.ok .st{color:var(--ok)}.job.ask .st{color:var(--warn)}.job.bad .st{color:var(--bad)}
+.job .sub{margin-top:4px;color:var(--mute);font-size:15px}
+.trail{list-style:none;margin-top:12px;display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.trail li{display:flex;gap:8px}
+.trail li::before{content:"·";font-weight:700;color:var(--rule);flex:none;width:12px;text-align:center}
+.trail li.y::before{content:"✓";color:var(--ok)}.trail li.w::before{content:"!";color:var(--warn)}
+.trail li.w{color:var(--warn);font-weight:600}
+.url{display:flex;gap:8px;margin-top:14px}
+.url input{flex:1;min-width:0;padding:10px 12px;border:1.5px solid var(--rule);border-radius:var(--r);background:#fff;font-size:15px}
+.send{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ph{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.ph img,.ph i{width:48px;height:48px;border-radius:6px;object-fit:cover;background:#eee;display:block}
+.ph img.lg{object-fit:contain;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);padding:4px;width:auto;max-width:110px}
+.fill{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.fill .wide{grid-column:1/-1}
+@media(max-width:620px){.fill{grid-template-columns:minmax(0,1fr)}.top nav a{display:none}.logo small{display:none}}
+.bar{height:3px;background:rgba(10,10,10,.08);border-radius:2px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:30%;background:var(--a);border-radius:2px;animation:slide 1.2s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+@media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%;opacity:.4}}
+dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:0;width:min(440px,calc(100vw - 32px));margin:auto}
+dialog::backdrop{background:rgba(10,10,10,.5)}
+dialog .bd{padding:24px;display:grid;gap:16px}
+dialog h3{font-size:22px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--soft);font-weight:600;padding:12px 18px;border-radius:var(--r);opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/studio/" aria-label="Flowxel Demo Studio"><svg fill="currentColor" viewBox="0 0 1080 276.44" role="img" aria-label="Flowxel"><path d="M434.37,81.69c7.31-.27,14.7-.34,21.94.92.36-6.65.54-13.32,1.63-19.9a81.9,81.9,0,0,0-22.22-2.6c-11.85-.34-24.52,2.47-32.84,11.51-10.05,10.15-9.56,25.35-9.29,38.58-6.19,0-12.37,0-18.56-.08.08,7,0,14.06,0,21.1,6.21,0,12.43.07,18.65,0-.41,21.8.55,43.58.23,65.37a106.38,106.38,0,0,0,.13,17.12c8.44-.13,16.88,0,25.32,0-.16-27.5,0-55-.11-82.49,12.38.07,24.76,0,37.15,0,.15-7,0-14.06.17-21.09-12.42,0-24.83,0-37.24,0,.08-6-.24-12,1-17.93A15.14,15.14,0,0,1,434.37,81.69Z"/><path d="M503.91,61.91c-8.6.25-17.22,0-25.82.08.11,50.55-.11,101.1.11,151.65,8.58,0,17.16.07,25.75,0Q503.68,137.79,503.91,61.91Z"/><path d="M1080,62c-8.59,0-17.16,0-25.74.13.18,50.5.1,101,.1,151.5,8.52.07,17,0,25.57,0C1080,163.08,1079.78,112.53,1080,62Z"/><path d="M604.55,113.11c-11.31-5.46-24.36-6.45-36.67-4.75-17.47,2.72-34.14,13.79-41.15,30.36-9.82,22-4.16,50.46,14.94,65.67,15.11,11.78,35.86,14.44,54.11,9.82a51.57,51.57,0,0,0,27.28-17.34c12.06-15.93,15.07-38.29,7.43-56.78C625.8,128.15,616.12,118.49,604.55,113.11Zm-2,69.93c-10.82,14.85-35.86,15.61-47.27,1.11-6.91-7.54-8.19-18.46-7.12-28.24a30.26,30.26,0,0,1,20.67-25.5c12.57-3.78,27.79.39,34.78,12C611.23,154.55,610.82,171.31,602.58,183Z"/><path d="M972.07,108c-11.77,1.37-23.82,5.77-32.06,14.59-24,23-19.8,69.14,9.63,85.74,13.54,8.38,30.21,8.87,45.58,7.07a51.79,51.79,0,0,0,31.21-16.18c-4.63-5.35-9.54-10.45-14-16-10.05,11.2-26.41,13.79-40.53,10.49A31.11,31.11,0,0,1,949.79,171c27.51.13,55-.05,82.55,0,2.26-16.93-1.09-35.91-13.56-48.36C1007.13,110,988.63,106.34,972.07,108Zm-22.51,45.33c1.8-9.76,8.08-18.76,17.35-22.7a36.82,36.82,0,0,1,23.42-.76c9.84,3.53,16.88,13.1,17.94,23.42C988.69,153.35,969.12,153.23,949.56,153.35Z"/><path d="M780.89,111.78c-7.83,22.61-16.2,45-23.8,67.71-7.44-22.64-15.17-45.19-23-67.72-7.34-.15-14.67-.12-22,0-7.64,22.53-16.19,44.77-23,67.57-3.08-8.62-5.84-17.34-8.73-26-4.21-14.07-9.76-27.69-14.14-41.69-9.23-.06-18.46.16-27.68,0q18.17,51.17,37.31,102c8,0,16,.09,24.09-.05q10.9-32.81,22.85-65.29c7.66,21.76,15.11,43.58,22.7,65.36,8.12,0,16.26,0,24.41-.06,2.83-6.88,5.36-13.87,7.69-20.94,10-26.94,20-53.89,29.66-81C798.52,111.76,789.71,111.61,780.89,111.78Z"/><path d="M914.22,119.61a90.58,90.58,0,0,1,6.76-7.88c-10.16,0-20.31,0-30.46.08-7.57,10.4-16,20.1-23.84,30.31-7.43-10.33-15.64-20.1-23.13-30.36-10.55-.15-21.09,0-31.64,0,13.43,16.21,26.08,33.06,39.25,49.51-14.83,17.08-28.76,34.91-43.22,52.31,10.37.16,20.75,0,31.14.09,8.46-11.77,17.66-23,26.86-34.21,8.87,11.23,17.7,22.52,26.22,34,10.51.56,21.09.06,31.64,0C910,195.57,895.67,178.11,882,160.11,892.32,146.28,903.82,133.37,914.22,119.61Z"/><path d="M145.91,80.14c4.37-3.65,8.38-7.88,13.27-10.84,32.62-.32,65.23,0,97.86-.18C283.43,45.81,310.53,23.31,337.36.51,322.31-.31,307.25.14,292.2.07,246.11,0,200,.09,154,0,102.51,43.1,51.62,86.86,0,129.73c12.58,10.83,25,21.77,37.55,32.66,2,1.18,3.76,5.21,6.43,3.76,12.83-10,24.86-21,37.48-31.27Q113.79,107.64,145.91,80.14Z"/><path d="M273.27,87.49c-38.31.12-76.6-.14-114.89.12q-52.27,44-103.93,88.72c13.38,11.44,26.63,23,40,34.55q33.33-28.26,66.55-56.64c16.34.08,32.67.21,49-.1,25.41-22.42,51.43-44.16,77-66.38C282.41,87.42,277.83,87.46,273.27,87.49Z"/><path d="M164.16,171.59c-19.31,16.51-38.78,32.83-58,49.44,21.61,18.51,42.87,37.47,65,55.41,19.93-17,39.93-34,59.77-51.16C210,207,189.07,188.61,168,170.45,166.71,168.69,165.25,170.84,164.16,171.59Z"/></svg><small>Any business</small></a>
+  <nav><a href="/studio/">Trades studio</a><a href="/studio/#otherCard">Wording to read</a><button class="chip" id="keyChip" type="button"><b></b><span>Set up</span></button></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Any business. Paste it, get a website.</h1>
+    <p>For businesses that aren't one of the 33 trades. Paste their website, their Google Maps link, or their name and town. The site is built from what they already say about themselves.</p>
+  </section>
+
+  <form class="box" id="f" autocomplete="off" novalidate>
+    <label class="f" for="q">Who is it? <span class="o">(one per line, up to 10)</span></label>
+    <textarea class="in" id="q" rows="3" autofocus spellcheck="false" autocapitalize="off" placeholder="tamworthflorist.com.au"></textarea>
+    <p class="eg">Any of these work: <b>smithsbakery.com.au</b> · <b>https://maps.app.goo.gl/…</b> · <b>Saltwater Physio, Byron Bay</b></p>
+    <div class="acts">
+      <button class="btn pri big" id="go" type="submit">Build →</button>
+      <label class="chk"><input type="checkbox" id="check"> Let me check the details before each one builds</label>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+
+  <ol class="jobs" id="jobs" aria-live="polite"></ol>
+</main>
+
+<dialog id="keyDlg"><form method="dialog" class="bd">
+  <h3>Set up this computer</h3>
+  <label class="f">Your first name <span class="o">(goes in the text you send)</span><input class="in" id="meIn" placeholder="e.g. Sam" autocomplete="given-name"></label>
+  <label class="f">Studio key <span class="o">(ask Evan if you don't have it)</span><input class="in" id="keyIn" type="password" placeholder="Paste the key"></label>
+  <div class="msg" id="keyMsg"></div>
+  <div class="acts" style="margin-top:0"><button class="btn pri" id="keySave" value="save">Save</button><button class="btn line" value="cancel">Cancel</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/studio/any/any-logic.js"></script>
+<script>
+(function () {
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const { lines, sameBiz, place, missing } = FXAny;
+  // The same saved name, key, message and recent list as Demo Studio, so nothing is set up twice.
+  const LS = { key: 'fx.studio.key', recent: 'fx.studio.recent', tpl: 'fx.studio.tpl', me: 'fx.studio.me' };
+  const DEF_TPL = "Hi, it's [me] from Flowxel. Here's the website I put together for [name]: [link]\nHave a look and tell me what you'd change.";
+  const key = () => localStorage.getItem(LS.key) || '', me = () => localStorage.getItem(LS.me) || '';
+  const toast = (t) => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2400); };
+  function paintKey() { const ok = !!(key() && me()); $('#keyChip').classList.toggle('ok', ok); $('#keyChip span').textContent = ok ? me() : 'Set up'; }
+  $('#keyChip').onclick = () => { $('#keyIn').value = key(); $('#meIn').value = me(); $('#keyMsg').textContent = ''; $('#keyDlg').showModal(); };
+  $('#keySave').onclick = (e) => {
+    const k = $('#keyIn').value.trim(), m = $('#meIn').value.trim();
+    if (!k || !m) { e.preventDefault(); $('#keyMsg').textContent = 'Both are needed.'; return; }
+    localStorage.setItem(LS.key, k); localStorage.setItem(LS.me, m); paintKey();
+  };
+  paintKey();
+
+  const api = async (path, body) => {
+    const r = await fetch(path, { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) { localStorage.removeItem(LS.key); paintKey(); throw new Error('The studio key was not accepted. Press Set up and add it again.'); }
+    return { ok: r.ok, status: r.status, j };
+  };
+  const imgOk = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im.naturalWidth >= 24); im.onerror = () => ok(false); setTimeout(() => ok(false), 4000); im.src = src; });
+
+  // ---- one business, from the pasted line to a built site
+  const jobs = [];
+  function paint(job) {
+    const el = job.el, L = job.lead;
+    const state = { wait: 'Waiting', run: job.step || 'Working', ok: 'Built', ask: 'Needs you', bad: 'Not built' }[job.state];
+    el.className = 'job ' + job.state;
+    let h = `<div class="hd"><h2>${esc(L.Business || job.item.label)}</h2><span class="st">${esc(state)}</span></div>`;
+    const sub = [job.type, [L.Town, L.State].filter(Boolean).join(' '), L.Phone].filter(Boolean).join(' · ');
+    if (sub) h += `<p class="sub">${esc(sub)}</p>`;
+    if (job.state === 'run') h += '<div class="bar"><i></i></div>';
+    if (job.trail.length) h += '<ul class="trail">' + job.trail.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('') + '</ul>';
+    if (job.thumbs && job.state !== 'ok') h += `<div class="ph">${job.thumbs}</div>`;
+    if (job.state === 'ask') {
+      const need = job.need || [];
+      const fld = (k, label, ph, wide) => `<label class="f${wide ? ' wide' : ''}">${label}<input class="in${need.includes(k) ? ' err' : ''}" data-k="${k}" value="${esc(L[k] || '')}" placeholder="${esc(ph)}"></label>`;
+      h += `<form class="fill" novalidate>${fld('Business', 'Business name', 'e.g. Saltwater Physio')}${fld('Phone', 'Their phone', '0412 345 678')}${fld('Town', 'Suburb or town', 'e.g. Byron Bay')}` +
+        `${fld('Trade', 'What kind of business <span class="o">(optional)</span>', 'e.g. Physio')}` +
+        (L.Website ? '' : fld('Services', 'What do they offer? <span class="o">(optional, commas between)</span>', 'e.g. Sports injuries, Massage, Pilates', true)) +
+        `<div class="wide"><button class="btn pri" type="submit">Build this one →</button></div></form>`;
+    }
+    if (job.state === 'ok') {
+      const r = job.result;
+      h += `<div class="url"><input readonly value="${esc(r.url)}" aria-label="Website link"><button class="btn sm" type="button" data-do="copy">Copy link</button></div>` +
+        `<div class="send"><a class="btn sm pri" data-do="sms" href="${esc(job.sms)}">Text it to them</a><button class="btn sm line" type="button" data-do="msg">Copy message</button><a class="btn sm line" href="${esc(r.url)}" target="_blank" rel="noopener">Open site</a>` +
+        (r.ai_wording ? `<a class="btn sm line" href="/studio/#otherCard">Read the wording</a>` : '') + '</div>';
+    }
+    if (job.state === 'bad' || (job.state === 'ask' && job.why)) h += `<p class="sub" style="color:var(--bad);font-weight:600;margin-top:10px">${esc(job.why)}</p>`;
+    el.innerHTML = h;
+  }
+  const step = (job, text) => { job.state = 'run'; job.step = text; paint(job); };
+  const note = (job, text, cls) => { job.trail.push([cls || 'y', text]); paint(job); };
+
+  async function google(job, body, strict) {
+    try {
+      const { ok, j } = await api('/api/google/find', body);
+      if (!ok || !j.place) return null;
+      if (strict && j.via !== 'link' && !sameBiz(strict, j.place.name)) { note(job, `Closest Google listing is "${j.place.name}", which doesn't look like the same business, so it was left out.`, ''); return null; }
+      const G = j.google || {};
+      if (G.logo && !(await imgOk(G.logo))) delete G.logo;
+      job.google = G; job.place = j.place;
+      const L = job.lead, at = place(j.place.address);
+      if (!L.Business) L.Business = j.place.name;
+      if (!L.Phone && j.place.phone) L.Phone = j.place.phone;
+      if (!L.Town && at.town) L.Town = at.town;
+      if (!L.State && at.state) L.State = at.state;
+      if (at.market) L.Market = at.market;
+      if (j.place.rating) { L['Google rating'] = String(j.place.rating); L['Google reviews'] = String(j.place.reviews || ''); }
+      if (!job.type && j.place.type) job.type = j.place.type;
+      note(job, `Google listing: ${j.place.name}${j.place.rating ? `, ${j.place.rating}★ from ${j.place.reviews} reviews` : ''}${(G.ph || []).length ? `, ${G.ph.length} photos` : ''}${(G.rev || []).length ? `, ${G.rev.length} written reviews` : ''}.`);
+      return j.place;
+    } catch (e) { if (/studio key/.test(e.message)) throw e; return null; }
+  }
+  async function site(job) {
+    const { j } = await api('/api/site/read', { website: job.lead.Website });
+    if (!j.ok) { note(job, (j.error || 'Their website could not be read.'), 'w'); delete job.lead.Website; return null; }
+    const w = j.site, L = job.lead;
+    for (const [k, v] of [['Business', w.name], ['Phone', w.phone], ['Town', w.town], ['State', w.state]]) if (!L[k] && v) L[k] = v;
+    job.thumbs = (w.logo ? `<img class="lg" src="${esc(w.logo)}" alt="Logo" referrerpolicy="no-referrer">` : '') + (w.colour ? `<i style="background:${esc(w.colour)}" title="Their colour"></i>` : '') + w.photos.map((p) => `<img src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join('');
+    note(job, `Their website: ${w.pages} page${w.pages > 1 ? 's' : ''} read, ${w.photos.length ? w.photos.length + ' photo' + (w.photos.length > 1 ? 's' : '') + ' big enough to use' : 'no photos big enough to use'}${w.logo ? ', logo' : ''}${w.colour ? ', their colour' : ''}.`);
+    return w;
+  }
+
+  async function lookUp(job) {
+    const it = job.item;
+    if (it.kind === 'listing') { job.state = 'bad'; job.why = it.why; paint(job); return false; }
+    if (it.kind === 'site') {
+      job.lead.Website = it.website;
+      step(job, 'Reading their website');
+      await site(job);
+      if (job.lead.Business) { step(job, 'Checking Google'); await google(job, { business: job.lead.Business, town: job.lead.Town || '', state: job.lead.State || '' }, job.lead.Business); }
+    } else {
+      step(job, 'Finding them on Google');
+      if (it.kind === 'name') Object.assign(job.lead, { Business: it.business, Town: it.town, State: it.state });
+      const pl = await google(job, it.kind === 'maps' ? { maps: it.maps } : { business: it.business, town: it.town, state: it.state }, it.kind === 'name' ? it.business : '');
+      if (!pl) note(job, it.kind === 'maps' ? 'That Google Maps link could not be read.' : 'No Google listing found under that name.', 'w');
+      if (pl && pl.website && FXAny.classify(pl.website) && FXAny.classify(pl.website).kind === 'site') {
+        job.lead.Website = pl.website; step(job, 'Reading their website'); await site(job);
+      } else if (pl) note(job, 'No website of their own on the listing, so it is built from the listing and what you type.', '');
+    }
+    return true;
+  }
+
+  async function build(job) {
+    const L = job.lead;
+    job.need = missing(L);
+    if (job.need.length || job.hold) {
+      job.hold = false; job.state = 'ask';
+      job.why = job.need.length ? 'Still needed: ' + job.need.map((k) => ({ Business: 'business name', Phone: 'their phone', Town: 'suburb or town' }[k])).join(', ') + '.' : '';
+      paint(job); return;
+    }
+    step(job, 'Writing the wording and building');
+    const opp = new URLSearchParams(location.search).get('opp'); if (opp) L['Lead id'] = opp;
+    if (!L.Trade && job.type && !L.Website) L.Trade = job.type;   // no website to work it out from: Google's word for what they are
+    const { ok, j } = await api('/api/demo/build', { lead: L, google: job.google || undefined });
+    if (!ok || !j.ok) {
+      const m = /^Missing: ([^.]+)/.exec(j.error || '');
+      if (m) { job.need = m[1].split(', '); job.state = 'ask'; job.why = 'Still needed: ' + job.need.map((k) => ({ Business: 'business name', Phone: 'their phone', Town: 'suburb or town' }[k] || k)).join(', ') + '.'; paint(job); return; }
+      job.state = 'bad'; job.why = j.error || 'The website could not be built. Try again.'; paint(job); return;
+    }
+    job.result = j; L.Business = j.name; if (j.town) L.Town = j.town;
+    const ind = j.industry || {}, wc = j.wording_check || {}, wb = j.website || {};
+    if (wb.type || ind.type) job.type = wb.type || ind.type;
+    if ((wb.filled || []).includes('Town')) note(job, 'Town worked out from their website. Check it on the site.', '');
+    if (j.trade_known) note(job, `This is one of the 33 trades (${j.trade}), so it got that trade's design.`, '');
+    else note(job, `${ind.type || job.type || 'Local business'}${ind.group_name ? ', sorted under ' + ind.group_name : ''}. ${j.pages} pages, ${j.stock_photos ? 'sample photos' : j.photos + ' of their own photos'}${j.reviews ? ', ' + j.reviews + ' Google reviews' : ''}${j.logo ? ', their logo' : ''}.`);
+    if (!j.trade_known) {
+      if (j.ai_wording) note(job, `Wording written for this business${wc.left_out ? `; ${wc.left_out} line${wc.left_out > 1 ? 's' : ''} failed the check and kept the standard wording` : ''}. Read it before you send it.`, 'w');
+      else if (j.ai_status === 'off') note(job, 'AI wording is switched off on the site, so the standard wording was used.', 'w');
+      else note(job, `The wording could not be written this time, so the standard wording was used. Build again to retry. (${j.ai_status || 'no reason given'})`, 'w');
+      if (j.stock_photos) note(job, 'No photos of theirs were found. Sample photos are showing.', 'w');
+    }
+    if (ind.regulated) note(job, `${ind.type || 'This kind of business'} has advertising rules (${ind.regulated}). Evan reads this one before it goes out.`, 'w');
+    const tpl = localStorage.getItem(LS.tpl) || DEF_TPL;
+    job.msg = tpl.replace(/\[me\]/g, me() || 'the team').replace(/\[name\]/g, j.name).replace(/\[link\]/g, j.url);
+    job.sms = `sms:${String(L.Phone).replace(/[^\d+]/g, '')}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(job.msg)}`;
+    const rec = JSON.parse(localStorage.getItem(LS.recent) || '[]').filter((x) => x.url !== j.url);
+    rec.unshift({ name: j.name, url: j.url, trade: j.trade, phone: L.Phone, accent: '#1F5FD1', at: Date.now() });
+    localStorage.setItem(LS.recent, JSON.stringify(rec.slice(0, 30)));
+    job.state = 'ok'; paint(job);
+  }
+
+  async function run(job) {
+    try { if (await lookUp(job)) await build(job); }
+    catch (e) { job.state = 'bad'; job.why = e.message || String(e); paint(job); }
+  }
+
+  let busy = false;
+  async function drain() {
+    if (busy) return; busy = true; $('#go').disabled = true;
+    for (let job; (job = jobs.find((x) => x.state === 'wait'));) await run(job);
+    busy = false; $('#go').disabled = false;
+    const built = jobs.filter((x) => x.state === 'ok').length;
+    if (built === 1 && navigator.clipboard) navigator.clipboard.writeText(jobs.find((x) => x.state === 'ok').result.url).then(() => toast('Built. Link copied.'), () => toast('Built.'));
+    else if (built) toast(built + ' built.');
+  }
+
+  $('#f').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!key() || !me()) { $('#keyChip').click(); return; }
+    const { items, dropped } = lines($('#q').value);
+    $('#msg').textContent = !items.length ? 'Paste a website, a Google Maps link, or a name and town.' : dropped ? `Only the first 10 were taken. ${dropped} left out: run them next.` : '';
+    if (!items.length) { $('#q').focus(); return; }
+    const first = $('#jobs').firstChild;   // newest batch on top, in the order it was pasted
+    for (const item of items) {
+      const el = document.createElement('li');
+      const job = { item, el, lead: {}, trail: [], state: 'wait', hold: $('#check').checked };
+      $('#jobs').insertBefore(el, first); jobs.push(job); paint(job);
+    }
+    $('#q').value = ''; drain();
+  });
+  $('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('#f').requestSubmit(); });
+
+  $('#jobs').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const job = jobs.find((x) => x.el.contains(e.target)); if (!job) return;
+    e.target.querySelectorAll('[data-k]').forEach((i) => { const v = i.value.trim(); if (v) job.lead[i.dataset.k] = v; else delete job.lead[i.dataset.k]; });
+    job.why = ''; job.state = 'wait'; job.run2 = true; paint(job);
+    (async () => { if (busy) return; busy = true; try { await build(job); } catch (x) { job.state = 'bad'; job.why = x.message; paint(job); } busy = false; drain(); })();
+  });
+  $('#jobs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-do]'); if (!b) return;
+    const job = jobs.find((x) => x.el.contains(b)); if (!job) return;
+    if (b.dataset.do === 'copy') navigator.clipboard.writeText(job.result.url).then(() => toast('Link copied'));
+    if (b.dataset.do === 'msg') navigator.clipboard.writeText(job.msg).then(() => toast('Message copied'));
+  });
+
+  // Opened with ?q=<website, maps link or name>: fill it in; &go=1 builds straight away.
+  const p = new URLSearchParams(location.search);
+  if (p.get('q')) { $('#q').value = p.get('q'); if (p.get('go') === '1' && key() && me()) setTimeout(() => $('#f').requestSubmit(), 200); }
+})();
+</script>
+</body>
+</html>

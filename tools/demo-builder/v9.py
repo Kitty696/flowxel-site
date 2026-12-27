@@ -7,6 +7,7 @@ we can't know (no prices, years in business, insurance or guarantees). {town} is
 import json, os, re, html
 from urllib.parse import quote
 from films import FILMS
+from trades import GENERAL
 
 E = html.escape
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -348,7 +349,8 @@ def slots(c, key, pk, x):
         'town_state': E(x['town_state']), 'extra_li': extra_li,
         'base_note': 'Sample photos shown until your own are added.' if c['stock'] else 'Photos and reviews are from this business&#39;s Google profile.',
     }
-    sc = SCROLL.get(film)
+    # A business that isn't a trade and has its own photos opens on its own photo (hero_photo in gen.py), not on our sample film.
+    sc = None if key == GENERAL and x.get('raw_ph') else SCROLL.get(film)
     v['_sc'] = bool(sc)
     if sc:
         v.update(sf=film + 's/', sfn=str(sc['n']), sfnm=str(sc['nm']), sfsecs=sc['secs'], at2=sc['at'][0], at3=sc['at'][1], at4=sc['at'][2])

@@ -135,7 +135,7 @@ export async function handleDemoBuild(request, env) {
     industry.type = type || 'Not given';
   }
   const isStatic = await env.ASSETS.fetch(new Request(url)).then((res) => res.ok).catch(() => false);
-  return json({ ok: true, url, slug: r.slug, name: r.name, trade: r.trade, market: r.market, trade_known: r.trade !== GENERAL,
+  return json({ ok: true, url, slug: r.slug, name: r.name, town: lead.Town || '', trade: r.trade, market: r.market, trade_known: r.trade !== GENERAL,
     ai_wording: !!ai.copy, ai_status: ai.why, wording_check: ai.check ? { found: ai.check.found, rewritten: ai.check.rewritten, left_out: ai.check.left_out.length } : undefined, industry, website: web, photos: r.photos, reviews: r.reviews, logo: r.logo, stock_photos: r.stock, pages: Object.keys(r.pages).length,
     note: isStatic ? 'A hand-built demo already exists at this link, so that version is the one shown.' : undefined,
     trades: r.knownTrade ? undefined : TRADE_NAMES });
