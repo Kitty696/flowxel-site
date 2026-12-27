@@ -34,12 +34,15 @@ gen.py makes demos only, and parity.py checks demo output.
 
 1. In Demo Studio, fill in the business details, then Go live → **Make form link**, and text or email it to them.
    The "Flowxel - After payment" n8n workflow also puts this link in its welcome email.
-2. They open `flowxel.com/start/<code>` on their phone and add their logo, photos, prices, areas, hours and domain.
+2. They open `flowxel.com/start/<code>` on their phone and add their logo, photos, prices, areas, hours and domain,
+   plus their Google listing, permission for Flowxel to manage it, and brand details for the review and brand kit.
    You get an email ("Flowxel - Details form answers" in n8n).
 3. In the studio, Go live → **Load** next to their name fills everything in. Check it and press **Make it live**.
-   Areas, hours, service changes and notes are listed for you to handle by hand.
+   It also lists what is still missing and gives you a kick-off brief to copy. Areas, hours, service changes, Google and brand answers are handled by hand.
+   The CRM keeps the website details only; its note points here for the rest.
 
 Code: `worker/onboard-api.js` and `start/index.html`. Answers are kept in KV for a year (`obreq:`, `obans:`).
+Test: `node tools/kickoff-form/test.mjs`.
 
 ## Plug and play from a lead's details (Demo Studio)
 - **Paste their details** at the top of flowxel.com/studio/ reads business, trade, phone, email, suburb, state, licence, ABN and Google rating out of whatever you paste: their text or email, an email signature, a Google listing, or a row copied from the leads sheet. The parser is `studio/lead-parse.js`; test it with node (`require('./studio/lead-parse.js').parseLead(text, trades)`).

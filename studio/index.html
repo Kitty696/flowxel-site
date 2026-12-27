@@ -693,7 +693,7 @@ dialog label.f{margin-top:16px}
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || 'The link could not be made.');
       $('#obUrl').value = j.url; $('#obLink').hidden = false; lmsg(j.sent ? 'They already sent this form once; it is in the list below.' : '');
-      const text = `Thanks for coming on board with Flowxel! To finish your website, add your logo, photos and a few details here (about 5 minutes): ${j.url}`;
+      const text = `Thanks for coming on board with Flowxel! To finish your website, add your logo, photos and a few details here (about 10 minutes): ${j.url}`;
       const num = l.Phone.replace(/[^\d+]/g, '');
       $('#obSms').href = `sms:${num}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(text)}`;
       navigator.clipboard && navigator.clipboard.writeText(j.url).then(() => toast('Form link copied'));
@@ -726,11 +726,14 @@ dialog label.f{margin-top:16px}
       lf.logo.value = ''; lf.photos.value = '';
       loaded = { logo: a.logo || '', photos: a.photos || [] };
       setTimeout(() => { document.querySelectorAll('#prices input').forEach((i) => { i.value = (a.prices || [])[+i.dataset.i] || ''; }); }, 10);
-      $('#thumbs').innerHTML = [loaded.logo, ...loaded.photos].filter(Boolean).map((src) => `<img src="${src}" alt="">`).join('');
-      const extra = [['Areas they cover', a.areas], ['Hours', a.hours], ['Service changes', a.extra_services], ['Notes', a.notes], ['Their email', a.email],
-        ['Domain', a.domain_help ? 'They need help registering one' : '']].filter(([, v]) => v);
-      $('#obNotes').innerHTML = `<b>Loaded ${esc(a.business || q.business)}.</b> Check the details, then make it live.` + (q.town ? '' : ' <b>Add their suburb above.</b>') +
-        (extra.length ? '<br>Not on the site automatically, so sort these by hand:<ul>' + extra.map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('') + '</ul>' : '');
+      $('#thumbs').innerHTML = [loaded.logo, ...loaded.photos].filter(Boolean).map((src, i) => `<a href="${src}" download="${q.slug}-${loaded.logo && !i ? 'logo' : 'photo-' + (loaded.logo ? i : i + 1)}" title="Save this picture"><img src="${src}" alt=""></a>`).join('');
+      const gaps = j.gaps || [];
+      $('#obNotes').innerHTML = `<b>Loaded ${esc(a.business || q.business)}.</b> Check the details, then make it live. Areas, hours, service changes, Google and branding aren't added to the site by themselves.` + (q.town ? '' : ' <b>Add their suburb above.</b>') +
+        (gaps.length ? '<br><b>Still to ask for:</b><ul>' + gaps.map((g) => `<li>${esc(g)}</li>`).join('') + '</ul>' : '<br><b>Nothing left to ask for.</b>') +
+        `<button class="btn sm" type="button" id="obBrief">Copy kick-off brief</button> <a class="btn sm" id="obKit">Save brand kit file</a><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin-top:10px">${esc(j.brief || '')}</pre>`;
+      const kit = $('#obKit'); kit.download = q.slug + '-brand-kit.json';
+      kit.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(j.kit || {}, null, 2));
+      $('#obBrief').onclick = () => navigator.clipboard.writeText(j.brief + (gaps.length ? '\nSTILL TO ASK FOR\n' + gaps.map((g) => '- ' + g).join('\n') + '\n' : '')).then(() => toast('Brief copied'));
       $('#obNotes').hidden = false; toast('Their answers are loaded');
     } catch (x) { lmsg(x.message || String(x), true); }
     finally { b.disabled = false; b.textContent = 'Load'; }
