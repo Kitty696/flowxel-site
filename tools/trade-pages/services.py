@@ -186,6 +186,16 @@ SERVICES = [
 ]
 
 
+# Where to go next from each service: (words, address).
+READ = {
+    '/local-seo': [('How to set up a Google Business Profile yourself', '/advice/google-business-profile-for-tradies'), ('What to put on a tradie website', '/advice/what-to-put-on-a-tradie-website')],
+    '/google-ads-management': [('Get your free Google listing right first', '/advice/google-business-profile-for-tradies'), ('How much a tradie website costs', '/advice/tradie-website-cost')],
+    '/website-chatbot': [('What customers look for on a trade website', '/advice/what-to-put-on-a-tradie-website'), ('How we build your website', '/how-it-works')],
+    '/sms-auto-reply': [('How we build your website', '/how-it-works'), ('Do you need a website, or is Facebook enough?', '/advice/website-or-facebook-page')],
+    '/ai-receptionist': [('How we build your website', '/how-it-works'), ('Comparing website prices', '/advice/tradie-website-cost')],
+}
+
+
 def write(b):
     """b is build.py, which has the header, footer, prices and page furniture."""
     E = b.E
@@ -211,6 +221,7 @@ def write(b):
         ask = f'<a class="btn" href="/#demo">{"Ask about a start date" if waiting else "Ask about this"}</a>'
         faq = ''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in s['faq'])
         others = ''.join(f'<li><a href="{o["path"]}">{E(o["name"])}</a></li>' for o in SERVICES if o is not s)
+        read = ''.join(f'<li><a href="{u}">{E(n)}</a></li>' for n, u in READ[s['path']])
         end(s['path'], b.head(s['title'], s['desc'], url, '/img/showcase/plumber.webp', b.crumbs(('Home', '/'), ('Services', HUB), (s['name'], s['path'])), service) + f'''<body>
 {b.HEADER}
 <main class="trade">
@@ -243,14 +254,15 @@ def write(b):
   </section>
   <section class="sec">
     <div class="wrap qa">
-      <div class="head"><h2>Questions people ask.</h2><p class="sub">Something else? Call <a href="tel:+61473953853">0473 953 853</a> or email <a href="mailto:team@flowxel.com">team@flowxel.com</a>.</p></div>
+      <div class="head"><h2>Questions people ask.</h2><p class="sub">Something else? Call <a href="tel:+61473953853">0473 953 853</a> or see <a href="/contact">other ways to reach us</a>. You can also read <a href="/about">who runs Flowxel</a>.</p></div>
       <div class="faq">{faq}</div>
     </div>
   </section>
   <section class="sec alt">
     <div class="wrap">
       <div class="head"><h2>It starts with a good website.</h2><p class="sub">Tell us your business name, what you do and where you work. We build a working demo with your details, and you see it before you pay.</p><p class="end"><a class="btn" href="/#demo">Get my free demo</a></p></div>
-      <ul class="more">{others}<li><a href="{b.HUB}">Websites by trade</a></li></ul>
+      <h3 style="margin-bottom:1rem">Read next</h3><ul class="more" style="margin-bottom:2rem">{read}</ul>
+      <h3 style="margin-bottom:1rem">Other services</h3><ul class="more">{others}<li><a href="{b.HUB}">Websites by trade</a></li></ul>
     </div>
   </section>
 ''')
