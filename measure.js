@@ -1,3 +1,6 @@
+// Visit counting (visits.js) is loaded from here, because every public page already has this file.
+(function (d) { var s = d.createElement('script'); s.async = true; s.src = '/visits.js'; d.head.appendChild(s); })(document);
+
 // ChatGPT ads measurement (OpenAI pixel) for flowxel.com's own pages. Never add this to demos or clients' sites.
 // It tells OpenAI that a visitor from an ad viewed a page or asked for a demo. No names, phone numbers or form answers are sent from here.
 // Guide: https://developers.openai.com/ads/measurement-pixel
