@@ -32,9 +32,11 @@ header img{width:26px;height:26px}
 label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--ink)}
 label.f .o{font-weight:400;color:var(--mute)}
 .in{width:100%;min-height:48px;padding:11px 14px;border:1px solid #D0D5DD;border-radius:12px;background:#fff;font-size:16px}
+select.in{appearance:none;padding-right:36px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236B7380' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
 textarea.in{min-height:88px;resize:vertical}
 .in:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 4px rgba(47,111,237,.15)}
 .in.err{border-color:var(--bad);box-shadow:0 0 0 4px rgba(217,63,63,.12)}
+.row label.f{align-content:end}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:560px){.row{grid-template-columns:1fr}}
 .drop{display:grid;place-items:center;gap:6px;min-height:110px;border:1.5px dashed #C3CAD5;border-radius:14px;background:var(--soft);text-align:center;padding:16px;cursor:pointer;font-weight:600;color:var(--ink)}
@@ -50,6 +52,12 @@ textarea.in{min-height:88px;resize:vertical}
 @media(max-width:420px){.pr{grid-template-columns:1fr 120px}}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink)}
 .check input{width:20px;height:20px;margin-top:2px;accent-color:var(--a)}
+.checks{border:0;display:flex;flex-wrap:wrap;gap:10px 18px}
+.checks legend{font-weight:600;font-size:14px;color:var(--ink);margin-bottom:8px}
+.checks legend .o{font-weight:400;color:var(--mute)}
+.check.err{outline:2px solid var(--bad);outline-offset:6px;border-radius:6px}
+.check input{flex:none}
+.hint a{color:var(--a)}
 .send{position:sticky;bottom:0;background:linear-gradient(transparent,var(--soft) 30%);padding:18px 0 22px}
 .btn{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--ink);color:#fff;font:600 17px/1 var(--sans);cursor:pointer}
 .btn:disabled{opacity:.6;cursor:wait}
@@ -71,13 +79,14 @@ textarea.in{min-height:88px;resize:vertical}
 
   <form id="f" novalidate hidden>
     <section class="intro">
-      <span class="k">Takes about 5 minutes</span>
+      <span class="k">Takes about 10 minutes</span>
       <h1>Let's finish your website, <span id="biz">your business</span>.</h1>
-      <p>Send us your logo, photos and a few details. We'll put them on your site and send it to you to check before it goes live.</p>
+      <p>This one form covers your website, Google listing and branding. Only your phone and email are needed to send it, but the more you fill in now, the less we have to ask later. We'll send your site to you to check before it goes live.</p>
     </section>
     <div class="note" id="again" hidden></div>
 
     <div class="card"><div class="hd"><b>1</b><h2>Your details</h2></div><div class="bd">
+      <label class="f">Your name<input class="in" name="name" autocomplete="name"></label>
       <label class="f">Business name, as you want it on the site<input class="in" name="business" autocomplete="organization"></label>
       <div class="row">
         <label class="f">Phone customers call<input class="in" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0412 345 678"></label>
@@ -88,6 +97,15 @@ textarea.in{min-height:88px;resize:vertical}
         <label class="f">ABN <span class="o">(optional)</span><input class="in" name="abn" inputmode="numeric" placeholder="12 345 678 901"></label>
         <label class="f">Licence number <span class="o">(optional)</span><input class="in" name="licence" placeholder="If your trade needs one"></label>
       </div>
+      <div class="row">
+        <label class="f">Public liability insurance?<select class="in" name="insured"><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+        <label class="f">Year you started <span class="o">(optional)</span><input class="in" name="started" inputmode="numeric" placeholder="e.g. 2015"></label>
+      </div>
+      <div class="row">
+        <label class="f">Where are you based?<input class="in" name="base" autocomplete="street-address" placeholder="Street address or suburb"></label>
+        <label class="f">Do customers visit you there?<select class="in" name="visits"><option value="">Choose</option><option value="no">No, I go to them</option><option value="yes">Yes</option></select></label>
+      </div>
+      <p class="hint">If customers don't visit, we keep your address off your Google listing.</p>
     </div></div>
 
     <div class="card"><div class="hd"><b>2</b><h2>Logo and photos</h2></div><div class="bd">
@@ -95,9 +113,12 @@ textarea.in{min-height:88px;resize:vertical}
       <label class="drop">Add your logo<small>PNG or JPG. Skip it if you don't have one.</small><input type="file" id="logo" accept="image/png,image/jpeg,image/webp"></label>
       <label class="drop">Add photos of your work<small>Up to 8. Jobs, your van, your team.</small><input type="file" id="photos" accept="image/*" multiple></label>
       <div class="thumbs" id="thumbs"></div>
+      <label class="check" id="photosOk" hidden><input type="checkbox" name="photos_ok"> <span>These photos are mine to use, and Flowxel can put them on my website, Google listing and printed cards.</span></label>
+      <p class="hint">At least 5 is best. Please leave out faces, number plates and house numbers unless you have the person's OK.</p>
     </div></div>
 
     <div class="card"><div class="hd"><b>3</b><h2>Services and prices</h2></div><div class="bd">
+      <label class="f">Which jobs do you want more of?<input class="in" name="want" placeholder="e.g. Hot water, bathroom renovations"></label>
       <p class="hint">Add a starting price if you're happy to show one, like "From $150". Leave it blank and the site just says to ask for a quote.</p>
       <div id="prices" style="display:grid;gap:10px"></div>
       <label class="f">Anything to add, remove or rename? <span class="o">(optional)</span><textarea class="in" name="extra_services" placeholder="e.g. We don't do gas. Add solar hot water."></textarea></label>
@@ -108,16 +129,41 @@ textarea.in{min-height:88px;resize:vertical}
       <label class="f">Opening hours <span class="o">(optional)</span><input class="in" name="hours" placeholder="e.g. Mon–Fri 7am–5pm, 24/7 emergencies"></label>
     </div></div>
 
-    <div class="card"><div class="hd"><b>5</b><h2>Your web address</h2></div><div class="bd">
+    <div class="card"><div class="hd"><b>5</b><h2>Google</h2></div><div class="bd">
+      <p class="hint">Your Google listing is what shows on Google Maps, with your reviews. The listing is free from Google. If Google setup is part of your package, this is what we need to start.</p>
+      <label class="f">Do you have a Google listing?<select class="in" name="gbp"><option value="">Choose</option><option value="manage">Yes, and I can get into it</option><option value="locked">Yes, but I can't get into it</option><option value="none">No</option><option value="unsure">Not sure</option></select></label>
+      <label class="f">Link to your listing or review page <span class="o">(optional)</span><input class="in" name="gbp_link" inputmode="url" autocapitalize="off" placeholder="Paste it from Google Maps"></label>
+      <label class="f">Google account email <span class="o">The one you use for the listing, or want to use. Never send us a password.</span><input class="in" name="google_email" type="email" autocapitalize="off" placeholder="you@gmail.com"></label>
+      <label class="check"><input type="checkbox" name="google_ok"> <span>Flowxel can be a manager of my Google listing and connect my website to Google Search Console. I stay the owner and can remove Flowxel at any time. Google doesn't charge for this, I pay Flowxel for its work, and nobody has promised me a position on Google.</span></label>
+      <p class="hint">Search Console is Google's free report on your website. <a href="https://support.google.com/business/answer/7353941" target="_blank" rel="noopener">Google's rules for companies like us</a></p>
+    </div></div>
+
+    <div class="card"><div class="hd"><b>6</b><h2>Your brand</h2></div><div class="bd">
+      <label class="f">Your colours<input class="in" name="colours" placeholder="e.g. Navy and orange, same as my logo"></label>
+      <label class="f">Slogan <span class="o">(optional)</span><input class="in" name="slogan"></label>
+      <fieldset class="checks" id="brandOn"><legend>Where does your logo appear now? <span class="o">Tick any.</span></legend>
+        <label class="check"><input type="checkbox" value="Van or ute"> Van or ute</label>
+        <label class="check"><input type="checkbox" value="Shirts"> Shirts</label>
+        <label class="check"><input type="checkbox" value="Business cards"> Business cards</label>
+        <label class="check"><input type="checkbox" value="Signs"> Signs</label>
+        <label class="check"><input type="checkbox" value="Invoices"> Invoices</label>
+      </fieldset>
+      <label class="f">Do you have the original logo file from your designer? <span class="o">It ends in AI, EPS, SVG or PDF, and prints sharper.</span><select class="in" name="logo_file"><option value="">Choose</option><option value="yes">Yes, I can email it</option><option value="no">No</option><option value="unsure">Not sure</option></select></label>
+      <label class="f">Current website and social pages <span class="o">(optional)</span><textarea class="in" name="links" rows="2" autocapitalize="off" placeholder="Website, Facebook, Instagram"></textarea></label>
+    </div></div>
+
+    <div class="card"><div class="hd"><b>7</b><h2>Your web address</h2></div><div class="bd">
       <label class="f">Do you already own a domain? <span class="o">Type it if you do.</span><input class="in" name="domain" placeholder="e.g. smithplumbing.com.au" autocapitalize="off"></label>
+      <label class="f">Where did you buy it? <span class="o">Check you can still log in there. Never send us the password.</span><input class="in" name="registrar" placeholder="e.g. GoDaddy, VentraIP, not sure"></label>
       <label class="check"><input type="checkbox" name="domain_help"> I don't have one. Please help me register one in my name.</label>
-      <label class="f">Anything else we should know? <span class="o">(optional)</span><textarea class="in" name="notes" placeholder="Awards, years in business, things you want customers to know"></textarea></label>
+      <label class="f">Roughly how many new enquiries do you get a week? <span class="o">(optional) So we can both see what changes.</span><input class="in" name="enquiries" placeholder="e.g. About 5"></label>
+      <label class="f">Anything else we should know? <span class="o">(optional)</span><textarea class="in" name="notes" maxlength="1350" placeholder="Awards, guarantees, things you want customers to know"></textarea></label>
     </div></div>
 
     <div class="send"><button class="btn" id="go" type="submit">Send my details</button><div class="msg" id="msg" role="status"></div></div>
   </form>
 
-  <div id="ok" class="done" hidden><i>✓</i><h1>Thanks, got it.</h1><p>We'll put your details on the site and send it to you to check before it goes live. Questions? Call or text Evan on 0473 953 853.</p></div>
+  <div id="ok" class="done" hidden><i>✓</i><h1>Thanks, got it.</h1><p>We'll go through your answers, and ask if anything's missing. You'll get your site to check before it goes live. Have the original logo file? Email it to team@flowxel.com. Questions? Call or text Evan on 0473 953 853.</p></div>
 </main>
 
 <script>
@@ -129,6 +175,23 @@ textarea.in{min-height:88px;resize:vertical}
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fail = (t) => { $('#badMsg').textContent = t; $('#bad').hidden = false; };
   let logo = '', photos = [];
+  const TEXT = ['business', 'phone', 'email', 'quote_email', 'abn', 'licence', 'areas', 'hours', 'domain', 'extra_services', 'notes',
+    'name', 'base', 'visits', 'started', 'insured', 'want', 'gbp', 'gbp_link', 'google_email', 'colours', 'slogan', 'logo_file', 'links', 'enquiries', 'registrar'];
+  const TICKS = ['domain_help', 'google_ok', 'photos_ok'];
+  const brand = () => [...document.querySelectorAll('#brandOn input')], prices = () => [...document.querySelectorAll('#prices input')];
+  // What they have typed stays on this phone or computer, so they can stop and come back. Pictures aren't kept.
+  const DRAFT = 'fx-start-' + token;
+  const answers = () => { const d = { prices: prices().map((i) => i.value.trim()), brand_on: brand().filter((i) => i.checked).map((i) => i.value) };
+    for (const k of TEXT) d[k] = f[k].value.trim(); for (const k of TICKS) d[k] = f[k].checked; return d; };
+  const saveDraft = () => { try { localStorage.setItem(DRAFT, JSON.stringify(answers())); } catch (e) { /* private browsing: nothing is kept */ } };
+  function loadDraft() {
+    let d; try { d = JSON.parse(localStorage.getItem(DRAFT)); } catch (e) { return; }
+    if (!d) return;
+    for (const k of TEXT) if (d[k]) f[k].value = d[k];
+    for (const k of ['domain_help', 'google_ok']) f[k].checked = !!d[k];
+    prices().forEach((i, n) => { i.value = (d.prices || [])[n] || ''; });
+    brand().forEach((i) => { i.checked = (d.brand_on || []).includes(i.value); });
+  }
 
   if (!token) return fail('Check the link in your email or text, or call Evan on 0473 953 853 for a new one.');
   fetch(api).then((r) => r.json().then((j) => [r.ok, j])).then(([ok, j]) => {
@@ -137,8 +200,9 @@ textarea.in{min-height:88px;resize:vertical}
     f.business.value = j.business || ''; f.phone.value = j.phone || ''; f.licence.value = j.licence || '';
     if (j.town) f.areas.placeholder = `e.g. ${j.town} and 30km around`;
     $('#prices').innerHTML = (j.services || []).map((n, i) => `<label class="pr">${esc(n)}<input class="in" data-i="${i}" placeholder="From $…"></label>`).join('');
-    if (j.sent) { const a = $('#again'); a.hidden = false; a.textContent = `You sent your details on ${new Date(j.sent).toLocaleDateString('en-AU', { day: 'numeric', month: 'long' })}. Sending again replaces them.`; }
-    f.hidden = false;
+    if (j.sent) { const a = $('#again'); a.hidden = false; a.textContent = `You sent your details on ${new Date(j.sent).toLocaleDateString('en-AU', { day: 'numeric', month: 'long' })}. Sending again replaces them. If you don't add pictures this time, we keep the ones you sent.`; }
+    loadDraft();
+    f.hidden = false; f.addEventListener('input', saveDraft); f.addEventListener('change', saveDraft);
   }).catch(() => fail('We could not load your form. Check your connection and try again.'));
 
   // Shrink pictures in the browser so the upload is quick on a phone.
@@ -153,6 +217,7 @@ textarea.in{min-height:88px;resize:vertical}
   function paint() {
     $('#thumbs').innerHTML = (logo ? `<figure><img class="logo" src="${logo}" alt="Your logo"><button type="button" data-x="logo" aria-label="Remove logo">×</button></figure>` : '') +
       photos.map((p, i) => `<figure><img src="${p}" alt="Photo ${i + 1}"><button type="button" data-x="${i}" aria-label="Remove photo ${i + 1}">×</button></figure>`).join('');
+    $('#photosOk').hidden = !photos.length;
   }
   $('#thumbs').addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === 'logo') logo = ''; else photos.splice(+b.dataset.x, 1); paint(); });
   const msg = (t, bad) => { const m = $('#msg'); m.textContent = t; m.className = 'msg' + (bad ? ' bad' : ''); };
@@ -165,14 +230,16 @@ textarea.in{min-height:88px;resize:vertical}
 
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
-    f.querySelectorAll('.in').forEach((i) => i.classList.remove('err'));
+    f.querySelectorAll('.err').forEach((i) => i.classList.remove('err'));
     const bad = [];
     if (f.phone.value.replace(/\D/g, '').length < 8) bad.push(f.phone);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) bad.push(f.email);
     if (f.quote_email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.quote_email.value.trim())) bad.push(f.quote_email);
+    if (f.google_email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.google_email.value.trim())) bad.push(f.google_email);
     if (bad.length) { bad.forEach((i) => i.classList.add('err')); bad[0].focus(); msg('Please check the highlighted boxes.', true); return; }
-    const body = { logo, photos, domain_help: f.domain_help.checked, prices: [...document.querySelectorAll('#prices input')].map((i) => i.value.trim()) };
-    for (const k of ['business', 'phone', 'email', 'quote_email', 'abn', 'licence', 'areas', 'hours', 'domain', 'extra_services', 'notes']) body[k] = f[k].value.trim();
+    if (photos.length && !f.photos_ok.checked) { $('#photosOk').classList.add('err'); f.photos_ok.focus(); msg('Please tick that we can use your photos, or remove them.', true); return; }
+    const body = { ...answers(), logo, photos };
+    if (!photos.length) body.photos_ok = false;
     const go = $('#go'); go.disabled = true; go.textContent = 'Sending…'; msg('');
     try {
       const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
