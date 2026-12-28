@@ -1,8 +1,10 @@
-// Google-ready check for a finished website. Reads the site the way Google first sees it (the HTML, before any scripts run).
+// Google-ready and AI-ready check for a finished website. Reads the site the way Google first sees it (the HTML, before any scripts run).
 //   node tools/google-check/check.mjs https://customerdomain.com.au [--preview https://demo.flowxel.com/their-page] [--speed]
+// Many sites at once, one address per line in the file:  node tools/google-check/check.mjs --list sites.txt
 // --preview  the Flowxel copy of the same site, which must be hidden from Google once their own domain is live
 // --speed    also asks Google PageSpeed Insights (set PSI_KEY if Google says the free limit is used up)
 // Ends with exit code 1 if anything must be fixed before go-live. Steps: "SOP - Make a customer website Google-ready".
+import { readFileSync } from 'fs';
 import { pathToFileURL } from 'url';
 
 const PHONE = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Mobile Safari/537.36';
@@ -16,6 +18,25 @@ const meta = (html, name) => { const t = tags(html, 'meta').find((x) => (attr(x,
 const words = (html) => decode(html.replace(/<(script|style|noscript|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).split(/\s+/).filter(Boolean);
 const blocked = (html, res) => /noindex|none/i.test(meta(html, 'robots') + ',' + meta(html, 'googlebot') + ',' + (res.headers.get('x-robots-tag') || ''));
 const flat = (x) => (Array.isArray(x) ? x.flatMap(flat) : x && typeof x === 'object' ? [x, ...Object.values(x).flatMap(flat)] : []);
+
+// AI companies' crawlers. The first list fetches pages to answer people's questions; the second collects pages to train AI models.
+const AI_ANSWERS = ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User'];
+const AI_TRAINING = ['GPTBot', 'ClaudeBot', 'Google-Extended'];
+// Does robots.txt keep this crawler off the whole site? Its own group wins over the * group, and Allow: / wins over Disallow: /.
+export function shutOut(robots, bot) {
+  const groups = [];
+  let open = null;
+  for (const line of robots.split(/\r?\n/)) {
+    const m = line.replace(/#.*/, '').match(/^\s*([a-z-]+)\s*:\s*(.*?)\s*$/i);
+    if (!m) continue;
+    const k = m[1].toLowerCase();
+    if (k === 'user-agent') { if (!open || open.rules.length) groups.push(open = { bots: [], rules: [] }); open.bots.push(m[2].toLowerCase()); }
+    else if (open && (k === 'allow' || k === 'disallow')) open.rules.push([k, m[2]]);
+  }
+  const named = groups.filter((g) => g.bots.includes(bot.toLowerCase()));
+  const rules = (named.length ? named : groups.filter((g) => g.bots.includes('*'))).flatMap((g) => g.rules);
+  return rules.some(([k, v]) => k === 'disallow' && /^\/\*?$/.test(v)) && !rules.some(([k, v]) => k === 'allow' && /^\/\*?$/.test(v));
+}
 
 export async function check(site, { preview = '', fetch: get = fetch } = {}) {
   const fails = [], warns = [], passes = [];
@@ -66,6 +87,13 @@ export async function check(site, { preview = '', fetch: get = fetch } = {}) {
   const groups = isText ? robots.body.split(/(?=^user-agent:)/im).filter((g) => /^user-agent:\s*(\*|googlebot)\s*$/im.test(g)) : [];
   rule('robots.txt lets Google in', groups.some((g) => /^disallow:\s*\/\s*$/im.test(g)) ? ['robots.txt blocks the whole site'] : robots.status >= 500 || !robots.status ? [`robots.txt answered ${robots.status || robots.error}`] : []);
   rule('robots.txt points to the sitemap', isText && /^sitemap:\s*https?:/im.test(robots.body) ? [] : ['no Sitemap line in robots.txt'], warns);
+  if (isText) {
+    rule('AI assistants may read the site (robots.txt)', AI_ANSWERS.filter((b) => shutOut(robots.body, b)).map((b) => `robots.txt turns away ${b}`));
+    rule('AI training crawlers may read the site (robots.txt)', AI_TRAINING.filter((b) => shutOut(robots.body, b)).map((b) => `robots.txt turns away ${b}. If the customer wants to be known by AI, set Training to Allow in Cloudflare: Security > Settings > AI Crawler and Agent access policies`), warns);
+  }
+  const turned = await Promise.all(AI_ANSWERS.map(async (b) => [b, (await load(home.href, `Mozilla/5.0 (compatible; ${b}/1.0)`)).status]));
+  rule('AI assistants are not blocked at the door', turned.filter(([, n]) => n !== 200).map(([b, n]) => `a visit named ${b} was answered ${n || 'with nothing'}. Look in Cloudflare's AI Crawl Control: it may only be refusing our imitation of ${b}`), warns);
+  rule('There is a facts page', pages.some((p) => /\/facts\/?$/.test(new URL(p.url).pathname)) ? [] : ['no /facts/ page. Build the site again to add it'], warns);
   rule('sitemap.xml lists the pages', !listed.length ? [`no usable sitemap at ${new URL('/sitemap.xml', home).href}`]
     : [...listed.filter((u) => !URL.canParse(u) || new URL(u).origin !== home.origin).map((u) => `${u} is not on ${home.origin}`),
       ...pages.filter((p) => !blocked(p.html, p.res) && !listed.map(key).includes(p.url)).map((p) => `${p.url} is missing from the sitemap`)]);
@@ -112,17 +140,42 @@ async function speed(url) {
   } catch (e) { return 'not measured: ' + e.message; }
 }
 
+// Checks many sites, five at a time. One site that fails to load never stops the rest.
+export async function checkAll(sites, options = {}) {
+  const out = [];
+  for (let i = 0; i < sites.length; i += 5) {
+    out.push(...await Promise.all(sites.slice(i, i + 5).map(async (site) => {
+      try { return { site, ...await check(site, options) }; }
+      catch (e) { return { site, pages: 0, passes: [], warns: [], fails: [{ name: 'The check could finish', problems: [e.message] }] }; }
+    })));
+  }
+  return out;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const args = process.argv.slice(2), at = args.indexOf('--preview');
-  const preview = at >= 0 ? args.splice(at, 2)[1] || '' : '';
-  const site = args.find((a) => !a.startsWith('--'));
-  if (!site || !/^https?:\/\//.test(site)) { console.log('Use: node tools/google-check/check.mjs https://customerdomain.com.au [--preview <address>] [--speed]'); process.exit(2); }
-  const r = await check(site, { preview });
+  const args = process.argv.slice(2);
+  const take = (flag) => { const at = args.indexOf(flag); return at >= 0 ? args.splice(at, 2)[1] || '' : ''; };
+  const preview = take('--preview'), file = take('--list');
+  const listed = file ? readFileSync(file, 'utf8').split(/\r?\n/).map((l) => l.replace(/#.*/, '').trim()).filter(Boolean) : [];
+  const sites = [...args.filter((a) => !a.startsWith('--')), ...listed].map((a) => (/^https?:\/\//.test(a) ? a : 'https://' + a));
+  if (!sites.length || sites.some((s) => !URL.canParse(s)) || (preview && sites.length > 1)) {
+    console.log('One site:   node tools/google-check/check.mjs https://customerdomain.com.au [--preview <address>] [--speed]\nMany sites: node tools/google-check/check.mjs --list sites.txt [--speed]   (one address per line)');
+    process.exit(2);
+  }
+  const results = await checkAll(sites, { preview });
   const show = (list, mark) => { for (const x of list) { console.log(`${mark} ${x.name}`); for (const p of x.problems.slice(0, 8)) console.log(`     ${p}`); if (x.problems.length > 8) console.log(`     and ${x.problems.length - 8} more`); } };
-  console.log(`\n${site}: ${r.pages} pages read\n`);
-  show(r.fails, 'FIX  '); show(r.warns, 'LOOK '); for (const p of r.passes) console.log(`ok    ${p}`);
-  if (args.includes('--speed')) console.log(`\nSpeed on a phone: ${await speed(site)}`);
+  for (const r of results) {
+    console.log(`\n${r.site}: ${r.pages} pages read\n`);
+    show(r.fails, 'FIX  '); show(r.warns, 'LOOK ');
+    if (sites.length === 1) for (const p of r.passes) console.log(`ok    ${p}`);
+    if (args.includes('--speed')) console.log(`\nSpeed on a phone: ${await speed(r.site)}`);
+  }
+  if (sites.length > 1) {
+    console.log('\nAll sites');
+    for (const r of results) console.log(`${r.fails.length ? 'NOT READY' : 'READY    '}  ${r.site}  (${r.fails.length} to fix, ${r.warns.length} to look at)`);
+  }
   console.log('\nBy hand: facts checked by the customer, Search Console, Google Business Profile.');
-  console.log(r.fails.length ? `\nNOT READY: ${r.fails.length} to fix.` : '\nREADY for the steps by hand.');
-  process.exitCode = r.fails.length ? 1 : 0;
+  const bad = results.filter((r) => r.fails.length).length;
+  if (sites.length === 1) console.log(bad ? `\nNOT READY: ${results[0].fails.length} to fix.` : '\nREADY for the steps by hand.');
+  process.exitCode = bad ? 1 : 0;
 }

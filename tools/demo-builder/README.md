@@ -69,5 +69,11 @@ Every home page now has a hero video loop and a scroll film for "How it works": 
 
 ## Google-ready check
 `node tools/google-check/check.mjs https://customerdomain.com.au --preview <their Flowxel preview address> --speed` reads a finished site the way
-Google first sees it and lists what to fix. Test it with `npm ci && node --test tools/google-check/check.test.mjs`.
+Google first sees it and lists what to fix. It also checks that AI assistants can read the site and that it has a facts page. For many sites, put one
+address per line in a file and run `node tools/google-check/check.mjs --list sites.txt`. Test it with `npm ci && node --test tools/google-check/check.test.mjs`.
 `n8n-build-step.js` is a copy of the "Build in the new design" step: a change here does nothing until it is pasted into n8n.
+
+## Facts page on every customer site
+Both builders add `/facts/`: name, trade, area, phone, licence, ABN and services, with the date it was built and a link in the footer. It uses only
+their details and the services on their site, and leaves out anything missing. The customer must confirm the services, because a site can start with its trade's usual list. In Studio sites it is `factsPage` in `worker/demo.js`; in CRM sites it is in `n8n-build-step.js`.
+Sites that are already live get it when they are next built.

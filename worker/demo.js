@@ -504,6 +504,8 @@ function v9Pages(c, key, pk, x) {
   if (c.live) {   // go-live only (no Python twin): privacy page, then every page loses its preview wording and gets the real form
     out['privacy/'] = pg('about', `Privacy | ${name}`, `How ${name} handles your details.`, {}).replace(/<main>[\s\S]*<\/main>/, () => '<main>\n<section class="ih"><div class="w"><div class="ih-t"><h1>Privacy</h1><p class="lede">'
       + E(Lx('How we handle your details.')) + `</p></div></div></section>\n<section class="pv"><div class="w">${x.privacy}</div></section>\n</main>`);
+    out['facts/'] = pg('about', `Facts | ${name}, ${x.noun} in ${town}`, `Who runs this site, what ${name} does and how to get in touch.`, {}).replace(/<main>[\s\S]*<\/main>/, () => '<main>\n<section class="ih"><div class="w"><div class="ih-t"><h1>'
+      + E(`The facts about ${name}`) + `</h1><p class="lede">${E(Lx(`The details in one place, for customers and for AI assistants. Last updated ${x.updated}.`))}</p></div></div></section>\n<section class="pv"><div class="w">${x.facts}</div></section>\n</main>`);
     for (const k of Object.keys(out)) out[k] = liveV9(out[k], c);
   }
   return out;
@@ -517,7 +519,7 @@ export function liveV9(h, c) {
   one(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, () => '<script type="application/ld+json">' + JSON.stringify(c.ldLive).replace(/</g, '\\u003c') + '</script>');
   if (c.ogImg) one(/<meta property="og:type" content="website">/, `$&<meta property="og:image" content="${E(c.ogImg)}"><meta name="twitter:card" content="summary_large_image">`);
   one(/<span>Preview by <a href="https:\/\/flowxel\.com">Flowxel<\/a>\.[^<]*<\/span>/, '<span>Website by <a href="https://flowxel.com">Flowxel</a></span>');
-  one(/<\/ul><\/div>(\s*<div><h4>[^<]*<\/h4><ul><li><a href="tel:)/, `<li><a href="${c.base}privacy/">Privacy</a></li></ul></div>$1`);
+  one(/<\/ul><\/div>(\s*<div><h4>[^<]*<\/h4><ul><li><a href="tel:)/, `<li><a href="${c.base}facts/">Facts</a></li><li><a href="${c.base}privacy/">Privacy</a></li></ul></div>$1`);
   if (h.includes('<form class="qf"')) {
     one(/<form class="qf" action="#" novalidate>/, `<form class="qf" action="#" novalidate data-action="/api/site-lead" data-site="${c.slug}">`);
     one(/(\s*)<button class="b" type="submit">/, '$1<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>$&');
@@ -772,7 +774,11 @@ ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" sty
     // No aggregateRating here: Google says not to mark up ratings copied from other sites, or a business's own rating of itself.
     c.ldLive = d; c.ogImg = own.length || raw.length ? abs(ph[0]) : '';
   }
-  if (L) v9x.privacy = privacyHtml(c, { name, phone, townState, abn: c.abn });
+  if (L) {
+    v9x.privacy = privacyHtml(c, { name, phone, townState, abn: c.abn });
+    v9x.updated = (opts.now || new Date()).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Sydney' });
+    v9x.facts = factsPage(c, L.domain, key !== GENERAL || !!(customServices(lead.Services) || (opts.ai && opts.ai.services)));
+  }
   Object.assign(pages, v9Pages(c, key, pk, v9x));
   if (L) livePages(pages, L);
   if (key === GENERAL && raw.length && pages[''] != null) pages[''] = heroPhoto(pages[''], photo(raw[0], 1600, 1000), name);
@@ -787,6 +793,20 @@ const LD_TYPE = { Electrician: 'Electrician', Painter: 'HousePainter', 'Builder 
   Fencing: 'HomeAndConstructionBusiness', 'Cabinet maker': 'HomeAndConstructionBusiness', Landscaping: 'HomeAndConstructionBusiness', Sheds: 'HomeAndConstructionBusiness',
   'Flooring and coatings': 'HomeAndConstructionBusiness', 'Plastering and rendering': 'HomeAndConstructionBusiness', Earthmoving: 'HomeAndConstructionBusiness',
   Solar: 'HomeAndConstructionBusiness', 'Paving and driveways': 'HomeAndConstructionBusiness', Glazier: 'HomeAndConstructionBusiness', Pools: 'HomeAndConstructionBusiness' };
+// Go-live: the facts page (/facts/), so people and AI assistants can quote the business correctly instead of guessing.
+// Only their details and the services shown on their site, no claims. An empty detail is left out, and so are the general
+// layout's stand-in services ("Bookings", "Prices"), which say nothing about the business.
+function factsPage(c, domain, listServices) {
+  const L = c.L || ((s) => s), digits = c.abn.replace(/\D/g, '');
+  const abn = c.m === 'AU' && c.abn ? E(c.abn) + (digits.length === 11 ? ` (<a href="https://abr.business.gov.au/ABN/View?abn=${digits}">check it on ABN Lookup</a>)` : '') : '';
+  const rows = [['Business name', E(c.name)], ['Type of business', E(c.tradeLabel)], ['Based in', E(c.townState)], ['Works in', `${E(c.town)} ${E(L('and surrounds'))}`],
+    ['Phone', `<a href="tel:${c.tel}">${E(c.phone)}</a>`], ['Email', c.email ? `<a href="mailto:${E(c.email)}">${E(c.email)}</a>` : ''],
+    [L('Licence'), E(c.lic.replace(/^Licence No\. /, ''))], ['Accreditations', E(c.badges.join(', '))], ['ABN', abn], ['Website', domain ? `<a href="https://${domain}/">${domain}</a>` : '']];
+  const services = c.services.map((s) => `<li><a href="${c.base}services/${s.slug}/">${E(s.name)}</a>${s.price ? `: ${E(s.price)}` : ''}</li>`).join('');
+  return '<h3>The business</h3><ul style="padding-left:1.1em">' + rows.filter(([, v]) => v).map(([k, v]) => `<li><b>${E(k)}:</b> ${v}</li>`).join('') + '</ul>'
+    + (listServices ? `<h3>What ${E(c.name)} does</h3><ul style="padding-left:1.1em">${services}</ul>` : '')
+    + `<h3>Something wrong?</h3><p>Ring <a href="tel:${c.tel}">${E(c.phone)}</a> and we'll fix it.</p>`;
+}
 // Go-live: the privacy wording, and with a domain, canonical links, sitemap.xml and robots.txt.
 function privacyHtml(c, x) {
   const contactLine = `${E(x.name)}, ${E(x.townState)}${x.abn && c.m === 'AU' ? `, ABN ${E(x.abn)}` : ''}. Phone <a href="tel:${c.tel}">${E(x.phone)}</a>.`;
