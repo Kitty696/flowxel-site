@@ -6,13 +6,13 @@
 <title>Websites for tradies and local businesses | Flowxel</title>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://flowxel.com/">
-<meta property="og:title" content="Flowxel: see your new website before you pay for it">
-<meta property="og:description" content="Websites for tradies and local businesses. We build a working demo with your details first.">
+<meta property="og:title" content="Your website needs to do more than look good | Flowxel">
+<meta property="og:description" content="Websites for tradies and local businesses, built to get found on Google, make sense to ChatGPT and Gemini, and turn visitors into enquiries.">
 <meta property="og:image" content="https://flowxel.com/img/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Flowxel builds comprehensive websites and runs the local marketing that gets them found. See a working demo of your site before you pay for it.">
+<meta name="description" content="Websites for tradies and local businesses, built for Google, ChatGPT and Gemini and made to turn visitors into calls. See a working demo before you pay.">
 <meta name="theme-color" content="#F2EDE3">
 <link rel="canonical" href="https://flowxel.com/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -177,6 +177,29 @@ details p { padding: 0 2rem 1.3rem 0; max-width: 40rem; color: var(--mute); }
 .lead-form textarea { min-height: 5rem; resize: vertical; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.25rem; }
 .lead-form .btn { width: 100%; min-height: 3.4rem; font-size: 1.0625rem; }
+/* The enquiry form asks one thing at a time, like the quote form on luxecleaning.sydney: a few taps, then contact details. */
+.lead-form [hidden] { display: none; }
+.qs-top { display: grid; gap: 0.5rem; }
+.qs-count { font-size: 0.875rem; font-weight: 500; color: var(--mute); }
+.qs-bar { height: 4px; border-radius: 4px; background: var(--rule); overflow: hidden; }
+.qs-bar span { display: block; height: 100%; width: 20%; background: var(--indigo); transition: width 0.4s; }
+.qs-step { border: 0; margin: 0; padding: 0; min-width: 0; min-height: 15rem; animation: rise 0.4s ease; }
+.qs-q { padding: 0; font-size: clamp(1.4rem, 2.6vw, 1.85rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; outline: none; }
+.qs-hint { margin-top: 0.5rem; color: var(--mute); }
+.qs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1.25rem; }
+.qs-grid button { min-height: 3.5rem; padding: 0.75rem 1rem; border: 1.5px solid var(--line); border-radius: var(--r); background: #fff; color: var(--ink); font: 500 1rem/1.25 var(--sans); text-align: left; cursor: pointer; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+.qs-grid button:hover { border-color: var(--ink); }
+.qs-grid button[aria-pressed="true"] { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+.qs-step > label, .qs-step > .two { margin-top: 1.1rem; }
+.lead-form .qs-notes { border: 0; margin-top: 0.6rem; }
+.lead-form .qs-notes summary { justify-content: flex-start; gap: 0.6rem; padding: 0.7rem 0; font-size: 0.9375rem; color: var(--mute); }
+.qs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.qs-nav { display: flex; align-items: center; gap: 1rem; }
+.lead-form .qs-nav .btn { width: auto; margin-left: auto; }
+.qs-back { min-height: 3rem; padding: 0 0.75rem 0 0; border: 0; background: none; color: var(--mute); font: 500 1rem/1 var(--sans); cursor: pointer; }
+.qs-back:hover { color: var(--ink); text-decoration: underline; }
+@media (max-width: 30rem) { .qs-grid { gap: 0.5rem; } .qs-grid button { padding: 0.65rem 0.75rem; font-size: 0.9375rem; } .lead-form .qs-send { flex: 1; padding-inline: 0.75rem; } }
+@media (prefers-reduced-motion: reduce) { .qs-step { animation: none; } .qs-bar span { transition: none; } }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .status { line-height: 1.4; }
 .status:empty { display: none; }
@@ -191,7 +214,7 @@ footer a { text-decoration: none; }
 footer a:hover { color: var(--linen); text-decoration: underline; }
 footer :focus-visible { outline-color: var(--linen); }
 
-/* On a phone, Call and Get a free demo stay in reach once the first buttons have scrolled away. */
+/* On a phone, Call and Get expert consultation stay in reach once the first buttons have scrolled away. */
 .dock { display: none; }
 
 @media (min-width: 60rem) {
@@ -221,6 +244,7 @@ footer :focus-visible { outline-color: var(--linen); }
   .dock .btn { min-height: 3.1rem; }
 }
 @media (max-width: 30rem) {
+  .bar .btn { padding-inline: 0.75rem; font-size: 0.875rem; }
   .steps { grid-template-columns: 1fr; gap: 1.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -369,7 +393,7 @@ footer :focus-visible { outline-color: var(--linen); }
     <a class="logo" href="#top"><svg viewBox="0 0 1080 276.44" role="img" aria-label="Flowxel"><path d="M434.37,81.69c7.31-.27,14.7-.34,21.94.92.36-6.65.54-13.32,1.63-19.9a81.9,81.9,0,0,0-22.22-2.6c-11.85-.34-24.52,2.47-32.84,11.51-10.05,10.15-9.56,25.35-9.29,38.58-6.19,0-12.37,0-18.56-.08.08,7,0,14.06,0,21.1,6.21,0,12.43.07,18.65,0-.41,21.8.55,43.58.23,65.37a106.38,106.38,0,0,0,.13,17.12c8.44-.13,16.88,0,25.32,0-.16-27.5,0-55-.11-82.49,12.38.07,24.76,0,37.15,0,.15-7,0-14.06.17-21.09-12.42,0-24.83,0-37.24,0,.08-6-.24-12,1-17.93A15.14,15.14,0,0,1,434.37,81.69Z"/><path d="M503.91,61.91c-8.6.25-17.22,0-25.82.08.11,50.55-.11,101.1.11,151.65,8.58,0,17.16.07,25.75,0Q503.68,137.79,503.91,61.91Z"/><path d="M1080,62c-8.59,0-17.16,0-25.74.13.18,50.5.1,101,.1,151.5,8.52.07,17,0,25.57,0C1080,163.08,1079.78,112.53,1080,62Z"/><path d="M604.55,113.11c-11.31-5.46-24.36-6.45-36.67-4.75-17.47,2.72-34.14,13.79-41.15,30.36-9.82,22-4.16,50.46,14.94,65.67,15.11,11.78,35.86,14.44,54.11,9.82a51.57,51.57,0,0,0,27.28-17.34c12.06-15.93,15.07-38.29,7.43-56.78C625.8,128.15,616.12,118.49,604.55,113.11Zm-2,69.93c-10.82,14.85-35.86,15.61-47.27,1.11-6.91-7.54-8.19-18.46-7.12-28.24a30.26,30.26,0,0,1,20.67-25.5c12.57-3.78,27.79.39,34.78,12C611.23,154.55,610.82,171.31,602.58,183Z"/><path d="M972.07,108c-11.77,1.37-23.82,5.77-32.06,14.59-24,23-19.8,69.14,9.63,85.74,13.54,8.38,30.21,8.87,45.58,7.07a51.79,51.79,0,0,0,31.21-16.18c-4.63-5.35-9.54-10.45-14-16-10.05,11.2-26.41,13.79-40.53,10.49A31.11,31.11,0,0,1,949.79,171c27.51.13,55-.05,82.55,0,2.26-16.93-1.09-35.91-13.56-48.36C1007.13,110,988.63,106.34,972.07,108Zm-22.51,45.33c1.8-9.76,8.08-18.76,17.35-22.7a36.82,36.82,0,0,1,23.42-.76c9.84,3.53,16.88,13.1,17.94,23.42C988.69,153.35,969.12,153.23,949.56,153.35Z"/><path d="M780.89,111.78c-7.83,22.61-16.2,45-23.8,67.71-7.44-22.64-15.17-45.19-23-67.72-7.34-.15-14.67-.12-22,0-7.64,22.53-16.19,44.77-23,67.57-3.08-8.62-5.84-17.34-8.73-26-4.21-14.07-9.76-27.69-14.14-41.69-9.23-.06-18.46.16-27.68,0q18.17,51.17,37.31,102c8,0,16,.09,24.09-.05q10.9-32.81,22.85-65.29c7.66,21.76,15.11,43.58,22.7,65.36,8.12,0,16.26,0,24.41-.06,2.83-6.88,5.36-13.87,7.69-20.94,10-26.94,20-53.89,29.66-81C798.52,111.76,789.71,111.61,780.89,111.78Z"/><path d="M914.22,119.61a90.58,90.58,0,0,1,6.76-7.88c-10.16,0-20.31,0-30.46.08-7.57,10.4-16,20.1-23.84,30.31-7.43-10.33-15.64-20.1-23.13-30.36-10.55-.15-21.09,0-31.64,0,13.43,16.21,26.08,33.06,39.25,49.51-14.83,17.08-28.76,34.91-43.22,52.31,10.37.16,20.75,0,31.14.09,8.46-11.77,17.66-23,26.86-34.21,8.87,11.23,17.7,22.52,26.22,34,10.51.56,21.09.06,31.64,0C910,195.57,895.67,178.11,882,160.11,892.32,146.28,903.82,133.37,914.22,119.61Z"/><path d="M145.91,80.14c4.37-3.65,8.38-7.88,13.27-10.84,32.62-.32,65.23,0,97.86-.18C283.43,45.81,310.53,23.31,337.36.51,322.31-.31,307.25.14,292.2.07,246.11,0,200,.09,154,0,102.51,43.1,51.62,86.86,0,129.73c12.58,10.83,25,21.77,37.55,32.66,2,1.18,3.76,5.21,6.43,3.76,12.83-10,24.86-21,37.48-31.27Q113.79,107.64,145.91,80.14Z"/><path d="M273.27,87.49c-38.31.12-76.6-.14-114.89.12q-52.27,44-103.93,88.72c13.38,11.44,26.63,23,40,34.55q33.33-28.26,66.55-56.64c16.34.08,32.67.21,49-.1,25.41-22.42,51.43-44.16,77-66.38C282.41,87.42,277.83,87.46,273.27,87.49Z"/><path d="M164.16,171.59c-19.31,16.51-38.78,32.83-58,49.44,21.61,18.51,42.87,37.47,65,55.41,19.93-17,39.93-34,59.77-51.16C210,207,189.07,188.61,168,170.45,166.71,168.69,165.25,170.84,164.16,171.59Z"/></svg></a>
     <nav aria-label="Main"><a href="#process">How it works</a><a href="#services">What you get</a><a href="/pricing">Pricing</a><a href="#questions">Questions</a></nav>
     <a class="tel" href="tel:+61473953853">0473 953 853</a>
-    <a class="btn" href="#demo">Get a free demo</a>
+    <a class="btn" href="#demo">Get expert consultation</a>
   </div>
 </header>
 
@@ -378,10 +402,10 @@ footer :focus-visible { outline-color: var(--linen); }
     <div class="wrap hero-in">
       <div class="pitch">
         <p class="for">Websites for <span class="rot"><span class="on">plumbers</span><span>electricians</span><span>builders</span><span>landscapers</span><span>painters</span><span>cleaners</span><span>roofers</span><span>tilers</span></span></p>
-        <h1>See your new website before you pay for it.</h1>
-        <p class="lead">Flowxel builds comprehensive websites for tradies and local businesses, and runs the local marketing that gets them found. We build a working demo with your details first. If you don't want it, there is nothing to pay.</p>
-        <div class="cta"><a class="btn" href="#demo">Get my free demo</a><a class="tel" href="tel:+61473953853">or call 0473 953 853</a></div>
-        <ul class="ticks facts"><li>Demo first, pay after</li><li>One flat fee for the website, paid once</li><li>Monthly plans you can cancel any time</li></ul>
+        <h1>Your website needs to do more than look good.</h1>
+        <p class="lead">It needs to bring you customers. We build yours to get found on Google, make sense to ChatGPT and Gemini, and turn the people who visit into calls and enquiries.</p>
+        <div class="cta"><a class="btn" href="#demo">Get expert consultation</a><a class="tel" href="tel:+61473953853">or call 0473 953 853</a></div>
+        <ul class="ticks facts"><li>See a working demo before you pay</li><li>One flat fee for the website, paid once</li><li>Monthly plans you can cancel any time</li></ul>
       </div>
       <!--ask:skip--><div class="show" id="work">
         <span class="chip c1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Call button always in reach</span><span class="chip c2" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Built for phones first</span><span class="chip c3" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Quote form included</span>
@@ -397,23 +421,37 @@ footer :focus-visible { outline-color: var(--linen); }
 
   <div class="ticker" aria-label="Who we build for"><div><span>Plumbers</span><span>Electricians</span><span>Builders</span><span>Landscapers</span><span>Painters</span><span>Cleaners</span><span>Roofers</span><span>Tilers</span><span>Fencers</span><span>Air conditioning</span><span>Concreters</span><span>Carpenters</span><span>Pest control</span><span>Removalists</span><span aria-hidden="true">Plumbers</span><span aria-hidden="true">Electricians</span><span aria-hidden="true">Builders</span><span aria-hidden="true">Landscapers</span><span aria-hidden="true">Painters</span><span aria-hidden="true">Cleaners</span><span aria-hidden="true">Roofers</span><span aria-hidden="true">Tilers</span><span aria-hidden="true">Fencers</span><span aria-hidden="true">Air conditioning</span><span aria-hidden="true">Concreters</span><span aria-hidden="true">Carpenters</span><span aria-hidden="true">Pest control</span><span aria-hidden="true">Removalists</span></div></div>
 
-  <section id="process" class="sec">
+  <section id="leads" class="sec">
+    <div class="wrap">
+      <div class="head"><h2>Not getting 25 leads a week from your website?</h2><p class="sub">Let's find out where they're going. People have to find you, like what they see and get in touch. If one of those steps is broken, a nicer design won't fix it. Here's what we look at with you.</p></div>
+      <ul class="feat">
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></span><h3>Can people find you on Google?</h3><p>Someone types your trade and your town. We set up your pages and your Google listing so it's clear what you do and where you do it.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span><h3>What do ChatGPT and Gemini say about you?</h3><p>Some people now ask an AI who to call. We write your site in clear facts it can read, and make sure your website and your Google listing say the same thing.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2 1a11 11 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg></span><h3>Do visitors get in touch, or just leave?</h3><p>If it takes work to contact you, people won't. We keep your number, a short form and the reasons to pick you right in front of them.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg></span><h3>Do you know what is working?</h3><p>Plenty of owners can't say how many enquiries their website brings in. We start by working that out, so you're not guessing.</p></li>
+      </ul>
+      <p class="end33"><a class="btn" href="#demo">Get expert consultation</a></p>
+      <p class="fine">25 a week is a yardstick, not a promise. The right number for you depends on your trade, your area and what a job is worth. Nobody can guarantee a spot on Google or a mention in ChatGPT or Gemini.</p>
+    </div>
+  </section>
+
+  <section id="process" class="sec alt">
     <div class="wrap">
       <div class="head"><h2>Four steps. Days, not months.</h2></div>
       <ol class="steps">
-        <li><h3>Tell us the basics</h3><p>Your business name, what you do, where you work and a phone number.</p></li>
-        <li><h3>We build your demo</h3><p>A working page with your details on it, sent to you as a link.</p></li>
-        <li><h3>You ask for changes</h3><p>Send your photos and anything you want worded differently.</p></li>
-        <li><h3>We put it live</h3><p>On your own domain, with the phone number front and centre.</p></li>
+        <li><h3>We have a chat</h3><p>You tell us what you do, where you work and how many enquiries you get now.</p></li>
+        <li><h3>We tell you what we'd fix</h3><p>What's holding your website back and what we'd do about it, in plain English.</p></li>
+        <li><h3>You see it first</h3><p>We build a working demo with your details on it. You ask for changes. If you don't want it, there's nothing to pay.</p></li>
+        <li><h3>We put it live</h3><p>It goes on your own domain, with your phone number front and centre.</p></li>
       </ol>
     </div>
   </section>
 
 
   <!--ask:skip-->
-  <section id="samples" class="sec alt">
+  <section id="samples" class="sec">
     <div class="wrap">
-      <div class="head"><h2>Scroll through a finished site.</h2><p class="sub">Pick your trade and try its sample site. Each has a film of the job that plays as you scroll, a page per service and a quote form. Yours is built the same way, with your details.</p></div>
+      <div class="head"><h2>Want to see what yours could look like?</h2><p class="sub">Pick your trade and have a play. Each sample has a film of the job that plays as you scroll, a page for every service and a quote form. We'd build yours the same way, with your details.</p></div>
       <div class="samples all33"><a class="sample" href="/websites-for-air-conditioning-companies"><span class="shot site"><img src="/img/showcase/aircon.webp" width="1120" height="700" alt="Sample air conditioning website" loading="lazy"></span><span class="meta"><span><b>Air conditioning</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-tilers"><span class="shot site"><img src="/img/showcase/bathroom.webp" width="1120" height="700" alt="Sample tiler website" loading="lazy"></span><span class="meta"><span><b>Bathroom and tiling</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-builders"><span class="shot site"><img src="/img/showcase/builder.webp" width="1120" height="700" alt="Sample builder website" loading="lazy"></span><span class="meta"><span><b>Builder and carpenter</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-cabinet-makers"><span class="shot site"><img src="/img/showcase/cabinet.webp" width="1120" height="700" alt="Sample cabinet maker website" loading="lazy"></span><span class="meta"><span><b>Cabinet maker</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-car-detailers"><span class="shot site"><img src="/img/showcase/detailing.webp" width="1120" height="700" alt="Sample car detailer website" loading="lazy"></span><span class="meta"><span><b>Car detailing</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-carpet-cleaners"><span class="shot site"><img src="/img/showcase/carpet.webp" width="1120" height="700" alt="Sample carpet cleaner website" loading="lazy"></span><span class="meta"><span><b>Carpet cleaning</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-cleaners"><span class="shot site"><img src="/img/showcase/cleaner.webp" width="1120" height="700" alt="Sample cleaner website" loading="lazy"></span><span class="meta"><span><b>Cleaner</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-concreters"><span class="shot site"><img src="/img/showcase/concreter.webp" width="1120" height="700" alt="Sample concreter website" loading="lazy"></span><span class="meta"><span><b>Concreter</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-dog-groomers"><span class="shot site"><img src="/img/showcase/groomer.webp" width="1120" height="700" alt="Sample dog groomer website" loading="lazy"></span><span class="meta"><span><b>Dog groomer</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-earthmoving-companies"><span class="shot site"><img src="/img/showcase/earthmoving.webp" width="1120" height="700" alt="Sample earthmoving website" loading="lazy"></span><span class="meta"><span><b>Earthmoving</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-electricians"><span class="shot site"><img src="/img/showcase/electrician.webp" width="1120" height="700" alt="Sample electrician website" loading="lazy"></span><span class="meta"><span><b>Electrician</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-fencing-contractors"><span class="shot site"><img src="/img/showcase/fencing.webp" width="1120" height="700" alt="Sample fencing website" loading="lazy"></span><span class="meta"><span><b>Fencing</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-flooring-companies"><span class="shot site"><img src="/img/showcase/flooring.webp" width="1120" height="700" alt="Sample flooring website" loading="lazy"></span><span class="meta"><span><b>Flooring and coatings</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-glaziers"><span class="shot site"><img src="/img/showcase/glazier.webp" width="1120" height="700" alt="Sample glazier website" loading="lazy"></span><span class="meta"><span><b>Glazier</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-handymen"><span class="shot site"><img src="/img/showcase/handyman.webp" width="1120" height="700" alt="Sample handyman website" loading="lazy"></span><span class="meta"><span><b>Handyman and maintenance</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-landscapers"><span class="shot site"><img src="/img/showcase/landscaping.webp" width="1120" height="700" alt="Sample landscaper website" loading="lazy"></span><span class="meta"><span><b>Landscaping</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-gardeners"><span class="shot site"><img src="/img/showcase/lawn.webp" width="1120" height="700" alt="Sample gardener website" loading="lazy"></span><span class="meta"><span><b>Lawn and garden</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-locksmiths"><span class="shot site"><img src="/img/showcase/locksmith.webp" width="1120" height="700" alt="Sample locksmith website" loading="lazy"></span><span class="meta"><span><b>Locksmith</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-mechanics"><span class="shot site"><img src="/img/showcase/mechanic.webp" width="1120" height="700" alt="Sample mechanic website" loading="lazy"></span><span class="meta"><span><b>Mechanic</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-painters"><span class="shot site"><img src="/img/showcase/painter.webp" width="1120" height="700" alt="Sample painter website" loading="lazy"></span><span class="meta"><span><b>Painter</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-paving-contractors"><span class="shot site"><img src="/img/showcase/paving.webp" width="1120" height="700" alt="Sample paving website" loading="lazy"></span><span class="meta"><span><b>Paving and driveways</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-pest-control-companies"><span class="shot site"><img src="/img/showcase/pest.webp" width="1120" height="700" alt="Sample pest control website" loading="lazy"></span><span class="meta"><span><b>Pest control</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-plasterers"><span class="shot site"><img src="/img/showcase/plaster.webp" width="1120" height="700" alt="Sample plasterer website" loading="lazy"></span><span class="meta"><span><b>Plastering and rendering</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-plumbers"><span class="shot site"><img src="/img/showcase/plumber.webp" width="1120" height="700" alt="Sample plumber website" loading="lazy"></span><span class="meta"><span><b>Plumber</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-pool-companies"><span class="shot site"><img src="/img/showcase/pools.webp" width="1120" height="700" alt="Sample pool website" loading="lazy"></span><span class="meta"><span><b>Pools</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-pressure-cleaning-companies"><span class="shot site"><img src="/img/showcase/pressure.webp" width="1120" height="700" alt="Sample pressure cleaning website" loading="lazy"></span><span class="meta"><span><b>Pressure cleaning</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-removalists"><span class="shot site"><img src="/img/showcase/removalist.webp" width="1120" height="700" alt="Sample removalist website" loading="lazy"></span><span class="meta"><span><b>Removalist</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-roofers"><span class="shot site"><img src="/img/showcase/roofing.webp" width="1120" height="700" alt="Sample roofer website" loading="lazy"></span><span class="meta"><span><b>Roofing</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-rubbish-removal-companies"><span class="shot site"><img src="/img/showcase/rubbish.webp" width="1120" height="700" alt="Sample rubbish removal website" loading="lazy"></span><span class="meta"><span><b>Rubbish removal</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-shed-builders"><span class="shot site"><img src="/img/showcase/sheds.webp" width="1120" height="700" alt="Sample shed website" loading="lazy"></span><span class="meta"><span><b>Sheds</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-solar-installers"><span class="shot site"><img src="/img/showcase/solar.webp" width="1120" height="700" alt="Sample solar installer website" loading="lazy"></span><span class="meta"><span><b>Solar</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-arborists"><span class="shot site"><img src="/img/showcase/tree.webp" width="1120" height="700" alt="Sample arborist website" loading="lazy"></span><span class="meta"><span><b>Tree services</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="sample" href="/websites-for-small-businesses"><span class="shot site"><img src="/img/showcase/general.webp" width="1120" height="700" alt="Sample small business website" loading="lazy"></span><span class="meta"><span><b>Local business</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></div>
       <p class="end33"><a class="btn plain" href="/websites-for-tradies">See websites by trade</a></p>
       <p class="fine">Sample sites with made-up business names. The photos and films are computer generated. Not client websites.</p>
@@ -421,16 +459,16 @@ footer :focus-visible { outline-color: var(--linen); }
   </section>
   <!--/ask:skip-->
 
-  <section id="services" class="sec">
+  <section id="services" class="sec alt">
     <div class="wrap">
-      <div class="head"><h2>The website is the start.</h2><p class="sub">The rest is making sure people can find you, and hear back when they get in touch.</p></div>
+      <div class="head"><h2>The website is just the start.</h2><p class="sub">You also need people to find it, and to hear back when they get in touch. We can look after that too.</p></div>
       <ul class="feat">
-        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg></span><h3>Comprehensive websites</h3><p>Built for phones first, with your services, your area, and call and text buttons always in reach.</p></li>
-        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><h3>Google Business Profile</h3><p>Set up or tidied, so you show on Google Maps with the right hours, number and service area.</p></li>
-        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></span><h3><a href="/local-seo">Local SEO</a></h3><p>Titles, wording and structure that match what locals type: your trade plus your town.</p></li>
-        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg></span><h3><a href="/google-ads-management">Google Ads</a></h3><p>Small local campaigns aimed at the jobs you want more of, with a plain monthly report.</p></li>
-        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span><h3>Hosting and care</h3><p>We host it, keep it secure and make small changes when your prices, hours or services move.</p></li>
-        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></span><h3>Words and photos</h3><p>We write the page and lay out your own job photos, so the work speaks for itself.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg></span><h3>Comprehensive websites</h3><p>Most of your customers are on their phone, so we start there. Your services, your area, and call and text buttons they can always reach.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><h3>Google Business Profile</h3><p>We set yours up or tidy the one you've got, so Google Maps has your right hours, number and service area.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></span><h3><a href="/local-seo">Google, ChatGPT and Gemini</a></h3><p>We match your wording to what locals type, your trade plus your town, and lay out the facts so AI tools can read them too.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg></span><h3><a href="/google-ads-management">Google Ads</a></h3><p>Want more of one kind of job? We run small local ads for it and send you a plain report each month.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span><h3>Hosting and care</h3><p>We host it and keep it secure. New prices or hours? Tell us and we'll change them.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></span><h3>Words and photos</h3><p>Hate writing about yourself? We'll do it, and lay out your own job photos so your work speaks for itself.</p></li>
         <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span><h3><a href="/sms-auto-reply">SMS auto-reply</a></h3><p>Automatic SMS responses based on what your customers text you, with AI writing the replies. Part of the monthly plans.</p></li>
         <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2 1a11 11 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg></span><h3><a href="/ai-receptionist">AI receptionist</a></h3><p>Answers the calls you miss, takes the caller's details and what the job is, and texts them to you. Part of the top monthly plan.</p></li>
         <li style="grid-column: 1 / -1"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M5 8h14v10H5zM2.5 12v3M21.5 12v3M9.5 12v1.5M14.5 12v1.5"/></svg></span><h3><a href="/website-chatbot">Website chatbot</a></h3><p>Answers questions from your own pages and sends each enquiry to your email and phone.</p></li>
@@ -438,9 +476,9 @@ footer :focus-visible { outline-color: var(--linen); }
     </div>
   </section>
 
-  <section id="pricing" class="sec alt">
+  <section id="pricing" class="sec">
     <div class="wrap">
-      <div class="head"><h2>Flat prices, shown up front.</h2><p class="sub">One fee for the website, then a monthly plan. You see the demo before you decide.</p></div>
+      <div class="head"><h2>What will it cost you?</h2><p class="sub">One flat fee for the website, then a monthly plan. The prices are all on the site, and you see your demo before you decide.</p></div>
       <div class="pay paygo">
         <div class="pay-head"><h3>What it costs</h3><p>Every price is on the pricing page, in your own currency.</p></div>
         <a class="btn" href="/pricing">See the prices</a>
@@ -452,7 +490,7 @@ footer :focus-visible { outline-color: var(--linen); }
     </div>
   </section>
 
-  <section id="about" class="sec">
+  <section id="about" class="sec alt">
     <div class="wrap who">
       <div class="who-l">
         <h2>Who you're dealing with.</h2>
@@ -479,6 +517,8 @@ footer :focus-visible { outline-color: var(--linen); }
         </div>
       </div>
       <div class="faq">
+        <details><summary>Can you promise me 25 leads a week?</summary><p>No, and we'd be wary of anyone who does. It depends on your trade, your area and how many people are looking. What we can do is find what's stopping people from finding you or getting in touch, and fix it.</p></details>
+        <details><summary>Can you get me into ChatGPT and Gemini?</summary><p>Nobody can guarantee it. We can make your website and Google listing clear, complete and matching, so those tools have the right facts about you to read.</p></details>
         <details><summary>How does the free demo work?</summary><p>Tell us your business name, trade and town. We build a demo page with your details and send you the link. If you want it, we finish it with your photos and put it live. If you do not, there is nothing to pay.</p></details>
         <details><summary>How do I pay?</summary><p>By card, online. Pick your website and monthly plan in the <a href="/pay">payment page</a> and pay through Stripe. The website fee is paid once. The monthly plan is charged each month, starting the day you pay.</p></details>
         <details><summary>Can I cancel the monthly plan?</summary><p>Yes, at any time, with no cancellation fee. The plan runs to the end of the month you have paid for, then your site goes offline. Your domain stays yours. The full <a href="/terms">terms</a> are short and in plain English.</p></details>
@@ -493,20 +533,44 @@ footer :focus-visible { outline-color: var(--linen); }
   <section id="demo" class="sec">
     <div class="wrap contact">
       <div>
-        <h2>Get your free demo.</h2>
-        <p class="sub">Tell us the basics. We call you to confirm the details, then build your demo and send it to you as a link.</p>
+        <h2>Get expert consultation.</h2>
+        <p class="sub">Answer a few quick questions and we'll call you to talk through what your website needs. Want to see it first? We'll build you a working demo. Rather just talk? Give us a ring.</p>
         <a class="big" href="tel:+61473953853">0473 953 853</a>
         <a class="mail" href="mailto:team@flowxel.com">team@flowxel.com</a>
       </div>
       <form id="lead" class="lead-form">
-        <div class="two"><label>Your name<input name="name" autocomplete="name" required></label><label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label></div>
-        <label>Business name<input name="business" autocomplete="organization" required></label>
-        <div class="two"><label>What you do<input name="trade" placeholder="Plumber, cafe, physio"></label><label>Town or suburb<input name="town" autocomplete="address-level2"></label></div>
-        <label><span>Anything we should know <small>(optional)</small></span><textarea name="notes"></textarea></label>
-        <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
-        <button class="btn" type="submit">Request my demo</button>
+        <div class="qs-top"><span class="qs-count">Step 1 of 5</span><div class="qs-bar" aria-hidden="true"><span></span></div></div>
+        <fieldset class="qs-step" data-step="need">
+          <legend class="qs-q" tabindex="-1">What can we help you with?</legend>
+          <p class="qs-hint">Tap one to start. It takes under a minute.</p>
+          <div class="qs-grid"><button type="button">I need a website</button><button type="button">My website isn't bringing in work</button><button type="button">Getting found on Google, ChatGPT or Gemini</button><button type="button">Not sure yet</button></div>
+        </fieldset>
+        <fieldset class="qs-step" data-step="leads">
+          <legend class="qs-q" tabindex="-1">How many leads does your website bring in a week?</legend>
+          <p class="qs-hint">A rough guess is fine.</p>
+          <div class="qs-grid"><button type="button">Hardly any</button><button type="button">Under 10</button><button type="button">10 to 25</button><button type="button">More than 25</button><button type="button">No idea</button><button type="button">I don't have a website</button></div>
+        </fieldset>
+        <fieldset class="qs-step" data-step="trade">
+          <legend class="qs-q" tabindex="-1">What kind of work do you do?</legend>
+          <div class="qs-grid"><button type="button">Plumbing</button><button type="button">Electrical</button><button type="button">Building or carpentry</button><button type="button">Landscaping or gardening</button><button type="button">Painting</button><button type="button">Cleaning</button><button type="button">Roofing</button><button type="button">Air conditioning</button><button type="button">Something else</button></div>
+        </fieldset>
+        <fieldset class="qs-step" data-step="when">
+          <legend class="qs-q" tabindex="-1">When do you want to get going?</legend>
+          <div class="qs-grid"><button type="button">Just looking for now</button><button type="button">As soon as possible</button><button type="button">In the next month</button><button type="button">I'm flexible</button></div>
+        </fieldset>
+        <fieldset class="qs-step" data-step="details">
+          <legend class="qs-q" tabindex="-1">Where can we reach you?</legend>
+          <p class="qs-hint">We'll call to talk it through.</p>
+          <div class="two"><label>Your name<input name="name" autocomplete="name" required></label><label>Business name<input name="business" autocomplete="organization" required></label></div>
+          <label class="qs-other" hidden>What you do<input name="other" placeholder="Cafe, physio, locksmith"></label>
+          <div class="two"><label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label><label>Town or suburb<input name="town" autocomplete="address-level2" required></label></div>
+          <label><span>Email <small>(optional)</small></span><input name="email" type="email" autocomplete="email"></label>
+          <details class="qs-notes"><summary>Add a note (optional)</summary><label><span class="qs-sr">Anything we should know</span><textarea name="notes" maxlength="1500" placeholder="Your current website, what you've tried, best time to call"></textarea></label></details>
+          <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        </fieldset>
         <p class="status" role="status" aria-live="polite"></p>
-        <p class="fine">Your details go straight to our inbox. By sending this you agree to us calling, emailing or texting you about your demo. Our <a href="/privacy">privacy policy</a> explains how we handle your details.</p>
+        <div class="qs-nav"><button type="button" class="qs-back" hidden>Back</button><button type="button" class="btn qs-next" hidden>Next</button><button class="btn qs-send" type="submit">Get expert consultation</button></div>
+        <p class="fine qs-fine">Your details go straight to our inbox. By sending this you agree to us calling, emailing or texting you about your enquiry. Our <a href="/privacy">privacy policy</a> explains how we handle your details.</p>
       </form>
     </div>
   </section>
@@ -514,14 +578,14 @@ footer :focus-visible { outline-color: var(--linen); }
 
 <footer><div class="wrap"><span class="logo"><svg viewBox="0 0 1080 276.44" role="img" aria-label="Flowxel" fill="#fff"><path d="M434.37,81.69c7.31-.27,14.7-.34,21.94.92.36-6.65.54-13.32,1.63-19.9a81.9,81.9,0,0,0-22.22-2.6c-11.85-.34-24.52,2.47-32.84,11.51-10.05,10.15-9.56,25.35-9.29,38.58-6.19,0-12.37,0-18.56-.08.08,7,0,14.06,0,21.1,6.21,0,12.43.07,18.65,0-.41,21.8.55,43.58.23,65.37a106.38,106.38,0,0,0,.13,17.12c8.44-.13,16.88,0,25.32,0-.16-27.5,0-55-.11-82.49,12.38.07,24.76,0,37.15,0,.15-7,0-14.06.17-21.09-12.42,0-24.83,0-37.24,0,.08-6-.24-12,1-17.93A15.14,15.14,0,0,1,434.37,81.69Z"/><path d="M503.91,61.91c-8.6.25-17.22,0-25.82.08.11,50.55-.11,101.1.11,151.65,8.58,0,17.16.07,25.75,0Q503.68,137.79,503.91,61.91Z"/><path d="M1080,62c-8.59,0-17.16,0-25.74.13.18,50.5.1,101,.1,151.5,8.52.07,17,0,25.57,0C1080,163.08,1079.78,112.53,1080,62Z"/><path d="M604.55,113.11c-11.31-5.46-24.36-6.45-36.67-4.75-17.47,2.72-34.14,13.79-41.15,30.36-9.82,22-4.16,50.46,14.94,65.67,15.11,11.78,35.86,14.44,54.11,9.82a51.57,51.57,0,0,0,27.28-17.34c12.06-15.93,15.07-38.29,7.43-56.78C625.8,128.15,616.12,118.49,604.55,113.11Zm-2,69.93c-10.82,14.85-35.86,15.61-47.27,1.11-6.91-7.54-8.19-18.46-7.12-28.24a30.26,30.26,0,0,1,20.67-25.5c12.57-3.78,27.79.39,34.78,12C611.23,154.55,610.82,171.31,602.58,183Z"/><path d="M972.07,108c-11.77,1.37-23.82,5.77-32.06,14.59-24,23-19.8,69.14,9.63,85.74,13.54,8.38,30.21,8.87,45.58,7.07a51.79,51.79,0,0,0,31.21-16.18c-4.63-5.35-9.54-10.45-14-16-10.05,11.2-26.41,13.79-40.53,10.49A31.11,31.11,0,0,1,949.79,171c27.51.13,55-.05,82.55,0,2.26-16.93-1.09-35.91-13.56-48.36C1007.13,110,988.63,106.34,972.07,108Zm-22.51,45.33c1.8-9.76,8.08-18.76,17.35-22.7a36.82,36.82,0,0,1,23.42-.76c9.84,3.53,16.88,13.1,17.94,23.42C988.69,153.35,969.12,153.23,949.56,153.35Z"/><path d="M780.89,111.78c-7.83,22.61-16.2,45-23.8,67.71-7.44-22.64-15.17-45.19-23-67.72-7.34-.15-14.67-.12-22,0-7.64,22.53-16.19,44.77-23,67.57-3.08-8.62-5.84-17.34-8.73-26-4.21-14.07-9.76-27.69-14.14-41.69-9.23-.06-18.46.16-27.68,0q18.17,51.17,37.31,102c8,0,16,.09,24.09-.05q10.9-32.81,22.85-65.29c7.66,21.76,15.11,43.58,22.7,65.36,8.12,0,16.26,0,24.41-.06,2.83-6.88,5.36-13.87,7.69-20.94,10-26.94,20-53.89,29.66-81C798.52,111.76,789.71,111.61,780.89,111.78Z"/><path d="M914.22,119.61a90.58,90.58,0,0,1,6.76-7.88c-10.16,0-20.31,0-30.46.08-7.57,10.4-16,20.1-23.84,30.31-7.43-10.33-15.64-20.1-23.13-30.36-10.55-.15-21.09,0-31.64,0,13.43,16.21,26.08,33.06,39.25,49.51-14.83,17.08-28.76,34.91-43.22,52.31,10.37.16,20.75,0,31.14.09,8.46-11.77,17.66-23,26.86-34.21,8.87,11.23,17.7,22.52,26.22,34,10.51.56,21.09.06,31.64,0C910,195.57,895.67,178.11,882,160.11,892.32,146.28,903.82,133.37,914.22,119.61Z"/><path d="M145.91,80.14c4.37-3.65,8.38-7.88,13.27-10.84,32.62-.32,65.23,0,97.86-.18C283.43,45.81,310.53,23.31,337.36.51,322.31-.31,307.25.14,292.2.07,246.11,0,200,.09,154,0,102.51,43.1,51.62,86.86,0,129.73c12.58,10.83,25,21.77,37.55,32.66,2,1.18,3.76,5.21,6.43,3.76,12.83-10,24.86-21,37.48-31.27Q113.79,107.64,145.91,80.14Z"/><path d="M273.27,87.49c-38.31.12-76.6-.14-114.89.12q-52.27,44-103.93,88.72c13.38,11.44,26.63,23,40,34.55q33.33-28.26,66.55-56.64c16.34.08,32.67.21,49-.1,25.41-22.42,51.43-44.16,77-66.38C282.41,87.42,277.83,87.46,273.27,87.49Z"/><path d="M164.16,171.59c-19.31,16.51-38.78,32.83-58,49.44,21.61,18.51,42.87,37.47,65,55.41,19.93-17,39.93-34,59.77-51.16C210,207,189.07,188.61,168,170.45,166.71,168.69,165.25,170.84,164.16,171.59Z"/></svg></span><span>Floxel Pty Ltd, ABN 17 681 329 760</span><span>Sydney · London · New York</span><a href="mailto:team@flowxel.com">team@flowxel.com</a><a href="/services">Services</a><a href="/facts">Facts</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/sms-terms">SMS Terms</a></div></footer>
 
-<nav class="dock" aria-label="Get in touch"><a class="btn plain" href="tel:+61473953853">Call</a><a class="btn" href="#demo">Get a free demo</a></nav>
+<nav class="dock" aria-label="Get in touch"><a class="btn plain" href="tel:+61473953853">Call</a><a class="btn" href="#demo">Get expert consultation</a></nav>
 
 <script>
 (function () {
   var d = document;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // On a phone, the Call and Get a free demo bar comes up once the first buttons have scrolled away,
+  // On a phone, the Call and Get expert consultation bar comes up once the first buttons have scrolled away,
   // and steps aside while the pay box or the demo form is on screen so it never covers them.
   var dock = d.querySelector('.dock');
   if (dock && 'IntersectionObserver' in window) {
@@ -542,23 +606,67 @@ footer :focus-visible { outline-color: var(--linen); }
   var ref = (location.search.match(/[?&]site=([a-z0-9][a-z0-9-]{0,79})(?:&|$)/) || [])[1] || '';
   try { if (ref) sessionStorage.setItem('fxSite', ref); } catch (e) {}
 
-  // The enquiry form sends the details straight to the Flowxel inbox. If that fails, it says so and offers the phone and email.
+  // The enquiry form asks one thing at a time. A tapped answer is saved and moves on by itself, and Back keeps every answer.
   var form = d.getElementById('lead'), ENDPOINT = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-enquiry';
+  var answers = { need: '', leads: '', trade: '', when: 'Just looking for now' }, step = 'need';
+  var panels = [].slice.call(form.querySelectorAll('.qs-step')), other = form.querySelector('.qs-other');
+  var back = form.querySelector('.qs-back'), next = form.querySelector('.qs-next'), sendBtn = form.querySelector('.qs-send');
+  // Someone who needs a website isn't asked how many leads their website brings in.
+  function steps() { return answers.need === 'I need a website' ? ['need', 'trade', 'when', 'details'] : ['need', 'leads', 'trade', 'when', 'details']; }
+  function show(to, focus) {
+    var list = steps(), i = list.indexOf(to); step = to;
+    panels.forEach(function (p) {
+      var on = p.getAttribute('data-step') === to; p.hidden = !on; p.disabled = !on;   // a disabled step is left out of the browser's own checks
+      [].forEach.call(p.querySelectorAll('.qs-grid button'), function (b) { b.setAttribute('aria-pressed', String(b.textContent === answers[p.getAttribute('data-step')])); });
+      if (on && focus) p.querySelector('.qs-q').focus({ preventScroll: true });
+    });
+    other.hidden = answers.trade !== 'Something else'; form.elements.other.required = !other.hidden;
+    form.querySelector('.qs-count').textContent = 'Step ' + (i + 1) + ' of ' + list.length;
+    form.querySelector('.qs-bar span').style.width = (i + 1) / list.length * 100 + '%';
+    back.hidden = i === 0; next.hidden = to !== 'when'; sendBtn.hidden = form.querySelector('.qs-fine').hidden = to !== 'details';
+    if (focus && form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start' });
+  }
+  function move(by) { var list = steps(); show(list[list.indexOf(step) + by], true); }
+  panels.forEach(function (p) {
+    var key = p.getAttribute('data-step'), moving = false;
+    [].forEach.call(p.querySelectorAll('.qs-grid button'), function (b) {
+      b.addEventListener('click', function () {
+        if (moving) return;
+        moving = true; answers[key] = b.textContent; show(key);
+        setTimeout(function () { moving = false; if (step === key) move(1); }, 180);   // a beat, so the tap is seen
+      });
+    });
+  });
+  back.addEventListener('click', function () { move(-1); });
+  next.addEventListener('click', function () { move(1); });
+  show('need');
+
+  // It then sends the details straight to the Flowxel inbox. If that fails, it says so and offers the phone and email.
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var button = form.querySelector('button'), status = form.querySelector('.status'), data = new URLSearchParams(), f = form.elements, stop = null;
-    ['name', 'phone', 'business', 'trade', 'town', 'notes', 'website'].forEach(function (k) { data.append(k, f[k].value); });
+    if (step !== 'details') return;
+    var status = form.querySelector('.status'), data = new URLSearchParams(), f = form.elements, stop = null;
+    ['name', 'phone', 'business', 'town', 'website'].forEach(function (k) { data.append(k, f[k].value); });
+    data.append('trade', answers.trade === 'Something else' ? f.other.value : answers.trade);
+    // The inbox email has no lines of its own for these answers, so they go at the top of the note.
+    data.append('notes', [
+      'Needs: ' + answers.need,
+      steps().indexOf('leads') > 0 && 'Leads a week from their website: ' + answers.leads,
+      'When: ' + answers.when,
+      f.email.value && 'Email: ' + f.email.value,
+      f.notes.value && 'Note: ' + f.notes.value
+    ].filter(Boolean).join('\n'));
     data.append('page', location.href);
-    button.disabled = true; status.textContent = 'Sending…';
+    sendBtn.disabled = back.disabled = true; status.textContent = 'Sending…';
     var ctl = 'AbortController' in window ? new AbortController() : null;
     if (ctl) stop = setTimeout(function () { ctl.abort(); }, 15000);
     fetch(ENDPOINT, { method: 'POST', body: data, signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.ok ? r.text() : Promise.reject(new Error('refused')); })
-      .then(function () { form.classList.add('sent'); status.textContent = 'Got it. We will call you to confirm the details, then build your demo.';
+      .then(function () { form.classList.add('sent'); status.textContent = "Got it. We'll call you to talk it through.";
         // Counts the enquiry for ChatGPT ads (measure.js). Skipped when the hidden field is filled, which only bots do.
         try { if (window.oaiq && !f.website.value) window.oaiq('measure', 'lead_created', { type: 'customer_action' }); } catch (err) {} })
       .catch(function () {
-        button.disabled = false; status.textContent = '';
+        sendBtn.disabled = back.disabled = false; status.textContent = '';
         status.appendChild(d.createTextNode('That did not send. Call '));
         var tel = d.createElement('a'); tel.href = 'tel:+61473953853'; tel.textContent = '0473 953 853'; status.appendChild(tel);
         status.appendChild(d.createTextNode(' or email '));

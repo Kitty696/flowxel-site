@@ -63,6 +63,7 @@ def grab(pattern, what):
 STYLE = grab(r'(<style>\n@font-face.*?</style>)', 'the main styles')
 HEADER = grab(r'(<header class="bar">.*?</header>)', 'the header')
 FOOTER = grab(r'(<footer>.*?</footer>)', 'the footer')
+# The ChatGPT ads tag, then the visitor stats tag.
 ANALYTICS = grab(r'(<script src="/measure.js"></script>)', 'the ChatGPT ads tag') + '\n' + grab(r'(<script defer src="https://analytics[^>]*></script>)', 'the visitor stats tag')
 
 
@@ -214,7 +215,7 @@ def page(t):
       <p class="crumb"><a href="/">Home</a> / <a href="{HUB}">Websites by trade</a> / Websites for {E(t['plural'])}</p>
       <h1>{E(t['h1'])}</h1>
       <p class="lead">{E(t['lead'])}</p>
-      <div class="cta"><a class="btn" href="/#demo">Get my free demo</a><a class="tel" href="tel:+61473953853">or call 0473 953 853</a></div>
+      <div class="cta"><a class="btn" href="/#demo">Get expert consultation</a><a class="tel" href="tel:+61473953853">or call 0473 953 853</a></div>
     </div>
   </section>
   <section class="sec alt">
@@ -251,7 +252,7 @@ def page(t):
   </section>
   <section class="sec">
     <div class="wrap">
-      <div class="head"><h2>See yours before you pay.</h2><p class="sub">Tell us your business name, what you do and where you work. We build a working demo with your details. If you don't want it, there is nothing to pay.</p><p class="end"><a class="btn" href="/#demo">Get my free demo</a></p></div>
+      <div class="head"><h2>See yours before you pay.</h2><p class="sub">Tell us your business name, what you do and where you work. We build a working demo with your details. If you don't want it, there is nothing to pay.</p><p class="end"><a class="btn" href="/#demo">Get expert consultation</a></p></div>
       <ul class="more">{others}<li><a href="{HUB}">See every trade</a></li></ul>
     </div>
   </section>
@@ -278,7 +279,7 @@ def hub():
       <p class="crumb"><a href="/">Home</a> / Websites by trade</p>
       <h1>Websites for tradies, sorted by trade.</h1>
       <p class="lead">A locksmith's customer is in a hurry. A builder's customer takes weeks. Pick your trade to see what we'd put on your site, and try a working sample.</p>
-      <div class="cta"><a class="btn" href="/#demo">Get my free demo</a><a class="tel" href="tel:+61473953853">or call 0473 953 853</a></div>
+      <div class="cta"><a class="btn" href="/#demo">Get expert consultation</a><a class="tel" href="tel:+61473953853">or call 0473 953 853</a></div>
     </div>
   </section>
   <section class="sec alt">
