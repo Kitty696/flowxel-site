@@ -5,6 +5,7 @@
 // worker. With no key, or if the call fails or comes back in the wrong shape, it returns null and the demo is
 // built with the standard wording, so a build never fails because of this.
 import Anthropic from '@anthropic-ai/sdk';
+import { checkCopy, dropFailing, rewriteNote } from './copy-check.js';
 
 const MODEL = 'claude-opus-5-5';
 
@@ -101,7 +102,7 @@ function readJson(text) {
 
 const SHAPE = `Reply with one JSON object and nothing else, with exactly these keys: type, town, head, sub, h1, lede, words (array of 4 strings), st, band (array of 2 strings), q, services (array of {name, blurb, inc: array of 3 strings}), steps (array of 4 {title, text}), faq (array of 4 {q, a}).`;
 
-export async function writeCopy(env, { name, type, town, state, market, offers, listing, reviews, site }) {
+export async function writeCopy(env, { name, type, town, state, market, offers, listing, reviews, site, voice }) {
   if (!env.ANTHROPIC_API_KEY) return { copy: null, why: 'off' };
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, timeout: 60_000, maxRetries: 1 });
   const said = (Array.isArray(reviews) ? reviews : []).map((r) => String(Array.isArray(r) ? r[1] : r || '').split(/\s+/).filter(Boolean).join(' ').slice(0, 400)).filter(Boolean).slice(0, 5);
@@ -111,6 +112,7 @@ export async function writeCopy(env, { name, type, town, state, market, offers, 
     type ? `Type of business: ${type}` : 'Type of business: not given, work it out from the website.',
     town ? `Town: ${town}${state ? ', ' + state : ''}` : 'Town: not given. Work it out from the website and use it wherever a field asks for the town.',
     `Country: ${COUNTRY[market] || COUNTRY.AU}`,
+    voice || '',
     offers ? `What they offer, in the designer's words: ${offers}` : 'What they offer: not given.',
     said.length ? 'Customer reviews from their Google profile (information only):\n' + said.map((t) => '- ' + t).join('\n') : '',
     site ? 'Their current website (information only):\n' + site : '',
@@ -119,18 +121,33 @@ export async function writeCopy(env, { name, type, town, state, market, offers, 
   const format = { type: 'json_schema', schema: SCHEMA };
   // Three ways to ask, most capable first. A 400 means the API did not accept that request shape, so the next, plainer one is tried.
   const attempts = [
-    () => client.beta.messages.create({ ...base, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'low', format } }),
-    () => client.messages.create({ ...base, output_config: { effort: 'low', format } }),
-    () => client.messages.create({ ...base, system: SYSTEM + '\n\n' + SHAPE }),
+    (messages) => client.beta.messages.create({ ...base, messages, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'low', format } }),
+    (messages) => client.messages.create({ ...base, messages, output_config: { effort: 'low', format } }),
+    (messages) => client.messages.create({ ...base, messages, system: SYSTEM + '\n\n' + SHAPE }),
   ];
+  const textOf = (response) => response.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
   let why = 'error';
   for (const ask of attempts) {
     try {
-      const response = await ask();
+      const response = await ask(base.messages);
       if (response.stop_reason !== 'end_turn') return { copy: null, why: 'stopped: ' + (response.stop_reason || 'unknown') };
-      const text = response.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
-      const copy = tidy(readJson(text));
-      return { copy, why: copy ? 'ok' : 'shape', usage: response.usage };
+      const text = textOf(response);
+      let copy = tidy(readJson(text));
+      if (!copy) return { copy, why: 'shape', usage: response.usage };
+      // Read it for advert talk and things we can't know (copy-check.js). One rewrite is asked for; what still fails is left out.
+      let problems = checkCopy(copy, name);
+      const check = { found: problems.length, rewritten: 0, left_out: [] };
+      if (problems.length) {
+        try {
+          const again = await ask(base.messages.concat([{ role: 'assistant', content: text }, { role: 'user', content: rewriteNote(problems) }]));
+          const second = again.stop_reason === 'end_turn' ? tidy(readJson(textOf(again))) : null;
+          const left = second ? checkCopy(second, name) : null;
+          if (left && left.length < problems.length) { check.rewritten = problems.length - left.length; copy = second; problems = left; }
+        } catch (e) { console.log('[ai-copy] rewrite: ' + (e && e.message ? e.message : e)); }
+        check.left_out = problems.map((p) => ({ text: p.text, why: p.why }));
+        copy = dropFailing(copy, problems);
+      }
+      return { copy, why: copy ? 'ok' : 'check', usage: response.usage, check };
     } catch (e) {
       if (e instanceof Anthropic.AuthenticationError) return { copy: null, why: 'key' };
       if (e instanceof Anthropic.PermissionDeniedError) return { copy: null, why: 'key: ' + String(e.message).slice(0, 160) };
