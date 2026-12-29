@@ -3,11 +3,15 @@
 //   body: { lead: { Business, Trade, Town, State (or county), Market? (AU, US or UK; worked out from state and phone if left out), Accreditations?, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'?, Licence?, Email? },
 //   Called by n8n and by the Demo Studio page (flowxel.com/studio/), which sends the same key typed in by Evan.
 //           google?: { n?, ph?, q?, rev?, tp?, logo? } }
+//   When `google` is left out or empty the business is looked up on Google here (worker/google-api.js), so a lead
+//   sent with only its name still gets its own photos, reviews and logo. Send lookup: false to skip. A Google Maps
+//   link on the lead ('Google Maps', maps, google_maps, maps_link) decides the match when it can be read.
 //   Builds the 10-page demo from the trade masters, stores it in KV (DEMOS) and returns its link.
 // GET /demo/<slug>/...    serves a stored demo. Demos that are static files in this repo are
 //   served by Cloudflare before this code runs, so those always win.
 import { build, slugify, TRADE_NAMES, knownTrade, generalLabel, GENERAL, marketOf } from './demo.js';
 import { writeCopy } from './ai-copy.js';
+import { lookup, sameBusiness } from './google-api.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
@@ -66,7 +70,30 @@ export async function handleDemoBuild(request, env) {
   const missing = ['Business', 'Town', 'Phone'].filter((k) => !lead[k]);
   if (missing.length) return json({ error: 'Missing: ' + missing.join(', ') }, 400);
   if (!lead.Trade) lead.Trade = 'Local business';
-  const google = body.google && typeof body.google === 'object' ? body.google : {};
+  let google = body.google && typeof body.google === 'object' ? body.google : {};
+  // No Google data came with the lead: look the business up here. Found by name, it is only used when the name matches.
+  let looked = 'sent';
+  const has = (k) => Array.isArray(google[k]) && google[k].length > 0;
+  if (!has('ph') && !has('rev') && !has('q') && !google.logo) {
+    looked = body.lookup === false ? 'skipped' : !env.GOOGLE_PLACES_KEY ? 'no key' : '';
+    if (!looked) {
+      const src = Object.assign({}, body.lead || body);
+      const maps = ['Google Maps', 'Google maps', 'google_maps', 'maps_link', 'maps', 'Maps'].map((k) => src[k]).find((v) => typeof v === 'string' && /^https:\/\//.test(v.trim())) || '';
+      const f = await lookup(env, { business: lead.Business, town: lead.Town, state: lead.State, market: marketOf(lead), maps }).catch(() => ({ status: 500 }));
+      if (f.status !== 200) looked = 'failed';
+      else if (!f.place) looked = 'not on Google';
+      else if (f.via !== 'link' && !sameBusiness(lead.Business, f.place.name)) looked = 'no clear match';
+      else {
+        looked = 'found';
+        google = Object.assign({}, google, f.google);
+        // a logo that will not load is dropped, so the demo falls back to the trade emblem and the name
+        if (google.logo && !(await fetch(google.logo, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; site-preview)', Accept: 'image/*' }, signal: AbortSignal.timeout(4000) })
+          .then((x) => { const ok = x.ok && /^image\//i.test(x.headers.get('Content-Type') || ''); if (x.body) x.body.cancel(); return ok; }).catch(() => false))) delete google.logo;
+        if (!lead['Google rating'] && f.place.rating) lead['Google rating'] = String(f.place.rating);
+        if (!lead['Google reviews'] && f.place.reviews) lead['Google reviews'] = String(f.place.reviews);
+      }
+    }
+  }
   // A business that isn't one of our trades gets its wording written for it (worker/ai-copy.js). Send ai: false to skip.
   let ai = { copy: null, why: 'trade' };
   if (!knownTrade(lead.Trade) && body.ai !== false) {
@@ -82,7 +109,7 @@ export async function handleDemoBuild(request, env) {
   const url = `https://flowxel.com/demo/${r.slug}/`;
   const isStatic = await env.ASSETS.fetch(new Request(url)).then((res) => res.ok).catch(() => false);
   return json({ ok: true, url, slug: r.slug, name: r.name, trade: r.trade, market: r.market, trade_known: r.knownTrade,
-    ai_wording: !!ai.copy, ai_status: ai.why, photos: r.photos, reviews: r.reviews, logo: r.logo, stock_photos: r.stock, pages: Object.keys(r.pages).length,
+    google_lookup: looked, ai_wording: !!ai.copy, ai_status: ai.why, photos: r.photos, reviews: r.reviews, logo: r.logo, stock_photos: r.stock, pages: Object.keys(r.pages).length,
     note: isStatic ? 'A hand-built demo already exists at this link, so that version is the one shown.' : undefined,
     trades: r.knownTrade ? undefined : TRADE_NAMES });
 }

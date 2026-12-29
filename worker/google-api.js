@@ -102,27 +102,36 @@ async function photoUri(name, key) {
   } catch (e) { return ''; }
 }
 
-export async function handleGoogleFind(request, env) {
-  if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
-  if (!authorised(request, env)) return json({ error: 'Not allowed.' }, 401);
-  if (!env.GOOGLE_PLACES_KEY) return json({ error: 'Google lookup is not switched on yet: the GOOGLE_PLACES_KEY secret is missing on the worker.', setup: true }, 503);
-  let body; try { body = await request.json(); } catch (e) { return json({ error: 'Send JSON.' }, 400); }
-  const business = String(body.business || '').trim().slice(0, 120);
-  const link = String(body.maps || '').trim().slice(0, 2000);
+// Is the listing Google found the business we asked about? Used when nobody is there to look at the match.
+const FILLER = new Set(['the', 'and', 'pty', 'ltd', 'limited', 'inc', 'llc', 'co', 'company', 'services', 'service', 'group']);
+export function sameBusiness(asked, found) {
+  const words = (s) => norm(s).split(' ').filter((w) => w.length > 1 && !FILLER.has(w));
+  const a = words(asked), b = new Set(words(found));
+  if (!a.length || !b.size) return false;
+  const hit = a.filter((w) => b.has(w)).length;
+  return hit >= Math.ceil(a.length / 2) && hit >= Math.min(2, a.length, b.size);
+}
+
+// The lookup itself. q: { business, town?, state?, market?, maps? }
+// -> { status, error? } when it could not be done, or { status: 200, via?, google?, place } (place null = not on Google).
+export async function lookup(env, q) {
+  if (!env.GOOGLE_PLACES_KEY) return { status: 503, error: 'Google lookup is not switched on yet: the GOOGLE_PLACES_KEY secret is missing on the worker.', setup: true };
+  const business = String(q.business || '').trim().slice(0, 120);
+  const link = String(q.maps || '').trim().slice(0, 2000);
   const m = link ? parseMaps(await openShort(link)) : null;
-  if (!business && !m) return json({ error: link ? 'That Google Maps link could not be read. Type the business name instead.' : 'Type the business name first.' }, 400);
+  if (!business && !m) return { status: 400, error: link ? 'That Google Maps link could not be read. Type the business name instead.' : 'Type the business name first.' };
   const head = { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GOOGLE_PLACES_KEY };
   let res, via = 'name';
   if (m && m.placeId) {
     via = 'link';
     res = await fetch('https://places.googleapis.com/v1/places/' + m.placeId + '?languageCode=en', { signal: AbortSignal.timeout(8000), headers: Object.assign({ 'X-Goog-FieldMask': FIELDS.replace(/places\./g, '') }, head) });
   } else {
-    const search = { regionCode: { US: 'US', UK: 'GB' }[String(body.market || '').toUpperCase()] || 'AU', languageCode: 'en', pageSize: 1 };
+    const search = { regionCode: { US: 'US', UK: 'GB' }[String(q.market || '').toUpperCase()] || 'AU', languageCode: 'en', pageSize: 1 };
     if (m && (m.name || m.lat != null)) {
       via = 'link';
       search.textQuery = (m.name || business).slice(0, 200);
       if (m.lat != null) search.locationBias = { circle: { center: { latitude: m.lat, longitude: m.lng }, radius: 500 } };
-    } else search.textQuery = [business, String(body.town || '').trim(), String(body.state || '').trim()].filter(Boolean).join(' ').slice(0, 200);
+    } else search.textQuery = [business, String(q.town || '').trim(), String(q.state || '').trim()].filter(Boolean).join(' ').slice(0, 200);
     res = await fetch('https://places.googleapis.com/v1/places:searchText', {
       method: 'POST', signal: AbortSignal.timeout(8000), headers: Object.assign({ 'X-Goog-FieldMask': FIELDS }, head), body: JSON.stringify(search) });
   }
@@ -131,10 +140,10 @@ export async function handleGoogleFind(request, env) {
   if (!res.ok) {
     const why = (data.error && data.error.message) || 'Google refused the lookup.';
     console.log('[google-find] ' + res.status + ' ' + why);
-    return json({ error: 'Google said: ' + why }, 502);
+    return { status: 502, error: 'Google said: ' + why };
   }
   const p = (data.places || [])[0];
-  if (!p || !p.displayName) return json({ ok: true, place: null });
+  if (!p || !p.displayName) return { status: 200, place: null };
   const name = (p.displayName && p.displayName.text) || business;
   const [ph, logo] = await Promise.all([
     Promise.all(orderPhotos(p.photos, name).slice(0, MAX_PHOTOS).map((x) => photoUri(x.name, env.GOOGLE_PLACES_KEY))).then((a) => a.filter(Boolean)),
@@ -142,7 +151,17 @@ export async function handleGoogleFind(request, env) {
   ]);
   const google = { n: name, ph, rev: pickReviews(p.reviews) };
   if (logo) google.logo = logo;
-  return json({ ok: true, via, google, place: {
+  return { status: 200, via, google, place: {
     name, address: p.formattedAddress || '', phone: p.nationalPhoneNumber || '', website: p.websiteUri || '', maps: p.googleMapsUri || '',
-    rating: p.rating || 0, reviews: p.userRatingCount || 0, type: (p.primaryTypeDisplayName && p.primaryTypeDisplayName.text) || '' } });
+    rating: p.rating || 0, reviews: p.userRatingCount || 0, type: (p.primaryTypeDisplayName && p.primaryTypeDisplayName.text) || '' } };
+}
+
+export async function handleGoogleFind(request, env) {
+  if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
+  if (!authorised(request, env)) return json({ error: 'Not allowed.' }, 401);
+  if (!env.GOOGLE_PLACES_KEY) return json({ error: 'Google lookup is not switched on yet: the GOOGLE_PLACES_KEY secret is missing on the worker.', setup: true }, 503);
+  let body; try { body = await request.json(); } catch (e) { return json({ error: 'Send JSON.' }, 400); }
+  const r = await lookup(env, body || {});
+  if (r.status !== 200) return json(r.setup ? { error: r.error, setup: true } : { error: r.error }, r.status);
+  return r.place ? json({ ok: true, via: r.via, google: r.google, place: r.place }) : json({ ok: true, place: null });
 }
