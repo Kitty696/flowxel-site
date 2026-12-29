@@ -34,6 +34,15 @@ export function workOut(v) {
     wageHour: v.pay / 52 / 38, gstWarning: !v.gst && sales >= GST_FROM };
 }
 
+// How a rate sits beside the tax office's figures for one trade in tools/trade-pages/trade-rates.json. Null if it lists none.
+export function compare(trade, r, costs) {
+  if (!trade?.ato) return null;
+  const { bands } = trade.ato;
+  if (r.sales < bands[0].from) return { under: bands[0].from };
+  const band = bands.find((b) => b.to === null || r.sales <= b.to);
+  return { ...band, vehicleCost: band.vehicle.map((p) => Math.round(r.sales * p / 100)), yours: Math.round(costs / r.sales * 100) };
+}
+
 if (typeof document !== 'undefined' && document.getElementById('rate')) {
   const form = document.getElementById('rate');
   const out = document.getElementById('rate-out');
@@ -60,6 +69,7 @@ if (typeof document !== 'undefined' && document.getElementById('rate')) {
       note.textContent = r.fix === box ? PROBLEM[box](r) : '';
     }
     out.classList.toggle('waiting', Boolean(r.fix));
+    beside(r, v);
     if (r.fix) return null;
     const plus = v.gst ? ' plus GST' : '';
     $('rate').textContent = money(r.rate);
@@ -82,6 +92,59 @@ if (typeof document !== 'undefined' && document.getElementById('rate')) {
     }));
     return r;
   };
+
+  // The trade picker, and the panel that sets this trade's figures beside yours.
+  const trades = JSON.parse(document.getElementById('trades').textContent);
+  const panel = document.getElementById('beside');
+  const picked = () => trades.find((t) => t.key === form.elements.trade.value);
+  const example = form.elements.pay.value;
+  let filled = example; // the last pay we put in, so a number you typed is never replaced
+  const beside = (r, v) => {
+    const t = picked(), c = r.fix ? null : compare(t, r, v.costs);
+    panel.hidden = !t;
+    document.getElementById('beside-none').hidden = Boolean(t);
+    if (!t) return;
+    const range = ([low, high]) => `${low}% to ${high}% of sales`;
+    const rows = [];
+    if (t.pay) rows.push(['Middle pay as an employee', `${money(t.pay.year)} a year`, `Full-time, before tax, for ${t.pay.of}.`]);
+    if (t.guide) rows.push(['What customers are told to expect', `$${t.guide.low} to $${t.guide.high} an hour`, `For ${t.guide.for}.${r.fix ? '' : ` Your rate is ${money(r.rate)}${v.gst ? ' plus GST' : ''}.`}`]);
+    if (c && !c.under) {
+      rows.push(['Vehicle costs', range(c.vehicle), `On your sales of ${money(r.sales)}, that is ${money(c.vehicleCost[0])} to ${money(c.vehicleCost[1])} a year.`]);
+      if (c.materials) rows.push(['Materials', range(c.materials), 'Charge for these on top of your hourly rate.']);
+      rows.push(['All costs, with materials and staff', range(c.all), `Your running costs are ${c.yours}% of your sales, before any materials or staff.`]);
+    }
+    panel.querySelector('dl').replaceChildren(...rows.map((row) => {
+      const div = document.createElement('div');
+      div.append(...['dt', 'dd', 'dd'].map((tag, i) => Object.assign(document.createElement(tag), { textContent: row[i] })));
+      return div;
+    }));
+    const size = c && !c.under ? (c.to ? `sales of ${money(c.from)} to ${money(c.to)}` : `sales of ${money(c.from)} or more`) : '';
+    panel.querySelector('.fine').textContent = !t.ato ? 'The tax office has no cost figures for this trade.'
+      : !c ? 'Fix the box marked above to see the cost figures.'
+      : c.under ? `The tax office has no cost figures for this trade with sales under ${money(c.under)} a year.`
+      : `Cost figures are the tax office's, for ${t.ato.group} businesses with ${size} in 2023–24. Their sales include materials. Yours here don't.`;
+  };
+  const pick = () => {
+    const t = picked(), pay = form.elements.pay, ours = pay.value === filled || !pay.value.trim(), say = document.getElementById('trade-note');
+    if (ours) pay.value = filled = t?.pay ? t.pay.year.toLocaleString('en-AU') : example;
+    say.textContent = !t ? '' : !t.pay ? `There's no official pay figure for this trade, so your pay ${ours ? 'is still the example' : 'stays as you typed it'}.`
+      : ours ? `We've put in ${money(t.pay.year)} as your pay. That's the middle pay for ${t.pay.of}. Change it to suit you.`
+      : `The middle pay for ${t.pay.of} is ${money(t.pay.year)}. We've kept the pay you typed.`;
+  };
+  form.elements.trade.addEventListener('input', pick);
+  // The address isn't changed when someone picks a trade, because the visit counters would see it.
+  document.querySelector('.by-trade').addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    e.preventDefault();
+    form.elements.trade.value = link.hash.slice(1);
+    pick(); show();
+    form.elements.trade.focus({ preventScroll: true });
+    form.scrollIntoView();
+  });
+  // A link such as /charge-out-rate-calculator#plumber opens with that trade picked.
+  const linked = trades.find((t) => '#' + t.key === location.hash);
+  if (linked) { form.elements.trade.value = linked.key; pick(); }
   form.addEventListener('submit', (e) => e.preventDefault());
   form.addEventListener('input', show);
   // Read out once a box is finished, not on every key.

@@ -3,7 +3,13 @@
 Written by build.py, together with the trade pages:  python3 tools/trade-pages/build.py
 The sums are in /rate-calculator.js. After changing them, or the example numbers below, run:  node tools/trade-pages/rate_test.mjs
 Rates and rules were checked on 29 December 2026 on the pages linked in QUESTIONS. Check them again each July, when they can change.
+The figures for each trade, and where they come from, are in trade-rates.json. Check them each April, when the ATO updates its benchmarks.
 """
+import json, math
+from pathlib import Path
+
+RATES = json.loads((Path(__file__).parent / 'trade-rates.json').read_text(encoding='utf-8'))
+TRADES = RATES['trades']
 PATH = '/charge-out-rate-calculator'
 
 # box, label, help, example number, sign before, sign after
@@ -21,8 +27,12 @@ ATO_SUPER = 'https://www.ato.gov.au/businesses-and-organisations/super-for-emplo
 ATO_RATE = 'https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/super-guarantee'
 FAIR_WORK = 'https://www.fairwork.gov.au/tools-and-resources/fact-sheets/pay-and-employment-conditions/introduction-to-the-national-employment-standards'
 
+ACCOUNTANT = 'https://trinitygroup.com.au/post/how-to-calculate-charge-out-rate-tradie/'
+
 QUESTIONS = [
     ('Is this what other tradies charge?', 'No. It shows what you need to charge to cover your own pay and costs. What customers will pay depends on your trade, your area and the job. If your number is well above what others charge near you, look first at your paid hours and your running costs.'),
+    ('Where do the trade numbers come from?', f'Pay is the middle full-time wage in May 2025, a week times 52, from the ABS Survey of Employee Earnings and Hours (<a href="{RATES["pay"]["url"]}">Jobs and Skills Australia</a>, © Commonwealth of Australia, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Costs are the tax office\'s small business benchmarks for 2023–24, its newest (<a href="{RATES["ato"]["url"].rsplit("/in-detail/")[0]}">ATO</a>). What customers are told to expect comes from the <a href="https://www.yellowpages.com.au/articles">Yellow Pages</a> cost guides, which don\'t say if GST is included. We only show it where a second guide roughly agrees. None of them is connected with Flowxel.'),
+    ('How many paid hours should I put in?', f'We found no official figure for any trade. One Sydney accounting firm says many trades bill 60% to 85% of their working hours (<a href="{ACCOUNTANT}">Trinity</a>). In a 40-hour week that is 24 to 34 hours. Your own job records are a better guide.'),
     ('How many weeks off should I put in?', f'A full-time employee gets at least 4 weeks of annual leave and 10 days of sick and carer\'s leave a year, plus public holidays (<a href="{FAIR_WORK}">Fair Work</a>). That comes to about 8 weeks. You don\'t get paid leave when you work for yourself, so your rate has to cover it.'),
     ('Do I have to pay myself super?', f'Not if you are a sole trader or in a partnership (<a href="{ATO_SUPER}">ATO</a>). You can still choose to put money in. If you run a company and pay yourself a wage, ask your accountant. The rate employers pay is 12% (<a href="{ATO_RATE}">ATO</a>).'),
     ('Do I need to add GST?', f'Only if you are registered. You must register once your sales reach $75,000 a year, or you expect them to (<a href="{ATO_GST}">ATO</a>).'),
@@ -35,13 +45,29 @@ def write(b):
     """b is build.py, which has the header, footer, prices and page furniture."""
     E = b.E
     name = 'Charge-out rate calculator for tradies | Flowxel'
-    desc = 'Work out what to charge an hour as an Australian tradie. Free, no sign-up. Covers your pay, super, running costs, time off, profit and GST.'
+    desc = 'Work out what to charge an hour as an Australian tradie. Free, no sign-up. Pick your trade to see its usual pay and costs beside your own.'
     url = b.SITE + PATH
     tool = {'@context': 'https://schema.org', '@type': 'WebApplication', 'name': 'Charge-out rate calculator for tradies', 'url': url, 'description': desc,
             'applicationCategory': 'BusinessApplication', 'operatingSystem': 'Any', 'isAccessibleForFree': True,
             'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'AUD'}, 'provider': {'@id': b.SITE + '/#organization'}}
     boxes = ''.join(f'''<div class="box"><label for="{k}">{E(label)}</label><p id="{k}-help">{E(tip)}</p><div class="num">{f'<span>{before}</span>' if before else ''}<input id="{k}" name="{k}" inputmode="decimal" autocomplete="off" maxlength="12" value="{value}" aria-describedby="{k}-help {k}-fix">{f'<span>{after}</span>' if after else ''}</div><p class="fix" id="{k}-fix"></p></div>'''
                     for k, label, tip, value, before, after in BOXES)
+    choices = ''.join(f'<option value="{t["key"]}">{E(t["name"])}</option>' for t in TRADES)
+    start = {k: float(v.replace(',', '')) for k, _, _, v, _, _ in BOXES}
+    paid = start['hours'] * (52 - start['off'])
+    to_match = lambda pay: math.ceil(round((pay * (1 + start['superPct'] / 100) + start['costs']) / paid * (1 + start['profit'] / 100), 6))
+    none = '<span class="none">No figure</span>'
+
+    def row(t):
+        pay, rate, van = (t.get('pay') or {}).get('year'), none, none
+        if pay:
+            rate = f'${to_match(pay)}'
+        if 'ato' in t:
+            low, high = t['ato']['bands'][0]['vehicle']
+            van = f'{low}% to {high}%'
+        mark = f' data-rate="{to_match(pay)}"' if pay else ''
+        return f'<tr data-trade="{t["key"]}"{mark}><th scope="row"><a href="#{t["key"]}">{E(t["name"])}</a></th><td>{f"${pay:,}" if pay else none}</td><td>{rate}</td><td>{van}</td></tr>'
+    table = ''.join(row(t) for t in TRADES if 'pay' in t or 'ato' in t)
     faq = ''.join(f'<details><summary>{E(q)}</summary><p>{a}</p></details>' for q, a in QUESTIONS)
     (b.ROOT / f'{PATH[1:]}.html').write_text(b.head(name, desc, url, '/img/share.jpg', b.crumbs(('Home', '/'), ('Charge-out rate calculator', PATH)), tool) + f'''<style>
 .trade .hero.tight {{ padding-bottom: 2.5rem; }}
@@ -55,6 +81,22 @@ def write(b):
 .num:focus-within {{ outline: 2px solid var(--indigo); outline-offset: 1px; border-color: var(--indigo); }}
 .num:has([aria-invalid]) {{ border-color: #A3200D; }}
 .num input {{ flex: 1; min-width: 0; width: 100%; border: 0; outline: 0; background: none; padding: 0.72rem 0.85rem; font: 500 1.125rem/1.4 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }}
+.num select {{ flex: 1; min-width: 0; width: 100%; border: 0; outline: 0; background: none; padding: 0.72rem 0.6rem; font: 500 1.125rem/1.4 var(--sans); color: var(--ink); }}
+.box .pay-from {{ margin: 0.45rem 0 0; }}
+.box .pay-from:empty {{ display: none; }}
+#rate {{ scroll-margin-top: 6rem; }}
+.beside {{ margin: 0 0 1.2rem; display: grid; gap: 0 2.5rem; }}
+.beside div {{ padding: 1rem 0; border-top: 1px solid var(--rule); }}
+.beside dt {{ color: var(--mute); }}
+.beside dd {{ margin: 0; }}
+.beside dt + dd {{ font-size: 1.375rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; margin: 0.15rem 0 0.3rem; }}
+.by-trade {{ width: 100%; max-width: 60rem; border-collapse: collapse; margin-top: 1rem; font-variant-numeric: tabular-nums; }}
+.by-trade :is(th, td) {{ text-align: left; font-weight: 400; vertical-align: top; padding: 0.6rem 0.8rem 0.6rem 0; border-bottom: 1px solid var(--rule); }}
+.by-trade thead th {{ font-weight: 600; vertical-align: bottom; line-height: 1.3; }}
+.by-trade :is(th, td):last-child {{ padding-right: 0; }}
+.by-trade .none {{ color: var(--mute); }}
+#beside + h3, #beside-none + h3 {{ margin-top: 2.6rem; }}
+@media (max-width: 40rem) {{ .by-trade {{ font-size: 0.9375rem; }} .by-trade :is(th, td) {{ padding-right: 0.5rem; }} }}
 .num span {{ color: var(--mute); padding: 0 0.85rem; }}
 .num span:first-child {{ padding-right: 0; }}
 .num span:first-child + input {{ padding-left: 0.35rem; }}
@@ -81,7 +123,7 @@ def write(b):
 .why p:empty {{ display: none; }}
 .say {{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }}
 .working {{ max-width: 44rem; padding-left: 1.3rem; display: grid; gap: 0.7rem; }}
-@media (min-width: 40rem) {{ #rate {{ grid-template-columns: 1fr 1fr; }} .box {{ display: grid; grid-template-rows: auto 1fr auto auto; }} .regd, #rate > .fine {{ grid-column: 1 / -1; }} }}
+@media (min-width: 40rem) {{ #rate {{ grid-template-columns: 1fr 1fr; }} .box {{ display: grid; grid-template-rows: auto 1fr auto auto; }} .pick, .regd, #rate > .fine {{ grid-column: 1 / -1; }} .beside {{ grid-template-columns: 1fr 1fr; }} }}
 @media (min-width: 64rem) {{ .calc {{ grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 3.5rem; }} #rate-out {{ position: sticky; top: 6rem; }} }}
 </style>
 <body>
@@ -91,12 +133,12 @@ def write(b):
     <div class="wrap">
       <p class="crumb"><a href="/">Home</a> / Charge-out rate calculator</p>
       <h1>What should you charge an hour?</h1>
-      <p class="lead">A free calculator for Australian tradies who work for themselves. Change the example numbers to yours and the rate updates as you type.</p>
+      <p class="lead">A free calculator for Australian tradies who work for themselves. Pick your trade, change the example numbers to yours, and the rate updates as you type.</p>
     </div>
   </section>
   <section class="sec alt">
     <div class="wrap calc">
-      <form id="rate" novalidate>{boxes}<label class="regd"><input type="checkbox" name="gst" checked> I'm registered for GST</label><p class="fine">What you type stays on your screen. We don't see it or save it.</p></form>
+      <form id="rate" novalidate><div class="box pick"><label for="trade">Your trade</label><p id="trade-help">Puts in the middle pay for your trade, and shows its usual costs further down.</p><div class="num"><select id="trade" name="trade" aria-describedby="trade-help trade-note"><option value="">Choose your trade</option>{choices}</select></div><p class="pay-from" id="trade-note" role="status"></p></div>{boxes}<label class="regd"><input type="checkbox" name="gst" checked> I'm registered for GST</label><p class="fine">What you type stays on your screen. We don't see it or save it.</p></form>
       <div id="rate-out">
         <h2>Charge at least</h2>
         <p class="rate-big" data-out="rate">$131</p>
@@ -119,6 +161,19 @@ def write(b):
   </section>
   <section class="sec">
     <div class="wrap">
+      <div class="head"><h2>How your trade compares.</h2><p class="sub">Official pay and cost figures for each trade, beside your own numbers.</p></div>
+      <div id="beside" hidden><dl class="beside"></dl><p class="fine"></p></div>
+      <p id="beside-none">Choose your trade in the calculator, or press one in the table.</p>
+      <h3>Pay and rates by trade</h3>
+      <table class="by-trade">
+        <thead><tr><th scope="col">Trade</th><th scope="col">Middle pay as an employee</th><th scope="col">Hourly rate to match it</th><th scope="col">Vehicle costs, share of sales</th></tr></thead>
+        <tbody>{table}</tbody>
+      </table>
+      <p class="fine end">Pay is for a full year before tax. The hourly rate is before GST and uses the example numbers for everything except pay. Vehicle costs are for the smallest businesses the tax office lists in each trade.</p>
+    </div>
+  </section>
+  <section class="sec alt">
+    <div class="wrap">
       <div class="head"><h2>How it's worked out.</h2><p class="sub">Using the example numbers the calculator starts with.</p></div>
       <ol class="working">
         <li>Add up what a year has to cover. $90,000 pay, $10,800 super and $30,000 running costs make $130,800.</li>
@@ -130,13 +185,13 @@ def write(b):
       <p class="fine end">A guide only, not financial or tax advice. Check your numbers with your accountant.</p>
     </div>
   </section>
-  <section class="sec alt">
+  <section class="sec">
     <div class="wrap qa">
       <div class="head"><h2>Questions about your rate.</h2><p class="sub">Rates and rules checked on 29 December 2026.</p></div>
       <div class="faq">{faq}</div>
     </div>
   </section>
-  <section class="sec">
+  <section class="sec alt">
     <div class="wrap">
       <div class="head"><h2>Need more paid hours in the week?</h2><p class="sub">Flowxel builds websites for tradies. Tell us your business name, what you do and where you work, and we'll build a working demo with your details. If you don't want it, there is nothing to pay.</p><p class="end"><a class="btn" href="/#demo">Get expert consultation</a></p></div>
       <ul class="more"><li><a href="{b.HUB}">See websites by trade</a></li><li><a href="/pricing">See prices</a></li></ul>
@@ -144,6 +199,7 @@ def write(b):
   </section>
 </main>
 {b.FOOTER}
+<script type="application/json" id="trades">{json.dumps(TRADES, ensure_ascii=False, separators=(',', ':'))}</script>
 <script type="module" src="/rate-calculator.js"></script>
 <script src="/chat.js" defer></script>
 </body>
