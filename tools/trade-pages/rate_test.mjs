@@ -1,7 +1,8 @@
 // Checks the sums behind /charge-out-rate-calculator.
 // Run: node tools/trade-pages/rate_test.mjs
 import assert from 'node:assert/strict';
-import { workOut, number } from '../../rate-calculator.js';
+import { readFileSync } from 'node:fs';
+import { workOut, number, compare } from '../../rate-calculator.js';
 
 const start = { pay: 90000, superPct: 12, costs: 30000, hours: 25, off: 8, profit: 10, gst: true };
 
@@ -55,4 +56,39 @@ wrong({ costs: -1 }, 'costs'); wrong({ superPct: 101 }, 'superPct'); wrong({ pro
 assert.equal(number('$90,000'), 90000); assert.equal(number(' 12% '), 12); assert.equal(number('27.5'), 27.5);
 assert.ok(Number.isNaN(number(''))); assert.ok(Number.isNaN(number('abc'))); assert.ok(Number.isNaN(number('1.2.3')));
 assert.equal(workOut({ ...start, costs: number('0') }).toCover, 100800);
+
+// Trades. The figures are in trade-rates.json, and the page carries the same figures.
+const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+const { trades } = JSON.parse(read('./trade-rates.json'));
+const page = read('../../charge-out-rate-calculator.html');
+assert.deepEqual(JSON.parse(page.match(/<script type="application\/json" id="trades">(.*?)<\/script>/s)[1]), trades, 'run build.py again');
+const trade = (key) => trades.find((t) => t.key === key);
+
+// Plumber, by hand: 103,480 + 12,417.60 + 30,000 = 145,897.60. Over 1,100 hours is 132.634, plus 10% is 145.90, so $146. Sales $160,600.
+// Sales of $160,600 sit in the tax office's $150,001 to $600,000 group, where vehicles cost 5% to 7%.
+r = workOut({ ...start, pay: trade('plumber').pay.year });
+assert.equal(r.rate, 146); assert.equal(r.sales, 160600);
+let c = compare(trade('plumber'), r, 30000);
+assert.deepEqual([c.from, c.to, c.vehicle, c.vehicleCost, c.materials, c.all, c.yours], [150001, 600000, [5, 7], [8030, 11242], [26, 35], [59, 74], 19]);
+// The edges of a group belong to it, and the top group has no end.
+assert.equal(compare(trade('plumber'), { sales: 150000 }, 0).to, 150000);
+assert.equal(compare(trade('plumber'), { sales: 50000 }, 0).from, 50000);
+assert.equal(compare(trade('plumber'), { sales: 9e6 }, 0).to, null);
+// Too small for the tax office's groups, or a trade it doesn't list.
+assert.deepEqual(compare(trade('plumber'), { sales: 49999 }, 0), { under: 50000 });
+assert.equal(compare(trade('mechanic'), r, 0), null);
+assert.equal(compare(undefined, r, 0), null);
+
+// Every trade: groups follow on from each other, lows are below highs, pay fits the box.
+for (const t of trades) {
+  assert.ok(t.pay || t.guide || t.ato, t.key);
+  if (t.pay) assert.ok(t.pay.year % 52 === 0 && t.pay.year > 50000 && t.pay.year < 120000, t.key);
+  if (t.guide) assert.ok(t.guide.low < t.guide.high, t.key);
+  t.ato?.bands.forEach((b, i, all) => {
+    assert.equal(b.from, i ? all[i - 1].to + 1 : b.from, t.key);
+    for (const k of ['all', 'vehicle', 'materials']) if (b[k]) assert.ok(b[k][0] < b[k][1] && b[k][1] < 100, t.key + k);
+  });
+  // The table on the page shows what the calculator would.
+  if (t.pay) assert.ok(page.includes(`data-trade="${t.key}" data-rate="${workOut({ ...start, pay: t.pay.year }).rate}"`), t.key);
+}
 console.log('All checks passed.');
