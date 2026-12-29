@@ -784,7 +784,7 @@ ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" sty
   }
   if (L) v9x.privacy = privacyHtml(c, { name, phone, townState, abn: c.abn });
   Object.assign(pages, v9Pages(c, key, pk, v9x));
-  if (L) livePages(pages, L);
+  if (L) livePages(pages, L, m);
   if (key === GENERAL && raw.length && pages[''] != null) pages[''] = heroPhoto(pages[''], photo(raw[0], 1600, 1000), name);
   if (key === GENERAL) for (const k of Object.keys(pages)) for (const [x, y] of PACKS.GEN_SWAPS) pages[k] = pages[k].split(x).join(y);
   return { slug, name, trade: key, knownTrade: knownTrade(lead.Trade), pages, photos: raw.length, reviews: quotes.length, stock: isStock, logo: !!c.logo, market: m };
@@ -803,10 +803,13 @@ function privacyHtml(c, x) {
   return `<p>This website belongs to ${contactLine}</p>
 <h3>What we collect</h3><p>When you send a quote request we receive the details you type in: your name, phone number, ${c.m === 'AU' ? 'suburb' : c.m === 'US' ? 'city or ZIP code' : 'town or postcode'} and a description of the job. Like most websites, our host also keeps basic technical logs (such as browser type) to keep the site running and secure.</p>
 <h3>How we use it</h3><p>Only to reply to your ${c.m === 'US' ? 'inquiry' : 'enquiry'}, quote and do the work you ask for. We don't sell your details or use them for unrelated marketing.</p>
-<h3>Who sees it</h3><p>${E(x.name)}, and the service providers that run this website and deliver your message to us. They may only use it for that purpose.</p>
+<h3>Who sees it</h3><p>${E(x.name)}, and the service providers that run this website and deliver your message to us. They may only use it for that purpose. Some of them store information outside ${{ AU: 'Australia', UK: 'the UK', US: 'your state' }[c.m]}, including in the United States.</p>
+<h3>Maps and lettering</h3><p>This website shows a Google map and uses lettering (fonts) from Google. Google receives your internet address when they load${c.m === 'UK' ? '. The map only loads when you press the button' : ''}. We don't use advertising trackers.</p>
 <h3>Your choices</h3><p>You can ask us what we hold about you, ask us to correct it or to delete it, by calling ${E(x.phone)}. ${{ AU: "If you're not happy with how we handled your information, you can contact the Office of the Australian Information Commissioner (oaic.gov.au).", UK: 'If you&#39;re not happy with how we handled your information, you can complain to the Information Commissioner&#39;s Office (ico.org.uk).', US: 'Depending on the state you live in, you may have further rights over your personal information. Call us and we&#39;ll help.' }[c.m]}</p>`;
 }
-function livePages(pages, L) {
+function livePages(pages, L, m) {
+  // In the UK a Google map may only be loaded once the visitor asks for it. demo/_/site.js and v9.js swap the button for the map.
+  if (m === 'UK') for (const k of Object.keys(pages)) pages[k] = pages[k].replace(/<iframe [^>]*src="(https:\/\/www\.google\.com\/maps[^"]*)"[^>]*><\/iframe>/g, '<button class="mapb" type="button" data-map="$1">Show the map (loads from Google)</button>');
   if (!L.domain) return;
   const origin = 'https://' + L.domain;
   for (const k of Object.keys(pages)) {

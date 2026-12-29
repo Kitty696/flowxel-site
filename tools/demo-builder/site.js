@@ -333,3 +333,25 @@
   d.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a,button');if(!a)return;var h=a.getAttribute('href')||'';
     if(/flowxel\.com\/pay/.test(h))send('pay_click');else if(/^tel:/.test(h))send('call_click');else if(/\/contact\/?$/.test(h)||a.closest('form'))send('quote_click')},true);
 })();
+
+// For people using a keyboard or a screen reader: a link that jumps past the menu. And on demos (not customers' own sites),
+// a link to Flowxel's privacy page, because Flowxel runs the demo and counts when it is opened.
+// A map that waits for a press (UK sites) loads here too. Added by script so every demo already built gets it.
+(function(){
+  var d=document,m=d.querySelector('main');
+  if(m&&!d.querySelector('.skip')){
+    if(!m.id)m.id='main';
+    m.tabIndex=-1;
+    var s=d.createElement('a');s.className='skip';s.href='#'+m.id;s.textContent='Skip to content';
+    s.addEventListener('click',function(){m.focus()});
+    d.body.insertBefore(s,d.body.firstChild);
+  }
+  var by=[].filter.call(d.querySelectorAll('.ft .base span'),function(x){return /^Preview by/.test(x.textContent.trim())})[0];
+  if(by){
+    var link=function(t){var a=d.createElement('a');a.href='https://flowxel.com/privacy';a.textContent=t;a.style.textDecoration='underline';return a};
+    by.appendChild(d.createTextNode(' '));by.appendChild(link('Privacy'));
+    d.querySelectorAll('form.qf .note').forEach(function(n){n.appendChild(d.createTextNode(' '));n.appendChild(link('How Flowxel handles details'))});
+  }
+  d.querySelectorAll('.mapb').forEach(function(b){b.addEventListener('click',function(){
+    var f=d.createElement('iframe');f.title='Map';f.src=b.getAttribute('data-map');f.style.cssText='width:100%;min-height:280px;border:0';b.replaceWith(f)})});
+})();

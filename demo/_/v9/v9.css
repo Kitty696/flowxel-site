@@ -682,3 +682,26 @@ html:not([data-font=barlow]) .brand .lk{letter-spacing:0}
 @media (min-width:961px){.reel.x .reel-tag{left:50%;right:auto;bottom:auto;top:clamp(14px,2vw,24px);transform:translateX(-50%);transition:opacity .3s var(--ease)}
   .reel.x.open .reel-tag{opacity:0}}
 @media (max-width:960px){.reel.x{aspect-ratio:16/9}.reel-p{display:none}}
+
+/* ---------- Easy to read and easy to use ----------
+   Every trade has one accent (--a). Some are too pale to read, so words and buttons use versions worked out from it:
+   --at accent for words on a light background, --ab accent behind words, --an the words on top of --ab, --ad accent for words on a dark background.
+   Bright accents (yellow, orange) keep their colour and get dark words. Checked for all trades by tools/privacy-access-check. */
+:root{--at:var(--a);--ab:var(--a);--an:var(--paper);--ad:var(--a)}
+@supports (color:oklch(from red l c h)){
+:root{--at:oklch(from var(--a) min(l,.48) c h);
+  --ab:oklch(from var(--a) calc(min(l,.53) + clamp(0,(l - .66)*9999,1)*(l - min(l,.53))) c h);
+  --an:oklch(from var(--a) clamp(.2,(.66 - l)*9999,.985) 0 0);
+  --ad:oklch(from var(--a) max(l,.7) c h)}
+}
+.skip{position:fixed;left:16px;top:-80px;z-index:200;padding:14px 20px;border-radius:8px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none}
+.skip:focus{top:12px;outline:3px solid #fff;outline-offset:-6px}
+main:focus{outline:0}
+.mapb{display:grid;place-items:center;width:100%;min-height:280px;padding:24px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:600 17px/1.4 inherit;cursor:pointer}
+.k,.now .n,.steps li:before,.lk i,.dk-l .bx,.dk-st,.row:hover h3,.chip:hover,.tx-q:hover{color:var(--at)}
+.b:not(.o):not(.n),.mbar .k,.rot,.row:hover .ar,i.cur b,.mark.tr,::selection{background:var(--ab);color:var(--an)}
+.b:not(.o):not(.n){border-color:var(--ab)}
+.b:not(.o):not(.n):hover{background:color-mix(in srgb,var(--ab) 92%,var(--an));border-color:transparent}
+/* on the dark footer, and on the header while it sits over the film */
+.ft .lk i,.hd:has(~main>.fh):not(.on):not(.open) .lk i{color:var(--ad)}
+.lk small{opacity:.72}

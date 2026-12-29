@@ -66,7 +66,7 @@ def write(b):
 </style>
 <body>
 {b.HEADER}
-<main class="trade">
+<main class="trade" id="main" tabindex="-1">
   <section class="hero">
     <div class="wrap">
       <p class="crumb"><a href="/">Home</a> / Facts</p>

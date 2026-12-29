@@ -379,6 +379,7 @@ footer :focus-visible { outline-color: var(--linen); }
   .btn, .plan, .sample, .sample .shot img, .show .demo, .for .rot span { transition: none; } .btn:hover, .plan:hover, .sample:hover { transform: none; }
   .ticker div { flex-wrap: wrap; width: auto; justify-content: center; } .ticker span[aria-hidden] { display: none; }
 }
+.skip{position:fixed;left:16px;top:-80px;z-index:200;padding:12px 20px;border-radius:8px;background:#111;color:#fff;font-weight:600;text-decoration:none}.skip:focus{top:12px;outline:3px solid #fff;outline-offset:-6px}main:focus{outline:0}
 </style>
 <script src="/measure.js"></script>
 <script defer src="https://analytics.srv2284570.hstgr.cloud/script.js" data-website-id="92f0a25b-728b-4651-9a33-1ec4746f957e" data-domains="flowxel.com,www.flowxel.com"></script>
@@ -386,6 +387,7 @@ footer :focus-visible { outline-color: var(--linen); }
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://flowxel.com/#organization","name":"Flowxel","legalName":"Floxel Pty Ltd","url":"https://flowxel.com/","logo":"https://flowxel.com/favicon.svg","description":"Websites and local marketing for tradies and local businesses. See a working demo of your site before you pay.","telephone":"+61473953853","email":"team@flowxel.com","address":{"@type":"PostalAddress","addressLocality":"Sydney","addressRegion":"NSW","addressCountry":"AU","streetAddress":"Level 21, 207 Kent Street","postalCode":"2000"},"identifier":{"@type":"PropertyValue","propertyID":"ABN","value":"17681329760"},"employee":{"@type":"Person","name":"Evan Misra","jobTitle":"Managing Director"}}</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <script>document.documentElement.className += " js";</script>
 <div class="progress" aria-hidden="true"></div>
 <header class="bar">
@@ -397,7 +399,7 @@ footer :focus-visible { outline-color: var(--linen); }
   </div>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
   <section class="hero" id="top">
     <div class="wrap hero-in">
       <div class="pitch">

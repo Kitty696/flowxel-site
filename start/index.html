@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.svg">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap');
-:root{--ink:#0B0D12;--body:#3B4350;--mute:#6B7380;--line:#E4E7EC;--soft:#F5F6F8;--a:#2F6FED;--ok:#1F9D55;--bad:#D93F3F;--r:18px;--disp:'Inter Tight',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif}
+:root{--ink:#0B0D12;--body:#3B4350;--mute:#5F6774;--line:#E4E7EC;--soft:#F5F6F8;--a:#2F6FED;--ok:#1F9D55;--bad:#D93F3F;--r:18px;--disp:'Inter Tight',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:16px/1.55 var(--sans);color:var(--body);background:var(--soft);-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
@@ -69,12 +69,14 @@ textarea.in{min-height:88px;resize:vertical}
 .done p{color:var(--mute);margin:10px auto 0;max-width:460px}
 .note{background:#FFF7E6;border:1px solid #F5D9A8;color:#7A5200;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:18px}
 [hidden]{display:none!important}
+.skip{position:fixed;left:16px;top:-80px;z-index:200;padding:12px 20px;border-radius:8px;background:#111;color:#fff;font-weight:600;text-decoration:none}.skip:focus{top:12px;outline:3px solid #fff;outline-offset:-6px}main:focus{outline:0}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap"><img src="/favicon.svg" alt="">Flowxel</div></header>
 
-<main class="wrap">
+<main class="wrap" id="main" tabindex="-1">
   <div id="bad" class="done" hidden><h1>This link isn't working</h1><p id="badMsg"></p></div>
 
   <form id="f" novalidate hidden>
@@ -160,7 +162,7 @@ textarea.in{min-height:88px;resize:vertical}
       <label class="f">Anything else we should know? <span class="o">(optional)</span><textarea class="in" name="notes" maxlength="1350" placeholder="Awards, guarantees, things you want customers to know"></textarea></label>
     </div></div>
 
-    <div class="send"><button class="btn" id="go" type="submit">Send my details</button><div class="msg" id="msg" role="status"></div></div>
+    <div class="send"><button class="btn" id="go" type="submit">Send my details</button><p class="hint" style="margin-top:12px">We use your answers to build and look after your website, Google listing and branding. <a href="/privacy" target="_blank" rel="noopener">How we handle your details</a></p><div class="msg" id="msg" role="status"></div></div>
   </form>
 
   <div id="ok" class="done" hidden><i>✓</i><h1>Thanks, got it.</h1><p>We'll go through your answers, and ask if anything's missing. You'll get your site to check before it goes live. Have the original logo file? Email it to team@flowxel.com. Questions? Call or text Evan on 0473 953 853.</p></div>

@@ -680,3 +680,22 @@ i.cur.hot svg{animation:tool 1s ease-in-out infinite}
 .accr span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 9px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.2;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .accr svg{width:15px;height:15px;color:var(--a)}
 .hero.hc .accr span{background:var(--soft);border-color:var(--line);color:var(--ink)}
+
+/* ---------- Easy to read and easy to use ----------
+   Every trade has one accent (--a). Some are too pale to read, so words and buttons use versions worked out from it:
+   --at accent for words on a light background, --ab accent behind words, --an the words on top of --ab.
+   Bright accents (yellow, orange) keep their colour and get dark words. Checked for all trades by tools/privacy-access-check. */
+:root{--at:var(--a);--ab:var(--a);--an:#fff}
+@supports (color:oklch(from red l c h)){
+:root{--at:oklch(from var(--a) min(l,.48) c h);
+  --ab:oklch(from var(--a) calc(min(l,.53) + clamp(0,(l - .66)*9999,1)*(l - min(l,.53))) c h);
+  --an:oklch(from var(--a) clamp(.2,(.66 - l)*9999,.985) 0 0)}
+}
+.skip{position:fixed;left:16px;top:-80px;z-index:200;padding:14px 20px;border-radius:8px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none}
+.skip:focus{top:12px;outline:3px solid #fff;outline-offset:-6px}
+main:focus{outline:0}
+.mapb{display:grid;place-items:center;width:100%;min-height:280px;padding:24px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:600 17px/1.4 inherit;cursor:pointer}
+.eyebrow,.step:before,.list .k,.step .ic,.fact .ic,details summary:after{color:var(--at)}
+.btn:not(.ghost):not(.ghost2):not(.dark),.mbar .k,.tick,.av,.ok .tickc,.fcta,.card:hover .arr{background:var(--ab);color:var(--an)}
+.licph{opacity:1;color:inherit}.ti.licph b,.ti.licph span:last-child{color:#5B6573}
+.btn:focus-visible{outline:3px solid var(--at);outline-offset:3px}
