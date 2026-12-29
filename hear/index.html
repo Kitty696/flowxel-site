@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hear your AI receptionist · Flowxel</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.svg">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+:root{--ink:#0B0D12;--body:#3B4350;--mute:#5F6774;--line:#E4E7EC;--soft:#F5F6F8;--a:#2F6FED;--ok:#1F9D55;--bad:#C93434;--r:18px;--disp:'Inter Tight',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.55 var(--sans);color:var(--body);background:var(--soft);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px;border-radius:8px}
+h1,h2{font-family:var(--disp);color:var(--ink);letter-spacing:-.03em;line-height:1.1;overflow-wrap:break-word}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:10px;height:60px;font:700 17px/1 var(--disp);color:var(--ink);letter-spacing:-.02em}
+header img{width:26px;height:26px}
+.intro{padding:32px 0 20px}
+.intro h1{font-size:clamp(28px,7vw,38px)}
+.intro p{margin-top:12px;color:var(--mute)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 2px rgba(16,24,40,.04),0 18px 40px -28px rgba(16,24,40,.25);margin-bottom:18px;padding:22px;display:grid;gap:16px}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--ink)}
+label.f .o{font-weight:400;color:var(--mute)}
+.in{width:100%;min-height:50px;padding:11px 14px;border:1px solid #D0D5DD;border-radius:12px;background:#fff;font-size:16px}
+.in:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 4px rgba(47,111,237,.15)}
+.in.err{border-color:var(--bad);box-shadow:0 0 0 4px rgba(201,52,52,.12)}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--ink);cursor:pointer}
+.check input{flex:none;width:22px;height:22px;margin-top:1px;accent-color:var(--a)}
+.check.err{outline:2px solid var(--bad);outline-offset:6px;border-radius:6px}
+.btn{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--ink);color:#fff;font:600 17px/1 var(--sans);cursor:pointer}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.line{background:#fff;color:var(--ink);border:1px solid #D0D5DD}
+.msg{font-size:15px;min-height:1.5em;color:var(--bad)}
+.msg:empty{display:none}
+h2{font-size:20px}
+.say{list-style:none;display:grid;gap:10px}
+.say li{padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--ink)}
+.hint{font-size:14px;color:var(--mute)}
+.hint a{color:var(--a)}
+.end{padding:48px 0 24px;text-align:center}
+.end h1{font-size:30px}
+.end p{color:var(--mute);margin:12px auto 0;max-width:440px}
+.ring{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 22px;border-radius:50%;background:#E7F6EE;color:var(--ok);animation:ring 1.6s ease-out infinite}
+.ring svg{width:32px;height:32px}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(31,157,85,.35)}100%{box-shadow:0 0 0 26px rgba(31,157,85,0)}}
+@media(prefers-reduced-motion:reduce){.ring{animation:none}}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+footer{padding:6px 0 40px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="/favicon.svg" alt="">Flowxel</div></header>
+<main class="wrap" id="main">
+  <div id="bad" class="end" hidden><h1>This link isn't working</h1><p id="badMsg"></p></div>
+
+  <form id="f" novalidate hidden>
+    <section class="intro">
+      <h1>Hear an AI receptionist answer for <span id="biz">your business</span></h1>
+      <p>Put in your number and it rings you now. You play a customer, and it answers the way it would when you can't get to the phone. It takes about two minutes.</p>
+    </section>
+    <div class="card">
+      <label class="f">Your first name <span class="o">It says this person will ring the customer back.</span><input class="in" name="name" autocomplete="given-name" maxlength="30"></label>
+      <label class="f">Your phone number<input class="in" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0412 345 678" maxlength="24"></label>
+      <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="check" id="agreeBox"><input type="checkbox" name="agree"> <span id="agreeText"></span></label>
+      <p class="msg" id="msg" role="alert"></p>
+      <button class="btn" id="go" type="submit">Ring me now</button>
+    </div>
+    <div class="card" id="tryCard">
+      <h2>Things to try</h2>
+      <ul class="say" id="say"></ul>
+      <p class="hint">Make up a customer's name and address. Nobody is sent out and nothing is booked.</p>
+    </div>
+  </form>
+
+  <section id="done" class="end" tabindex="-1" hidden>
+    <div class="ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></div>
+    <h1>It's ringing you</h1>
+    <p id="doneMsg"></p>
+    <p class="hint">The call comes from an Australian mobile number starting with 0485. If you miss it, use the button below once it stops.</p>
+    <p><button class="btn line" type="button" id="again">Ring me again</button></p>
+  </section>
+  <footer class="hint">We use your name and number to make this call and keep a record that you asked for it. <a href="/privacy">Privacy policy</a></footer>
+</main>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s), f = $('#f');
+  const token = location.pathname.split('/').filter(Boolean)[1] || '';
+  const bad = (t) => { $('#badMsg').textContent = t; $('#bad').hidden = false; f.hidden = true; };
+  const say = (t) => { $('#msg').textContent = t || ''; };
+  const url = '/api/demo-call/' + encodeURIComponent(token || 'none');
+  fetch(url).then((r) => r.json().then((j) => ({ ok: r.ok, j }))).then(({ ok, j }) => {
+    if (!ok) { bad(j.error || 'Ask whoever sent it for a new one.'); return; }
+    $('#biz').textContent = j.business; $('#agreeText').textContent = j.agree;
+    const lines = (j.services || []).slice(0, 2).map((s) => `Ask for help with ${s.charAt(0).toLowerCase() + s.slice(1)}.`);
+    for (const t of [...lines, 'Ask how much it will cost.', 'Say you need someone today.']) { const li = document.createElement('li'); li.textContent = t; $('#say').append(li); }
+    f.hidden = false;
+  }).catch(() => bad('The page could not load. Check your connection and open the link again.'));
+
+  let busy = false;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (busy) return;
+    f.querySelectorAll('.err').forEach((x) => x.classList.remove('err')); say('');
+    busy = true; $('#go').disabled = true; $('#go').textContent = 'Setting up your call…';
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f.name.value, phone: f.phone.value, website: f.website.value, agree: f.agree.checked }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { $('#doneMsg').textContent = j.say; f.hidden = true; $('#done').hidden = false; $('#done').focus(); scrollTo(0, 0); }
+      else {
+        say(j.error || "The call didn't go through. Try again in a few minutes.");
+        if (j.field === 'agree') { $('#agreeBox').classList.add('err'); f.agree.focus(); }
+        else if (j.field) { f[j.field].classList.add('err'); f[j.field].focus(); }
+      }
+    } catch (x) { say("The call didn't go through. Check your connection and try again."); }
+    busy = false; $('#go').disabled = false; $('#go').textContent = 'Ring me now';
+  });
+  // Agree again each time, because each tick covers one call.
+  $('#again').onclick = () => { f.agree.checked = false; $('#done').hidden = true; f.hidden = false; f.agree.focus(); };
+})();
+</script>
+</body>
+</html>
