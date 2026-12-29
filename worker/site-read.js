@@ -80,7 +80,8 @@ export function readLd(html) {
   return out;
 }
 
-const BAD_MAIL = /(sentry|wixpress|example|domain|email|yourname|godaddy|squarespace|wordpress)\.|\.(png|jpe?g|webp|gif|svg)$/i;
+// Error trackers, and the sample addresses website templates ship with (info@mysite.com is Wix's).
+const BAD_MAIL = /(sentry|wixpress|example|domain|email|yourname|godaddy|squarespace|wordpress)\.|@(www\.)?(my-?site|your-?(site|website|company|business|email)|company|website|test)\.|\.(png|jpe?g|webp|gif|svg)$/i;
 export function contacts(html) {
   const phones = [], emails = [];
   for (const m of html.matchAll(/href\s*=\s*["']?tel:([^"'\s>]+)/gi)) {

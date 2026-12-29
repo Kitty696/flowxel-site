@@ -20,6 +20,7 @@ eq('page text', pageText('<head><title>x</title></head><nav><a>Home</a></nav><h1
   ['Home', '# Fresh bread', 'Baked & sold daily.', '- Sourdough']);
 eq('structured data', readLd('<script type="application/ld+json">{"@graph":[{"@type":"Bakery","name":"Smith\'s Bakery","telephone":"+61 2 6766 7706","address":{"addressLocality":"Tamworth","addressRegion":"NSW"}}]}</script>'),
   { name: "Smith's Bakery", phone: '+61 2 6766 7706', kind: 'Bakery', town: 'Tamworth', state: 'NSW' });
+eq('template sample emails are not theirs', contacts('<a href="mailto:info@mysite.com">a</a><a href="mailto:hello@your-company.com">b</a><a href="mailto:info@mysitesolutions.com.au">c</a>').emails, ['info@mysitesolutions.com.au']);
 eq('contacts', contacts('<a href="tel:+61267667706">x</a><a href="mailto:hello@smiths.com.au?subject=hi">e</a><a href="mailto:x@sentry.io">s</a>'), { phones: ['+61267667706'], emails: ['hello@smiths.com.au'] });
 eq('landline', tidyPhone('+61267667706'), '02 6766 7706');
 eq('mobile', tidyPhone('0412345678'), '0412 345 678');
