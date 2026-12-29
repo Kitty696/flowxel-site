@@ -2,13 +2,14 @@
 
 Run from the repo root:  python3 tools/trade-pages/build.py
 Styles, header, footer and prices are read from pricing.html, so change them there and run this again.
-Words for each trade are in words.txt, next to this file. The service pages (local SEO, AI receptionist and so on) are in services.py. The facts page is in facts.py.
+Words for each trade are in words.txt, next to this file. The service pages (local SEO, AI receptionist and so on) are in services.py. The facts page is in facts.py. The charge-out rate calculator is in rate.py.
 It also points the home page list of sample sites at these pages.
 """
 import html, json, re, sys
 from pathlib import Path
 
 import facts
+import rate
 import services
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -289,6 +290,11 @@ def hub():
       <p class="fine end">Sample sites with made-up business names and computer-generated photos. Not client websites.</p>
     </div>
   </section>
+  <section class="sec">
+    <div class="wrap">
+      <div class="head"><h2>Not sure what to charge?</h2><p class="sub">Work out your hourly rate from your pay, costs and time off. It's free and there's no sign-up.</p><p class="end"><a class="btn plain" href="{rate.PATH}">Open the charge-out rate calculator</a></p></div>
+    </div>
+  </section>
 </main>
 {FOOTER}
 <script src="/chat.js" defer></script>
@@ -316,7 +322,8 @@ def main():
     link_home()
     service_paths = services.write(sys.modules[__name__])
     fact_paths = facts.write(sys.modules[__name__])
-    paths = ['/', '/pricing', '/pricing/uk', '/pricing/us'] + service_paths + fact_paths + [HUB] + ['/' + slug(t) for t in TRADES] + ['/privacy', '/terms', '/sms-terms']
+    rate_paths = rate.write(sys.modules[__name__])
+    paths = ['/', '/pricing', '/pricing/uk', '/pricing/us'] + service_paths + fact_paths + rate_paths + [HUB] + ['/' + slug(t) for t in TRADES] + ['/privacy', '/terms', '/sms-terms']
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + ''.join(f'  <url><loc>{SITE}{p}</loc></url>\n' for p in paths) + '</urlset>\n', encoding='utf-8')
     print(f'Wrote {len(TRADES)} trade pages, {len(service_paths)} service pages and a sitemap of {len(paths)} pages.')
