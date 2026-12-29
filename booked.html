@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-AU">
+<!-- The page people land on after booking a call at cal.flowxel.com. Written by hand. Not in the sitemap and kept out of Google. -->
+<head>
+<meta charset="utf-8">
+<!-- Cal.com can add the person's name, email and phone to this address. Drop everything after the "?" before any other script runs. -->
+<script>if (location.search) history.replaceState(null, '', location.pathname + location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="origin">
+<title>You're booked | Flowxel</title>
+<meta name="description" content="What happens on your 15-minute call with Flowxel, and what to have ready.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Inter Tight"; font-weight: 400; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 500; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 600; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-600-normal.woff2") format("woff2"); }
+:root {
+  --linen: #F2EDE3; --paper: #FBF9F4; --ink: #0A0A0A; --indigo: #2D2DFF; --indigo-d: #1E1EDB; --wash: #EBE9F5;
+  --rule: rgba(10, 10, 10, 0.14); --line: rgba(10, 10, 10, 0.32); --mute: rgba(10, 10, 10, 0.68);
+  --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --r: 8px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--sans); font-size: 1.0625rem; line-height: 1.55; color: var(--ink); background: var(--linen); }
+.wrap { width: min(100% - clamp(2.5rem, 7vw, 7rem), 74rem); margin-inline: auto; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 5.6vw, 4.5rem); line-height: 1; letter-spacing: -0.035em; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.08; letter-spacing: -0.03em; }
+a { color: inherit; text-underline-offset: 0.22em; }
+:focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; border-radius: 2px; }
+.bar { border-bottom: 1px solid var(--rule); }
+.bar-in { display: flex; align-items: center; justify-content: space-between; min-height: 4.25rem; }
+.logo { display: block; width: 8.2rem; line-height: 0; }
+.logo svg { width: 100%; height: auto; display: block; }
+.tel { font-weight: 500; text-decoration: none; white-space: nowrap; }
+.top { padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(2rem, 4vw, 3rem); }
+.lead { margin-top: 1.3rem; max-width: 36rem; font-size: clamp(1.125rem, 1.6vw, 1.3125rem); line-height: 1.45; color: var(--mute); }
+.film { margin-bottom: clamp(2rem, 4vw, 3rem); max-width: 56rem; }
+.film video { display: block; width: 100%; border-radius: 12px; background: var(--ink); }
+section { display: grid; gap: 1.2rem 4rem; padding: clamp(1.8rem, 4vw, 3rem) 0; border-top: 1px solid var(--rule); }
+section p, section li { max-width: 40rem; }
+section p + p { margin-top: 0.8rem; }
+ol, .have { list-style: none; display: grid; gap: 1rem; }
+ol { counter-reset: n; }
+ol li { position: relative; padding-left: 2.6rem; counter-increment: n; }
+ol li::before { content: counter(n); position: absolute; left: 0; top: 0; font-weight: 600; color: var(--indigo); }
+.have li { position: relative; padding-left: 1.7rem; }
+.have li::before { content: ""; position: absolute; left: 0.3rem; top: 0.36em; width: 0.4rem; height: 0.72rem; border-right: 2px solid var(--indigo); border-bottom: 2px solid var(--indigo); transform: rotate(42deg); }
+b { font-weight: 600; }
+.cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 1.4rem; margin-bottom: 1.1rem; }
+.cards a { display: block; font-weight: 500; text-decoration: none; }
+.cards a:hover span { text-decoration: underline; }
+.cards img { display: block; width: 100%; height: auto; border-radius: 10px; margin-bottom: 0.6rem; }
+.fine { font-size: 0.9375rem; line-height: 1.45; color: var(--mute); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.2rem; margin-top: 1.1rem; padding: 0.8rem 1.4rem; border-radius: var(--r); background: var(--indigo); color: #fff; font-weight: 600; text-decoration: none; }
+.btn:hover { background: var(--indigo-d); }
+.btn:focus-visible { border-radius: var(--r); }
+@media (min-width: 52rem) { section { grid-template-columns: 18rem minmax(0, 1fr); } }
+footer { background: var(--ink); color: rgba(242, 237, 227, 0.74); padding: 2.25rem 0 2.5rem; font-size: 0.9375rem; }
+footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 2.25rem; }
+footer .logo { width: 7.4rem; }
+footer a { text-decoration: none; }
+footer a:hover { color: var(--linen); text-decoration: underline; }
+footer :focus-visible { outline-color: var(--linen); }
+.skip{position:fixed;left:16px;top:-80px;z-index:200;padding:12px 20px;border-radius:8px;background:#111;color:#fff;font-weight:600;text-decoration:none}.skip:focus{top:12px;outline:3px solid #fff;outline-offset:-6px}main:focus{outline:0}
+</style>
+<script defer src="/visits.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap bar-in"><a class="logo" href="/"><svg viewBox="0 0 1080 276.44" role="img" aria-label="Flowxel"><path d="M434.37,81.69c7.31-.27,14.7-.34,21.94.92.36-6.65.54-13.32,1.63-19.9a81.9,81.9,0,0,0-22.22-2.6c-11.85-.34-24.52,2.47-32.84,11.51-10.05,10.15-9.56,25.35-9.29,38.58-6.19,0-12.37,0-18.56-.08.08,7,0,14.06,0,21.1,6.21,0,12.43.07,18.65,0-.41,21.8.55,43.58.23,65.37a106.38,106.38,0,0,0,.13,17.12c8.44-.13,16.88,0,25.32,0-.16-27.5,0-55-.11-82.49,12.38.07,24.76,0,37.15,0,.15-7,0-14.06.17-21.09-12.42,0-24.83,0-37.24,0,.08-6-.24-12,1-17.93A15.14,15.14,0,0,1,434.37,81.69Z"/><path d="M503.91,61.91c-8.6.25-17.22,0-25.82.08.11,50.55-.11,101.1.11,151.65,8.58,0,17.16.07,25.75,0Q503.68,137.79,503.91,61.91Z"/><path d="M1080,62c-8.59,0-17.16,0-25.74.13.18,50.5.1,101,.1,151.5,8.52.07,17,0,25.57,0C1080,163.08,1079.78,112.53,1080,62Z"/><path d="M604.55,113.11c-11.31-5.46-24.36-6.45-36.67-4.75-17.47,2.72-34.14,13.79-41.15,30.36-9.82,22-4.16,50.46,14.94,65.67,15.11,11.78,35.86,14.44,54.11,9.82a51.57,51.57,0,0,0,27.28-17.34c12.06-15.93,15.07-38.29,7.43-56.78C625.8,128.15,616.12,118.49,604.55,113.11Zm-2,69.93c-10.82,14.85-35.86,15.61-47.27,1.11-6.91-7.54-8.19-18.46-7.12-28.24a30.26,30.26,0,0,1,20.67-25.5c12.57-3.78,27.79.39,34.78,12C611.23,154.55,610.82,171.31,602.58,183Z"/><path d="M972.07,108c-11.77,1.37-23.82,5.77-32.06,14.59-24,23-19.8,69.14,9.63,85.74,13.54,8.38,30.21,8.87,45.58,7.07a51.79,51.79,0,0,0,31.21-16.18c-4.63-5.35-9.54-10.45-14-16-10.05,11.2-26.41,13.79-40.53,10.49A31.11,31.11,0,0,1,949.79,171c27.51.13,55-.05,82.55,0,2.26-16.93-1.09-35.91-13.56-48.36C1007.13,110,988.63,106.34,972.07,108Zm-22.51,45.33c1.8-9.76,8.08-18.76,17.35-22.7a36.82,36.82,0,0,1,23.42-.76c9.84,3.53,16.88,13.1,17.94,23.42C988.69,153.35,969.12,153.23,949.56,153.35Z"/><path d="M780.89,111.78c-7.83,22.61-16.2,45-23.8,67.71-7.44-22.64-15.17-45.19-23-67.72-7.34-.15-14.67-.12-22,0-7.64,22.53-16.19,44.77-23,67.57-3.08-8.62-5.84-17.34-8.73-26-4.21-14.07-9.76-27.69-14.14-41.69-9.23-.06-18.46.16-27.68,0q18.17,51.17,37.31,102c8,0,16,.09,24.09-.05q10.9-32.81,22.85-65.29c7.66,21.76,15.11,43.58,22.7,65.36,8.12,0,16.26,0,24.41-.06,2.83-6.88,5.36-13.87,7.69-20.94,10-26.94,20-53.89,29.66-81C798.52,111.76,789.71,111.61,780.89,111.78Z"/><path d="M914.22,119.61a90.58,90.58,0,0,1,6.76-7.88c-10.16,0-20.31,0-30.46.08-7.57,10.4-16,20.1-23.84,30.31-7.43-10.33-15.64-20.1-23.13-30.36-10.55-.15-21.09,0-31.64,0,13.43,16.21,26.08,33.06,39.25,49.51-14.83,17.08-28.76,34.91-43.22,52.31,10.37.16,20.75,0,31.14.09,8.46-11.77,17.66-23,26.86-34.21,8.87,11.23,17.7,22.52,26.22,34,10.51.56,21.09.06,31.64,0C910,195.57,895.67,178.11,882,160.11,892.32,146.28,903.82,133.37,914.22,119.61Z"/><path d="M145.91,80.14c4.37-3.65,8.38-7.88,13.27-10.84,32.62-.32,65.23,0,97.86-.18C283.43,45.81,310.53,23.31,337.36.51,322.31-.31,307.25.14,292.2.07,246.11,0,200,.09,154,0,102.51,43.1,51.62,86.86,0,129.73c12.58,10.83,25,21.77,37.55,32.66,2,1.18,3.76,5.21,6.43,3.76,12.83-10,24.86-21,37.48-31.27Q113.79,107.64,145.91,80.14Z"/><path d="M273.27,87.49c-38.31.12-76.6-.14-114.89.12q-52.27,44-103.93,88.72c13.38,11.44,26.63,23,40,34.55q33.33-28.26,66.55-56.64c16.34.08,32.67.21,49-.1,25.41-22.42,51.43-44.16,77-66.38C282.41,87.42,277.83,87.46,273.27,87.49Z"/><path d="M164.16,171.59c-19.31,16.51-38.78,32.83-58,49.44,21.61,18.51,42.87,37.47,65,55.41,19.93-17,39.93-34,59.77-51.16C210,207,189.07,188.61,168,170.45,166.71,168.69,165.25,170.84,164.16,171.59Z"/></svg></a><a class="tel" href="tel:+61473953853">0473 953 853</a></div></header>
+<main class="wrap" id="main" tabindex="-1">
+  <div class="top">
+    <h1>You're booked.</h1>
+    <p class="lead">We'll ring you at the time you picked. It takes about 15 minutes, and there's nothing to install.</p>
+  </div>
+  <!-- FILM: when the 2-minute film is recorded, save it as /img/booked/film.mp4 with a still and captions, and take the comment marks off this block.
+  <div class="film">
+    <h2>Watch this before we talk. It's 2 minutes.</h2>
+    <video controls playsinline preload="none" poster="/img/booked/film.webp"><source src="/img/booked/film.mp4" type="video/mp4"><track kind="captions" src="/img/booked/film.vtt" srclang="en-AU" label="English" default></video>
+  </div>
+  -->
+  <section>
+    <h2>What happens on the call</h2>
+    <ol>
+      <li><b>You tell us how work comes in now.</b> What you do, where you work and how many enquiries you get.</li>
+      <li><b>We tell you what we'd fix.</b> In plain English, even if the answer is that you don't need a new website.</li>
+      <li><b>If it suits, we build you a working demo.</b> It has your own details on it. If you don't want it, there's nothing to pay.</li>
+    </ol>
+  </section>
+  <section>
+    <h2>Handy to know before we ring</h2>
+    <ul class="have">
+      <li>Roughly how many enquiries you get in a week</li>
+      <li>The jobs you want more of, and the towns or suburbs you cover</li>
+      <li>Your website address, if you have one</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Have a look around</h2>
+    <div>
+      <ul class="cards">
+        <li><a href="/websites-for-plumbers"><img src="/img/showcase/plumber.webp" width="1120" height="700" alt=""><span>Sample plumber website</span></a></li>
+        <li><a href="/websites-for-electricians"><img src="/img/showcase/electrician.webp" width="1120" height="700" alt="" loading="lazy"><span>Sample electrician website</span></a></li>
+        <li><a href="/websites-for-builders"><img src="/img/showcase/builder.webp" width="1120" height="700" alt="" loading="lazy"><span>Sample builder website</span></a></li>
+      </ul>
+      <p class="fine">These are samples with made-up business names, not client websites. <a href="/websites-for-tradies">See every trade</a>.</p>
+      <p>For a site that's live and working, see <a href="https://luxecleaning.sydney" rel="noopener">Luxe Cleaning</a>. It's one of our own businesses.</p>
+      <p>Every price is on the <a href="/pricing">pricing page</a>. If you pay and change your mind before your site goes live on your domain, we refund the website fee in full.</p>
+    </div>
+  </section>
+  <section>
+    <h2>Free now, or need another time?</h2>
+    <div>
+      <p>If you're free sooner, ring us. If we can talk then, we will. If the time no longer suits, ring, text or email <a href="mailto:team@flowxel.com">team@flowxel.com</a> and we'll move it.</p>
+      <a class="btn" href="tel:+61473953853">Call 0473 953 853</a>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span class="logo"><svg viewBox="0 0 1080 276.44" role="img" aria-label="Flowxel" fill="#fff"><path d="M434.37,81.69c7.31-.27,14.7-.34,21.94.92.36-6.65.54-13.32,1.63-19.9a81.9,81.9,0,0,0-22.22-2.6c-11.85-.34-24.52,2.47-32.84,11.51-10.05,10.15-9.56,25.35-9.29,38.58-6.19,0-12.37,0-18.56-.08.08,7,0,14.06,0,21.1,6.21,0,12.43.07,18.65,0-.41,21.8.55,43.58.23,65.37a106.38,106.38,0,0,0,.13,17.12c8.44-.13,16.88,0,25.32,0-.16-27.5,0-55-.11-82.49,12.38.07,24.76,0,37.15,0,.15-7,0-14.06.17-21.09-12.42,0-24.83,0-37.24,0,.08-6-.24-12,1-17.93A15.14,15.14,0,0,1,434.37,81.69Z"/><path d="M503.91,61.91c-8.6.25-17.22,0-25.82.08.11,50.55-.11,101.1.11,151.65,8.58,0,17.16.07,25.75,0Q503.68,137.79,503.91,61.91Z"/><path d="M1080,62c-8.59,0-17.16,0-25.74.13.18,50.5.1,101,.1,151.5,8.52.07,17,0,25.57,0C1080,163.08,1079.78,112.53,1080,62Z"/><path d="M604.55,113.11c-11.31-5.46-24.36-6.45-36.67-4.75-17.47,2.72-34.14,13.79-41.15,30.36-9.82,22-4.16,50.46,14.94,65.67,15.11,11.78,35.86,14.44,54.11,9.82a51.57,51.57,0,0,0,27.28-17.34c12.06-15.93,15.07-38.29,7.43-56.78C625.8,128.15,616.12,118.49,604.55,113.11Zm-2,69.93c-10.82,14.85-35.86,15.61-47.27,1.11-6.91-7.54-8.19-18.46-7.12-28.24a30.26,30.26,0,0,1,20.67-25.5c12.57-3.78,27.79.39,34.78,12C611.23,154.55,610.82,171.31,602.58,183Z"/><path d="M972.07,108c-11.77,1.37-23.82,5.77-32.06,14.59-24,23-19.8,69.14,9.63,85.74,13.54,8.38,30.21,8.87,45.58,7.07a51.79,51.79,0,0,0,31.21-16.18c-4.63-5.35-9.54-10.45-14-16-10.05,11.2-26.41,13.79-40.53,10.49A31.11,31.11,0,0,1,949.79,171c27.51.13,55-.05,82.55,0,2.26-16.93-1.09-35.91-13.56-48.36C1007.13,110,988.63,106.34,972.07,108Zm-22.51,45.33c1.8-9.76,8.08-18.76,17.35-22.7a36.82,36.82,0,0,1,23.42-.76c9.84,3.53,16.88,13.1,17.94,23.42C988.69,153.35,969.12,153.23,949.56,153.35Z"/><path d="M780.89,111.78c-7.83,22.61-16.2,45-23.8,67.71-7.44-22.64-15.17-45.19-23-67.72-7.34-.15-14.67-.12-22,0-7.64,22.53-16.19,44.77-23,67.57-3.08-8.62-5.84-17.34-8.73-26-4.21-14.07-9.76-27.69-14.14-41.69-9.23-.06-18.46.16-27.68,0q18.17,51.17,37.31,102c8,0,16,.09,24.09-.05q10.9-32.81,22.85-65.29c7.66,21.76,15.11,43.58,22.7,65.36,8.12,0,16.26,0,24.41-.06,2.83-6.88,5.36-13.87,7.69-20.94,10-26.94,20-53.89,29.66-81C798.52,111.76,789.71,111.61,780.89,111.78Z"/><path d="M914.22,119.61a90.58,90.58,0,0,1,6.76-7.88c-10.16,0-20.31,0-30.46.08-7.57,10.4-16,20.1-23.84,30.31-7.43-10.33-15.64-20.1-23.13-30.36-10.55-.15-21.09,0-31.64,0,13.43,16.21,26.08,33.06,39.25,49.51-14.83,17.08-28.76,34.91-43.22,52.31,10.37.16,20.75,0,31.14.09,8.46-11.77,17.66-23,26.86-34.21,8.87,11.23,17.7,22.52,26.22,34,10.51.56,21.09.06,31.64,0C910,195.57,895.67,178.11,882,160.11,892.32,146.28,903.82,133.37,914.22,119.61Z"/><path d="M145.91,80.14c4.37-3.65,8.38-7.88,13.27-10.84,32.62-.32,65.23,0,97.86-.18C283.43,45.81,310.53,23.31,337.36.51,322.31-.31,307.25.14,292.2.07,246.11,0,200,.09,154,0,102.51,43.1,51.62,86.86,0,129.73c12.58,10.83,25,21.77,37.55,32.66,2,1.18,3.76,5.21,6.43,3.76,12.83-10,24.86-21,37.48-31.27Q113.79,107.64,145.91,80.14Z"/><path d="M273.27,87.49c-38.31.12-76.6-.14-114.89.12q-52.27,44-103.93,88.72c13.38,11.44,26.63,23,40,34.55q33.33-28.26,66.55-56.64c16.34.08,32.67.21,49-.1,25.41-22.42,51.43-44.16,77-66.38C282.41,87.42,277.83,87.46,273.27,87.49Z"/><path d="M164.16,171.59c-19.31,16.51-38.78,32.83-58,49.44,21.61,18.51,42.87,37.47,65,55.41,19.93-17,39.93-34,59.77-51.16C210,207,189.07,188.61,168,170.45,166.71,168.69,165.25,170.84,164.16,171.59Z"/></svg></span><span>Floxel Pty Ltd, ABN 17 681 329 760</span><span>Sydney, Australia</span><a href="mailto:team@flowxel.com">team@flowxel.com</a><a href="/services">Services</a><a href="/facts">Facts</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></div></footer>
+</body>
+</html>
