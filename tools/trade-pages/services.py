@@ -213,7 +213,7 @@ def write(b):
         others = ''.join(f'<li><a href="{o["path"]}">{E(o["name"])}</a></li>' for o in SERVICES if o is not s)
         end(s['path'], b.head(s['title'], s['desc'], url, '/img/showcase/plumber.webp', b.crumbs(('Home', '/'), ('Services', HUB), (s['name'], s['path'])), service) + f'''<body>
 {b.HEADER}
-<main class="trade">
+<main class="trade" id="main" tabindex="-1">
   <section class="hero">
     <div class="wrap">
       <p class="crumb"><a href="/">Home</a> / <a href="{HUB}">Services</a> / {E(s['name'])}</p>
@@ -264,7 +264,7 @@ def write(b):
         {'@type': 'ListItem', 'position': i, 'name': s['name'], 'url': b.SITE + s['path']} for i, s in enumerate(SERVICES, 1)]}
     end(HUB, b.head(name, desc, b.SITE + HUB, '/img/showcase/plumber.webp', b.crumbs(('Home', '/'), ('Services', HUB)), listing) + f'''<body>
 {b.HEADER}
-<main class="trade">
+<main class="trade" id="main" tabindex="-1">
   <section class="hero">
     <div class="wrap">
       <p class="crumb"><a href="/">Home</a> / Services</p>

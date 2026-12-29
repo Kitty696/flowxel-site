@@ -61,7 +61,8 @@ def grab(pattern, what):
 
 
 STYLE = grab(r'(<style>\n@font-face.*?</style>)', 'the main styles')
-HEADER = grab(r'(<header class="bar">.*?</header>)', 'the header')
+# Starts with a link that lets keyboard users jump past the menu.
+HEADER = '<a class="skip" href="#main">Skip to content</a>\n' + grab(r'(<header class="bar">.*?</header>)', 'the header')
 FOOTER = grab(r'(<footer>.*?</footer>)', 'the footer')
 # The ChatGPT ads tag, then the visitor stats tag.
 ANALYTICS = grab(r'(<script src="/measure.js"></script>)', 'the ChatGPT ads tag') + '\n' + grab(r'(<script defer src="https://analytics[^>]*></script>)', 'the visitor stats tag')
@@ -209,7 +210,7 @@ def page(t):
     try_h, try_p = t['try'].split(' | ')
     return head(title(t), t['desc'], url, f"/img/showcase/{t['shot']}.webp", crumbs(('Home', '/'), ('Websites by trade', HUB), (f"Websites for {t['plural']}", '/' + slug(t))), service) + f'''<body>
 {HEADER}
-<main class="trade">
+<main class="trade" id="main" tabindex="-1">
   <section class="hero">
     <div class="wrap">
       <p class="crumb"><a href="/">Home</a> / <a href="{HUB}">Websites by trade</a> / Websites for {E(t['plural'])}</p>
@@ -273,7 +274,7 @@ def hub():
     cards = ''.join(f'''<li><a href="/{slug(t)}"><img src="/img/showcase/{t['shot']}.webp" width="1120" height="700" alt="" loading="lazy"><span>Websites for {E(t['plural'])}</span></a></li>''' for t in BY_NAME)
     return head(name, desc, SITE + HUB, '/img/showcase/builder.webp', crumbs(('Home', '/'), ('Websites by trade', HUB)), items) + f'''<body>
 {HEADER}
-<main class="trade">
+<main class="trade" id="main" tabindex="-1">
   <section class="hero">
     <div class="wrap">
       <p class="crumb"><a href="/">Home</a> / Websites by trade</p>
