@@ -222,7 +222,8 @@ h2{font-size:calc(clamp(40px,5.4vw,76px)*var(--k,1))}
   .hd .w{height:64px}
   .hx{padding-top:8px}
   .hx .w{grid-template-columns:1fr;row-gap:24px}
-  .hx h1{font-size:calc(clamp(52px,15vw,84px)*var(--k,1));max-width:9ch;margin:16px 0 0}
+  /* never narrower than its longest word, or a long town (Woolloongabba) loses its last letters */
+  .hx h1{font-size:calc(clamp(44px,15vw,84px)*var(--k,1));max-width:9ch;min-width:min-content;margin:16px 0 0}
   .hx-s{padding-top:0}
   .hx .ctas{margin-top:24px}
   .stage{margin-right:0}
@@ -306,7 +307,8 @@ i.cur.down:before{transform:scale(.7)}
 .mark.logo{background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
 .mark.logo:after{display:none}
 .mark.logo{width:auto;min-width:36px;max-width:156px;height:40px;padding:4px 8px}
-.mark.logo img{width:auto;height:100%;max-width:144px;object-fit:contain}
+/* a set height, not 100%: inside this grid a percentage is ignored, so square and tall logos were cut to a sliver */
+.mark.logo img{width:auto;height:32px;max-width:140px;object-fit:contain}
 .hx-r{margin-top:16px;font-size:15px;color:var(--mute)}
 .hx-r b{font-family:var(--d);font-size:22px;font-weight:700;color:var(--ink);margin-right:4px}
 .st-v:empty,.aerial:not(:has(img)){display:none}
@@ -342,7 +344,7 @@ i.cur.down:before{transform:scale(.7)}
 
 /* INNER PAGES (services, a service, about, reviews, contact): the home page's type, rows, films and linen, one idea per page */
 .ih{padding:clamp(32px,5vh,64px) 0 clamp(48px,7vw,96px)}
-.ih h1{font-size:calc(clamp(52px,8.6vw,136px)*var(--k,1));letter-spacing:var(--ls,-.015em);line-height:.92;margin:16px 0 0;text-wrap:balance;max-width:14ch}
+.ih h1{font-size:calc(clamp(52px,8.6vw,136px)*var(--k,1));letter-spacing:var(--ls,-.015em);line-height:.92;margin:16px 0 0;text-wrap:balance;max-width:14ch;min-width:min-content}
 .ih-s{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-top:clamp(32px,4vw,56px);padding-top:clamp(24px,2.4vw,32px);border-top:1px solid var(--line)}
 .ih-s .lede,.ih-t .lede{max-width:44ch}
 .ih .ctas{display:flex;flex-wrap:wrap;gap:12px}
