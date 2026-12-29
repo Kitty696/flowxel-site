@@ -17,7 +17,7 @@ const SERVICES = [
   ['ads', 'Meta pixel', /connect\.facebook\.net|facebook\.com\/tr/], ['ads', 'Google Ads', /googleadservices|doubleclick\.net|googlesyndication/],
   ['ads', 'TikTok pixel', /analytics\.tiktok\.com/], ['ads', 'LinkedIn Insight', /snap\.licdn\.com|px\.ads\.linkedin/], ['ads', 'OpenAI ads pixel', /bzrcdn\.openai\.com/, 'OpenAI'],
   ['stats', 'Google Analytics', /googletagmanager\.com|google-analytics\.com/], ['stats', 'Hotjar', /hotjar\.com/], ['stats', 'Microsoft Clarity', /clarity\.ms/],
-  ['quiet stats', 'PostHog', /posthog\.com/], ['quiet stats', 'Umami', /umami|\/u\/script\.js/],
+  ['quiet stats', 'PostHog', /posthog\.com/], ['quiet stats', 'Umami', /umami|\/u\/script\.js|\/\/(analytics|stats)\.[^/]+\/script\.js/],
   ['embed', 'Google Maps', /google\.com\/maps|maps\.google|maps\.gstatic/, 'Google'], ['embed', 'YouTube', /youtube\.com\/embed|ytimg/], ['embed', 'Vimeo', /player\.vimeo/], ['embed', 'Calendly', /calendly\.com/],
   ['font', 'Google Fonts', /fonts\.(googleapis|gstatic)\.com/, 'Google'], ['font', 'Fontshare', /fontshare\.com/],
 ];
