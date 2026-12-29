@@ -85,6 +85,15 @@ textarea.in{resize:vertical;min-height:112px;line-height:1.5}
 .bar i{display:block;height:100%;width:30%;background:var(--a);border-radius:2px;animation:slide 1.2s ease-in-out infinite}
 @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
 @media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%;opacity:.4}}
+/* what was worked out, with the one-tap change */
+.fix [hidden]{display:none}
+.wo{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.wo dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:15px}
+.wo dt{color:var(--mute);font-weight:600}.wo dd{color:var(--ink);overflow-wrap:anywhere}
+.wo dd small{display:block;color:var(--mute);font-size:14px}
+.wo .warn{color:var(--warn);font-weight:600}
+.fix{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.fix select,.fix input{flex:1 1 200px;min-width:0;height:44px;padding:0 12px;border:1.5px solid var(--rule);border-radius:var(--r);background:#fff;font-size:16px}
 dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:0;width:min(440px,calc(100vw - 32px));margin:auto}
 dialog::backdrop{background:rgba(10,10,10,.5)}
 dialog .bd{padding:24px;display:grid;gap:16px}
@@ -102,13 +111,13 @@ dialog h3{font-size:22px}
 <main class="wrap">
   <section class="intro">
     <h1>Any business. Paste it, get a website.</h1>
-    <p>For businesses that aren't one of the 33 trades. Paste their website, their Google Maps link, or their name and town. The site is built from what they already say about themselves.</p>
+    <p>Paste their Google Maps link and nothing else. The industry, services, suburbs, photos and wording are worked out from their listing, reviews and website. A website address, or a name and town, works too.</p>
   </section>
 
   <form class="box" id="f" autocomplete="off" novalidate>
     <label class="f" for="q">Who is it? <span class="o">(one per line, up to 10)</span></label>
-    <textarea class="in" id="q" rows="3" autofocus spellcheck="false" autocapitalize="off" placeholder="tamworthflorist.com.au"></textarea>
-    <p class="eg">Any of these work: <b>smithsbakery.com.au</b> · <b>https://maps.app.goo.gl/…</b> · <b>Saltwater Physio, Byron Bay</b></p>
+    <textarea class="in" id="q" rows="3" autofocus spellcheck="false" autocapitalize="off" placeholder="https://maps.app.goo.gl/…"></textarea>
+    <p class="eg">Any of these work: <b>https://maps.app.goo.gl/…</b> · <b>smithsbakery.com.au</b> · <b>Saltwater Physio, Byron Bay</b></p>
     <div class="acts">
       <button class="btn pri big" id="go" type="submit">Build →</button>
       <label class="chk"><input type="checkbox" id="check"> Let me check the details before each one builds</label>
@@ -178,6 +187,7 @@ dialog h3{font-size:22px}
     }
     if (job.state === 'ok') {
       const r = job.result;
+      h += workedOut(job);
       h += `<div class="url"><input readonly value="${esc(r.url)}" aria-label="Website link"><button class="btn sm" type="button" data-do="copy">Copy link</button></div>` +
         `<div class="send"><a class="btn sm pri" data-do="sms" href="${esc(job.sms)}">Text it to them</a><button class="btn sm line" type="button" data-do="msg">Copy message</button><a class="btn sm line" href="${esc(r.url)}" target="_blank" rel="noopener">Open site</a>` +
         (r.ai_wording ? `<a class="btn sm line" href="/studio/#otherCard">Read the wording</a>` : '') + '</div>';
@@ -185,18 +195,34 @@ dialog h3{font-size:22px}
     if (job.state === 'bad' || (job.state === 'ask' && job.why)) h += `<p class="sub" style="color:var(--bad);font-weight:600;margin-top:10px">${esc(job.why)}</p>`;
     el.innerHTML = h;
   }
+  // What was worked out about them, why, and a way to correct it.
+  function workedOut(job) {
+    const w = job.result.worked_out; if (!w) return '';
+    const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+    const kind = w.trade && w.type && w.type.toLowerCase() !== w.trade.toLowerCase() ? `${w.trade} (${w.type})` : w.trade || w.type || 'Not known';
+    const sure = w.by === 'typed' ? '' : w.sure === 'high' ? '' : `<small class="warn">${w.sure === 'medium' ? 'Fairly sure' : 'Not sure'}. ${w.other ? 'It could also be: ' + esc(w.other) + '.' : 'Check this one.'}</small>`;
+    const who = { homes: 'Mostly homes', businesses: 'Mostly businesses', both: 'Homes and businesses' }[w.customers] || '';
+    const names = (job.result.trades || []).filter((t) => t !== 'Local business');
+    return `<div class="wo"><dl>${row('Industry', esc(kind) + (w.why ? `<small>${esc(w.why)}</small>` : '') + sure)}` +
+      row('They do', esc(w.services.map((s) => s.name).join(', '))) + row('Also seen', esc((w.also || []).join(', '))) + row('Works in', esc(w.areas.join(', '))) +
+      row('Customers', esc([who, w.urgent ? 'people call in a hurry' : ''].filter(Boolean).join(', '))) + row('Mention on the call', esc(w.known_for.join('. '))) + '</dl>' +
+      `<form class="fix" data-fix><select aria-label="Change the industry"><option value="">Wrong industry? Change it</option>${names.map((t) => `<option>${esc(t)}</option>`).join('')}<option value="*">Something else</option></select>` +
+      `<input aria-label="What kind of business" placeholder="e.g. Carpet shop" maxlength="32" hidden><button class="btn sm line" type="submit" hidden>Build again</button></form></div>`;
+  }
   const step = (job, text) => { job.state = 'run'; job.step = text; paint(job); };
   const note = (job, text, cls) => { job.trail.push([cls || 'y', text]); paint(job); };
 
   async function google(job, body, strict) {
     try {
       const { ok, j } = await api('/api/google/find', body);
+      if (j.closest) { note(job, `Google's search did not bring back the business that link points to. Closest: ${j.closest.join('; ')}.`, 'w'); return null; }
       if (!ok || !j.place) return null;
+      if (j.matched === 'name') note(job, 'Matched on the name only. Check it is the right business.', 'w');
       if (strict && j.via !== 'link' && !sameBiz(strict, j.place.name)) { note(job, `Closest Google listing is "${j.place.name}", which doesn't look like the same business, so it was left out.`, ''); return null; }
       const G = j.google || {};
       if (G.logo && !(await imgOk(G.logo))) delete G.logo;
       job.google = G; job.place = j.place;
-      const L = job.lead, at = place(j.place.address);
+      const L = job.lead, at = j.place.town ? j.place : place(j.place.address);
       if (!L.Business) L.Business = j.place.name;
       if (!L.Phone && j.place.phone) L.Phone = j.place.phone;
       if (!L.Town && at.town) L.Town = at.town;
@@ -233,7 +259,7 @@ dialog h3{font-size:22px}
       if (!pl) note(job, it.kind === 'maps' ? 'That Google Maps link could not be read.' : 'No Google listing found under that name.', 'w');
       if (pl && pl.website && FXAny.classify(pl.website) && FXAny.classify(pl.website).kind === 'site') {
         job.lead.Website = pl.website; step(job, 'Reading their website'); await site(job);
-      } else if (pl) note(job, 'No website of their own on the listing, so it is built from the listing and what you type.', '');
+      } else if (pl) note(job, 'No website of their own on the listing, so it is built from the listing.', '');
     }
     return true;
   }
@@ -246,18 +272,21 @@ dialog h3{font-size:22px}
       job.why = job.need.length ? 'Still needed: ' + job.need.map((k) => ({ Business: 'business name', Phone: 'their phone', Town: 'suburb or town' }[k])).join(', ') + '.' : '';
       paint(job); return;
     }
-    step(job, 'Writing the wording and building');
+    step(job, 'Working out what they do and building');
     const opp = new URLSearchParams(location.search).get('opp'); if (opp) L['Lead id'] = opp;
-    if (!L.Trade && job.type && !L.Website) L.Trade = job.type;   // no website to work it out from: Google's word for what they are
-    const { ok, j } = await api('/api/demo/build', { lead: L, google: job.google || undefined });
+    const { ok, j } = await api('/api/demo/build', { lead: L, google: job.google || undefined, place: job.place || undefined, infer: true, general: job.general || undefined });
     if (!ok || !j.ok) {
       const m = /^Missing: ([^.]+)/.exec(j.error || '');
       if (m) { job.need = m[1].split(', '); job.state = 'ask'; job.why = 'Still needed: ' + job.need.map((k) => ({ Business: 'business name', Phone: 'their phone', Town: 'suburb or town' }[k] || k)).join(', ') + '.'; paint(job); return; }
       job.state = 'bad'; job.why = j.error || 'The website could not be built. Try again.'; paint(job); return;
     }
     job.result = j; L.Business = j.name; if (j.town) L.Town = j.town;
+    const wo = j.worked_out || {}; if (wo.trade || wo.type) job.type = wo.type || wo.trade;
+    for (const t of j.warnings || []) note(job, t, 'w');
+    if (wo.by === 'google') note(job, `The industry is only a guess from Google's category this time. Check it below. (${wo.status})`, 'w');
+    if (wo.photos_left_out) note(job, `${wo.photos_left_out} of their photos left out: not good enough for a website.`, '');
     const ind = j.industry || {}, wc = j.wording_check || {}, wb = j.website || {};
-    if (wb.type || ind.type) job.type = wb.type || ind.type;
+    if (!wo.type && (wb.type || ind.type)) job.type = wb.type || ind.type;
     if ((wb.filled || []).includes('Town')) note(job, 'Town worked out from their website. Check it on the site.', '');
     if (j.trade_known) note(job, `This is one of the 33 trades (${j.trade}), so it got that trade's design.`, '');
     else note(job, `${ind.type || job.type || 'Local business'}${ind.group_name ? ', sorted under ' + ind.group_name : ''}. ${j.pages} pages, ${j.stock_photos ? 'sample photos' : j.photos + ' of their own photos'}${j.reviews ? ', ' + j.reviews + ' Google reviews' : ''}${j.logo ? ', their logo' : ''}.`);
@@ -311,9 +340,20 @@ dialog h3{font-size:22px}
   $('#jobs').addEventListener('submit', (e) => {
     e.preventDefault();
     const job = jobs.find((x) => x.el.contains(e.target)); if (!job) return;
+    if (e.target.matches('[data-fix]')) {   // the industry was wrong: build it again as what was picked
+      const v = e.target.querySelector('select').value, typed = e.target.querySelector('input').value.trim();
+      if (!v || (v === '*' && !typed)) return;
+      if (busy) { toast('Wait for the current one to finish.'); return; }
+      job.general = v === '*'; job.lead.Trade = v === '*' ? typed : v; job.trail.push(['', `Changed to ${job.lead.Trade}.`]);
+    }
     e.target.querySelectorAll('[data-k]').forEach((i) => { const v = i.value.trim(); if (v) job.lead[i.dataset.k] = v; else delete job.lead[i.dataset.k]; });
     job.why = ''; job.state = 'wait'; job.run2 = true; paint(job);
     (async () => { if (busy) return; busy = true; try { await build(job); } catch (x) { job.state = 'bad'; job.why = x.message; paint(job); } busy = false; drain(); })();
+  });
+  $('#jobs').addEventListener('change', (e) => {
+    const f = e.target.closest('[data-fix]'); if (!f || e.target.tagName !== 'SELECT') return;
+    const inp = f.querySelector('input'), btn = f.querySelector('button');
+    inp.hidden = e.target.value !== '*'; btn.hidden = !e.target.value; if (!inp.hidden) inp.focus();
   });
   $('#jobs').addEventListener('click', (e) => {
     const b = e.target.closest('[data-do]'); if (!b) return;
