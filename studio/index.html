@@ -222,6 +222,12 @@ dialog label.f{margin-top:16px}
             <label class="f">Their mobile or phone<input class="in" name="Phone" type="tel" inputmode="tel" placeholder="0412 345 678" required></label>
           </div>
           <label class="f" id="svcF" style="margin-top:16px" hidden>What do they offer? <span class="o">(optional, up to 5, with commas between)</span><input class="in" name="Services" placeholder="e.g. Coffee, Breakfast, Catering"></label>
+          <div class="gbox" id="wbox" style="margin-top:16px">
+            <label class="f">Their current website <span class="o">(optional)</span><input class="in" name="Website" id="webIn" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="e.g. smithsbakery.com.au"></label>
+            <div class="gtop" style="margin-top:10px"><span class="o" style="font-size:13px;color:var(--mute);flex:1;min-width:200px">Not one of the trades? Paste their website and the demo takes its services, wording, photos and colour from it.</span>
+              <button class="btn sm line" type="button" id="webRead">Read website</button></div>
+            <div class="gres" id="webRes"></div>
+          </div>
           <div class="row four">
             <label class="f">Country<select class="in" name="Market" id="market"><option value="AU">Australia</option><option value="US">USA</option><option value="UK">UK</option></select></label>
             <label class="f"><span id="townLbl">Suburb or town</span><input class="in" name="Town" placeholder="e.g. Dubbo" required></label>
@@ -488,6 +494,7 @@ dialog label.f{margin-top:16px}
       if (gst && !f.State.value) f.State.value = gst[1];
       if (!tradeIn.value.trim() && j.place.type) { tradeIn.value = j.place.type; chosen = null; renderList(); const first = list.querySelector('li[data-t]'); if (first) pick(first.dataset.t); else paintGeneral(); }
       if (!f.Phone.value.trim() && j.place.phone) f.Phone.value = j.place.phone;
+      if (!f.Website.value.trim() && j.place.website && !/facebook|instagram|linktr/i.test(j.place.website)) f.Website.value = j.place.website;
       if (j.place.rating) { f['Google rating'].value = j.place.rating; f['Google reviews'].value = j.place.reviews; }
       gShow(j.place); return G;
     } catch (x) { gPaint('<span class="bad">Google could not be reached.</span>'); return null; }
@@ -497,17 +504,46 @@ dialog label.f{margin-top:16px}
   $('#gres').addEventListener('click', (e) => { if (e.target.id === 'gDrop') { G = null; gOff = true; gPaint('Left out. The demo will use sample photos.'); } });
   const gReset = () => { G = null; gFor = ''; gOff = false; gPaint(''); $('#gLink').value = ''; };
 
+  // ---- their current website: what a business that isn't one of the trades is built from (POST /api/site/read)
+  let wFor = '';
+  const wPaint = (html) => { $('#webRes').innerHTML = html || ''; };
+  async function webRead(manual) {
+    const site = f.Website.value.trim();
+    if (!key()) { if (manual) $('#keyChip').click(); return null; }
+    if (!site) { if (manual) { wPaint('<span class="bad">Paste their website address first.</span>'); f.Website.focus(); } return null; }
+    const btn = $('#webRead'); btn.disabled = true; btn.textContent = 'Reading…';
+    try {
+      const r = await fetch('/api/site/read', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify({ website: site }) });
+      const j = await r.json().catch(() => ({}));
+      wFor = site;
+      if (!r.ok || !j.ok) { wPaint(`<span class="bad">${esc(j.error || 'Their website could not be read.')}</span>`); return null; }
+      const w = j.site, got = [];
+      for (const [k, v, say] of [['Business', w.name, 'name'], ['Phone', w.phone, 'phone'], ['Town', w.town, 'town']]) if (!f[k].value.trim() && v) { f[k].value = v; got.push(say); }
+      if (!f.State.hidden && !f.State.value && w.state && [...f.State.options].some((o) => o.value === w.state.toUpperCase())) f.State.value = w.state.toUpperCase();
+      const bits = [`${w.pages} page${w.pages > 1 ? 's' : ''} read`, w.photos.length ? `${w.photos.length} photo${w.photos.length > 1 ? 's' : ''} big enough to use` : 'no photos big enough to use', w.logo ? 'logo' : 'no logo found', w.colour ? 'their colour' : 'no clear colour'];
+      wPaint(`<b>${esc(w.name || site)}</b><br>Found: ${bits.join(', ')}.${got.length ? ' Filled in: ' + got.join(', ') + '.' : ''}${!f.Town.value.trim() ? ' Their town is worked out when you build, or type it in.' : ''}` +
+        `<div class="gph">${w.logo ? `<img class="lg" src="${esc(w.logo)}" alt="Logo">` : ''}${w.colour ? `<span title="Their colour" style="width:54px;height:54px;border-radius:8px;background:${esc(w.colour)}"></span>` : ''}${w.photos.map((p) => `<img src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join('')}</div>`);
+      paintSteps(); return w;
+    } catch (x) { wPaint('<span class="bad">Their website could not be reached.</span>'); return null; }
+    finally { btn.disabled = false; btn.textContent = 'Read website'; }
+  }
+  $('#webRead').onclick = () => webRead(true);
+
   // ---- build
   const msg = (t, bad) => { const m = $('#msg'); m.textContent = t; m.className = 'msg' + (bad ? ' bad' : ''); };
   async function build(e) {
     e && e.preventDefault();
     if (!key() || !me()) { $('#keyChip').click(); return; }
-    const need = ['Business', 'Trade', 'Phone', 'Town'].filter((k) => !f[k].value.trim());
+    // With their website, the name and phone are read from it, and the type of business and the town are worked out on the build.
+    const web = f.Website.value.trim();
+    if (web && wFor !== web && ['Business', 'Phone'].some((k) => !f[k].value.trim())) await webRead(false);
+    const need = (web ? ['Business', 'Phone'] : ['Business', 'Trade', 'Phone', 'Town']).filter((k) => !f[k].value.trim());
     f.querySelectorAll('.in').forEach((i) => i.classList.remove('err'));
     need.forEach((k) => f[k].classList.add('err'));
     if (need.length) { msg('Still needed: ' + need.map((k) => ({ Business: 'business name', Town: 'suburb or town', Phone: 'their phone' }[k] || k.toLowerCase())).join(', '), true); f[need[0]].focus(); return; }
     const lead = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'Licence', 'Google rating', 'Google reviews']) lead[k] = f[k].value.trim();
     lead.State = stateVal(); lead.Market = f.Market.value;
+    if (web) lead.Website = web;
     if (isGeneral() && f.Services.value.trim()) lead.Services = f.Services.value.trim();
     const go = $('#go'); go.disabled = true; go.textContent = 'Building…'; phone.classList.add('busy'); msg('');
     try {
@@ -526,7 +562,7 @@ dialog label.f{margin-top:16px}
   const smsHref = (phone, body) => `sms:${String(phone).replace(/[^\d+]/g, '')}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(body)}`;
   // which of the three steps the caller is on: 1 filling in, 2 ready to build, 3 built
   function paintSteps() {
-    const built = $('#result').classList.contains('on'), ready = ['Business', 'Trade', 'Phone', 'Town'].every((k) => f[k].value.trim());
+    const built = $('#result').classList.contains('on'), ready = (f.Website.value.trim() ? ['Business', 'Phone'] : ['Business', 'Trade', 'Phone', 'Town']).every((k) => f[k].value.trim());
     const at = built ? 2 : ready ? 1 : 0;
     [...$('#steps').children].forEach((li, i) => { li.className = i < at || built ? 'done' : i === at ? 'on' : ''; li.firstChild.textContent = i < at || built ? '✓' : i + 1; });
   }
@@ -536,11 +572,15 @@ dialog label.f{margin-top:16px}
     const body = fillTpl(j.name, j.url);
     const num = lead.Phone.replace(/[^\d+]/g, '');
     $('#sms').href = `sms:${num}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(body)}`;
-    $('#rnote').textContent = [j.note, j.trade_known === false ? `"${lead.Trade}" isn't one of the trades, so the general business layout was used.` : '',
+    const wb = j.website || {};
+    if (wb.type && !tradeIn.value.trim()) tradeIn.value = wb.type;
+    $('#rnote').textContent = [j.note, j.trade_known === false ? (lead.Trade ? `"${lead.Trade}" isn't one of the trades, so the general business layout was used.` : `Worked out from their website: ${wb.type || 'a local business'}. The general business layout was used.`) : '',
+      wb.read === 'ok' ? `From their website: ${[wb.photos ? wb.photos + ' photo' + (wb.photos > 1 ? 's' : '') : '', wb.logo ? 'logo' : '', wb.colour ? 'their colour' : '', (wb.filled || []).length ? wb.filled.join(', ').toLowerCase() : ''].filter(Boolean).join(', ') || 'nothing usable'}.${j.trade_known === false && !wb.photos ? ' No photos big enough, so sample photos are showing.' : ''}`
+        : lead.Website && wb.read && wb.read !== 'skipped' ? `Their website could not be read (${wb.read}), so this was built without it.` : '',
       j.trade_known === false ? (j.ai_wording ? 'The wording was written for this business by AI, so read it before you send it.'
         : j.ai_status === 'off' ? '' : String(j.ai_status).startsWith('key') ? 'AI wording is off: the Anthropic key on the site was not accepted. Standard wording used.'
         : j.ai_status === 'nothing to go on' ? '' : `AI wording could not be written this time, so the standard wording was used. Build again to retry. (${j.ai_status || 'no reason given'})`) : '',
-      `${j.pages} pages · ${j.stock_photos ? 'sample photos (their own go in before it goes live)' : `${j.photos} of their Google photos`}${j.reviews ? ` · ${j.reviews} Google reviews` : ''}${j.logo ? ' · their logo' : ''}`].filter(Boolean).join(' ');
+      `${j.pages} pages · ${j.stock_photos ? 'sample photos (their own go in before it goes live)' : `${j.photos} of their own photos`}${j.reviews ? ` · ${j.reviews} Google reviews` : ''}${j.logo ? ' · their logo' : ''}`].filter(Boolean).join(' ');
     $('#result').classList.add('on');
     show(j.url + '?v=' + Date.now(), `Built: <b>${esc(j.name)}</b> · <a href="${j.url}" target="_blank" rel="noopener">open</a>`);
     const rec = JSON.parse(localStorage.getItem(LS.recent) || '[]').filter((x) => x.url !== j.url);
@@ -556,7 +596,7 @@ dialog label.f{margin-top:16px}
   }
   f.addEventListener('submit', build);
   addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) build(e); });
-  $('#clear').onclick = () => { f.reset(); $('#county').value = ''; paintMarket(); gReset(); chosen = null; $('#svcF').hidden = true; $('#paste').value = ''; $('#found').textContent = ''; $('#result').classList.remove('on'); msg(''); f.Business.focus(); };
+  $('#clear').onclick = () => { f.reset(); $('#county').value = ''; paintMarket(); gReset(); wPaint(''); wFor = ''; chosen = null; $('#svcF').hidden = true; $('#paste').value = ''; $('#found').textContent = ''; $('#result').classList.remove('on'); msg(''); f.Business.focus(); };
   $('#copy').onclick = () => navigator.clipboard.writeText($('#url').value).then(() => toast('Link copied'));
   $('#copyMsg').onclick = () => navigator.clipboard.writeText(fillTpl(($('#url').value && JSON.parse(localStorage.getItem(LS.recent) || '[]')[0] || {}).name || f.Business.value, $('#url').value)).then(() => toast('Message copied'));
   $('#msgTpl').value = localStorage.getItem(LS.tpl) || DEF_TPL;
@@ -588,7 +628,7 @@ dialog label.f{margin-top:16px}
   // ---- start: prefill from the address (?business=&trade=&town=&state=&phone=&rating=&reviews=), so a call sheet can link straight here
   fetch('/studio/trades.json').then((r) => r.json()).then((d) => {
     TRADES = d; paintTiles();
-    const p = new URLSearchParams(location.search), map = { business: 'Business', town: 'Town', state: 'State', phone: 'Phone', rating: 'Google rating', reviews: 'Google reviews', licence: 'Licence' };
+    const p = new URLSearchParams(location.search), map = { business: 'Business', town: 'Town', state: 'State', phone: 'Phone', rating: 'Google rating', reviews: 'Google reviews', licence: 'Licence', website: 'Website' };
     const mk = String(p.get('market') || p.get('country') || '').toUpperCase(), mv = { AU: 'AU', AUSTRALIA: 'AU', US: 'US', USA: 'US', UK: 'UK', GB: 'UK' }[mk];
     if (mv) f.Market.value = mv;
     paintMarket();
