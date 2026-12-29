@@ -67,6 +67,19 @@ Every home page now has a hero video loop and a scroll film for "How it works": 
   `google_url`, `google_maps_url` or `maps_url`). When the link can be read it decides which listing is used; short maps.app.goo.gl links are followed.
   A link that only carries a `cid` number can't be read, so the business name and suburb are used instead.
 
+## From a Google Maps link alone
+- `POST /api/demo/build {"maps": "<link>"}`, or paste the link at `/studio/any/`. Anything also put on `lead` wins over what is worked out.
+- `worker/google-api.js` follows short links (Google's own addresses only), reads the listing number in the link and picks the search result
+  with that number. If none has it, nothing is built. It also asks for businesses with no street address, which Google leaves out by default.
+- `worker/infer.js` asks Claude once: which of the trades, or none; what customers call it; services; suburbs; homes or businesses; urgent or
+  not; what customers mention; which photos to use; colour. A service needs words copied from the evidence and a suburb must be named in it.
+- A trade keeps its film, headline and colour. Its real services take the place of the standard ones they match, so pictures still fit.
+  A specialist (window cleaner, fence hire, carpet shop) gets the general layout with its own services, not a trade's five.
+- Costs about 5 US cents a business for the read (measured on 32 listings, Dec 2026), on top of the Google lookup and the wording.
+- No key, or the call fails: Google's category decides, and the answer says so (`worked_out.by: "google"`).
+- `infer: true` with `google` and `place` skips the second lookup. `infer: false` turns it off. `general: true` with a Trade means "this is not one of our trades".
+- Check: `node tools/demo-builder/maps_test.mjs` (no internet needed).
+
 ## From their current website (any business, not only the trades)
 - Demo Studio has a **Their current website** box. For a business that isn't one of the trades, the demo takes its services,
   wording, type of business, photos, logo and main colour from that site; the name, phone, town and email are filled in from it

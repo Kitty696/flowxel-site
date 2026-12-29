@@ -37,6 +37,7 @@ eq('empty is never the same', sameBiz('', 'Anything'), false);
 
 eq('AU address', place('70 Brisbane St, Tamworth NSW 2340, Australia'), { town: 'Tamworth', state: 'NSW', market: 'AU' });
 eq('AU two-word town', place('Shop 2/14 Jonson St, Byron Bay NSW 2481, Australia'), { town: 'Byron Bay', state: 'NSW', market: 'AU' });
+eq('AU mobile business, no postcode', place('Marrickville NSW, Australia'), { town: 'Marrickville', state: 'NSW', market: 'AU' });
 eq('US address', place('120 Main St, Sarasota, FL 34236, USA'), { town: 'Sarasota', state: 'FL', market: 'US' });
 eq('UK address', place('4 Abbey St, Bath BA1 1NN, UK'), { town: 'Bath', state: '', market: 'UK' });
 eq('no address', place(''), { town: '', state: '', market: '' });

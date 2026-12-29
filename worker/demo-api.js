@@ -3,6 +3,10 @@
 //   body: { lead: { Business, Trade, Website? (their current site: see "From their website" below), Town, State (or county), Market? (AU, US or UK; worked out from state and phone if left out), Accreditations?, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'?, Licence?, Email? },
 //   Called by n8n and by the Demo Studio page (flowxel.com/studio/), which sends the same key typed in by Evan.
 //           google?: { n?, ph?, q?, rev?, tp?, logo? } }
+//   From a Google Maps link: send { maps: "<link>" } and nothing else. The listing is looked up, their website is read, and
+//   the industry, services, suburbs, photos and colour are worked out (worker/infer.js). Anything put on the lead wins over
+//   what was worked out. A page that has already done the lookup sends its answer as google and place, with infer: true.
+//   The answer's `worked_out` says what was decided and why, and `warnings` what a person should know.
 //   From their website: when the lead has a Website, it is read once (worker/site-read.js). A business that is not one of
 //   our trades then gets its wording, services, type, photos, logo and main colour from it, and Business, Phone, Town
 //   and Email are filled from it when the lead left them out. A trade keeps its trade pack and only takes the logo and
@@ -12,10 +16,12 @@
 //   Builds the 10-page demo from the trade masters, stores it in KV (DEMOS) and returns its link.
 // GET /demo/<slug>/...    serves a stored demo. Demos that are static files in this repo are
 //   served by Cloudflare before this code runs, so those always win.
-import { build, slugify, TRADE_NAMES, knownTrade, generalLabel, GENERAL, marketOf } from './demo.js';
+import { build, slugify, TRADE_NAMES, knownTrade, resolveTrade, generalLabel, GENERAL, marketOf } from './demo.js';
 import { writeCopy } from './ai-copy.js';
 import { readSite, siteBrief } from './site-read.js';
 import { sortIndustry, voiceFor, noteOther } from './industry.js';
+import { lookup } from './google-api.js';
+import { readBusiness, guess } from './infer.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
@@ -73,7 +79,26 @@ export async function handleDemoBuild(request, env) {
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: 'Send JSON.' }, 400); }
   const lead = readLead(body || {});
-  const google = Object.assign({}, body.google && typeof body.google === 'object' ? body.google : {});
+  let google = Object.assign({}, body.google && typeof body.google === 'object' ? body.google : {});
+  let place = body.place && typeof body.place === 'object' ? body.place : null;
+  const link = typeof body.maps === 'string' ? body.maps.trim() : '';
+  const warnings = [];
+  if (link && !place) {
+    const hit = await lookup(env, { business: lead.Business, town: lead.Town, state: lead.State, market: lead.Market, maps: link });
+    if (hit.status !== 200) return json(hit.data, hit.status);
+    if (!hit.data.place) return json({ error: hit.data.closest ? `Google's search did not bring back the business that link points to. The closest were: ${hit.data.closest.join('; ')}. Type its name and town instead.` : 'Google has no business at that link. Type its name and town instead.', closest: hit.data.closest }, 404);
+    google = Object.assign({}, hit.data.google, google); place = hit.data.place;
+    if (hit.data.matched === 'name') warnings.push('Matched on the name only. Check it is the right business.');
+  }
+  if (place) {
+    const s = (v) => String(v == null ? '' : v).trim().slice(0, 300);
+    for (const [k, v] of [['Business', place.name], ['Phone', place.phone], ['Website', place.website], ['Google rating', place.rating || ''], ['Google reviews', place.reviews || '']]) if (!lead[k] && s(v)) lead[k] = s(v);
+    if (!lead.Town && s(place.town)) { lead.Town = s(place.town); lead.State = lead.State || s(place.state); }
+    if (!lead.Market && s(place.market)) lead.Market = s(place.market);
+    if (place.status === 'CLOSED_PERMANENTLY') warnings.push('Google says this business has closed for good.');
+    if (place.status === 'CLOSED_TEMPORARILY') warnings.push('Google says this business is closed for now.');
+    if (place.country && !place.market) warnings.push('This business is not in Australia, the UK or the US, so check the phone link and the spelling.');
+  }
   // Their current website, read once. What it gives is used below; a site that will not open never stops a build.
   const web = { read: lead.Website ? 'skipped' : 'not given' };
   let site = null;
@@ -91,16 +116,39 @@ export async function handleDemoBuild(request, env) {
   }
   const need = (keys) => {
     const missing = keys.filter((k) => !lead[k]);
-    return missing.length ? json({ error: 'Missing: ' + missing.join(', ') + (site ? '. Their website does not state ' + (missing.length > 1 ? 'these' : 'it') + ' where we can read it, so type ' + (missing.length > 1 ? 'them' : 'it') + ' in.' : ''), website: web }, 400) : null;
+    return missing.length ? json({ error: 'Missing: ' + missing.join(', ') + (site ? '. Their website does not state ' + (missing.length > 1 ? 'these' : 'it') + ' where we can read it, so type ' + (missing.length > 1 ? 'them' : 'it') + ' in.' : ''), website: web, found: link ? { lead, google, place } : undefined, worked_out: worked, warnings: warnings.length ? warnings : undefined }, 400) : null;
   };
+  // What kind of business is it, really? One read of everything public about it.
+  const infer = body.ai !== false && body.infer !== false && (body.infer === true || !!link);
+  const opts = {};
+  let worked;
+  if (infer) { const early = need(['Business', 'Phone']); if (early) return early; }   // ask before paying for the read
+  if (infer) {
+    const typed = lead.Trade;
+    const reviews = Array.isArray(google.rev) ? google.rev : [];
+    const { read, why, shown } = await readBusiness(env, { name: lead.Business, town: lead.Town, state: lead.State, market: marketOf(lead), place, reviews, site, photos: google.ph,
+      fixed: typed && generalLabel(typed) !== GENERAL ? (knownTrade(typed) && body.general !== true ? resolveTrade(typed) : typed) : '' });
+    const g = read ? null : guess(place, lead.Business);
+    const trade = read ? read.trade : g.trade, type = read ? read.type : g.type;
+    if (!typed) { lead.Trade = trade || type || ''; if (!trade && type) opts.general = true; }
+    else if (body.general === true) opts.general = true;
+    if (read) {
+      if (!lead.Town && read.town) lead.Town = read.town;
+      if (shown.length) google.ph = read.photos.concat(google.ph.filter((p) => !shown.includes(p)));
+      if (read.services.length) { if (read.trade) opts.services = read.services; else if (!lead.Services && read.services.length > 1) lead.Services = read.services.map((s) => s.name).join(', '); }
+      opts.areas = read.areas;
+    }
+    worked = { by: typed ? 'typed' : read ? 'ai' : 'google', status: why, trade: typed ? (opts.general ? '' : resolveTrade(typed) || '') : trade, type: typed && !trade ? typed : type, sure: typed ? 'high' : read ? read.sure : 'low', why: read ? read.why : g.why, other: read && !typed ? read.other : '',
+      services: read ? read.services.map((s) => ({ name: s.name, proof: s.proof })) : [], also: read ? read.also : [], areas: read ? read.areas : [], customers: read ? read.customers : '', urgent: read ? read.urgent : false, known_for: read ? read.known_for : [],
+      photos_left_out: read ? read.photos_left_out : 0, colour: read ? read.colour : '' };
+  }
   const stop = need(site ? ['Business', 'Phone'] : ['Business', 'Town', 'Phone']);   // with a website, the town can still come from its wording below
   if (stop) return stop;
   // A business that isn't one of our trades gets its wording written for it (worker/ai-copy.js). Send ai: false to skip.
   let ai = { copy: null, why: 'trade' };
-  const opts = {};
-  const isTrade = (t) => knownTrade(t) && generalLabel(t) !== GENERAL;   // "Local business" is a pack too, but it is the general layout, not a trade
+  const isTrade = (t) => !opts.general && knownTrade(t) && generalLabel(t) !== GENERAL;   // "Local business" is a pack too, but it is the general layout, not a trade
   if (!isTrade(lead.Trade)) {
-    const typed = lead.Trade ? generalLabel(lead.Trade) : '';
+    const typed = lead.Trade ? (opts.general ? lead.Trade : generalLabel(lead.Trade)) : '';
     const reviews = Array.isArray(google.rev) ? google.rev : [];
     if (body.ai === false) ai = { copy: null, why: 'skipped' };
     else if (!site && (!typed || typed === GENERAL) && !lead.Services && !reviews.length) ai = { copy: null, why: 'nothing to go on' };
@@ -118,6 +166,7 @@ export async function handleDemoBuild(request, env) {
       if (add.length) { google.ph = have.concat(add); web.photos = add.length; if (!have.length) opts.from = 'site'; }
       if (site.colour) { opts.accent = site.colour; web.colour = site.colour; }
     }
+    if (opts.general || !isTrade(lead.Trade)) { if (!opts.accent && worked && worked.colour) opts.accent = worked.colour; }
   }
   const stop2 = need(['Town']);
   if (stop2) return stop2;
@@ -130,15 +179,15 @@ export async function handleDemoBuild(request, env) {
   // Not one of our trades: sort it into a group and add it to the list of other industries.
   let industry;
   if (r.trade === GENERAL) {
-    const type = generalLabel(lead.Trade) === GENERAL ? '' : generalLabel(lead.Trade);
+    const type = opts.general ? lead.Trade : generalLabel(lead.Trade) === GENERAL ? '' : generalLabel(lead.Trade);
     industry = await noteOther(env, { slug: r.slug, name: r.name, type, town: lead.Town, state: lead.State, market: r.market, website: site ? site.url : lead.Website, ai: !!ai.copy, lead_id: lead['Lead id'], copy: ai.copy, check: ai.check }) || sortIndustry(type);
     industry.type = type || 'Not given';
   }
   const isStatic = await env.ASSETS.fetch(new Request(url)).then((res) => res.ok).catch(() => false);
   return json({ ok: true, url, slug: r.slug, name: r.name, town: lead.Town || '', trade: r.trade, market: r.market, trade_known: r.trade !== GENERAL,
-    ai_wording: !!ai.copy, ai_status: ai.why, wording_check: ai.check ? { found: ai.check.found, rewritten: ai.check.rewritten, left_out: ai.check.left_out.length } : undefined, industry, website: web, photos: r.photos, reviews: r.reviews, logo: r.logo, stock_photos: r.stock, pages: Object.keys(r.pages).length,
+    ai_wording: !!ai.copy, ai_status: ai.why, wording_check: ai.check ? { found: ai.check.found, rewritten: ai.check.rewritten, left_out: ai.check.left_out.length } : undefined, industry, website: web, worked_out: worked, warnings: warnings.length ? warnings : undefined, photos: r.photos, reviews: r.reviews, logo: r.logo, stock_photos: r.stock, pages: Object.keys(r.pages).length,
     note: isStatic ? 'A hand-built demo already exists at this link, so that version is the one shown.' : undefined,
-    trades: r.knownTrade ? undefined : TRADE_NAMES });
+    trades: r.knownTrade && !worked ? undefined : TRADE_NAMES });
 }
 
 export async function serveDemo(request, env, pathname) {

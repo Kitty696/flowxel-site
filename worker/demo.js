@@ -532,18 +532,24 @@ const enc9 = (s) => encodeURIComponent(s);
 
 export function build(lead, g = {}, opts = {}) {
   g = g || {};
-  const key = resolveTrade(lead.Trade) || GENERAL;
+  const key = opts.general ? GENERAL : resolveTrade(lead.Trade) || GENERAL;   // general: someone or something has decided this is not a trade ("Carpet store" would otherwise match a trade's pattern)
   const m = marketOf(lead);
   const Lx = (x) => loc(x, m);
   let pk = mpack(key, m);
   if (key === GENERAL) {   // not a trade: call it what it is, and list its own services when we were given them
-    const label = generalLabel(lead.Trade);
+    const label = opts.general ? String(lead.Trade || GENERAL).slice(0, 32) : generalLabel(lead.Trade);
     pk = Object.assign({}, pk, { noun: /^[A-Z]{2}/.test(label) ? label : label[0].toLowerCase() + label.slice(1), services: customServices(lead.Services) || pk.services });
     // Wording written for this one business (worker/ai-copy.js). Already checked there; anything it left out keeps the standard wording.
     const ai = opts.ai;
     if (ai) pk = Object.assign({}, pk, { head: ai.head || pk.head, sub: ai.sub || pk.sub, services: ai.services || pk.services, faq: ai.faq || pk.faq, v9: ai.copy || null });
     // Their own main colour, read from their website (worker/site-read.js makes sure white text reads on it).
     if (/^#[0-9A-Fa-f]{6}$/.test(String(opts.accent || ''))) pk = Object.assign({}, pk, { accent: String(opts.accent).toUpperCase() });
+  }
+  // A trade whose real services were worked out (worker/infer.js): each one takes the place of the standard service it is closest to, so its picture and icon still fit.
+  if (key !== GENERAL && Array.isArray(opts.services)) pk = Object.assign({}, pk, { services: pk.services.map((s, i) => { const x = opts.services.find((y) => y.at === i); return x ? Object.assign({}, s, { name: x.name, blurb: x.blurb, inc: x.inc }) : s; }) });
+  if (key !== GENERAL && Array.isArray(opts.areas) && opts.areas.length && pk.faq.length <= 3) {
+    const a = opts.areas, list = a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
+    pk = Object.assign({}, pk, { faq: pk.faq.concat([["I'm out of town. Will you come?", `We're in {town} and get around to ${list} too. Give us a ring and we'll tell you straight.`]]) });
   }
   const name = cleanName(lead.Business);
   const town = String(lead.Town || '').trim(), state = String(lead.State || '').trim();

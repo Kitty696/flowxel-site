@@ -46,7 +46,7 @@
   function place(address) {
     const a = squash(address);
     const market = /\b(USA|United States)$/i.test(a) ? 'US' : /\b(UK|United Kingdom)$/i.test(a) ? 'UK' : /\bAustralia$/i.test(a) ? 'AU' : '';
-    let m = new RegExp('(?:^|,)\\s*([^,]+?)\\s+(' + AU + ')\\s+\\d{4}\\b').exec(a);
+    let m = new RegExp('(?:^|,)\\s*([^,]+?)\\s+(' + AU + ')(?:\\s+\\d{4}\\b|\\s*(?:,|$))').exec(a);   // a mobile business has no street or postcode: "Marrickville NSW, Australia"
     if (m) return { town: m[1], state: m[2], market: market || 'AU' };
     m = /(?:^|,)\s*([^,]+),\s*([A-Z]{2})\s+\d{5}\b/.exec(a);
     if (m) return { town: m[1].trim(), state: m[2], market: market || 'US' };
