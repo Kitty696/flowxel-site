@@ -427,7 +427,8 @@ function v9Slots(c, key, pk, x) {
     town_state: E(x.townState), extra_li: extraLi,
     base_note: c.stock ? 'Sample photos shown until your own are added.' : c.fromSite ? 'Photos are from this business&#39;s current website.' : 'Photos and reviews are from this business&#39;s Google profile.',
   };
-  const sc = V9.SCROLL[film];
+  // A business that isn't a trade and has its own photos opens on its own photo (heroPhoto in build), not on our sample film.
+  const sc = key === GENERAL && x.rawPh ? null : V9.SCROLL[film];
   v._sc = !!sc;
   if (sc) {
     Object.assign(v, { sf: film + 's/', sfn: String(sc.n), sfnm: String(sc.nm), sfsecs: sc.secs, at2: sc.at[0], at3: sc.at[1], at4: sc.at[2] });
@@ -726,7 +727,7 @@ ${tailF}`;
   const pages = {};
   // v9: demos get the "flagship" home for every trade (same slots and data as tools/demo-builder/v9.py). A live client site
   // keeps the v8 home above, which shows their own photos instead of our demo film.
-  const v9x = { film: FILM[key] || '', frames: FILM_FRAMES, chapters: FILM_CH[key] || [], steps: (pk.v9 || {}).steps || STEPS[grp], quotes, raw: own.length || raw.length,
+  const v9x = { film: FILM[key] || '', frames: FILM_FRAMES, chapters: FILM_CH[key] || [], steps: (pk.v9 || {}).steps || STEPS[grp], quotes, raw: own.length || raw.length, rawPh: raw.length,
     gal: (own.length ? own.slice(0, 5) : raw.slice(0, 5).map((p) => photo(p, 900, 700))).map((u, i) => [u, `Job photo ${i + 1} by ${name}`]), ld: ld(c), title: `${name} | ${tradeLabel} in ${townState}`,
     desc: Lx(((pk.v9 || {}).lede || copyFor(key, m).lede).replaceAll('{town}', town) + ` Ring ${phone}.`), townState, urg: URG[grp], mapq, noun: pk.noun };
   if (L) pages[''] = page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home);

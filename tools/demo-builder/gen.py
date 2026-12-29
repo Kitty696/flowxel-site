@@ -389,7 +389,7 @@ def build(lead, g, outdir, idx=None):
     title_base = f'{name} | {trade_label} in {town_state}'
     # v9: the home page is the "flagship" layout for every trade (v9.py + v9_home.html). The v8 home above is no longer written here;
     # worker/demo.js still uses its copy for live client sites, which show their own photos instead of our demo film.
-    v9x = dict(film=film(key), frames=FILM_FRAMES, chapters=film_ch(key), steps=STEPS[grp], quotes=quotes, raw=len(raw),
+    v9x = dict(film=film(key), frames=FILM_FRAMES, chapters=film_ch(key), steps=STEPS[grp], quotes=quotes, raw=len(raw), raw_ph=len(raw),
                         gal=[(photo(p, 900, 700), f'Job photo {i+1} by {name}') for i, p in enumerate(raw[:5])], ld=ld(c), title=title_base,
                         desc=L(v9.copy_for(key, m)['lede'].replace('{town}', town) + f' Ring {c["phone"]}.'), town_state=town_state, abn=MARKETS[m]['abn'], urg=URG[grp], mapq=mapq, noun=pk['noun'])
     inner_bg = lambda k: f'style="background-image:url(\'{ph[k % len(ph)]}\')"' if ph else ''

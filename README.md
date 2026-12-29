@@ -1,2 +1,4 @@
 # flowxel-site
 this is my website
+
+**Any business (`/studio/any/`).** One box for businesses outside the 33 trades. Paste their website, their Google Maps link, or their name and town (one per line, up to 10) and each line is built straight away with the same build API as Studio: the website is read (`/api/site/read`), Google is checked (`/api/google/find`), then `/api/demo/build`. A line only stops to ask when the name, phone or town could not be found. Facebook, Instagram and directory links are turned away with a reason. It uses the same saved key, name, message and recent list as Studio. `?q=<line>&go=1` opens it and builds. The sorting of a pasted line lives in `studio/any/any-logic.js`; test with `node tools/demo-builder/any_test.mjs`. A business that isn't a trade and has its own photos now opens on its own photo, not on the sample shopfront film (`v9Slots` in `worker/demo.js`, `v9.py`).
