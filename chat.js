@@ -19,6 +19,20 @@
     FAIL = 'That did not go through. Please try again or call ' + PHONE + '.';
     THANKS = 'Thanks, that has gone to ' + NAME + '. Anything else you would like to know?';
   }
+  // A preview (tools/demo-builder/plug_in.py): S.demo is a list of [pattern, answer]. It answers from that list on the page itself,
+  // so nothing is sent anywhere and there is no AI cost.
+  var DEMO = S && S.demo;
+  if (DEMO) {
+    UNDER = 'Sample chat. On the live site, AI answers.';
+    HELLO = 'Hi, thanks for stopping by ' + NAME + '. Ask me a question, or leave your details.';
+    THANKS = 'This is a preview, so nothing was sent. On the live site ' + NAME + ' would get your details and this chat.';
+  }
+  function sample(data) {
+    if (data.type === 'enquiry') return { ok: true };
+    var q = (state.talk[state.talk.length - 1] || {}).t || '';
+    for (var i = 0; i < DEMO.length; i++) if (new RegExp(DEMO[i][0], 'i').test(q)) return { ok: true, reply: DEMO[i][1], form: !!DEMO[i][2] };
+    return { ok: true, reply: 'This sample only knows a few answers. On the live site the AI answers from everything on the website. Leave your details here, or call ' + PHONE + '.', form: true };
+  }
 
   // The chat is kept for this visit, so it carries on from page to page.
   var state = { talk: [], open: false, form: false, fill: {}, sent: false };
@@ -95,6 +109,7 @@
   function down(node) { log.scrollTop = node ? node.offsetTop - log.offsetTop - 12 : log.scrollHeight; }
 
   function post(data) {
+    if (DEMO) return new Promise(function (done) { setTimeout(function () { done(sample(data)); }, 700); });
     data.page = location.origin + location.pathname; data.talk = state.talk; if (S) data.site = S.site;
     var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 40000);
     return fetch(ENDPOINT, { method: 'POST', body: new URLSearchParams({ payload: JSON.stringify(data) }), signal: ctl ? ctl.signal : undefined })
@@ -119,6 +134,7 @@
     var err = el('p', 'fxc-err'); err.setAttribute('role', 'alert'); err.hidden = true;
     var send = el('button', 'fxc-go', 'Send to ' + (S ? 'us' : 'Flowxel')); send.type = 'submit';
     var fine = el('small', '', 'This chat is sent with your details. By sending it you agree to us calling, emailing or texting you about your enquiry. '), more = el('a', '', 'Privacy policy'); more.href = PRIVACY; fine.appendChild(more);
+    if (DEMO) fine.textContent = 'This is a preview. Nothing you type here is sent.';
     form.appendChild(err); form.appendChild(send); form.appendChild(fine);
     form.addEventListener('submit', function (e) {
       e.preventDefault();

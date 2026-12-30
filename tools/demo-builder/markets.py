@@ -413,6 +413,7 @@ def tel(p, m):
     d = re.sub(r'\D', '', str(p))
     if str(p).strip().startswith('+'): return '+' + d
     cc = MARKETS[m]['cc']
+    if m == 'AU' and re.match(r'1[38]', d): return d   # 13, 1300 and 1800 numbers have no international form
     if m == 'US': return '+' + d if (len(d) == 11 and d[0] == '1') else '+1' + d
     return '+' + cc + d[1:] if d.startswith('0') else '+' + d
 
