@@ -5,6 +5,7 @@
 // lead: { Business, Trade, Town, State, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'?, Licence? }
 // g (optional Google profile data): { n?, ph?: [photo ids], q?: [quote], rev?: [[name, text]], tp?: [topic], logo?: https address }
 import { PACKS } from './demo-packs.js';
+import { cleanDetails, areaNames } from './details.js';
 
 // The heading of the second screen when the page opens on the scroll film (the film carries the H1). Same as gen.py.
 const CUR = { drop: 'tap', brush: 'paint-roller' };
@@ -369,12 +370,13 @@ function v9Slots(c, key, pk, x) {
   const ticks = (ex.ticks || x.chapters.map(([a]) => a.replace(/[,.]+$/, ''))).map(Lx), words = cp.words.map(Lx);
   const last = x.frames - 1;
   const pos = [0, Math.floor(last / 3) + 1, Math.floor(last * 2 / 3), last];
-  const svc = c.services.slice(0, 5);
-  const simg = svc.map((s, i) => (ex.svc && i < ex.svc.length ? ex.svc[i][0] : pick(i + 1)));
-  const rows = svc.map((s, i) => `    <a class="row" href="${base}services/${s.slug}/" data-img="${i}">` + (simg[i] ? `<img class="th" src="${E(simg[i])}" alt="" loading="lazy">` : '')
+  const svc = c.services;   // five on a demo. A live site has every service the customer offers, and its home page shows the first five
+  const std = (s) => (ex.svc && s.at != null && s.at < ex.svc.length ? ex.svc[s.at] : null);   // our picture and clip for a standard service
+  const simg = svc.map((s, i) => (std(s) ? std(s)[0] : pick(i + 1)));
+  const rows = svc.slice(0, 5).map((s, i) => `    <a class="row" href="${base}services/${s.slug}/" data-img="${i}">` + (simg[i] ? `<img class="th" src="${E(simg[i])}" alt="" loading="lazy">` : '')
     + `<h3>${E(s.name)}</h3><p>${E(s.blurb)}</p><span class="ar">${V9.ARROW}</span></a>`).join('\n');
   let flo = simg.every(Boolean) ? simg.map((u) => `<img src="${E(u)}" alt="">`).join('') : '';
-  if (flo && ex.svc) flo += ex.svc.slice(0, svc.length).filter((u) => u[1]).map((u) => `<video muted loop playsinline preload="none" data-v="${u[1]}"></video>`).join('');
+  if (flo && ex.svc) flo += svc.map(std).filter((u) => u && u[1]).map((u) => `<video muted loop playsinline preload="none" data-v="${u[1]}"></video>`).join('');
   const [bh, bp] = cp.band;
   const bm = ex.band
     ? `<img src="${ex.band[0]}" alt="" loading="lazy"><video muted loop playsinline preload="none" aria-hidden="true" data-src="${ex.band[1]}" data-scrub="${ex.band[2]}"></video>`
@@ -389,19 +391,20 @@ function v9Slots(c, key, pk, x) {
   }
   let reviews = '';
   if (x.quotes.length) {
-    const qs = x.quotes.slice(0, 3).map(([n, t]) => `<figure><blockquote>${E(t.slice(0, 260))}${t.length > 260 ? '…' : ''}</blockquote><figcaption>${E(n || 'Google review')}</figcaption></figure>`).join('');
-    const score = c.rating ? `<p class="rv-s"><b>${f1(c.rating)}</b> on Google, from ${c.reviews} reviews</p>` : '<p class="rv-s">From their Google reviews</p>';
+    const qs = x.quotes.slice(0, 3).map(([n, t]) => `<figure><blockquote>${E(t.slice(0, 260))}${t.length > 260 ? '…' : ''}</blockquote><figcaption>${E(n || (c.ownReviews ? 'Customer' : 'Google review'))}</figcaption></figure>`).join('');
+    const score = c.rating ? `<p class="rv-s"><b>${f1(c.rating)}</b> on Google, from ${c.reviews} reviews</p>` : c.ownReviews ? '' : '<p class="rv-s">From their Google reviews</p>';
     reviews = `<section class="rv"><div class="w"><div class="rv-h"><h2>What customers say</h2>${score}</div><div class="rv-l">${qs}</div><a class="b o" href="${base}reviews/">All reviews</a></div></section>\n\n`;
   }
   let gallery = '';
-  if (x.raw >= 3) gallery = '<section class="gl"><div class="w"><h2>Recent jobs</h2><div class="gl-g">' + x.gal.map(([u, a]) => `<img src="${E(u)}" alt="${E(a)}" loading="lazy">`).join('') + '</div></div></section>\n\n';
+  if (x.raw >= 3) gallery = '<section class="gl"><div class="w"><h2>Recent jobs</h2><div class="gl-g">' + x.gal.map(([u, a]) => `<img src="${E(u)}" alt="${E(a)}" loading="lazy">`).join('') + '</div>' + (c.work ? `<a class="b o jl" href="${base}our-work/">See all our work</a>` : '') + '</div></section>\n\n';
   const mine = ex.own && !c.stock;   // a real business's own photos go in the close-up and wide slots
   const vid = (u) => (u ? VID9(u) : '');
   const aerial = ex.aerial && !mine ? `<img src="${ex.aerial[0]}" alt="" loading="lazy">` + vid(ex.aerial[1]) : (ph.length ? `<img src="${E(pick(3))}" alt="" loading="lazy">` : '');
   const stV = ex.st_v && !mine ? `<img src="${ex.st_v[0]}" alt="" loading="lazy">` + vid(ex.st_v[1]) : (ph.length ? `<img src="${E(pick(0))}" alt="" loading="lazy">` : '');
   const faqs = pk.faq.length > 3 ? pk.faq : pk.faq.concat([V9.TOWN_FAQ]);
   const night = ex.night;
-  const extraLi = (c.abn && MARKETS[c.m || 'AU'].abn ? `<li>ABN ${E(c.abn)}</li>` : '') + (c.lic ? `<li>${E(c.lic)}</li>` : (c.licNeeded && !c.live ? `<li class="licph">${E(c.licPh || 'Licence no.')} added before going live</li>` : ''));
+  const extraLi = (c.abn && MARKETS[c.m || 'AU'].abn ? `<li>ABN ${E(c.abn)}</li>` : '') + (c.lic ? `<li>${E(c.lic)}</li>` : (c.licNeeded && !c.live ? `<li class="licph">${E(c.licPh || 'Licence no.')} added before going live</li>` : ''))
+    + (c.hours ? `<li>${E(c.hours)}</li>` : '') + (c.insured ? '<li>Public liability insurance</li>' : '');   // live sites only
   const v = {
     title: E(x.title), desc: E(x.desc), ink6: c.ink.slice(1), accent6: c.accent.slice(1), accent: c.accent, ink: c.ink,
     deep: key === 'Pools' ? '#062A3A' : c.ink, ld: x.ld, film, frames: String(x.frames), last: String(last),
@@ -422,7 +425,7 @@ function v9Slots(c, key, pk, x) {
     faq: faqs.map(([q, a]) => `    <details><summary>${T(q)}</summary><p>${T(a)}</p></details>`).join('\n'),
     q_cls: night ? ' bg' : '',
     q_bg: night ? `  <div class="q-bg" aria-hidden="true"><img src="${night[0]}" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="${night[1]}"></video></div>\n` : '',
-    q_h2: T(cp.q), chips: svc.map((s) => `    <a class="chip" href="${base}contact/?j=${enc9(s.name)}">${E(s.name)}</a>`).join('\n'),
+    q_h2: T(cp.q), chips: svc.slice(0, 5).map((s) => `    <a class="chip" href="${base}contact/?j=${enc9(s.name)}">${E(s.name)}</a>`).join('\n'),
     sub: E(c.sub), svc_links: c.services.map((s) => `<li><a href="${base}services/${s.slug}/">${E(s.name)}</a></li>`).join(''),
     town_state: E(x.townState), extra_li: extraLi,
     base_note: c.stock ? 'Sample photos shown until your own are added.' : c.fromSite ? 'Photos are from this business&#39;s current website.' : 'Photos and reviews are from this business&#39;s Google profile.',
@@ -434,7 +437,7 @@ function v9Slots(c, key, pk, x) {
     Object.assign(v, { sf: film + 's/', sfn: String(sc.n), sfnm: String(sc.nm), sfsecs: sc.secs, at2: sc.at[0], at3: sc.at[1], at4: sc.at[2] });
     for (let i = 0; i < 4; i++) { v['t' + (i + 1)] = E(ticks[i]); v['s' + (i + 1) + 'h'] = E(stages[i][0]); v['s' + (i + 1) + 'p'] = E(stages[i][1]); }
   }
-  v._simg = simg; v._vids = svc.map((s, i) => (ex.svc && i < ex.svc.length ? ex.svc[i][1] : ''));
+  v._simg = simg; v._vids = svc.map((s) => (std(s) ? std(s)[1] : ''));
   return v;
 }
 const fill9 = (t, v) => t.replace(/\{\{(\w+)\}\}/g, (m, k) => v[k]);
@@ -449,13 +452,13 @@ function v9Pages(c, key, pk, x) {
   const au = (c.m || 'AU') === 'AU';
   const P = {};
   for (const k of Object.keys(V9.INNER)) P[k] = au ? V9.INNER[k] : locTemplate(Lx, V9.INNER[k]);
-  const base = c.base, town = c.town, name = c.name, svc = c.services.slice(0, 5);
+  const base = c.base, town = c.town, name = c.name, svc = c.services;
   const simg = v._simg, vids = v._vids, quotes = x.quotes;
   const tpl = v._sc ? V9.TEMPLATE_F : V9.TEMPLATE;
   const out = { '': fill9(au ? tpl : locTemplate(Lx, tpl), v) };
   const pg = (part, title, desc, extra) => fill9(P.head + '<main>\n' + P[part] + '</main>' + P.tail, Object.assign({}, v, { title: E(title), desc: E(desc) }, extra));
   const th = (i) => (simg[i] ? `<img class="th" src="${E(simg[i])}" alt="" loading="lazy">` : '');
-  const fig = (n, t) => `<figure><blockquote>${E(t)}</blockquote><figcaption>${E(n || 'Google review')}</figcaption></figure>`;
+  const fig = (n, t) => `<figure><blockquote>${E(t)}</blockquote><figcaption>${E(n || (c.ownReviews ? 'Customer' : 'Google review'))}</figcaption></figure>`;
   const hasInc = (s) => s.inc && s.inc.length;
   const pr = (s) => (c.live && s.price ? ` <b class="pr">${E(s.price)}</b>` : '');   // prices only exist on a live site
   const rowsInc = svc.map((s, i) => `    <a class="row" href="${base}services/${s.slug}/" data-img="${i}">${th(i)}<h3>${E(s.name)}</h3><div class="rw"><p>${E(s.blurb)}${pr(s)}</p>`
@@ -473,7 +476,9 @@ function v9Pages(c, key, pk, x) {
       sq = '<section class="rv"><div class="w"><div class="rv-h"><h2>' + E(Lx('What customers say')) + '</h2></div><div class="rv-l">' + quotes.slice(0, 2).map(([n, t]) => fig(n, t.slice(0, 260) + (t.length > 260 ? '…' : ''))).join('')
         + `</div><a class="b o" href="${base}reviews/">` + E(Lx('All reviews')) + '</a></div></section>\n\n';
     }
-    const others = svc.map((o, k) => (k === i ? null : `    <a class="row" href="${base}services/${o.slug}/">${th(k)}<h3>${E(o.name)}</h3><p>${E(o.blurb)}</p><span class="ar">${V9.ARROW}</span></a>`)).filter(Boolean).join('\n');
+    const others = svc.map((o, k) => (k === i ? null : `    <a class="row" href="${base}services/${o.slug}/">${th(k)}<h3>${E(o.name)}</h3><p>${E(o.blurb)}</p><span class="ar">${V9.ARROW}</span></a>`)).filter(Boolean).slice(0, 5).join('\n');
+    const done = jobsFor(c, s);
+    if (done.length) sq = `<section class="jb"><div class="w"><h2>${E(s.name)} we've done</h2><div class="jobs">${done.map((j) => jobCard(c, j)).join('')}</div></div></section>\n\n` + sq;
     out[`services/${s.slug}/`] = pg('service', `${s.name} in ${town} | ${name}`, s.blurb,
       { s_name: E(s.name), s_blurb: E(s.blurb) + pr(s), s_enc: enc9(s.name), s_media: media, s_inc: inc, s_quotes: sq, s_others: others });
   });
@@ -483,32 +488,49 @@ function v9Pages(c, key, pk, x) {
   if (c.rating) facts.push([f1(c.rating), E(Lx('on Google, from')) + ` ${c.reviews} ` + E(Lx('reviews'))]);
   facts.push([E(town), E(Lx('and surrounds'))]);
   if (c.lic) facts.push([licNo, licLab]);
+  // Their own answers. Only a live site has them.
+  const more = [c.since && ['In business since', c.since], c.insured && ['Insured', 'Public liability insurance'], c.memberships && ['Member of', c.memberships], c.brands && ['Brands we use', c.brands]]
+    .filter(Boolean).map(([a, b]) => li(a, E(b))).join('');
+  const team = c.team ? `<section class="tm"><div class="w"><img src="${E(c.team)}" alt="The people behind ${E(name)}" loading="lazy"></div></section>\n\n` : '';
   out['about/'] = pg('about', `About | ${name}, ${x.noun} in ${town}`, `${name}, ${x.noun} in ${town}.`,
-    { noun: (/^[aeiou]/i.test(x.noun) ? 'an ' : 'a ') + E(x.noun), facts: facts.map(([a, b]) => li(a, b)).join(''), gallery_top: v.gallery.replace('<section class="gl">', '<section class="gl top">') });
+    { noun: (/^[aeiou]/i.test(x.noun) ? 'an ' : 'a ') + E(x.noun), facts: facts.map(([a, b]) => li(a, b)).join('') + more, gallery_top: team + v.gallery.replace('<section class="gl">', '<section class="gl top">') });
   let rvH1, rvLede;
   if (c.rating) { rvH1 = f1(c.rating) + ' ' + E(Lx('on Google')); rvLede = E(Lx('From')) + ` ${c.reviews} ` + E(Lx("reviews. Here's some of what people wrote.")); }
-  else if (quotes.length) { rvH1 = E(Lx('What customers say')); rvLede = E(Lx('Straight from their Google reviews.')); }
+  else if (quotes.length) { rvH1 = E(Lx('What customers say')); rvLede = E(Lx(c.ownReviews ? 'In their own words.' : 'Straight from their Google reviews.')); }
   else if (c.live) { rvH1 = E(Lx('Reviews')); rvLede = E(Lx('Find us on Google to read what customers say, or to leave a review of your own.')); }
   else { rvH1 = E(Lx('Reviews')); rvLede = E(Lx("This is a preview. Once the site's live, your Google rating and reviews show up here by themselves.")); }
   let rvBody = '';
   if (c.live && !quotes.length) rvBody = `<section class="rv all"><div class="w"><a class="b o" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${x.mapq}">` + E(Lx('See us on Google')) + '</a></div></section>\n\n';
   if (quotes.length) {
     rvBody = '<section class="rv all"><div class="w"><div class="rv-l">' + quotes.map(([n, t]) => fig(n, t)).join('')
-      + `</div><a class="b o" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${x.mapq}">` + E(Lx('Read them all on Google')) + '</a></div></section>\n\n';
+      + `</div><a class="b o" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${x.mapq}">` + E(Lx(c.ownReviews ? 'See us on Google' : 'Read them all on Google')) + '</a></div></section>\n\n';
   }
   out['reviews/'] = pg('reviews', `Reviews | ${name}, ${x.noun} in ${town}`, `What customers say about ${name}.`, { rv_h1: rvH1, rv_lede: rvLede, rv_body: rvBody });
   const chip = (n, val, on) => `<label class="chip"><input type="radio" name="${n}" value="${E(val)}"${on ? ' checked' : ''}><span>${E(val)}</span></label>`;
   const ct = [li(E(town), E(Lx('and surrounds')))];
   if (c.lic) ct.push(li(licNo, licLab));
+  if (c.hours) ct.push(li('Hours', E(c.hours)));
+  if (c.areas) ct.push(li('Areas', E(c.areas)));
   if (c.email) ct.push(`<li><b><a href="mailto:${E(c.email)}">${E(c.email)}</a></b><span>Email</span></li>`);
   out['contact/'] = pg('contact', `Contact | ${name}, ${x.noun} in ${town}`, `Ring ${name} on ${c.phone} or send a message.`,
     { ct_facts: ct.join(''), f_svc: svc.map((s) => chip('j', s.name, false)).join(''), f_when: x.urg.map((u, k) => chip('u', Lx(u), k === 1)).join(''), mapq: x.mapq });
   if (c.live) {   // go-live only (no Python twin): privacy page, then every page loses its preview wording and gets the real form
     out['privacy/'] = pg('about', `Privacy | ${name}`, `How ${name} handles your details.`, {}).replace(/<main>[\s\S]*<\/main>/, () => '<main>\n<section class="ih"><div class="w"><div class="ih-t"><h1>Privacy</h1><p class="lede">'
       + E(Lx('How we handle your details.')) + `</p></div></div></section>\n<section class="pv"><div class="w">${x.privacy}</div></section>\n</main>`);
+    if (c.work) out['our-work/'] = pg('about', `Our work | ${name}, ${x.noun} in ${town}`, `Real jobs by ${name} in ${town} and nearby.`, {}).replace(/<main>[\s\S]*<\/main>/, () => '<main>\n<section class="ih"><div class="w"><span class="where"><i></i>Our work</span><h1>Jobs we&#39;ve done</h1>'
+      + `<div class="ih-s"><p class="lede">Our own jobs and our own photos.</p><div class="ctas"><a class="b" href="${base}contact/">Get a free quote</a><a class="b o" href="tel:${c.tel}">${E(c.phone)}</a></div></div></div></section>\n`
+      + `<section class="jb"><div class="w"><div class="jobs">${c.jobs.map((j) => jobCard(c, j)).join('')}</div></div></section>\n</main>`);
     for (const k of Object.keys(out)) out[k] = liveV9(out[k], c);
   }
   return out;
+}
+// A job the customer told us about: its photo, what was done, where, and the service it belongs to.
+const same = (a, b) => slugify(a) === slugify(b);
+const jobsFor = (c, s) => (c.jobs || []).filter((j) => j.service && same(j.service, s.name)).slice(0, 6);
+function jobCard(c, j) {
+  const s = c.services.find((o) => j.service && same(j.service, o.name));
+  const facts = [j.suburb && E(j.suburb), s && `<a href="${c.base}services/${s.slug}/">${E(s.name)}</a>`, j.product && 'Used: ' + E(j.product)].filter(Boolean);
+  return `<figure class="job"><img src="${E(j.img)}" loading="lazy" alt="${E(j.what)}"><figcaption><b>${E(j.what)}</b>${facts.length ? `<span>${facts.join(' &middot; ')}</span>` : ''}</figcaption></figure>`;
 }
 // A live client site in the v9 design: the demo's pages with the preview bar, preview notes and placeholder form taken out.
 export function liveV9(h, c) {
@@ -520,6 +542,12 @@ export function liveV9(h, c) {
   if (c.ogImg) one(/<meta property="og:type" content="website">/, `$&<meta property="og:image" content="${E(c.ogImg)}"><meta name="twitter:card" content="summary_large_image">`);
   one(/<span>Preview by <a href="https:\/\/flowxel\.com">Flowxel<\/a>\.[^<]*<\/span>/, '<span>Website by <a href="https://flowxel.com">Flowxel</a></span>');
   one(/<\/ul><\/div>(\s*<div><h4>[^<]*<\/h4><ul><li><a href="tel:)/, `<li><a href="${c.base}privacy/">Privacy</a></li></ul></div>$1`);
+  if (c.work) {   // the menu and the footer
+    one(/<nav class="nav"><a href="[^"]*services\/">[^<]*<\/a>/, `$&<a href="${c.base}our-work/">Our work</a>`);
+    one(/<li><a href="[^"]*about\/">[^<]*<\/a><\/li>/, `<li><a href="${c.base}our-work/">Our work</a></li>$&`);
+  }
+  if (c.areas) h = h.replace(/(<figcaption><b>[^<]*<\/b><span>)[^<]*(<\/span><\/figcaption><\/figure>\s*<div class="faq">)/, (m, a, b) => a + E(c.areas) + b);
+  if (h.includes('class="job"') || h.includes('class="tm"') || h.includes(' jl"')) one(/<\/head>/, '<link rel="stylesheet" href="/demo/_/v9/work.css?v=1">\n</head>');
   if (h.includes('<form class="qf"')) {
     one(/<form class="qf" action="#" novalidate>/, `<form class="qf" action="#" novalidate data-action="/api/site-lead" data-site="${c.slug}">`);
     one(/(\s*)<button class="b" type="submit">/, '$1<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>$&');
@@ -547,17 +575,24 @@ export function build(lead, g = {}, opts = {}) {
   }
   // A trade whose real services were worked out (worker/infer.js): each one takes the place of the standard service it is closest to, so its picture and icon still fit.
   if (key !== GENERAL && Array.isArray(opts.services)) pk = Object.assign({}, pk, { services: pk.services.map((s, i) => { const x = opts.services.find((y) => y.at === i); return x ? Object.assign({}, s, { name: x.name, blurb: x.blurb, inc: x.inc }) : s; }) });
-  if (key !== GENERAL && Array.isArray(opts.areas) && opts.areas.length && pk.faq.length <= 3) {
-    const a = opts.areas, list = a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
+  const L = opts.live || null;   // go-live build: { domain?, logo?, photos?: [url], prices?: [text per service], and the customer's own answers (details.js) with jobs[].img and team as urls }
+  const D = cleanDetails(L);
+  const places = areaNames(D.areas), near = L ? places.filter((p) => p.toLowerCase() !== String(lead.Town || '').trim().toLowerCase()).slice(0, 6) : opts.areas;
+  if (key !== GENERAL && Array.isArray(near) && near.length && pk.faq.length <= 3) {
+    const a = near, list = a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
     pk = Object.assign({}, pk, { faq: pk.faq.concat([["I'm out of town. Will you come?", `We're in {town} and get around to ${list} too. Give us a ring and we'll tell you straight.`]]) });
   }
+  // A live site lists what the customer really offers, however many. One of our standard services keeps its wording; any other gets one plain line.
+  if (D.services.length) pk = Object.assign({}, pk, { services: D.services.map((n) => {
+    const at = pk.services.findIndex((s) => slugify(s.name) === slugify(n));
+    return at >= 0 ? Object.assign({}, pk.services[at], { at }) : { name: n, blurb: `${n} in ${String(lead.Town || '').trim()} and nearby. You get a price before we start.`, inc: [], at: null };
+  }) });
   const name = cleanName(lead.Business);
   const town = String(lead.Town || '').trim(), state = String(lead.State || '').trim();
   const slug = slugify(lead.Business + ' ' + town);
   let rating = parseFloat(lead['Google rating']); if (!isFinite(rating)) rating = 0;
   let reviews = parseInt(parseFloat(lead['Google reviews']), 10); if (!isFinite(reviews)) reviews = 0;
   const raw = Array.isArray(g.ph) ? g.ph.slice() : [];
-  const L = opts.live || null;   // go-live build: { domain?, logo?, photos?: [url], prices?: [text per service] }
   const own = L && Array.isArray(L.photos) ? L.photos.filter(Boolean) : [];
   let ph = own.length ? own.slice() : raw.map((p) => photo(p));
   const isStock = !ph.length;
@@ -568,10 +603,12 @@ export function build(lead, g = {}, opts = {}) {
     const t = bestPart(cleanReview(t0 || ''));
     if (goodQuote(t) && quotes.every((x) => t.slice(0, 40) !== x[1].slice(0, 40))) quotes.push([capName(n), t]);
   }
+  const ownReviews = !quotes.length && D.reviews.length > 0;   // only reviews they gave us: we can't say those are on Google
+  for (const { name: n, text: t } of D.reviews) if (quotes.every((x) => t.slice(0, 40) !== x[1].slice(0, 40))) quotes.push([capName(n), t]);
   quotes = quotes.filter((q) => q[0]).concat(quotes.filter((q) => !q[0]));
   const abnYear = String(lead['ABN registered'] || '').slice(0, 4);
   const seed = opts.seed != null ? opts.seed : seedOf(slug);
-  const services = pk.services.map((s, i) => Object.assign({}, s, { slug: slugify(s.name), icon: SVC_ICONS[key][i] },
+  const services = pk.services.map((s, i) => Object.assign({ at: i }, s, { slug: slugify(s.name), icon: SVC_ICONS[key][(s.at == null ? i : s.at) % SVC_ICONS[key].length] },
     L && L.prices && String(L.prices[i] || '').trim() ? { price: String(L.prices[i]).trim().slice(0, 40) } : {}));
   const price = (s) => s.price ? `<span class="price">${E(s.price)}</span>` : '';
   const tradeLabel = pk.noun[0].toUpperCase() + pk.noun.slice(1);
@@ -584,7 +621,10 @@ export function build(lead, g = {}, opts = {}) {
     phone, tel: tel(phone, m), m, L: Lx, abn: String(lead.ABN || '').trim(), accent: pk.accent, ink: pk.ink, sub: pk.sub,
     services, ph, own: own.length > 0, quotes, tradeLabel, stock: isStock, townState, group: pk.group, rating, reviews,
     cur: ICONS[CUR[pk.emoji] || TRADE_ICON[pk.emoji]],
+    ownReviews, areas: D.areas, hours: D.hours, insured: D.insured, since: D.since, brands: D.brands, memberships: D.memberships, team: (L && L.team) || '',
+    jobs: (L && Array.isArray(L.jobs) ? L.jobs.slice(0, 10) : []).map((j, i) => Object.assign({}, D.jobs[i], { img: (j && j.img) || '' })).filter((j) => j.img && j.what),
     fromSite: opts.from === 'site', lic: '', licNeeded: m === 'AU' ? LIC_TRADES.has(key) : MK.LIC_TRADES[m].includes(key) };
+  c.work = c.jobs.length >= 3;   // one or two jobs would make a thin page, so those only show on their service's page
   const lab = m === 'AU' ? licLabel(key, state) : mlicLabel(key, state, m);
   if (ln && m !== 'AU' && !ln[0] && /[A-Za-z]{2}/.test(ln[1])) c.lic = ln[1];   // "Gas Safe 123456", "CSLB #1012345": shown as given
   else c.lic = ln ? (ln[0] || lab) + ' ' + ln[1] : '';
@@ -685,7 +725,7 @@ ${cta(c)}`;
   } else tailF = tail.replace(stepsSec, filmSec);
   let home;
   if (grp === 'urgent') {
-    const probs = mproblems(key, m).map(([lab, si]) => `<a class="prob" href="${c.base}contact/?j=${encodeURIComponent(services[si].name)}&amp;d=${encodeURIComponent(lab)}"><span class="ic">${ICONS[services[si].icon]}</span><span>${E(lab)}</span>${I.arr}</a>`).join('');
+    const probs = mproblems(key, m).map(([lab, si]) => `<a class="prob" href="${c.base}contact/?j=${encodeURIComponent((services[si] || services[0]).name)}&amp;d=${encodeURIComponent(lab)}"><span class="ic">${ICONS[(services[si] || services[0]).icon]}</span><span>${E(lab)}</span>${I.arr}</a>`).join('');
     const lic = (c.lic ? `<div class="ti"><span class="ic">${ICONS[UI.lic]}</span><b>${E(c.lic)}</b><span>${MARKETS[m].licd} ${E(pk.noun)}</span></div>`
       : (c.licNeeded && !c.live ? `<div class="ti licph"><span class="ic">${ICONS[UI.lic]}</span><b>${E(c.licPh)}</b><span>Shown here once it&#39;s added</span></div>` : ''));
     const last = rating ? `<div class="ti"><span class="ic">${ICONS[UI.rating]}</span><b>${f1(rating)} on Google</b><span>From ${reviews} reviews</span></div>`
@@ -734,7 +774,7 @@ ${tailF}`;
   // v9: demos get the "flagship" home for every trade (same slots and data as tools/demo-builder/v9.py). A live client site
   // keeps the v8 home above, which shows their own photos instead of our demo film.
   const v9x = { film: FILM[key] || '', frames: FILM_FRAMES, chapters: FILM_CH[key] || [], steps: (pk.v9 || {}).steps || STEPS[grp], quotes, raw: own.length || raw.length, rawPh: raw.length,
-    gal: (own.length ? own.slice(0, 5) : raw.slice(0, 5).map((p) => photo(p, 900, 700))).map((u, i) => [u, `Job photo ${i + 1} by ${name}`]), ld: ld(c), title: `${name} | ${tradeLabel} in ${townState}`,
+    gal: (own.length ? own.slice(0, 5) : raw.slice(0, 5).map((p) => photo(p, 900, 700))).map((u, i) => [u, (c.jobs.find((j) => j.img === u) || {}).what || `Job photo ${i + 1} by ${name}`]), ld: ld(c), title: `${name} | ${tradeLabel} in ${townState}`,
     desc: Lx(((pk.v9 || {}).lede || copyFor(key, m).lede).replaceAll('{town}', town) + ` Ring ${phone}.`), townState, urg: URG[grp], mapq, noun: pk.noun };
   if (L) pages[''] = page(c, `${name} | ${tradeLabel} in ${townState}`, `${pk.sub} Call ${phone}.`, home);
   const innerBg = (k) => ph.length ? `style="background-image:url('${ph[k % ph.length]}')"` : '';
@@ -773,9 +813,10 @@ ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" sty
     const origin = L.domain ? 'https://' + L.domain : 'https://flowxel.com' + c.base.replace(/\/$/, '');
     const abs = (u) => (/^https?:/.test(u) ? u : origin.replace(/(\/site\/.*)$/, '') + u);
     const d = { '@context': 'https://schema.org', '@type': LD_TYPE[key] || 'LocalBusiness', name, url: origin + '/', telephone: phone,
-      address: { '@type': 'PostalAddress', addressLocality: town, addressRegion: state, addressCountry: MARKETS[m].country }, areaServed: town,
+      address: { '@type': 'PostalAddress', addressLocality: town, addressRegion: state, addressCountry: MARKETS[m].country }, areaServed: near && near.length ? [town, ...places.filter((p) => p.toLowerCase() !== town.toLowerCase())] : town,
       hasMap: `https://www.google.com/maps?q=${encodeURIComponent(`${lead.Business} ${town} ${state}`)}`,
-      makesOffer: services.slice(0, 5).map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, url: `${origin}/services/${s.slug}/` } })) };
+      makesOffer: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, url: `${origin}/services/${s.slug}/` } })) };
+    if (D.since) d.foundingDate = D.since;
     if (c.email) d.email = c.email;
     if (c.logo) d.logo = abs(c.logo);
     if (own.length || raw.length) d.image = abs(ph[0]);

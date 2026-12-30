@@ -30,6 +30,16 @@ Quote requests are stored in KV (`lead:<id>`); n8n "Flowxel - Live site quote re
 fetches the lead from `/api/site-lead/<id>` (once) and emails the tradie. Live mode only exists in the JS builder;
 gen.py makes demos only, and parity.py checks demo output.
 
+### The customer's own answers (worker/details.js)
+The details form asks for jobs (a photo, what was done, suburb, product, service), every service, areas, hours, insurance, start year, brands,
+memberships, reviews and a team photo. Studio's **Load** fills them in and Go live puts them on the site. An empty answer is never mentioned.
+- Three or more described jobs make `/our-work/` and its menu link. A job with a service also shows on that service's page.
+- Reviews the customer pasted in are never called Google reviews.
+- Only live sites use any of this, so demos and `parity.py` are unchanged.
+- `worker/site-numbers.js`: quote requests by month, visit and phone-tap counting (Umami, off until switched on in Studio), and a zip copy of a site.
+- `n8n-build-step.js` takes the same answers as `jobs`, `brands`, `memberships` and `team_photo`. The CRM relay and the live workflow don't send them yet.
+- Checks: `node tools/real-jobs/test.mjs`
+
 ## After they pay: the details form
 
 1. In Demo Studio, fill in the business details, then Go live → **Make form link**, and text or email it to them.

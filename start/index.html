@@ -70,6 +70,11 @@ textarea.in{min-height:88px;resize:vertical}
 .note{background:#FFF7E6;border:1px solid #F5D9A8;color:#7A5200;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:18px}
 [hidden]{display:none!important}
 .skip{position:fixed;left:16px;top:-80px;z-index:200;padding:12px 20px;border-radius:8px;background:#111;color:#fff;font-weight:600;text-decoration:none}.skip:focus{top:12px;outline:3px solid #fff;outline-offset:-6px}main:focus{outline:0}
+.job { display: grid; grid-template-columns: 132px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line, #ddd); }
+.job img { display: block; width: 132px; height: 132px; object-fit: cover; border-radius: 10px; }
+.jf { display: grid; gap: 12px; min-width: 0; }
+.rm { margin-top: 6px; min-height: 32px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; }
+@media (max-width: 560px) { .job { grid-template-columns: 1fr; } .job img { width: 100%; height: 200px; } }
 </style>
 </head>
 <body>
@@ -113,17 +118,24 @@ textarea.in{min-height:88px;resize:vertical}
     <div class="card"><div class="hd"><b>2</b><h2>Logo and photos</h2></div><div class="bd">
       <p class="hint">Photos of your own work look far better than stock photos. Phone photos are fine; we shrink them for you.</p>
       <label class="drop">Add your logo<small>PNG or JPG. Skip it if you don't have one.</small><input type="file" id="logo" accept="image/png,image/jpeg,image/webp"></label>
-      <label class="drop">Add photos of your work<small>Up to 8. Jobs, your van, your team.</small><input type="file" id="photos" accept="image/*" multiple></label>
-      <div class="thumbs" id="thumbs"></div>
+      <div class="thumbs" id="logoPic"></div>
+      <label class="drop">Add photos of your jobs<small>6 to 10 finished jobs is best. One photo for each job.</small><input type="file" id="photos" accept="image/*" multiple></label>
+      <p class="hint" id="jobsHint" hidden>Tell us what each job was, in a few words. These become your Our work page, so people can see what you do and where. Suburb only, never the street.</p>
+      <div id="jobs"></div>
       <label class="check" id="photosOk" hidden><input type="checkbox" name="photos_ok"> <span>These photos are mine to use, and Flowxel can put them on my website, Google listing and printed cards.</span></label>
-      <p class="hint">At least 5 is best. Please leave out faces, number plates and house numbers unless you have the person's OK.</p>
+      <label class="drop">Add a photo of you or your team<small>People like to see who's coming. Skip it if you'd rather not.</small><input type="file" id="team" accept="image/*"></label>
+      <div class="thumbs" id="teamPic"></div>
+      <p class="hint">In job photos, please leave out faces, number plates and house numbers unless you have the person's OK.</p>
     </div></div>
 
     <div class="card"><div class="hd"><b>3</b><h2>Services and prices</h2></div><div class="bd">
       <label class="f">Which jobs do you want more of?<input class="in" name="want" placeholder="e.g. Hot water, bathroom renovations"></label>
       <p class="hint">Add a starting price if you're happy to show one, like "From $150". Leave it blank and the site just says to ask for a quote.</p>
+      <p class="hint">Untick anything you don't do.</p>
       <div id="prices" style="display:grid;gap:10px"></div>
-      <label class="f">Anything to add, remove or rename? <span class="o">(optional)</span><textarea class="in" name="extra_services" placeholder="e.g. We don't do gas. Add solar hot water."></textarea></label>
+      <label class="f">What else do you do? <span class="o">One service on each line. Each gets its own page.</span><textarea class="in" name="extra_services" rows="3" placeholder="Solar hot water&#10;Backflow testing"></textarea></label>
+      <label class="f">Brands or products you use <span class="o">(optional)</span><input class="in" name="brands" placeholder="e.g. Rheem, Caroma, Dulux"></label>
+      <label class="f">Trade memberships <span class="o">(optional) Only ones that are current.</span><input class="in" name="memberships" placeholder="e.g. Master Plumbers NSW"></label>
     </div></div>
 
     <div class="card"><div class="hd"><b>4</b><h2>Where and when you work</h2></div><div class="bd">
@@ -140,7 +152,13 @@ textarea.in{min-height:88px;resize:vertical}
       <p class="hint">Search Console is Google's free report on your website. <a href="https://support.google.com/business/answer/7353941" target="_blank" rel="noopener">Google's rules for companies like us</a></p>
     </div></div>
 
-    <div class="card"><div class="hd"><b>6</b><h2>Your brand</h2></div><div class="bd">
+    <div class="card"><div class="hd"><b>6</b><h2>What customers say</h2></div><div class="bd">
+      <p class="hint">Paste up to 3 reviews you're happy for us to show. Copy them word for word. If they're already on your Google listing, you can skip this.</p>
+      <div id="reviews" style="display:grid;gap:18px"></div>
+      <label class="check"><input type="checkbox" name="reviews_ok"> <span>These are real reviews from my customers, word for word, and Flowxel can show them on my website.</span></label>
+    </div></div>
+
+    <div class="card"><div class="hd"><b>7</b><h2>Your brand</h2></div><div class="bd">
       <label class="f">Your colours<input class="in" name="colours" placeholder="e.g. Navy and orange, same as my logo"></label>
       <label class="f">Slogan <span class="o">(optional)</span><input class="in" name="slogan"></label>
       <fieldset class="checks" id="brandOn"><legend>Where does your logo appear now? <span class="o">Tick any.</span></legend>
@@ -154,7 +172,7 @@ textarea.in{min-height:88px;resize:vertical}
       <label class="f">Current website and social pages <span class="o">(optional)</span><textarea class="in" name="links" rows="2" autocapitalize="off" placeholder="Website, Facebook, Instagram"></textarea></label>
     </div></div>
 
-    <div class="card"><div class="hd"><b>7</b><h2>Your web address</h2></div><div class="bd">
+    <div class="card"><div class="hd"><b>8</b><h2>Your web address</h2></div><div class="bd">
       <label class="f">Do you already own a domain? <span class="o">Type it if you do.</span><input class="in" name="domain" placeholder="e.g. smithplumbing.com.au" autocapitalize="off"></label>
       <label class="f">Where did you buy it? <span class="o">Check you can still log in there. Never send us the password.</span><input class="in" name="registrar" placeholder="e.g. GoDaddy, VentraIP, not sure"></label>
       <label class="check"><input type="checkbox" name="domain_help"> I don't have one. Please help me register one in my name.</label>
@@ -176,22 +194,28 @@ textarea.in{min-height:88px;resize:vertical}
   const f = $('#f');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fail = (t) => { $('#badMsg').textContent = t; $('#bad').hidden = false; };
-  let logo = '', photos = [];
+  const MOST = 10;
+  let logo = '', team = '', photos = [], jobs = [], names = [];   // jobs[i] says what photos[i] shows
+  $('#reviews').innerHTML = [1, 2, 3].map((n) => `<div style="display:grid;gap:8px"><label class="f">Review ${n}<textarea class="in" data-r="text" rows="2" maxlength="600"></textarea></label><label class="f">Who wrote it? <span class="o">First name is fine.</span><input class="in" data-r="name" maxlength="60"></label></div>`).join('');
+  const reviews = () => [...$('#reviews').children].map((d) => ({ name: d.querySelector('[data-r=name]').value.trim(), text: d.querySelector('[data-r=text]').value.trim() }));
+  const doing = () => [...document.querySelectorAll('#prices [type=checkbox]')];
   const TEXT = ['business', 'phone', 'email', 'quote_email', 'abn', 'licence', 'areas', 'hours', 'domain', 'extra_services', 'notes',
-    'name', 'base', 'visits', 'started', 'insured', 'want', 'gbp', 'gbp_link', 'google_email', 'colours', 'slogan', 'logo_file', 'links', 'enquiries', 'registrar'];
-  const TICKS = ['domain_help', 'google_ok', 'photos_ok'];
-  const brand = () => [...document.querySelectorAll('#brandOn input')], prices = () => [...document.querySelectorAll('#prices input')];
+    'name', 'base', 'visits', 'started', 'insured', 'want', 'gbp', 'gbp_link', 'google_email', 'colours', 'slogan', 'logo_file', 'links', 'enquiries', 'registrar', 'brands', 'memberships'];
+  const TICKS = ['domain_help', 'google_ok', 'photos_ok', 'reviews_ok'];
+  const brand = () => [...document.querySelectorAll('#brandOn input')], prices = () => [...document.querySelectorAll('#prices .in')];
   // What they have typed stays on this phone or computer, so they can stop and come back. Pictures aren't kept.
   const DRAFT = 'fx-start-' + token;
-  const answers = () => { const d = { prices: prices().map((i) => i.value.trim()), brand_on: brand().filter((i) => i.checked).map((i) => i.value) };
+  const answers = () => { const d = { prices: prices().map((i, n) => (doing()[n].checked ? i.value.trim() : '')), services: doing().filter((i) => i.checked).map((i) => i.value), reviews: reviews(), brand_on: brand().filter((i) => i.checked).map((i) => i.value) };
     for (const k of TEXT) d[k] = f[k].value.trim(); for (const k of TICKS) d[k] = f[k].checked; return d; };
   const saveDraft = () => { try { localStorage.setItem(DRAFT, JSON.stringify(answers())); } catch (e) { /* private browsing: nothing is kept */ } };
   function loadDraft() {
     let d; try { d = JSON.parse(localStorage.getItem(DRAFT)); } catch (e) { return; }
     if (!d) return;
     for (const k of TEXT) if (d[k]) f[k].value = d[k];
-    for (const k of ['domain_help', 'google_ok']) f[k].checked = !!d[k];
+    for (const k of ['domain_help', 'google_ok', 'reviews_ok']) f[k].checked = !!d[k];
     prices().forEach((i, n) => { i.value = (d.prices || [])[n] || ''; });
+    if (Array.isArray(d.services)) doing().forEach((i) => { i.checked = d.services.includes(i.value); });
+    [...$('#reviews').children].forEach((el, n) => { const v = (d.reviews || [])[n]; if (v) { el.querySelector('[data-r=name]').value = v.name || ''; el.querySelector('[data-r=text]').value = v.text || ''; } });
     brand().forEach((i) => { i.checked = (d.brand_on || []).includes(i.value); });
   }
 
@@ -201,8 +225,9 @@ textarea.in{min-height:88px;resize:vertical}
     $('#biz').textContent = j.business || 'your business';
     f.business.value = j.business || ''; f.phone.value = j.phone || ''; f.licence.value = j.licence || '';
     if (j.town) f.areas.placeholder = `e.g. ${j.town} and 30km around`;
-    $('#prices').innerHTML = (j.services || []).map((n, i) => `<label class="pr">${esc(n)}<input class="in" data-i="${i}" placeholder="From $…"></label>`).join('');
-    if (j.sent) { const a = $('#again'); a.hidden = false; a.textContent = `You sent your details on ${new Date(j.sent).toLocaleDateString('en-AU', { day: 'numeric', month: 'long' })}. Sending again replaces them. If you don't add pictures this time, we keep the ones you sent.`; }
+    names = j.services || [];
+    $('#prices').innerHTML = names.map((n, i) => `<div class="pr"><label class="check"><input type="checkbox" value="${esc(n)}" checked> <span>${esc(n)}</span></label><input class="in" data-i="${i}" placeholder="From $…" aria-label="Price for ${esc(n)}"></div>`).join('');
+    if (j.sent) { const a = $('#again'); a.hidden = false; a.textContent = `You sent your details on ${new Date(j.sent).toLocaleDateString('en-AU', { day: 'numeric', month: 'long' })}. Sending again replaces them. If you don't add pictures this time, we keep the ones you sent, with what you said about them.`; }
     loadDraft();
     f.hidden = false; f.addEventListener('input', saveDraft); f.addEventListener('change', saveDraft);
   }).catch(() => fail('We could not load your form. Check your connection and try again.'));
@@ -216,18 +241,34 @@ textarea.in{min-height:88px;resize:vertical}
       g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); ok(c.toDataURL(type, 0.82)); };
     img.src = URL.createObjectURL(file);
   });
+  const pic = (src, what, cls) => (src ? `<figure><img${cls ? ' class="logo"' : ''} src="${src}" alt="Your ${what}"><button type="button" data-x="${what}" aria-label="Remove ${what}">×</button></figure>` : '');
+  const services = () => [...new Set([...doing().filter((i) => i.checked).map((i) => i.value), ...f.extra_services.value.split('\n').map((x) => x.trim()).filter(Boolean)])];
+  const choices = (on) => { const l = services(); if (on && !l.includes(on)) l.push(on); return '<option value="">Choose</option>' + l.map((n) => `<option${n === on ? ' selected' : ''}>${esc(n)}</option>`).join(''); };
   function paint() {
-    $('#thumbs').innerHTML = (logo ? `<figure><img class="logo" src="${logo}" alt="Your logo"><button type="button" data-x="logo" aria-label="Remove logo">×</button></figure>` : '') +
-      photos.map((p, i) => `<figure><img src="${p}" alt="Photo ${i + 1}"><button type="button" data-x="${i}" aria-label="Remove photo ${i + 1}">×</button></figure>`).join('');
-    $('#photosOk').hidden = !photos.length;
+    $('#logoPic').innerHTML = pic(logo, 'logo', true); $('#teamPic').innerHTML = pic(team, 'team photo');
+    $('#jobs').innerHTML = photos.map((p, i) => { const j = jobs[i];
+      return `<div class="job" data-n="${i}"><div class="jp"><img src="${p}" alt="Job ${i + 1}"><button type="button" class="rm" aria-label="Remove job ${i + 1}">Remove</button></div><div class="jf">
+        <label class="f">What did you do?<input class="in" data-j="what" maxlength="160" value="${esc(j.what)}" placeholder="e.g. Replaced a leaking hot water system"></label>
+        <div class="row"><label class="f">Suburb<input class="in" data-j="suburb" maxlength="60" value="${esc(j.suburb)}"></label><label class="f">Product used <span class="o">(optional)</span><input class="in" data-j="product" maxlength="80" value="${esc(j.product)}"></label></div>
+        <label class="f">Which service is it?<select class="in" data-j="service">${choices(j.service)}</select></label></div></div>`; }).join('');
+    $('#jobsHint').hidden = !photos.length; $('#photosOk').hidden = !photos.length && !team;
   }
-  $('#thumbs').addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === 'logo') logo = ''; else photos.splice(+b.dataset.x, 1); paint(); });
+  const keepJob = (e) => { const k = e.target.dataset.j; if (k) jobs[+e.target.closest('.job').dataset.n][k] = e.target.value.trim(); };
+  $('#jobs').addEventListener('input', keepJob); $('#jobs').addEventListener('change', keepJob);
+  $('#jobs').addEventListener('click', (e) => { if (!e.target.closest('.rm')) return; const n = +e.target.closest('.job').dataset.n; photos.splice(n, 1); jobs.splice(n, 1); paint(); });
+  // A service ticked, unticked or typed further down changes the choices on each job.
+  const refresh = () => document.querySelectorAll('#jobs select').forEach((x) => { x.innerHTML = choices(x.value); });
+  $('#prices').addEventListener('change', refresh); f.extra_services.addEventListener('change', refresh);
+  $('#logoPic').addEventListener('click', (e) => { if (e.target.closest('[data-x]')) { logo = ''; paint(); } });
+  $('#teamPic').addEventListener('click', (e) => { if (e.target.closest('[data-x]')) { team = ''; paint(); } });
   const msg = (t, bad) => { const m = $('#msg'); m.textContent = t; m.className = 'msg' + (bad ? ' bad' : ''); };
   $('#logo').addEventListener('change', async (e) => { const fl = e.target.files[0]; e.target.value = ''; if (!fl) return;
     try { logo = await shrink(fl, 600, 'image/png'); paint(); } catch (x) { msg(x.message, true); } });
+  $('#team').addEventListener('change', async (e) => { const fl = e.target.files[0]; e.target.value = ''; if (!fl) return;
+    try { team = await shrink(fl, 1600, 'image/jpeg'); paint(); } catch (x) { msg(x.message, true); } });
   $('#photos').addEventListener('change', async (e) => { const fls = [...e.target.files]; e.target.value = '';
-    msg('Adding photos…');
-    try { for (const fl of fls) { if (photos.length >= 8) { msg('That\'s 8 photos, the most the site uses.'); break; } photos.push(await shrink(fl, 1600, 'image/jpeg')); paint(); } if (photos.length < 8) msg(''); }
+    let full = false; msg('Adding photos…');
+    try { for (const fl of fls) { if (photos.length >= MOST) { full = true; break; } const p = await shrink(fl, 1600, 'image/jpeg'); photos.push(p); jobs.push({ what: '', suburb: '', product: '', service: '' }); paint(); } msg(full ? `That's ${MOST} photos, the most the site uses.` : ''); }
     catch (x) { msg(x.message, true); } });
 
   f.addEventListener('submit', async (e) => {
@@ -239,9 +280,10 @@ textarea.in{min-height:88px;resize:vertical}
     if (f.quote_email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.quote_email.value.trim())) bad.push(f.quote_email);
     if (f.google_email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.google_email.value.trim())) bad.push(f.google_email);
     if (bad.length) { bad.forEach((i) => i.classList.add('err')); bad[0].focus(); msg('Please check the highlighted boxes.', true); return; }
-    if (photos.length && !f.photos_ok.checked) { $('#photosOk').classList.add('err'); f.photos_ok.focus(); msg('Please tick that we can use your photos, or remove them.', true); return; }
-    const body = { ...answers(), logo, photos };
-    if (!photos.length) body.photos_ok = false;
+    if ((photos.length || team) && !f.photos_ok.checked) { $('#photosOk').classList.add('err'); f.photos_ok.focus(); msg('Please tick that we can use your photos, or remove them.', true); return; }
+    if (reviews().some((v) => v.text) && !f.reviews_ok.checked) { f.reviews_ok.focus(); msg('Please tick that the reviews are real and we can show them, or clear them.', true); return; }
+    const body = { ...answers(), logo, photos, jobs, team };
+    if (!photos.length && !team) body.photos_ok = false;
     const go = $('#go'); go.disabled = true; go.textContent = 'Sending…'; msg('');
     try {
       const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

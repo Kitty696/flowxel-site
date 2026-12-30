@@ -7,6 +7,7 @@
 // GET  /api/onboard             (Bearer key)  forms sent back, newest first, for Demo Studio.
 // GET  /api/onboard/<token>/answers (Bearer key)  everything they sent, plus a kick-off brief to copy and a list of what is still missing.
 import { slugify, pack, resolveTrade, cleanName, marketOf } from './demo.js';
+import { MAX_PHOTOS, cleanJobs, cleanReviews, serviceNames } from './details.js';
 
 const HOOK = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-onboarded';
 const KEEP = { expirationTtl: 60 * 60 * 24 * 365 };
@@ -27,6 +28,7 @@ const BRAND_ON = ['Van or ute', 'Shirts', 'Business cards', 'Signs', 'Invoices']
 // What they tick on the form. Keep these the same as start/index.html, because the brief quotes them as the customer's written yes.
 export const GOOGLE_OK = "Flowxel can be a manager of my Google listing and connect my website to Google Search Console. I stay the owner and can remove Flowxel at any time. Google doesn't charge for this, I pay Flowxel for its work, and nobody has promised me a position on Google.";
 export const PHOTOS_OK = 'These photos are mine to use, and Flowxel can put them on my website, Google listing and printed cards.';
+export const REVIEWS_OK = 'These are real reviews from my customers, word for word, and Flowxel can show them on my website.';
 const pick = (map, v) => (Object.hasOwn(map, String(v)) ? String(v) : '');
 
 async function readJson(request, max) {
@@ -79,7 +81,7 @@ export async function handleForm(request, env, ctx, token) {
   if (request.method === 'GET') return json(publicInfo(req, await env.DEMOS.get(`obans:${token}`, 'json')));
   if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
   let b;
-  try { b = await readJson(request, 12 * 1024 * 1024); } catch (e) { return json({ error: e.status === 413 ? 'The photos are too big. Send fewer at once.' : 'Could not read the form.' }, e.status || 400); }
+  try { b = await readJson(request, 16 * 1024 * 1024); } catch (e) { return json({ error: e.status === 413 ? 'The photos are too big. Send fewer at once.' : 'Could not read the form.' }, e.status || 400); }
   const t = (k, n = 200) => String(b[k] == null ? '' : b[k]).trim().slice(0, n);
   const a = {
     business: t('business', 120) || req.business, phone: t('phone', 40), email: t('email', 120), quote_email: t('quote_email', 120),
@@ -92,8 +94,14 @@ export async function handleForm(request, env, ctx, token) {
     links: t('links', 500), registrar: t('registrar', 80), enquiries: t('enquiries', 60),
     prices: (Array.isArray(b.prices) ? b.prices : []).slice(0, 12).map((x) => String(x || '').trim().slice(0, 40)),
     logo: IMG.test(String(b.logo || '')) ? String(b.logo) : '',
-    photos: (Array.isArray(b.photos) ? b.photos : []).filter((x) => IMG.test(String(x))).slice(0, 8),
+    photos: (Array.isArray(b.photos) ? b.photos : []).filter((x) => IMG.test(String(x))).slice(0, MAX_PHOTOS),
+    jobs: cleanJobs(b.jobs), team: IMG.test(String(b.team || '')) ? String(b.team) : '',   // jobs[i] says what photos[i] shows
+    brands: t('brands', 300), memberships: t('memberships', 300), reviews: cleanReviews(b.reviews), reviews_ok: b.reviews_ok === true,
   };
+  // The newer form sends the standard services they ticked. The ones they typed go after those. An older open form sends neither.
+  const std = pack(req.trade).services.map((x) => x.name), ticked = Array.isArray(b.services) ? std.filter((x) => b.services.includes(x)) : null;
+  a.services = ticked ? serviceNames([...ticked, ...a.extra_services.split('\n')]) : [];
+  a.not_offered = ticked ? std.filter((x) => !ticked.includes(x)) : [];
   const missing = [];
   if (a.phone.replace(/\D/g, '').length < 8) missing.push('phone number');
   if (!isEmail(a.email)) missing.push('email address');
@@ -103,7 +111,8 @@ export async function handleForm(request, env, ctx, token) {
   // Sent again without pictures: the earlier ones stay, with the yes that came with them. The CRM does the same.
   const was = await env.DEMOS.get(`obans:${token}`, 'json');
   if (was && !a.logo) a.logo = was.logo || '';
-  if (was && !a.photos.length && (was.photos || []).length) { a.photos = was.photos; a.photos_ok = a.photos_ok || !!was.photos_ok; }
+  if (was && !a.team) a.team = was.team || '';
+  if (was && !a.photos.length && (was.photos || []).length) { a.photos = was.photos; a.jobs = was.jobs || []; a.photos_ok = a.photos_ok || !!was.photos_ok; }
   a.sent = new Date().toISOString();
   a.slug = req.slug;
   await env.DEMOS.put(`obans:${token}`, JSON.stringify(a), { ...KEEP, metadata: { business: a.business, trade: req.trade, slug: req.slug, sent: a.sent, photos: a.photos.length, logo: !!a.logo } });
@@ -118,16 +127,21 @@ export async function handleForm(request, env, ctx, token) {
 export function brief(req, a) {
   const prices = pack(req.trade).services.map((x, i) => [x.name, (a.prices || [])[i]]).filter(([, v]) => v).map(([n, v]) => `${n}: ${v}`).join('; ');
   const day = new Date(a.sent).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Sydney' });
+  const jobs = a.jobs || [], reviews = a.reviews || [];
   const parts = [
     ['Business', [['Name', a.business], ['Contact', a.name], ['Trade', req.trade], ['Phone', a.phone], ['Email', a.email], ['Quote requests go to', a.quote_email || a.email],
       ['ABN', a.abn], ['Licence', a.licence], ['Public liability insurance', YESNO[a.insured]], ['Year started', a.started],
       ['Based at', a.base], ['Customers visit that address', YESNO[a.visits]]]],
-    ['Work', [['Jobs they want more of', a.want], ['Starting prices', prices], ['Service changes', a.extra_services], ['Areas', a.areas], ['Hours', a.hours], ['Enquiries a week now', a.enquiries]]],
+    ['Work', [['Jobs they want more of', a.want], ['Starting prices', prices], ['Service changes', a.extra_services], ['All services', (a.services || []).join(', ')], ['Not offered', (a.not_offered || []).join(', ')],
+      ['Brands they use', a.brands], ['Memberships', a.memberships], ['Areas', a.areas], ['Hours', a.hours], ['Enquiries a week now', a.enquiries]]],
     ['Google', [['Listing', LISTING[a.gbp]], ['Listing or review link', a.gbp_link], ['Google account email', a.google_email],
       ['Permission', a.google_ok ? `Ticked on ${day}: "${GOOGLE_OK}"` : 'NOT GIVEN. Get a written yes before touching their Google accounts.']]],
     ['Brand', [['Logo sent', a.logo ? 'Yes' : 'No'], ['Has the original logo file', LOGO_FILE[a.logo_file]], ['Colours', a.colours], ['Slogan', a.slogan], ['Brand appears on', (a.brand_on || []).join(', ')],
       ['Website and social pages', a.links], ['Photos sent', String((a.photos || []).length)],
-      ['Photo permission', !(a.photos || []).length ? '' : a.photos_ok ? `Ticked on ${day}: "${PHOTOS_OK}"` : 'NOT GIVEN. Ask before using them.']]],
+      ['Photo permission', !(a.photos || []).length && !a.team ? '' : a.photos_ok ? `Ticked on ${day}: "${PHOTOS_OK}"` : 'NOT GIVEN. Ask before using them.']]],
+    ['Jobs', [...jobs.map((j, i) => [`Photo ${i + 1}`, j.what && [j.what, j.suburb, j.product && 'used ' + j.product, j.service].filter(Boolean).join(', ')]), ['Photo of them or their team', a.team ? 'Yes' : '']]],
+    ['Reviews', [...reviews.map((v) => [v.name || 'No name given', `"${v.text}"`]),
+      ['Review permission', !reviews.length ? '' : a.reviews_ok ? `Ticked on ${day}: "${REVIEWS_OK}"` : 'NOT GIVEN. Ask before using them.']]],
     ['Web address', [['Domain', a.domain], ['Bought from', a.registrar], ['Needs help registering one', a.domain_help ? 'Yes' : '']]],
     ['Notes', [['They also said', a.notes]]],
   ];
@@ -138,11 +152,13 @@ export function brief(req, a) {
 
 // What to ask for before the work can start.
 export function gaps(a) {
-  const n = (a.photos || []).length;
+  const n = (a.photos || []).length, told = (a.jobs || []).filter((j) => j.what).length;
   return [
     [!a.logo, 'Logo, or a yes to using their name in plain lettering'],
-    [n < 10, `More photos of their own work: ${n} sent. The website needs 5 and the Google listing needs 10. The form takes 8, so get the rest by text`],
-    [n > 0 && !a.photos_ok, 'Permission to use their photos'],
+    [n < 10, `More photos of their own work: ${n} sent. The website needs 6 and the Google listing needs 10`],
+    [n > 0 && told < Math.min(n, 6), `What the jobs in their photos were: ${told} of ${n} described. The Our work page needs at least 3, and 6 or more is best`],
+    [(n > 0 || !!a.team) && !a.photos_ok, 'Permission to use their photos'],
+    [(a.reviews || []).length > 0 && !a.reviews_ok, 'A yes to showing the reviews they sent'],
     [!a.licence, 'Licence number, or a yes that their trade doesn\'t need one'],
     [!a.areas, 'Suburbs or towns they cover'],
     [!a.hours, 'Opening hours'],
@@ -186,6 +202,7 @@ export async function getAnswers(request, env, authorised, token) {
   if (!req || !a) return json({ error: 'Not sent yet.' }, 404);
   // The CRM keeps the website details and the notes only, so the notes say where the rest is.
   const more = 'Google and branding answers: open Demo Studio, Go live, then Load.';
-  const answers = { ...a, notes: [String(a.notes || '').slice(0, 1350), more].filter(Boolean).join('\n\n') };
+  const off = (a.not_offered || []).length ? 'Not offered: ' + a.not_offered.join(', ') : '';   // the CRM shows this box to Evan as service changes
+  const answers = { ...a, extra_services: [a.extra_services, off].filter(Boolean).join('\n'), notes: [String(a.notes || '').slice(0, 1350), more].filter(Boolean).join('\n\n') };
   return json({ ok: true, request: req, answers, brief: brief(req, a), gaps: gaps(a), kit: kit(req, a) });
 }
