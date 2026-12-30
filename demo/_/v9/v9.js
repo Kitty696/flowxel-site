@@ -35,8 +35,44 @@
     // a job sheet filled in on the home page arrives with its extra lines already written in the notes
     var dn = (location.search.match(/[?&]d=([^&]*)/) || [])[1], ta = qf.querySelector('textarea[name=d]');
     if (dn && ta) { try { ta.value = decodeURIComponent(dn.replace(/\+/g, ' ')).slice(0, 300); } catch (e) {} }
+    // Two short steps, like Luxe Cleaning's form: tap one of three jobs, then leave a name and phone number.
+    // Built here from the plain form, so without JS the whole form still shows and works.
+    var sets = qf.querySelectorAll('fieldset'), two = qf.querySelector('.two'), send = qf.querySelector('[type=submit]'), nt = qf.querySelector('.note'), goTo = null, at = 1;
+    if (sets.length === 2 && two && send) (function () {
+      var mk = function (t, c, x) { var e = d.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+      var s1 = mk('div', 'qs'), s2 = mk('div', 'qs'), top = mk('div', 'qs-top'), no = mk('span', '', 'Step 1 of 2'), nav = mk('div', 'qs-nav'), nx = mk('button', 'b', 'Next'), bk = mk('button', 'qs-t', 'Back');
+      var opts = [].slice.call(sets[0].querySelectorAll('.chip')), rs = [].slice.call(qf.querySelectorAll('input[name=j]'));
+      top.appendChild(no); top.appendChild(mk('i')); nx.type = bk.type = 'button'; nx.hidden = true;
+      // nobody is asked "When?" now, so don't send an answer they never gave
+      [].forEach.call(sets[1].querySelectorAll('input'), function (r) { r.checked = false; }); sets[1].remove();
+      var lg = sets[0].querySelector('legend'); lg.tabIndex = -1;
+      s1.appendChild(sets[0]); s1.appendChild(nx);
+      if (opts.length > 4) {
+        var more = mk('button', 'qs-t', 'Something else?'); more.type = 'button';
+        var open = function () { opts.forEach(function (o) { o.hidden = false; }); more.remove(); };
+        opts.slice(3).forEach(function (o) { o.hidden = true; }); sets[0].appendChild(more);
+        more.addEventListener('click', function () { open(); opts[3].querySelector('input').focus(); });
+        if (opts.slice(3).some(function (o) { return o.querySelector('input').checked; })) open();
+      }
+      var h = mk('h2', 'qs-h', 'Where can we reach you?'), job = mk('p', 'qs-job'), ds = mk('details', 'qs-d'), tl = ta && ta.closest('label');
+      h.tabIndex = -1; s2.appendChild(h); s2.appendChild(job); s2.appendChild(two);
+      if (tl) { ds.appendChild(mk('summary', '', 'Add a note (optional)')); ta.setAttribute('aria-label', 'Anything we should know?'); ds.appendChild(ta); tl.remove(); if (ta.value) ds.open = true; s2.appendChild(ds); }
+      nav.appendChild(bk); nav.appendChild(send); s2.appendChild(nav); if (nt) s2.appendChild(nt);
+      qf.insertBefore(s2, qf.firstChild); qf.insertBefore(s1, s2); qf.insertBefore(top, s1); qf.classList.add('st');
+      goTo = function (k, quiet) {
+        var r = rs.filter(function (x) { return x.checked; })[0]; at = k;
+        s1.hidden = k !== 1; s2.hidden = k !== 2; no.textContent = 'Step ' + k + ' of 2'; qf.dataset.step = k; job.textContent = r ? r.value : ''; job.hidden = !r; nx.hidden = !r;
+        if (quiet) return;
+        (k === 1 ? lg : h).focus({ preventScroll: true });
+        if (qf.getBoundingClientRect().top < 0) qf.scrollIntoView({ block: 'start' });
+      };
+      // a tap moves on by itself; arrow keys only choose, then Next or Enter moves on
+      opts.forEach(function (o) { o.addEventListener('click', function (e) { if (e.target.name === 'j') { if (e.detail) setTimeout(function () { goTo(2); }, 180); else nx.hidden = false; } }); });
+      nx.addEventListener('click', function () { goTo(2); }); bk.addEventListener('click', function () { goTo(1); });
+      goTo(rs.some(function (r) { return r.checked; }) ? 2 : 1, true);
+    })();
     qf.addEventListener('submit', function (e) {
-      e.preventDefault(); var ok = true;
+      e.preventDefault(); if (goTo && at === 1) { if (qf.querySelector('input[name=j]:checked')) goTo(2); return; } var ok = true;
       [].forEach.call(qf.querySelectorAll('input[required]'), function (f) { var bad = !f.value.trim(); f.classList.toggle('bad', bad); if (bad && ok) { f.focus(); ok = false; } });
       var ph = qf.querySelector('input[name=p]');
       if (ok && qf.dataset.action && ph && ph.value.replace(/\D/g, '').length < 8) { ph.classList.add('bad'); ph.focus(); ok = false; }

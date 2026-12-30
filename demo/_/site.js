@@ -80,20 +80,35 @@
   lb&&lb.addEventListener('click',function(){lb.classList.remove('on')});
 
   // quote wizard
+  // Two short steps, like Luxe Cleaning's form: tap one of three jobs, then leave a name and phone number.
   d.querySelectorAll('form.wiz').forEach(function(f){
-    var sets=f.querySelectorAll('fieldset'),nx=f.querySelector('[data-next]'),bk=f.querySelector('[data-back]'),sb=f.querySelector('[type=submit]'),no=f.querySelector('.stepno b');
-    function go(k){var dir=k>+f.dataset.step?1:-1;f.dataset.step=k;[].forEach.call(sets,function(s){s.hidden=s.dataset.s!=k});bk.hidden=k==1;nx.hidden=k==3;sb.hidden=k!=3;no.textContent=k;
-      var m=M(),cur=f.querySelector('fieldset[data-s="'+k+'"]');if(m&&cur)m.animate(cur,{opacity:[0,1],transform:['translateX('+(dir*24)+'px)','none']},{duration:.45,ease:EASE});
-      var first=f.querySelector('fieldset[data-s="'+k+'"] input');first&&k>1&&first.focus({preventScroll:true})}
-    nx.addEventListener('click',function(){go(+f.dataset.step+1)});
-    bk.addEventListener('click',function(){go(+f.dataset.step-1)});
-    f.querySelectorAll('.opt input').forEach(function(r){r.addEventListener('change',function(){if(f.dataset.step==1)setTimeout(function(){go(2)},220)})});
+    var S=function(k){return f.querySelector('fieldset[data-s="'+k+'"]')},s1=S(1),old=S(2),s2=S(3),nx=f.querySelector('[data-next]'),bk=f.querySelector('[data-back]'),sb=f.querySelector('[type=submit]'),no=f.querySelector('.stepno');
+    var opts=[].slice.call(s1.querySelectorAll('.opt')),more=null,mk=function(t,c,x){var e=d.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+    // start with nothing chosen: a job or a time the visitor never picked shouldn't be sent as their answer
+    f.querySelectorAll('[name=j],[name=u]').forEach(function(r){r.checked=false});
+    var urg=old.querySelector('.opts');urg.hidden=true;s2.appendChild(urg);
+    var ds=mk('details','more-d');ds.appendChild(mk('summary','','Add a note (optional)'));old.querySelectorAll(':scope>label').forEach(function(l){ds.appendChild(l)});s2.appendChild(ds);old.remove();
+    s2.dataset.s=2;f.classList.add('two-s');s1.querySelector('legend').tabIndex=s2.querySelector('legend').tabIndex=-1;
+    var job=mk('p','job');s2.querySelector('legend').after(job);
+    var open=function(){opts.forEach(function(o){o.hidden=false});if(more)more.remove()};
+    if(opts.length>4){opts.slice(3).forEach(function(o){o.hidden=true});more=mk('button','else','Something else?');more.type='button';s1.appendChild(more);more.addEventListener('click',function(){open();opts[3].querySelector('input').focus()})}
+    var got=function(){return f.querySelector('[name=j]:checked')};
+    function go(k,quiet){var dir=k>+f.dataset.step?1:-1,g=got();f.dataset.step=k;s1.hidden=k!=1;s2.hidden=k!=2;bk.hidden=k==1;nx.hidden=k==2||!g;sb.hidden=k!=2;no.textContent='Step '+k+' of 2';job.textContent=g?g.value:'';
+      if(quiet)return;var m=M(),cur=k==1?s1:s2;if(m)m.animate(cur,{opacity:[0,1],transform:['translateX('+(dir*24)+'px)','none']},{duration:.45,ease:EASE});
+      cur.querySelector('legend').focus({preventScroll:true});if(f.getBoundingClientRect().top<0)f.scrollIntoView({block:'start'})}
+    nx.addEventListener('click',function(){go(2)});
+    bk.addEventListener('click',function(){go(1)});
+    // a tap moves on by itself; arrow keys only choose, then Next or Enter moves on
+    var tap=0;s1.addEventListener('pointerup',function(){tap=Date.now()});
+    opts.forEach(function(o){o.querySelector('input').addEventListener('click',function(){if(Date.now()-tap<700)setTimeout(function(){go(2)},220);else nx.hidden=false})});
     // prefill from the home page's problem picker or booking card (?j=&d=&s=&u=)
     var q=new URLSearchParams(location.search);
     if(q.get('j')){var pick=function(n,v){var hit=null;f.querySelectorAll('[name='+n+']').forEach(function(r){if(r.value==v)hit=r});if(hit)hit.checked=true;return hit};
       var dj=q.get('d')||'';if(!pick('j',q.get('j'))){pick('j','Something else');dj=q.get('j')+(dj?': '+dj:'')}
-      if(q.get('u'))pick('u',q.get('u'));['s','d'].forEach(function(n){var v=n=='d'?dj:q.get(n),el=f.querySelector('[name='+n+']');if(v&&el)el.value=v});go(2)}
-    f.addEventListener('submit',function(e){e.preventDefault();var ok=true;
+      if(q.get('u'))pick('u',q.get('u'));['s','d'].forEach(function(n){var v=n=='d'?dj:q.get(n),el=f.querySelector('[name='+n+']');if(v&&el){el.value=v;ds.open=true}});
+      if(got()&&opts.indexOf(got().closest('.opt'))>2)open();go(2,true)}
+    else go(1,true);
+    f.addEventListener('submit',function(e){e.preventDefault();if(f.dataset.step==1){if(got())go(2);return}var ok=true;
       ['n','p'].forEach(function(nm){var el=f.querySelector('[name='+nm+']');var bad=!el.value.trim()||(nm=='p'&&el.value.replace(/\D/g,'').length<8);
         el.classList.toggle('bad',bad);if(bad)ok=false});
       if(!ok)return;
@@ -105,8 +120,8 @@
           if(bt)bt.disabled=false;var t=d.querySelector('a[href^="tel:"]'),p=d.createElement('p');p.className='qerr';p.setAttribute('role','alert');p.style.cssText='margin:12px 0 0;font-weight:600;color:#B42318';
           p.textContent="That didn't send. Please try again shortly"+(t?', or call us on ':'.');if(t){var a=d.createElement('a');a.href=t.getAttribute('href');a.textContent=decodeURIComponent(a.getAttribute('href').slice(4));a.style.textDecoration='underline';p.appendChild(a);p.appendChild(d.createTextNode('.'))}
           if(bt&&bt.parentNode)bt.parentNode.insertBefore(p,bt.nextSibling);else f.appendChild(p)});return}
-      else if(f.dataset.sms){var v=function(n){var el=f.querySelector('[name='+n+']:checked')||f.querySelector('[name='+n+']');return el?el.value:''};
-        location.href='sms:'+f.dataset.sms+'?&body='+encodeURIComponent('Quote request: '+v('j')+' ('+v('u')+'), '+v('s')+'. '+v('d')+' - '+v('n')+' '+v('p'))}
+      else if(f.dataset.sms){var v=function(n){var el=f.querySelector('[name='+n+']:checked')||f.querySelector('[name='+n+']:not([type=radio])');return el?el.value:''};
+        location.href='sms:'+f.dataset.sms+'?&body='+encodeURIComponent('Quote request: '+v('j')+(v('u')?' ('+v('u')+')':'')+(v('s')?', '+v('s'):'')+'. '+(v('d')?v('d')+' - ':'')+v('n')+' '+v('p'))}
       fin()});
   });
 
