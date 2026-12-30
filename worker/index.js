@@ -4,7 +4,8 @@
 // demos built by n8n or Demo Studio (POST /api/demo/build, served from KV at /demo/<slug>/),
 // live client sites (POST /api/site/live, served at /site/<slug>/ and on the client's domain),
 // the onboarding form tradies fill after paying (/start/<token>, see onboard-api.js),
-// and the page that rings a business with the AI receptionist demo (/hear/<token>/, see demo-call.js).
+// the page that rings a business with the AI receptionist demo (/hear/<token>/, see demo-call.js),
+// and the live demo Evan runs in front of a customer (/live-demo/, see live-demo.js).
 import { handleGet, handlePost, PHONE } from './domain-access.js';
 import { handleDemoBuild, serveDemo, authorised } from './demo-api.js';
 import { makeLink, handleForm, listAnswers, getAnswers } from './onboard-api.js';
@@ -14,6 +15,7 @@ import { handleGoogleFind } from './google-api.js';
 import { handleSiteRead } from './site-read.js';
 import { handleOtherList } from './industry.js';
 import { makeCallLink, handleCallPage, fetchCallRequest } from './demo-call.js';
+import { handleLiveDemo, liveDemoPage, joined, fresh, connect } from './live-demo.js';
 import { withSafetyHeaders } from './safety-headers.js';
 
 const json = (data, status, extra) => new Response(JSON.stringify(data), {
@@ -67,6 +69,8 @@ const site = {
     if (pathname === '/api/demo-call/link') return guard('demo-call', () => makeCallLink(request, env, authorised(request, env)), 'The call link could not be made.');
     if (pathname.startsWith('/api/demo-call/request/')) return guard('demo-call', () => fetchCallRequest(request, env, pathname.slice(23)), 'Could not load.');
     if (pathname.startsWith('/api/demo-call/')) return guard('demo-call', () => handleCallPage(request, env, pathname.slice(15)), 'Something went wrong. Please try again.');
+    // The live demo: a laptop and the customer's phone, joined up.
+    if (pathname === '/api/live-demo' || pathname.startsWith('/api/live-demo/')) return guard('live-demo', () => handleLiveDemo(request, env, pathname.slice(15), authorised(request, env)), 'Something went wrong. Please try again.');
     if (pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
     const theirs = pathname.match(/^\/(start|hear)\/[A-Za-z0-9_-]{22}\/?$/);   // pages for one customer, never listed or stored
     if (theirs) {
@@ -75,12 +79,17 @@ const site = {
       res.headers.set('X-Robots-Tag', 'noindex'); res.headers.set('Cache-Control', 'no-store');
       return res;
     }
+    if (/^\/live-demo\/[jp]\//.test(pathname)) {
+      const res = await liveDemoPage(request, env, pathname).catch((e) => { console.log('[live-demo] ' + e); return null; });
+      if (res) return res;
+    }
     // Static files in the repo win (including hand-built demos).
-    const asset = await env.ASSETS.fetch(request);
-    if (asset.status !== 404) return asset;
+    const room = joined(request, pathname);   // this phone is in a live demo of the business whose demo site this is
+    const asset = await env.ASSETS.fetch(room ? fresh(request) : request);
+    if (asset.status !== 404) return room ? connect(asset, room) : asset;
     if (pathname.startsWith('/demo/')) {
       const res = await serveDemo(request, env, pathname).catch((e) => { console.log('[demo] ' + e); return null; });
-      if (res) return res;
+      if (res) return room ? connect(res, room) : res;
     }
     if (pathname.startsWith('/site/')) {
       const res = await serveLivePath(request, env, pathname).catch((e) => { console.log('[site] ' + e); return null; });
@@ -94,3 +103,4 @@ const site = {
 export default {
   fetch: async (request, env, ctx) => withSafetyHeaders(await site.fetch(request, env, ctx), new URL(request.url).hostname),
 };
+export { LiveDemoRoom } from './live-demo.js';

@@ -4,7 +4,7 @@
 (function () {
   var d = document, me = d.currentScript, S = null;
   try { S = JSON.parse(me.getAttribute('data-site')); } catch (e) {}
-  var ENDPOINT = S ? '/api/site-chat' : 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-chat', STORE = S ? 'fxChat-' + S.site : 'fxChat';
+  var ENDPOINT = S ? S.api || '/api/site-chat' : 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-chat', STORE = S ? 'fxChat-' + S.site : 'fxChat';
   if (window.top !== window || !window.fetch || !window.URLSearchParams) return;
   var HELLO = "Hi, I'm Flowxel's AI assistant. Ask me about websites, prices or the free demo, or leave your details and Evan will get back to you.";
   var STARTERS = ['What does a website cost?', 'How does the free demo work?', 'Can you replace my old website?'];

@@ -264,6 +264,7 @@ dialog label.f{margin-top:16px}
               <a class="btn pri" id="sms" href="#">Text it to them</a>
               <button class="btn line" type="button" id="copyMsg">Copy message</button>
               <a class="btn line" id="open" href="#" target="_blank" rel="noopener">Open site</a>
+              <a class="btn line" id="liveDemo" href="/live-demo/" target="_blank" rel="noopener">Run live demo</a>
             </div>
             <div class="ob" id="callBox" style="margin-top:16px">
               <h3>Let them hear the AI receptionist</h3>
@@ -584,7 +585,7 @@ dialog label.f{margin-top:16px}
   }
   function done(j, lead) {
     const t = TRADES.find((x) => x.trade === j.trade) || {};
-    $('#url').value = j.url; $('#open').href = j.url;
+    $('#url').value = j.url; $('#open').href = j.url; $('#liveDemo').href = '/live-demo/?demo=' + encodeURIComponent(j.url);
     const body = fillTpl(j.name, j.url);
     const num = lead.Phone.replace(/[^\d+]/g, '');
     $('#sms').href = `sms:${num}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(body)}`;
@@ -644,7 +645,7 @@ dialog label.f{margin-top:16px}
   function paintRecent() {
     const rec = JSON.parse(localStorage.getItem(LS.recent) || '[]');
     $('#recent').innerHTML = rec.length ? rec.map((r) => `<li><i style="background:${esc(r.accent)}"></i><div><b>${esc(r.name)}</b><small>${esc(r.trade)} · ${new Date(r.at).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</small></div>
-      ${r.phone ? `<a class="btn sm" href="${esc(smsHref(r.phone, fillTpl(r.name, r.url)))}">Text</a>` : ''}<button class="btn sm line" type="button" data-copy="${esc(r.url)}">Copy link</button><a class="btn sm line" href="${esc(r.url)}" target="_blank" rel="noopener">Open</a></li>`).join('')
+      ${r.phone ? `<a class="btn sm" href="${esc(smsHref(r.phone, fillTpl(r.name, r.url)))}">Text</a>` : ''}<button class="btn sm line" type="button" data-copy="${esc(r.url)}">Copy link</button><a class="btn sm line" href="${esc(r.url)}" target="_blank" rel="noopener">Open</a><a class="btn sm line" href="/live-demo/?demo=${encodeURIComponent(r.url)}" target="_blank" rel="noopener">Live demo</a></li>`).join('')
       : '<li class="empty" style="border:0;padding:0;background:none">Every demo you build shows up here so you can find it again. The list is kept on this computer only.</li>';
   }
   $('#recent').addEventListener('click', (e) => { const b = e.target.closest('[data-copy]'); if (b) navigator.clipboard.writeText(b.dataset.copy).then(() => toast('Link copied')); });

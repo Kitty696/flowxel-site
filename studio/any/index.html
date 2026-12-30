@@ -189,7 +189,7 @@ dialog h3{font-size:22px}
       const r = job.result;
       h += workedOut(job);
       h += `<div class="url"><input readonly value="${esc(r.url)}" aria-label="Website link"><button class="btn sm" type="button" data-do="copy">Copy link</button></div>` +
-        `<div class="send"><a class="btn sm pri" data-do="sms" href="${esc(job.sms)}">Text it to them</a><button class="btn sm line" type="button" data-do="msg">Copy message</button><a class="btn sm line" href="${esc(r.url)}" target="_blank" rel="noopener">Open site</a>` +
+        `<div class="send"><a class="btn sm pri" data-do="sms" href="${esc(job.sms)}">Text it to them</a><button class="btn sm line" type="button" data-do="msg">Copy message</button><a class="btn sm line" href="${esc(r.url)}" target="_blank" rel="noopener">Open site</a><a class="btn sm line" href="/live-demo/?demo=${encodeURIComponent(r.url)}" target="_blank" rel="noopener">Run live demo</a>` +
         (r.ai_wording ? `<a class="btn sm line" href="/studio/#otherCard">Read the wording</a>` : '') +
         (!r.market || r.market === 'AU' ? `<button class="btn sm line" type="button" data-do="call">Copy AI call link</button>` : '') + '</div>' +
         (job.call ? `<div class="url"><input readonly value="${esc(job.call)}" aria-label="AI call link"><button class="btn sm" type="button" data-do="call">Copy</button><a class="btn sm line" href="${esc(job.callSms)}">Text it</a></div><p class="sub">They put in their own number and the AI receptionist rings them. Works for 30 days.</p>` : '');

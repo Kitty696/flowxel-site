@@ -1,0 +1,35 @@
+/* Shared by the laptop (index.html) and the customer's phone (phone.html). Flowxel's colours: linen page, black text, indigo only on the thing to press. */
+@font-face{font-family:"Inter Tight";font-weight:400;font-display:swap;src:url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:500;font-display:swap;src:url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:600;font-display:swap;src:url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-600-normal.woff2") format("woff2")}
+:root{--linen:#F2EDE3;--paper:#FBF9F4;--ink:#0A0A0A;--a:#2D2DFF;--ad:#1E1EDB;--wash:#EBE9F5;--rule:rgba(10,10,10,.14);--line:rgba(10,10,10,.32);--mute:rgba(10,10,10,.68);--ok:#17703D;--okw:#E2EFE3;--bad:#B3261E;--r:8px;--sans:"Inter Tight","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+body{font:400 1rem/1.45 var(--sans);color:var(--ink);background:var(--linen);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-weight:600;letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit;margin:0}
+button{cursor:pointer}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.6rem 1.1rem;border:1.5px solid var(--a);border-radius:var(--r);background:var(--a);color:#fff;font-weight:600;line-height:1.15;text-align:center;text-decoration:none}
+.btn:hover{background:var(--ad);border-color:var(--ad)}
+.btn.plain{background:none;color:var(--ink);border-color:var(--line)}
+.btn.plain:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.mute{color:var(--mute)}
+.fine{font-size:.875rem;color:var(--mute)}
+.err{color:var(--bad);font-weight:500}
+.err:empty{display:none}
+.in{width:100%;min-height:2.75rem;padding:.55rem .75rem;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:1rem}
+label.f{display:grid;gap:.3rem;font-weight:500;font-size:.9375rem}
+.bub{max-width:85%;width:fit-content;padding:.6rem .85rem;border-radius:12px;background:#fff;border:1px solid var(--rule);overflow-wrap:anywhere;white-space:pre-line}
+.bub.me{margin-left:auto;background:var(--ink);border-color:var(--ink);color:#fff}
+.lines{border-top:1px solid var(--rule)}
+.lines li{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid var(--rule)}
+.lines li.sum{font-weight:600;font-size:1.125rem;border-bottom:0}
+.lines b,.num{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.tick li{position:relative;padding:.2rem 0 .2rem 1.6rem}
+.tick li::before{content:"";position:absolute;left:.3rem;top:.5em;width:.4rem;height:.72rem;border-right:2px solid var(--a);border-bottom:2px solid var(--a);transform:rotate(42deg)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

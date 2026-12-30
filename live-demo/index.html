@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live demo | Flowxel</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="desk.css">
+</head>
+<body>
+<main id="start" class="start" hidden>
+  <form id="startForm" class="start-in" novalidate>
+    <h1>Start a live demo</h1>
+    <p class="mute">Pick the business you're meeting. They'll use their own phone as the customer, and everything shows up here.</p>
+    <label class="f">Demo website<input class="in" id="demo" list="recent" placeholder="Paste the demo link" autocomplete="off" spellcheck="false"></label>
+    <datalist id="recent"></datalist>
+    <ul id="picks" class="picks"></ul>
+    <label class="f" id="keyBox">Studio key<input class="in" id="key" type="password" autocomplete="off"></label>
+    <p class="err" id="startErr" role="alert"></p>
+    <div class="row"><button class="btn" id="go" type="submit">Start the demo</button><button class="btn plain" id="practice" type="button">Practise with a made-up plumber</button></div>
+    <p class="fine">No demo website yet? <a href="/studio/any/">Build one first</a>.</p>
+  </form>
+</main>
+
+<div id="desk" class="desk" hidden>
+  <header class="top">
+    <div class="who"><b id="biz"></b><span id="sub"></span></div>
+    <nav id="tabs" role="tablist" aria-label="Parts of the demo">
+      <button role="tab" data-tab="jobs" aria-controls="t-jobs">Enquiries <i id="count" hidden></i></button>
+      <button role="tab" data-tab="cal" aria-controls="t-cal">Calendar</button>
+      <button role="tab" data-tab="site" aria-controls="t-site">Website</button>
+      <button role="tab" data-tab="ai" aria-controls="t-ai">AI receptionist</button>
+      <button role="tab" data-tab="pack" aria-controls="t-pack">Your package</button>
+    </nav>
+    <span id="net" class="net" role="status" hidden>No internet. Still working.</span>
+    <button class="btn plain sm" id="showCode" type="button">Phone code</button>
+    <details class="more" id="more"><summary aria-label="More">More</summary><div>
+      <button type="button" id="sample">Add a sample customer</button>
+      <button type="button" id="again">Clear and start again</button>
+      <button type="button" id="full">Full screen</button>
+      <button type="button" id="end">End this demo</button>
+    </div></details>
+  </header>
+
+  <section id="t-jobs" role="tabpanel" class="panel">
+    <div id="empty" class="empty">
+      <div><h1>You be the customer.</h1>
+        <ol class="how"><li>Point your phone's camera at the code.</li><li>Your new website opens. Ask for a quote.</li><li>Watch this screen.</li></ol>
+        <p class="fine">Demo only. Nothing is really texted, emailed or charged, and what you type is deleted within a day.</p></div>
+      <figure class="qr" data-qr="join"></figure>
+    </div>
+    <div id="work" class="work" hidden>
+      <ul id="list" class="list" aria-label="Enquiries"></ul>
+      <article class="job"><div id="job"></div></article>
+      <section class="thread" aria-label="Texts with this customer">
+        <h2>Texts</h2>
+        <div id="texts" class="texts" role="log"></div>
+        <form id="say" class="say"><input class="in" id="sayIn" maxlength="500" placeholder="Text them back" aria-label="Text them back" autocomplete="off"><button class="btn" type="submit">Send</button></form>
+      </section>
+    </div>
+  </section>
+
+  <section id="t-cal" role="tabpanel" class="panel" hidden><div class="pad"><div class="ph"><h1>This week's jobs</h1><span class="tag" data-tag="bookings"></span></div><div id="cal" class="cal"></div></div></section>
+
+  <section id="t-site" role="tabpanel" class="panel" hidden>
+    <div class="site"><iframe id="frame" title="Their website"></iframe><aside><iframe id="frameP" title="Their website on a phone" tabindex="-1"></iframe></aside></div>
+  </section>
+
+  <section id="t-ai" role="tabpanel" class="panel" hidden>
+    <div class="empty"><div><h1>Hear it answer your phone.</h1>
+      <ol class="how"><li>Scan the code and type in your own number.</li><li>It rings you within a minute. Say yes when it asks.</li><li>Pretend to be one of your customers.</li></ol>
+      <p class="fine">It's an AI and the call is recorded. It rings Australian numbers between 8am and 9pm.</p></div>
+      <figure class="qr" data-qr="call"></figure></div>
+    <p id="noCall" class="nocall" hidden></p>
+  </section>
+
+  <section id="t-pack" role="tabpanel" class="panel" hidden><div class="pad pack">
+    <form id="packForm"><h1>Your package</h1><fieldset id="sites"><legend>Website, paid once</legend></fieldset><fieldset id="plans"><legend>Monthly plan</legend></fieldset></form>
+    <aside id="sum" class="sum"></aside>
+  </div></section>
+</div>
+
+<dialog id="codeDlg"><form method="dialog"><h2>Scan to be the customer</h2><figure class="qr" data-qr="join"></figure><p><button class="btn plain" type="button" id="copyLink">Copy the link</button> <button class="btn">Close</button></p></form></dialog>
+<dialog id="bookDlg"><form method="dialog"><h2>Pick a time</h2><div id="slots" class="cal"></div><p><button class="btn plain">Cancel</button></p></form></dialog>
+<dialog id="quoteDlg"><form id="quoteForm" novalidate><h2>Quote</h2><div id="items" class="items"></div><p class="row"><button class="btn plain sm" type="button" id="addItem">Add a line</button><b class="num" id="qTotal"></b></p><p class="err" id="qErr" role="alert"></p><p class="row"><button class="btn plain" type="button" id="qCancel">Cancel</button><button class="btn" type="submit">Send the quote</button></p></form></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript>This page needs JavaScript.</noscript>
+<script src="qr.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
