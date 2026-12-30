@@ -17,7 +17,7 @@
   function ask() { if (!waiting) { waiting = true; requestAnimationFrame(move); } }
   addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); move();
   // a preview: the form checks itself and says what would happen, and sends nothing
-  var f = d.querySelector('form');
+  var f = d.querySelector('main form');
   if (f) f.addEventListener('submit', function (e) {
     e.preventDefault(); var er = f.querySelector('.err'), miss = !f.n.value.trim() ? f.n : !f.p.value.trim() ? f.p : null;
     if (miss) { er.hidden = false; miss.focus(); return; }
