@@ -1,0 +1,32 @@
+/* Shared by the visitor's page and the sales desk. Flowxel brand: linen page, black text, indigo for the one thing to press. */
+@font-face { font-family: "Inter Tight"; font-weight: 400; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 500; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 600; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/files/inter-tight-latin-600-normal.woff2") format("woff2"); }
+:root { --linen: #F2EDE3; --paper: #FBF9F4; --ink: #0A0A0A; --indigo: #2D2DFF; --indigo-d: #1E1EDB; --wash: #EBE9F5; --rule: rgba(10,10,10,.14); --line: rgba(10,10,10,.32); --mute: rgba(10,10,10,.68); --ok: #1B7F46; --bad: #B42318; --r: 8px; --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 1.0625rem/1.5 var(--sans); color: var(--ink); background: var(--linen); }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -.025em; line-height: 1.1; text-wrap: balance; }
+a { color: inherit; text-underline-offset: .22em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; border-radius: 4px; }
+[hidden] { display: none !important; }
+.fine { font-size: .875rem; line-height: 1.45; color: var(--mute); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .75rem 1.25rem; border: 1.5px solid var(--indigo); border-radius: var(--r); background: var(--indigo); color: #fff; font-weight: 600; line-height: 1.15; text-align: center; text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--indigo-d); border-color: var(--indigo-d); }
+.btn.plain { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn.plain:hover { background: var(--ink); color: var(--linen); }
+.btn.stop { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn:disabled { opacity: .55; cursor: default; }
+.f { display: grid; gap: .35rem; font-size: .9375rem; font-weight: 500; }
+.f small { font-size: inherit; font-weight: 400; color: var(--mute); }
+.in { width: 100%; min-height: 3rem; padding: .65rem .8rem; font-size: 1.0625rem; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.in:focus { outline: 2px solid var(--indigo); outline-offset: 1px; border-color: var(--indigo); }
+.in.err { border-color: var(--bad); outline: 2px solid var(--bad); }
+.msg { color: var(--bad); } .msg:empty { display: none; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.dot { flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--line); }
+.dot.on { background: var(--ok); }
+video { display: block; width: 100%; height: 100%; object-fit: cover; background: #17171A; }
+video.me { transform: scaleX(-1); }

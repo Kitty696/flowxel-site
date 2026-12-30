@@ -6,6 +6,7 @@ const FRAMES = "frame-ancestors 'self' https://flowxel.com https://*.flowxel.com
 const OURS = /(^|\.)flowxel\.com$/;
 
 export function withSafetyHeaders(res, hostname) {
+  if (res.webSocket) return res;             // a live connection, not a page. Copying it would drop the connection
   const out = new Response(res.body, res);   // answers from storage and redirects can't be changed, so copy first
   const add = (k, v) => { if (!out.headers.has(k)) out.headers.set(k, v); };
   add('X-Content-Type-Options', 'nosniff');

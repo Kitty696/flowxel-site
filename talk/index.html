@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Talk to someone now | Flowxel</title>
+<meta name="description" content="Talk to a person at Flowxel about a website for your business, by video or voice, straight from this page.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2EDE3">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/talk/talk.css">
+<style>
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1.1rem, 5vw, 3.5rem); border-bottom: 1px solid var(--rule); }
+.top .logo { width: 7.6rem; line-height: 0; } .top svg { width: 100%; height: auto; }
+.top .tel { font-weight: 500; text-decoration: none; white-space: nowrap; }
+.page { display: grid; gap: 2.25rem 4.5rem; width: min(100% - clamp(2.2rem, 10vw, 7rem), 68rem); margin: 0 auto; padding: clamp(1.75rem, 6vw, 4.5rem) 0 4rem; }
+h1 { font-size: clamp(2.2rem, 6.4vw, 3.9rem); line-height: 1; letter-spacing: -.035em; }
+.lead { margin-top: 1.1rem; max-width: 32rem; font-size: clamp(1.0625rem, 1.6vw, 1.25rem); line-height: 1.45; color: var(--mute); }
+.know { list-style: none; display: grid; gap: .55rem; margin-top: 1.6rem; padding-top: 1.3rem; border-top: 1px solid var(--rule); max-width: 32rem; }
+.know li { position: relative; padding-left: 1.6rem; }
+.know li::before { content: ""; position: absolute; left: .25rem; top: .36em; width: .38rem; height: .68rem; border-right: 2px solid var(--indigo); border-bottom: 2px solid var(--indigo); transform: rotate(42deg); }
+.card { display: grid; gap: 1rem; align-content: start; padding: clamp(1.2rem, 4vw, 1.9rem); background: var(--paper); border: 1px solid var(--ink); border-radius: var(--r); }
+.card h2 { font-size: 1.5rem; }
+.card .btn { width: 100%; min-height: 3.5rem; font-size: 1.125rem; }
+.stack { display: grid; gap: 1rem; }
+.here { display: flex; align-items: center; gap: .6rem; font-weight: 500; }
+/* On a phone the button comes straight after the headline, and the reasons go below it. */
+.card { order: 1; } .know { order: 2; }
+@media (min-width: 56rem) { .page { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); grid-template-rows: auto 1fr; align-items: start; } .card { grid-column: 2; grid-row: 1 / 3; } .know { grid-column: 1; margin-top: 0; } }
+@media (max-width: 55.99rem) { .page { gap: 1.6rem; } .know { margin-top: 0; } }
+
+.ring { display: grid; justify-items: start; gap: 1rem; }
+.pulse { width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--indigo); animation: pulse 1.5s ease-out infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(45,45,255,.4); } 100% { box-shadow: 0 0 0 1.4rem rgba(45,45,255,0); } }
+
+/* The call. The salesperson fills the screen until they show something, then moves to a corner. */
+#call { position: fixed; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #17171A; color: #fff; }
+.stage { position: relative; min-height: 0; overflow: hidden; }
+.rep { position: absolute; inset: 0; }
+.rep .tag, .mine .tag { position: absolute; left: .6rem; bottom: .6rem; padding: .15rem .6rem; border-radius: 4px; background: rgba(10,10,10,.7); font-size: .875rem; }
+.hello { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .6rem; padding: 1.5rem; text-align: center; background: var(--linen); color: var(--ink); }
+.hello h2 { font-size: clamp(1.8rem, 6vw, 3rem); } .hello p { max-width: 26rem; color: var(--mute); }
+.mine { position: absolute; right: .8rem; top: .8rem; width: clamp(5.5rem, 22vw, 10rem); aspect-ratio: 3 / 4; border-radius: var(--r); overflow: hidden; border: 1px solid rgba(255,255,255,.35); z-index: 3; }
+.shown { position: absolute; inset: 0; background: #fff; color: var(--ink); overflow: auto; }
+.shown iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.showing .rep { inset: auto .8rem .8rem auto; width: clamp(6.5rem, 26vw, 15rem); aspect-ratio: 4 / 3; border-radius: var(--r); overflow: hidden; z-index: 3; box-shadow: 0 10px 30px -10px rgba(0,0,0,.6); }
+.showing .rep .hello h2 { font-size: 1rem; } .showing .rep .hello p { display: none; }
+.showing .rep .tag { left: .35rem; bottom: .35rem; font-size: .75rem; }
+.showing .mine { display: none; }
+.signing .rep { inset: .8rem .8rem auto auto; width: clamp(5.5rem, 24vw, 11rem); }
+.note { position: absolute; left: 50%; top: .8rem; transform: translateX(-50%); z-index: 4; width: max-content; max-width: calc(100% - 2rem); padding: .5rem .9rem; border-radius: 6px; background: var(--ink); color: #fff; font-size: .9375rem; }
+.keys { display: flex; justify-content: center; align-items: center; gap: .6rem; padding: .7rem .8rem calc(.7rem + env(safe-area-inset-bottom, 0px)); background: #0A0A0A; }
+.keys .btn { min-width: 6.4rem; border-color: rgba(255,255,255,.5); background: transparent; color: #fff; }
+.keys .btn[aria-pressed="true"] { background: #fff; color: var(--ink); }
+.keys .btn.stop { background: var(--bad); border-color: var(--bad); }
+.keys time { min-width: 3.2rem; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.75); }
+.deal { width: min(100% - 2.2rem, 36rem); margin: 0 auto; padding: 1.5rem 0 2.5rem; display: grid; gap: 1.1rem; }
+.deal h2 { font-size: 1.9rem; padding-right: 6.5rem; min-height: 5rem; }
+.deal dl { display: grid; margin: 0; border-top: 1px solid var(--ink); }
+.deal dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--rule); }
+.deal dt { color: var(--mute); } .deal dd { margin: 0; font-weight: 600; text-align: right; }
+.deal .words { padding: 1rem; background: var(--linen); border-radius: 6px; }
+.tick { display: flex; gap: .7rem; align-items: flex-start; cursor: pointer; }
+.tick input { flex: none; width: 1.4rem; height: 1.4rem; margin: .1rem 0 0; accent-color: var(--indigo); }
+@media (max-width: 26rem) { .keys .btn { min-width: 0; padding: .7rem .85rem; } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="/"><svg viewBox="0 0 1080 276.44" role="img" aria-label="Flowxel"><path d="M434.37,81.69c7.31-.27,14.7-.34,21.94.92.36-6.65.54-13.32,1.63-19.9a81.9,81.9,0,0,0-22.22-2.6c-11.85-.34-24.52,2.47-32.84,11.51-10.05,10.15-9.56,25.35-9.29,38.58-6.19,0-12.37,0-18.56-.08.08,7,0,14.06,0,21.1,6.21,0,12.43.07,18.65,0-.41,21.8.55,43.58.23,65.37a106.38,106.38,0,0,0,.13,17.12c8.44-.13,16.88,0,25.32,0-.16-27.5,0-55-.11-82.49,12.38.07,24.76,0,37.15,0,.15-7,0-14.06.17-21.09-12.42,0-24.83,0-37.24,0,.08-6-.24-12,1-17.93A15.14,15.14,0,0,1,434.37,81.69Z"/><path d="M503.91,61.91c-8.6.25-17.22,0-25.82.08.11,50.55-.11,101.1.11,151.65,8.58,0,17.16.07,25.75,0Q503.68,137.79,503.91,61.91Z"/><path d="M1080,62c-8.59,0-17.16,0-25.74.13.18,50.5.1,101,.1,151.5,8.52.07,17,0,25.57,0C1080,163.08,1079.78,112.53,1080,62Z"/><path d="M604.55,113.11c-11.31-5.46-24.36-6.45-36.67-4.75-17.47,2.72-34.14,13.79-41.15,30.36-9.82,22-4.16,50.46,14.94,65.67,15.11,11.78,35.86,14.44,54.11,9.82a51.57,51.57,0,0,0,27.28-17.34c12.06-15.93,15.07-38.29,7.43-56.78C625.8,128.15,616.12,118.49,604.55,113.11Zm-2,69.93c-10.82,14.85-35.86,15.61-47.27,1.11-6.91-7.54-8.19-18.46-7.12-28.24a30.26,30.26,0,0,1,20.67-25.5c12.57-3.78,27.79.39,34.78,12C611.23,154.55,610.82,171.31,602.58,183Z"/><path d="M972.07,108c-11.77,1.37-23.82,5.77-32.06,14.59-24,23-19.8,69.14,9.63,85.74,13.54,8.38,30.21,8.87,45.58,7.07a51.79,51.79,0,0,0,31.21-16.18c-4.63-5.35-9.54-10.45-14-16-10.05,11.2-26.41,13.79-40.53,10.49A31.11,31.11,0,0,1,949.79,171c27.51.13,55-.05,82.55,0,2.26-16.93-1.09-35.91-13.56-48.36C1007.13,110,988.63,106.34,972.07,108Zm-22.51,45.33c1.8-9.76,8.08-18.76,17.35-22.7a36.82,36.82,0,0,1,23.42-.76c9.84,3.53,16.88,13.1,17.94,23.42C988.69,153.35,969.12,153.23,949.56,153.35Z"/><path d="M780.89,111.78c-7.83,22.61-16.2,45-23.8,67.71-7.44-22.64-15.17-45.19-23-67.72-7.34-.15-14.67-.12-22,0-7.64,22.53-16.19,44.77-23,67.57-3.08-8.62-5.84-17.34-8.73-26-4.21-14.07-9.76-27.69-14.14-41.69-9.23-.06-18.46.16-27.68,0q18.17,51.17,37.31,102c8,0,16,.09,24.09-.05q10.9-32.81,22.85-65.29c7.66,21.76,15.11,43.58,22.7,65.36,8.12,0,16.26,0,24.41-.06,2.83-6.88,5.36-13.87,7.69-20.94,10-26.94,20-53.89,29.66-81C798.52,111.76,789.71,111.61,780.89,111.78Z"/><path d="M914.22,119.61a90.58,90.58,0,0,1,6.76-7.88c-10.16,0-20.31,0-30.46.08-7.57,10.4-16,20.1-23.84,30.31-7.43-10.33-15.64-20.1-23.13-30.36-10.55-.15-21.09,0-31.64,0,13.43,16.21,26.08,33.06,39.25,49.51-14.83,17.08-28.76,34.91-43.22,52.31,10.37.16,20.75,0,31.14.09,8.46-11.77,17.66-23,26.86-34.21,8.87,11.23,17.7,22.52,26.22,34,10.51.56,21.09.06,31.64,0C910,195.57,895.67,178.11,882,160.11,892.32,146.28,903.82,133.37,914.22,119.61Z"/><path d="M145.91,80.14c4.37-3.65,8.38-7.88,13.27-10.84,32.62-.32,65.23,0,97.86-.18C283.43,45.81,310.53,23.31,337.36.51,322.31-.31,307.25.14,292.2.07,246.11,0,200,.09,154,0,102.51,43.1,51.62,86.86,0,129.73c12.58,10.83,25,21.77,37.55,32.66,2,1.18,3.76,5.21,6.43,3.76,12.83-10,24.86-21,37.48-31.27Q113.79,107.64,145.91,80.14Z"/><path d="M273.27,87.49c-38.31.12-76.6-.14-114.89.12q-52.27,44-103.93,88.72c13.38,11.44,26.63,23,40,34.55q33.33-28.26,66.55-56.64c16.34.08,32.67.21,49-.1,25.41-22.42,51.43-44.16,77-66.38C282.41,87.42,277.83,87.46,273.27,87.49Z"/><path d="M164.16,171.59c-19.31,16.51-38.78,32.83-58,49.44,21.61,18.51,42.87,37.47,65,55.41,19.93-17,39.93-34,59.77-51.16C210,207,189.07,188.61,168,170.45,166.71,168.69,165.25,170.84,164.16,171.59Z"/></svg></a><a class="tel" href="tel:+61473953853">0473 953 853</a></header>
+
+<main class="page" id="page">
+  <div class="intro">
+    <h1 id="head">Talk to us about your website.</h1>
+    <p class="lead" id="lead">Speak to a person at Flowxel about what your business needs and what it costs.</p>
+  </div>
+    <ul class="know">
+      <li>See examples and prices on your screen while you talk</li>
+      <li>Your camera stays off unless you turn it on</li>
+      <li>Nothing to install, and the call isn't recorded</li>
+    </ul>
+
+  <section class="card" id="box" aria-live="polite">
+    <p id="checking">Checking who's in&hellip;</p>
+
+    <form id="join" novalidate hidden>
+      <div class="stack">
+        <p class="here"><span class="dot on"></span>Someone's here now</p>
+        <label class="f">Your first name<input class="in" name="name" autocomplete="given-name" maxlength="40"></label>
+        <label class="f">Your phone number <small>In case the call drops out</small><input class="in" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24"></label>
+        <label class="f"><span>What your business does <small>(optional)</small></span><input class="in" name="work" autocomplete="organization-title" maxlength="60" placeholder="Plumber in Dubbo"></label>
+        <p class="msg" id="joinMsg" role="alert"></p>
+        <button class="btn" type="submit" id="go">Talk to someone now</button>
+        <p class="fine">Your browser will ask to use your microphone. By starting a call you agree to us ringing you back on this number if we get cut off or miss you. <a href="/privacy">Privacy policy</a></p>
+      </div>
+    </form>
+
+    <div class="ring" id="ringing" hidden>
+      <div class="pulse" aria-hidden="true"></div>
+      <h2>Ringing us now</h2>
+      <p>Stay on this page. We can't hear you until we answer.</p>
+      <button class="btn plain" type="button" id="stopRing">Cancel</button>
+    </div>
+
+    <div id="mic" class="stack" hidden>
+      <h2>We can't use your microphone</h2>
+      <p id="micMsg"></p>
+      <a class="btn" href="tel:+61473953853">Ring us on 0473 953 853</a>
+      <button class="btn plain" type="button" id="copy">Copy this page's link</button>
+      <button class="btn plain" type="button" id="retry">Try again</button>
+    </div>
+
+    <form id="back" novalidate hidden>
+      <div class="stack">
+        <h2 id="backHead">Nobody's free right this minute</h2>
+        <p id="backMsg">Leave your number and we'll ring you, or ring us on <a href="tel:+61473953853">0473 953 853</a>.</p>
+        <label class="f">Your first name<input class="in" name="name" autocomplete="given-name" maxlength="40"></label>
+        <label class="f">Your phone number<input class="in" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24"></label>
+        <label class="f"><span>What your business does <small>(optional)</small></span><input class="in" name="work" maxlength="60" placeholder="Plumber in Dubbo"></label>
+        <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <p class="msg" id="backErr" role="alert"></p>
+        <button class="btn" type="submit" id="backGo">Ring me back</button>
+        <p class="fine">By sending this you agree to us calling, emailing or texting you about your enquiry. <a href="/privacy">Privacy policy</a></p>
+      </div>
+    </form>
+
+    <div id="done" class="stack" hidden><h2 id="doneHead" tabindex="-1"></h2><p id="doneMsg"></p><button class="btn" type="button" id="doneSave" hidden>Save a copy of what you agreed</button></div>
+  </section>
+</main>
+
+<section id="call" class="ph-no-autocapture" aria-label="Your call" hidden>
+  <div class="stage" id="stage">
+    <div class="shown" id="shown" hidden></div>
+    <div class="rep"><video id="repVideo" autoplay playsinline></video><div class="hello" id="hello"><h2 id="helloHead"></h2><p id="helloMsg"></p></div><span class="tag" id="repName"></span></div>
+    <div class="mine" id="mine" hidden><video id="myVideo" class="me" autoplay playsinline muted></video><span class="tag">You</span></div>
+    <p class="note" id="note" role="status" hidden></p>
+  </div>
+  <div class="keys"><time id="time">0:00</time><button class="btn" type="button" id="mute" aria-pressed="false">Mute</button><button class="btn" type="button" id="cam" aria-pressed="false">Camera on</button><button class="btn stop" type="button" id="end">End</button></div>
+</section>
+<script src="/measure.js" defer></script>
+<script type="module" src="/talk/visitor.js"></script>
+</body>
+</html>
