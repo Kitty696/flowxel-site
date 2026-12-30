@@ -7,7 +7,7 @@ const LS = { key: 'fx.studio.key', me: 'fx.studio.me' };   // the same key and n
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids); return e; };
 const money = (c) => '$' + (c / 100).toFixed(2).replace(/\.00$/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
-let link = null, peer = null, tracks = {}, free = false, call = null, waiting = [], started = 0, tick = 0, theirCam = false, wanted = false, tries = 0, last = null, wake = null, ringer = null, taking = false, dropped = false;
+let link = null, peer = null, tracks = {}, free = false, call = null, waiting = [], started = 0, tick = 0, theirCam = false, wanted = false, tries = 0, last = null, wake = null, ringer = null, taking = false, dropped = false, ending = '', demo = '', unsaved = false, mine = false;
 
 // ---- opening the desk
 const sign = $('sign').elements;
@@ -24,7 +24,7 @@ $('sign').addEventListener('submit', async (e) => {
 });
 // The page was reloaded in the middle of a call: go straight back to it.
 const resume = sessionStorage.getItem('fx.talk.call');
-if (resume && sign.name.value) setTimeout(async () => { if (await devices()) { free = true; $('sign').requestSubmit(); } });
+if (resume && sign.name.value) setTimeout(async () => { if (await devices()) { free = sessionStorage.getItem('fx.talk.free') === '1'; sound(); $('sign').requestSubmit(); } });
 
 async function open() {
   try {
@@ -34,7 +34,7 @@ async function open() {
     if (!r.ok) throw new Error(j.error || r.status);
     if (link) link.close();
     link = connect('/api/talk/desk?' + new URLSearchParams({ ticket: j.ticket, name: sign.name.value.trim() }), {
-      onOpen: () => { tries = 0; warn(''); const old = call ? call.id : sessionStorage.getItem('fx.talk.call'); if (old) link.send({ t: 'again', call: old }); link.send({ t: 'free', on: free }); paint(); }, onMessage: hear, onClose: again });
+      onOpen: () => { tries = 0; taking = false; warn(''); const old = call ? call.id : sessionStorage.getItem('fx.talk.call'); if (ending) { link.send({ t: 'end', call: ending }); ending = ''; } if (old) link.send({ t: 'again', call: old }); mine = unsaved; if (unsaved) saveScript(); link.send({ t: 'free', on: free }); paint(); }, onMessage: hear, onClose: again });
     return true;
   } catch (x) { $('signMsg').textContent = "The desk couldn't open. Check your connection and try again."; return false; }
 }
@@ -48,11 +48,12 @@ function warn(t) { const x = t || relayWarn; $('warnText').textContent = x; $('w
 
 // ---- taking calls or not
 $('free').onclick = async () => {
-  if (free) { free = false; link.send({ t: 'free', on: false }); quiet(); if (!call) shut(); return paint(); }
+  if (free) { setFree(false); link.send({ t: 'free', on: false }); quiet(); if (!call) shut(); return paint(); }
   if (!(await devices())) return;
   sound(); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
-  free = true; link.send({ t: 'free', on: true }); awake(); paint(); list();
+  setFree(true); link.send({ t: 'free', on: true }); awake(); paint(); list();
 };
+function setFree(on) { free = on; sessionStorage.setItem('fx.talk.free', on ? '1' : ''); }
 async function devices() {
   if (tracks.audio && tracks.audio.readyState === 'live') return true;
   const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
@@ -77,16 +78,20 @@ function paint() {
   $('stateText').textContent = !live ? 'Not connected' : call ? 'On a call' : free ? 'Taking calls' : 'Not taking calls';
   $('free').textContent = free ? 'Stop taking calls' : 'Start taking calls'; $('free').classList.toggle('plain', free);
   $('queue').hidden = !!call; $('call').hidden = !call;
-  for (const b of $('shows').children) b.disabled = !call;
-  for (const b of [$('dealGo'), $('other').querySelector('button')]) b.disabled = !call;
+  for (const b of [...$('shows').children, $('dealGo'), $('other').querySelector('button')]) b.disabled = !call || !live;
   document.title = call ? 'On a call | Flowxel' : waiting.length && free ? `(${waiting.length}) Someone's waiting | Flowxel` : 'Sales desk | Flowxel';
 }
 
 // ---- ringing
 let audio = null;
-function sound() { if (!audio && window.AudioContext) audio = new AudioContext(); if (audio && audio.state === 'suspended') audio.resume(); }
+function sound() {
+  if (!audio && window.AudioContext) { audio = new AudioContext(); audio.onstatechange = () => { if (!waiting.length) list(); }; }
+  if (audio && audio.state !== 'running') audio.resume().catch(() => {});
+}
+// Browsers keep a page silent until something on it is pressed, so after a reload the first press turns the ringing back on.
+for (const e of ['pointerdown', 'keydown']) document.addEventListener(e, () => { if (free) sound(); });
 function beep() {
-  if (!audio) return;
+  if (!audio || audio.state !== 'running') return;
   for (const [at, hz] of [[0, 660], [.18, 880], [.5, 660], [.68, 880]]) {
     const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
     o.frequency.value = hz; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.25, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .16);
@@ -96,7 +101,7 @@ function beep() {
 function quiet() { clearInterval(ringer); ringer = null; }
 function list() {
   const box = $('list'); box.replaceChildren();
-  if (!waiting.length) box.append(el('p', { className: 'fine', textContent: free ? "Nobody yet. Keep this page open and you'll hear it ring." : 'Press Start taking calls so the button shows on the website.' }));
+  if (!waiting.length) box.append(el('p', { className: 'fine', textContent: free ? (audio && audio.state === 'running' ? "Nobody yet. Keep this page open and you'll hear it ring." : 'Nobody yet. Press anywhere on this page so it can ring out loud.') : 'Press Start taking calls so the button shows on the website.' }));
   for (const g of waiting) {
     const b = el('button', { className: 'btn', type: 'button', textContent: 'Answer' });
     b.onclick = async () => { b.disabled = true; sound(); if (!(await devices())) { b.disabled = false; return; } taking = true; quiet(); link.send({ t: 'take', id: g.id }); };
@@ -115,7 +120,8 @@ function tell(g) {
 // ---- messages
 function hear(m) {
   if (m.t === 'hello') {
-    if (document.activeElement !== $('script')) $('script').value = m.script;
+    if (!mine && document.activeElement !== $('script')) $('script').value = m.script;   // what was typed while cut off wins
+    mine = false;
     log(m.log);
     relayWarn = m.relay ? '' : 'No relay is set up yet. Calls to some mobile networks will not connect, and a caller could work out your internet address. Fine for testing, not for ads.';
     return warn('');
@@ -131,6 +137,7 @@ function hear(m) {
   if (m.t === 'bad-page') { $('showMsg').textContent = 'Only public flowxel.com pages can be shown.'; return; }
   if (m.t === 'agreed') return agreed(m.agreed);
   if (m.t === 'dropped') {
+    taking = false;
     if (m.call && !call) { begin(m); if (m.agreed) agreed(m.agreed); preview(m.show); list(); }
     dropped = true; return face();
   }
@@ -144,6 +151,7 @@ function begin(m) {
   call = { id: m.call, ...m.guest, agreed: m.agreed };
   sessionStorage.setItem('fx.talk.call', m.call);
   if (!first) return;
+  demo = ''; $('other').elements.path.value = '';   // nothing carries over from the last customer
   started = Math.min(Date.now(), m.since || Date.now()); clearInterval(tick); tick = setInterval(() => { $('time').textContent = clock((Date.now() - started) / 1000); }, 1000);
   $('after').hidden = true; $('dealDone').hidden = true;
   $('who').textContent = call.name;
@@ -157,6 +165,7 @@ function talk(m) {
     onStream: (s) => { const v = $('them'); if (v.srcObject !== s) v.srcObject = s; v.play().catch(() => {}); }, onState: (s) => { face(); if (/failed|disconnected/.test(s)) link.check(); } });
   link.send({ t: 'cam', on: !!tracks.video });
   if (m.agreed) agreed(m.agreed);
+  if (!m.relay && !relayWarn) warn("The relay isn't answering, so this call is going direct. The caller could work out your internet address, and some mobile networks won't connect.");
   preview(m.show); face(); list();
 }
 function face() {
@@ -170,16 +179,17 @@ $('cam').onclick = async () => {
   $('cam').disabled = true;
   try {
     if (tracks.video) { tracks.video.stop(); if (peer) await peer.setTrack('video', null); tracks.video = null; }
-    else { const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } }); tracks.video = s.getVideoTracks()[0]; $('me').srcObject = s; if (peer) await peer.setTrack('video', tracks.video); }
+    else { const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } }); if (!call && !free) { s.getTracks().forEach((t) => t.stop()); $('cam').disabled = false; return; } tracks.video = s.getVideoTracks()[0]; $('me').srcObject = s; if (peer) await peer.setTrack('video', tracks.video); }
   } catch (e) { warn("Your camera couldn't be turned on. Close other apps using it and try again."); }
   camButton(); link.send({ t: 'cam', on: !!tracks.video }); $('cam').disabled = false;
 };
-$('end').onclick = () => link.send({ t: 'end' });
+// Hangs up here straight away, even if we're cut off from flowxel.com, and tells the other side as soon as we can.
+$('end').onclick = () => { if (!call) return; if (link.live) link.send({ t: 'end', call: call.id }); else ending = call.id; done(false); };
 
 function done(theyLeft) {
-  sessionStorage.removeItem('fx.talk.call');
-  if (!call) return;
-  last = { ...call, secs: Math.round((Date.now() - started) / 1000) }; call = null; dropped = false;
+  sessionStorage.removeItem('fx.talk.call'); taking = false;
+  if (!call) return list();
+  last = { ...call, secs: Math.round((Date.now() - started) / 1000) }; call = null; dropped = false; warn('');
   if (peer) { peer.close(); peer = null; } clearInterval(tick); $('them').srcObject = null;
   if (tracks.audio) { tracks.audio.enabled = true; $('mute').textContent = 'Mute'; $('mute').setAttribute('aria-pressed', 'false'); }
   $('afterText').textContent = `${last.name}, ${last.phone}. ${theyLeft ? 'They hung up' : 'You ended it'} after ${clock(last.secs)}.`;
@@ -207,7 +217,8 @@ $('shows').addEventListener('click', (e) => {
 $('other').addEventListener('submit', (e) => { e.preventDefault(); if (!call) return; const v = e.target.elements.path.value.trim().replace(/^(https?:\/\/)?(www\.)?flowxel\.com/i, '').split(/[?#]/)[0]; $('showMsg').textContent = ''; link.send({ t: 'show', kind: 'page', path: v }); });
 let seen = '';
 function preview(s) {
-  const box = $('see'), kind = s ? s.kind : 'none', id = JSON.stringify(s);
+  const box = $('see'), kind = s ? s.kind : 'none', id = JSON.stringify(s), theirs = kind === 'page' && s.path.match(/^\/demo\/([a-z0-9][a-z0-9-]{0,79})\/?/);
+  if (theirs) demo = theirs[1];   // the payment is matched to the demo they were shown on this call
   for (const b of $('shows').children) b.setAttribute('aria-pressed', String(kind === 'none' ? b.dataset.show === 'none' : kind === 'page' && b.dataset.show === s.path));
   if (id === seen && box.children.length) return; seen = id;
   if (kind === 'page') box.replaceChildren(el('iframe', { src: s.path, title: 'What the customer sees' }));
@@ -231,14 +242,14 @@ function total() { const d = chosen(); $('dealTotal').textContent = `${money(d.t
 $('dealSite').onchange = $('dealPlan').onchange = total;
 $('dealGo').onclick = () => {
   if (!call || !pay) return;
-  const m = $('other').elements.path.value.match(/\/demo\/([a-z0-9][a-z0-9-]{0,79})/);
-  link.send({ t: 'show', kind: 'deal', deal: { ...chosen(), demo: m ? m[1] : '' } });
+  link.send({ t: 'show', kind: 'deal', deal: { ...chosen(), demo } });
 };
 function agreed(a) { if (call) call.agreed = a; $('dealDone').textContent = `${a.name} agreed at ${new Date(a.at).toLocaleTimeString('en-AU', { timeStyle: 'short' })}. They have a button to pay. Check Stripe before you say it's paid.`; $('dealDone').hidden = false; }
 
 // ---- script and recent calls
 let typing = 0;
-$('script').addEventListener('input', () => { clearTimeout(typing); $('scriptMsg').textContent = ''; typing = setTimeout(() => link.send({ t: 'script', text: $('script').value }), 900); });
+$('script').addEventListener('input', () => { clearTimeout(typing); $('scriptMsg').textContent = ''; typing = setTimeout(saveScript, 900); });
+function saveScript() { unsaved = !(link && link.live); if (unsaved) $('scriptMsg').textContent = 'Not saved yet. It will be when the connection is back.'; else link.send({ t: 'script', text: $('script').value }); }
 function log(rows) {
   const box = $('log'); box.replaceChildren();
   if (!rows.length) box.append(el('li', { textContent: 'No calls yet.' }));

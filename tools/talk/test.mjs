@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import site, { LiveCallDesk } from '../../worker/index.js';
-import { pagePath, readDeal, iceServers, agreeWords } from '../../worker/live-call.js';
+import { pagePath, readDeal, iceServers, agreeWords, sameAddress } from '../../worker/live-call.js';
 
 // ---- stand-ins for what Cloudflare provides
 class Socket {
@@ -84,22 +84,46 @@ assert(live.indexOf('TALK_OPEN') > live.indexOf('"previews"'), 'TALK_OPEN is for
   await say(w, g, { t: 'agree', id: first.id, name: 'Sam Tester' }); assert(!g.last('agreed'));   // the offer changed under them
   await say(w, b, { t: 'show', kind: 'deal', deal }); assert.equal(g.last('show').show.id, now.id);    // another desk can't change it
   await say(w, g, { t: 'agree', id: now.id, name: 'Sam Tester' }); assert.match(a.last('agreed').agreed.words, /\$500 is due today, including GST, then \$88 a month/);
-  await say(w, g, { t: 'agree', id: now.id, name: 'Someone Else' }); assert.equal(g.got.filter((m) => m.t === 'agreed').length, 1);
+  await say(w, g, { t: 'agree', id: now.id, name: 'Someone Else' }); assert.equal(g.last('agreed').agreed.name, 'Sam Tester');   // the answer is repeated, not changed
+  await say(w, a, { t: 'show', kind: 'deal', deal: { ...deal, today: 60000 } }); await say(w, g, { t: 'agree', id: g.last('show').show.id, name: 'Sam Tester' });   // a new offer needs a new yes, and both are kept
+  assert.equal(g.last('agreed').agreed.deal.today, 60000); assert.equal(g.last('agreed').agreed.earlier[0].deal.today, 50000);
 
   // dropping out and coming back
   const id = row.id; g.close(); w.desk.webSocketClose(g); assert(a.last('dropped'));
-  const wrong = await visitor(w); await say(w, wrong, { ...SAM, name: '', again: 'A'.repeat(22) }); assert(wrong.last('no'));
-  const g2 = await visitor(w); a.got = []; await say(w, g2, { t: 'join', again: id }); assert(g2.last('matched') && a.last('matched')); assert.equal(a.last('matched').agreed.name, 'Sam Tester');
+  const wrong = await visitor(w); await say(w, wrong, { ...SAM, name: '', again: 'A'.repeat(22) }); assert(wrong.last('ended') && !wrong.last('ended').agreed);
+  const g2 = await visitor(w); a.got = []; await say(w, g2, { t: 'join', again: id }); assert.equal(g2.last('matched').agreed.deal.today, 60000); assert.equal(a.last('matched').agreed.name, 'Sam Tester');
   a.close(); w.desk.webSocketClose(a); assert(g2.last('dropped'));
   const a2 = await openDesk(w, 'Evan'); await say(w, a2, { t: 'again', call: id }); assert.equal(a2.last('matched').call, id);
   g2.close(); w.desk.webSocketClose(g2); a2.close(); w.desk.webSocketClose(a2);
   const a3 = await openDesk(w, 'Evan'); await say(w, a3, { t: 'again', call: id }); assert.equal(a3.last('dropped').guest.name, 'Sam b');
   await say(w, a3, { t: 'end' }); assert(a3.last('over'));
-  const g3 = await visitor(w); await say(w, g3, { t: 'join', again: id }); assert(!g3.last('matched') && !g3.last('hold'));   // finished calls can't be reopened
+  const g3 = await visitor(w); await say(w, g3, { t: 'join', again: id }); assert(!g3.last('matched') && !g3.last('hold')); assert.equal(g3.last('ended').agreed.name, 'Sam Tester');   // finished calls can't be reopened
 
   // cleaning up: calls go after 90 days, agreements stay
   await say(w, g3, SAM); w.db.exec('UPDATE calls SET at = 1'); await w.desk.alarm();
   assert.deepEqual(w.db.prepare('SELECT agreed IS NOT NULL AS yes FROM calls').all().map((r) => r.yes), [1]);
+}
+
+// ---- people who vanish at awkward moments
+{
+  const held = [], letGo = () => held.splice(0).forEach((f) => f()); const w = world({ TURN_KEY_ID: 'id', TURN_KEY_TOKEN: 's' }), slow = () => new Promise((r) => { held.push(() => r(new Response('{}', { status: 500 }))); }), real = globalThis.fetch;
+  globalThis.fetch = slow;
+  const a = await openDesk(w, 'Evan'), g = await visitor(w); await say(w, g, SAM);
+  const take = say(w, a, { t: 'take', id: a.last('waiting').list[0].id }); g.close(); w.desk.webSocketClose(g); letGo(); await take;
+  assert(!a.last('matched')); assert.equal(a.last('dropped').guest.name, 'Sam b');   // so the desk has something to end
+  await say(w, a, { t: 'end' }); assert.equal((await status(w)).open, true);
+  const g2 = await visitor(w); await say(w, g2, SAM); const take2 = say(w, a, { t: 'take', id: a.last('waiting').list[0].id }); await say(w, g2, { t: 'leave' }); letGo(); await take2;
+  assert(a.last('left') && !a.last('matched')); assert.equal((await status(w)).open, true);
+  globalThis.fetch = async () => new Response('{}', { status: 500 });
+  // End pressed while the desk was cut off, and the old connection still half open
+  const g3 = await visitor(w); await say(w, g3, SAM); await say(w, a, { t: 'take', id: a.last('waiting').list[0].id }); const id = a.last('matched').call; assert.equal(a.last('matched').relay, false);
+  const a2 = await openDesk(w, 'Evan'); await say(w, a2, { t: 'end', call: id }); assert(g3.last('ended') && a.readyState === 3);
+  const g4 = await visitor(w); await say(w, g4, SAM); await say(w, a2, { t: 'take', id: a2.last('waiting').list[0].id });
+  const a3 = await openDesk(w, 'Evan'); await say(w, a3, { t: 'again', call: a2.last('matched').call }); assert.deepEqual(await status(w), { open: false, busy: true });   // the old one isn't counted as a free desk
+  await say(w, a3, { t: 'end' });
+  // a page that vanished while ringing goes off the list by itself
+  const g5 = await visitor(w); await say(w, g5, SAM); g5.a.since -= 61000; await w.desk.alarm(); assert.equal(a3.last('waiting').list.length, 0); assert(!a3.last('log').log[0].answered);
+  globalThis.fetch = real;
 }
 
 // ---- limits
@@ -107,6 +131,9 @@ assert(live.indexOf('TALK_OPEN') > live.indexOf('"previews"'), 'TALK_OPEN is for
   const w = world(), a = await openDesk(w, 'Evan'), one = { 'CF-Connecting-IP': '203.0.113.5' };
   for (let i = 0; i < 3; i++) await visitor(w, one);
   assert.equal((await go(w, '/api/talk/join', { headers: { ...WS, ...one } })).status, 429);
+  for (const s of w.desk.all('guest')) { s.ws.a.at -= 11000; }
+  await visitor(w, one); assert.equal(w.desk.all('guest').length, 1);   // connections that never say anything are dropped
+  assert.equal(sameAddress('2001:db8:1:2:3::4'), sameAddress('2001:db8:1:2:ffff:1:2:3')); assert.notEqual(sameAddress('2001:db8:1:2::1'), sameAddress('2001:db8:1:3::1')); assert.equal(sameAddress('203.0.113.5'), '203.0.113.5');
   const many = []; for (let i = 0; i < 11; i++) { const g = await visitor(w); await say(w, g, SAM); many.push(g); }
   assert(many[9].last('queued') && many[10].last('nobody'));
   await w.desk.webSocketMessage(many[0], 'x'.repeat(70000)); assert.equal(many[0].readyState, 3);
@@ -116,8 +143,9 @@ assert(live.indexOf('TALK_OPEN') > live.indexOf('"previews"'), 'TALK_OPEN is for
 }
 
 // ---- small parts
-assert.equal(pagePath('https://flowxel.com/demo/x-y/'), '/demo/x-y/'); assert.equal(pagePath('/start/abc'), ''); assert.equal(pagePath('/Studio'), ''); assert.equal(pagePath('/%73tudio/'), '');
+assert.equal(pagePath('https://flowxel.com/demo/x-y/'), '/demo/x-y/'); assert.equal(pagePath('/start/abc'), ''); assert.equal(pagePath('/./studio/'), ''); assert.equal(pagePath('/Studio'), ''); assert.equal(pagePath('/%73tudio/'), '');
 assert.equal(readDeal({ site: 'page', plan: 'sms', siteName: 'a', planName: 'b', today: -1, month: 1 }), null); assert.equal(readDeal(null), null);
+assert.match(agreeWords({ site: 'none', siteName: 'My website is already paid for', planName: 'Hosting', today: 5500, month: 5500, tax: 'GST' }), /: the Hosting monthly plan, for a website I already have\. \$55 is due/);
 assert.match(agreeWords({ siteName: 'A', planName: 'B', today: 123450, month: 5500, tax: '' }), /\$1,234\.50 is due today, then \$55 a month/);
 {
   const own = await iceServers({ TURN_URLS: 'turn:relay.example:3478', TURN_SECRET: 's' }, 'desk'); assert.equal(own.relay, true); assert.match(own.list[1].username, /^\d+:desk$/);

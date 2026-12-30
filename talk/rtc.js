@@ -20,7 +20,7 @@ export function openCall({ ice, relayOnly, desk, n, tracks, send, onStream, onSt
     await pc.setLocalDescription(await pc.createOffer({ iceRestart: !!restart }));
     say({ s: pc.localDescription });
   }
-  function mend() { if (closed) return; if (desk) busy = busy.then(() => offer(true)).catch(warn); else say({ mend: 1 }); }
+  function mend() { if (closed) return; if (desk) busy = busy.then(() => (pc.signalingState === 'stable' ? offer(true) : undefined)).catch(warn); else say({ mend: 1 }); }
   const warn = (e) => console.warn('call', e);
 
   if (desk) {
@@ -29,7 +29,8 @@ export function openCall({ ice, relayOnly, desk, n, tracks, send, onStream, onSt
   }
 
   async function take(d) {
-    if (d.mend && desk) return offer(true);
+    // Both sides notice a broken route at about the same time. One new offer is enough, and a second would cross with the first.
+    if (d.mend && desk) return pc.signalingState === 'stable' ? offer(true) : undefined;
     if (d.s) {
       if (d.s.type === 'offer' && desk) return;
       await pc.setRemoteDescription(d.s);

@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id);
 const ENQUIRY = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-enquiry';   // the same place the home page's form goes
 const RING_SECS = 45, REJOIN_SECS = 25;
 const panels = ['checking', 'join', 'ringing', 'mic', 'back', 'done'];
-let link = null, peer = null, tracks = {}, stream = null, me = null, call = '', state = 'idle', ringTimer = 0, holdTimer = 0, tick = 0, started = 0, agreed = null, wake = null, shownId = '', repOn = true;
+let link = null, peer = null, tracks = {}, stream = null, me = null, call = '', state = 'idle', ringTimer = 0, holdTimer = 0, tick = 0, started = 0, agreed = null, sending = false, wake = null, shownId = '', repOn = true;
 
 function panel(name) {
   for (const p of panels) $(p).hidden = p !== name;
@@ -21,12 +21,13 @@ const source = (() => {
 })();
 
 // ---- is anyone there?
+// 'idle' is before any call. After a call that didn't work the page stays put, so the form never changes under someone's hands.
 async function look() {
-  if (state !== 'idle') return;
+  if (state !== 'idle' || sending) return;
   let s = { open: false, busy: false };
   try { s = await (await fetch('/api/talk', { cache: 'no-store' })).json(); } catch (e) {}
-  if (state !== 'idle') return;
-  const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#back');
+  if (state !== 'idle' || sending) return;
+  const b = $('back').elements, typing = !$('back').hidden && (b.name.value || b.phone.value || $('back').contains(document.activeElement));
   $('head').textContent = s.open ? 'Talk to someone about your website now.' : 'Talk to us about your website.';
   $('lead').textContent = s.open ? "No calendar and no waiting for a call back. Press the button and you're talking to a person at Flowxel, right here in this page." : 'Speak to a person at Flowxel about what your business needs and what it costs.';
   if (s.open) { if (!typing) panel('join'); }
@@ -35,13 +36,17 @@ async function look() {
 setInterval(() => { if (!document.hidden) look(); }, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { look(); if (state === 'in') stayAwake(); } });
 
-function callBack(head, msg) {
+function callBack(head, msg, tried) {
+  if (tried) state = 'tried';
+  $('againGo').hidden = !tried; owed();
   $('backHead').textContent = head;
   $('backMsg').firstChild.textContent = (msg ? msg + ' ' : '') + "Leave your number and we'll ring you, or ring us on ";
   const b = $('back').elements;
   if (me) for (const k of ['name', 'phone', 'work']) if (!b[k].value) b[k].value = me[k];
   panel('back');
 }
+
+$('againGo').onclick = () => { state = 'idle'; panel('checking'); look(); };
 
 // ---- starting
 $('join').addEventListener('submit', async (e) => {
@@ -87,7 +92,7 @@ function ring() {
   state = 'ringing'; panel('ringing'); stayAwake();
   open(() => link.send({ t: 'join', ...me, source }));
   clearTimeout(ringTimer);
-  ringTimer = setTimeout(() => { if (state === 'ringing') { bye(); stop(); callBack("We couldn't get to you in time", 'Sorry about that.'); } }, RING_SECS * 1000);
+  ringTimer = setTimeout(() => { if (state === 'ringing') { bye(); stop(); callBack("We couldn't get to you in time", 'Sorry about that.', true); } }, RING_SECS * 1000);
 }
 $('stopRing').onclick = () => { bye(); stop(); look(); };
 
@@ -98,7 +103,7 @@ function open(onOpen) {
 function bye() { if (link) { link.send({ t: 'leave' }); link.close(); link = null; } }
 
 function lost() {
-  if (state === 'ringing' || state === 'joining') { stop(); return callBack("That call didn't go through", 'Something went wrong on the way.'); }
+  if (state === 'ringing' || state === 'joining') { stop(); return callBack("That call didn't go through", 'Something went wrong on the way.', true); }
   // In a call: sound may still be flowing, so come back quietly.
   if (state === 'in') setTimeout(() => { if (state === 'in') { hold(); open(() => link.send({ t: 'join', again: call })); } }, 1500);
 }
@@ -112,7 +117,7 @@ function hear(m) {
   if (m.t === 'no') { stop(); panel('join'); return wrong(m.field, m.field === 'phone' ? 'Check your phone number.' : 'Type your first name.'); }
   if (m.t === 'nobody') {
     if (state === 'in') { bye(); return finish(true); }
-    stop(); return callBack('Someone else just got in first', 'Everyone is busy for a moment.');
+    stop(); return callBack('Someone else just got in first', 'Everyone is busy for a moment.', true);
   }
   if (m.t === 'matched') return talk(m);
   if (m.t === 'sig' && peer) return peer.signal(m);
@@ -120,14 +125,14 @@ function hear(m) {
   if (m.t === 'cam') { repOn = m.on; return face(); }
   if (m.t === 'hold' || m.t === 'dropped') return peer && peer.pc.connectionState === 'connected' ? undefined : hold();
   if (m.t === 'agreed') { agreed = m.agreed; return dealDone(); }
-  if (m.t === 'ended') return finish(false);
+  if (m.t === 'ended') { if (m.agreed) agreed = m.agreed; return finish(false); }
 }
 
 // ---- the call
 function talk(m) {
   clearTimeout(ringTimer);
   const first = state !== 'in';
-  state = 'in'; call = m.call;
+  state = 'in'; call = m.call; agreed = m.agreed;
   if (peer) peer.close();
   peer = openCall({ ice: m.ice, desk: false, n: m.n, tracks, send: (x) => link && link.send(x),
     onStream: (s) => { const v = $('repVideo'); if (v.srcObject !== s) v.srcObject = s; v.play().catch(() => note('Tap anywhere to hear the call')); },
@@ -142,7 +147,7 @@ function talk(m) {
     $('hello').hidden = false;
     $('end').focus({ preventScroll: true });
   }
-  show(m.show);
+  show(m.show); dealDone();
 }
 function face() {
   const up = peer && peer.pc.connectionState === 'connected';
@@ -159,13 +164,14 @@ $('cam').onclick = async () => {
   try {
     if (tracks.video) { tracks.video.stop(); await peer.setTrack('video', null); }
     else {
-      const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 960 }, height: { ideal: 720 }, facingMode: 'user' } });
+      const during = call, s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 960 }, height: { ideal: 720 }, facingMode: 'user' } });
+      if (state !== 'in' || call !== during) { s.getTracks().forEach((t) => t.stop()); $('cam').disabled = false; return; }   // the call ended while they were being asked
       await peer.setTrack('video', s.getVideoTracks()[0]); $('myVideo').srcObject = s;
     }
   } catch (e) { note("Your camera couldn't be turned on"); setTimeout(() => note(''), 4000); }
   const on = !!tracks.video;
   $('mine').hidden = !on; $('cam').setAttribute('aria-pressed', String(on)); $('cam').textContent = on ? 'Camera off' : 'Camera on'; $('cam').disabled = false;
-  link.send({ t: 'cam', on });
+  if (link) link.send({ t: 'cam', on });
 };
 $('end').onclick = () => { bye(); finish(false); };
 
@@ -182,11 +188,10 @@ function stop() {
 }
 function finish(broke) {
   stop(); state = 'after';
-  if (broke) return callBack('The call dropped out', 'Sorry about that.');
+  if (broke) return callBack('The call dropped out', 'Sorry about that.', true);
   $('doneHead').textContent = `Thanks for the chat${me ? ', ' + me.name : ''}`;
   $('doneMsg').textContent = 'If you think of anything else, ring 0473 953 853 or email team@flowxel.com.';
-  $('doneSave').hidden = !agreed;
-  panel('done'); $('doneHead').focus();
+  owed(); panel('done'); $('doneHead').focus();
 }
 
 // ---- what they're being shown
@@ -200,7 +205,7 @@ function show(s) {
   $('stage').classList.toggle('showing', on); $('stage').classList.toggle('signing', on && s.kind === 'deal'); box.hidden = !on; box.replaceChildren();
   if (!on) return;
   if (s.kind === 'page') { if (/^\/(?!\/)/.test(s.path)) box.append(el('iframe', { src: s.path, title: 'What Flowxel is showing you' })); return; }
-  if (s.kind === 'deal') { deal = s; box.append(dealCard(s)); if (agreed) dealDone(); }
+  if (s.kind === 'deal') { deal = s; box.append(dealCard(s)); dealDone(); }
 }
 function dealCard({ id, deal: d, words }) {
   const row = (a, b) => el('div', {}, el('dt', { textContent: a }), el('dd', { textContent: b }));
@@ -213,21 +218,26 @@ function dealCard({ id, deal: d, words }) {
     if (name.value.trim().length < 2) { msg.textContent = 'Type your full name.'; name.focus(); return; }
     if (!tickBox.checked) { msg.textContent = 'Tick the box to agree.'; return; }
     msg.textContent = ''; go.disabled = true; link.send({ t: 'agree', id, name: name.value.trim() });
-    setTimeout(() => { if (!agreed) { go.disabled = false; msg.textContent = 'That did not go through. Try again.'; } }, 6000);
+    setTimeout(() => { if (!(agreed && agreed.id === id)) { go.disabled = false; msg.textContent = 'That did not go through. Try again.'; } }, 6000);
   };
   return el('div', { className: 'deal' }, el('h2', { textContent: 'What you\'re agreeing to' }),
-    el('dl', {}, row('Website', d.siteName), row('Monthly plan', d.planName), row('Due today', money(d.today) + (d.tax ? ` including ${d.tax}` : '')), row('Then each month', money(d.month))),
+    el('dl', {}, d.site === 'none' ? '' : row('Website', d.siteName), row('Monthly plan', d.planName), row('Due today', money(d.today) + (d.tax ? ` including ${d.tax}` : '')), row('Then each month', money(d.month))),
     el('p', { className: 'words', textContent: words }), el('p', {}, terms, ' (opens in a new tab, and your call stays on).'),
     el('label', { className: 'f' }, 'Your full name', name), el('label', { className: 'tick' }, tickBox, el('span', { textContent: 'I agree to this, and I can agree on behalf of the business.' })), msg, go);
 }
+// Always built from what they agreed to, not from whatever is on the screen now.
+function payAndKeep() {
+  const d = agreed.deal, q = new URLSearchParams({ website: d.site, plan: d.plan }); if (d.demo) q.set('site', d.demo);
+  const keep = el('button', { className: 'btn plain', type: 'button', textContent: 'Save a copy of what you agreed' }); keep.onclick = saveCopy;
+  return [el('a', { className: 'btn pay', href: '/pay?' + q, target: '_blank', rel: 'noopener', textContent: 'Go to payment' }), keep];
+}
+// The call can end before they get to the payment button, so it is on the last page too.
+function owed() { for (const box of document.querySelectorAll('.owed')) { box.hidden = !agreed; box.replaceChildren(...(agreed ? [el('p', { textContent: `You agreed to: ${agreed.deal.site === 'none' ? '' : agreed.deal.siteName + ', '}${agreed.deal.planName}. If you've paid already, there's nothing more to do.` }), ...payAndKeep()] : [])); } }
 function dealDone() {
-  if (!deal) return;
-  const d = deal.deal, q = new URLSearchParams({ website: d.site, plan: d.plan }); if (d.demo) q.set('site', d.demo);
-  const pay = el('a', { className: 'btn', id: 'payGo', href: '/pay?' + q, target: '_blank', rel: 'noopener', textContent: 'Go to payment' });
-  const keep = el('button', { className: 'btn plain', type: 'button', textContent: 'Save a copy' }); keep.onclick = saveCopy;
+  if (!deal || !agreed || agreed.id !== deal.id) return;
   $('shown').replaceChildren(el('div', { className: 'deal' }, el('h2', { textContent: `Thanks, ${agreed.name}` }), el('p', { className: 'words', textContent: agreed.words }),
     el('p', { textContent: `Agreed ${new Date(agreed.at).toLocaleString('en-AU', { dateStyle: 'long', timeStyle: 'short' })}.` }),
-    el('p', { textContent: 'Payment opens in a new tab and is handled by Stripe. Your call stays on, and we never see your card number.' }), pay, keep));
+    el('p', { textContent: 'Payment opens in a new tab and is handled by Stripe. Your call stays on, and we never see your card number.' }), ...payAndKeep()));
 }
 function saveCopy() {
   if (!agreed) return;
@@ -235,7 +245,6 @@ function saveCopy() {
   const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/plain' })), download: 'Flowxel agreement.txt' });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-$('doneSave').onclick = saveCopy;
 
 // ---- nobody there: leave a number
 $('back').addEventListener('submit', async (e) => {
@@ -243,17 +252,17 @@ $('back').addEventListener('submit', async (e) => {
   const f = $('back').elements, err = $('backErr'); err.textContent = ''; f.name.classList.remove('err'); f.phone.classList.remove('err');
   if (!f.name.value.trim()) { err.textContent = 'Type your first name.'; f.name.classList.add('err'); f.name.focus(); return; }
   if (f.phone.value.replace(/\D/g, '').length < 8) { err.textContent = 'Type your phone number.'; f.phone.classList.add('err'); f.phone.focus(); return; }
-  $('backGo').disabled = true; $('backGo').textContent = 'Sending…';
+  sending = true; $('backGo').disabled = true; $('backGo').textContent = 'Sending…';
   const work = f.work.value.trim() || 'Not given';
   const body = new URLSearchParams({ name: f.name.value.trim(), phone: f.phone.value.trim(), business: work, town: 'Not given', trade: work, website: f.website.value,
     notes: `Asked to be rung back from the "Talk to someone now" page: ${$('backHead').textContent}.${source ? '\nCame from: ' + source : ''}`, page: location.origin + location.pathname });
   try {
     const r = await fetch(ENQUIRY, { method: 'POST', body, signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
     if (!r.ok) throw new Error(r.status);
-    state = 'after'; $('doneHead').textContent = 'Got it'; $('doneMsg').textContent = "We'll ring you on " + f.phone.value.trim() + '.'; $('doneSave').hidden = !agreed; panel('done'); $('doneHead').focus();
+    state = 'after'; $('doneHead').textContent = 'Got it'; $('doneMsg').textContent = "We'll ring you on " + f.phone.value.trim() + '.'; owed(); panel('done'); $('doneHead').focus();
     try { if (window.oaiq && !f.website.value) window.oaiq('measure', 'lead_created', { type: 'customer_action' }); } catch (x) {}
   } catch (x) { err.textContent = 'That did not send. Ring 0473 953 853 or email team@flowxel.com.'; }
-  $('backGo').disabled = false; $('backGo').textContent = 'Ring me back';
+  sending = false; $('backGo').disabled = false; $('backGo').textContent = 'Ring me back';
 });
 
 window.addEventListener('pagehide', () => { if (state === 'ringing') bye(); });

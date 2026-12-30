@@ -120,11 +120,13 @@ h1 { font-size: clamp(2.2rem, 6.4vw, 3.9rem); line-height: 1; letter-spacing: -.
         <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
         <p class="msg" id="backErr" role="alert"></p>
         <button class="btn" type="submit" id="backGo">Ring me back</button>
+        <button class="btn plain" type="button" id="againGo" hidden>Try the call again</button>
+        <div class="stack owed" hidden></div>
         <p class="fine">By sending this you agree to us calling, emailing or texting you about your enquiry. <a href="/privacy">Privacy policy</a></p>
       </div>
     </form>
 
-    <div id="done" class="stack" hidden><h2 id="doneHead" tabindex="-1"></h2><p id="doneMsg"></p><button class="btn" type="button" id="doneSave" hidden>Save a copy of what you agreed</button></div>
+    <div id="done" class="stack" hidden><h2 id="doneHead" tabindex="-1"></h2><p id="doneMsg"></p><div class="stack owed" hidden></div></div>
   </section>
 </main>
 
