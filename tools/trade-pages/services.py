@@ -36,7 +36,7 @@ SERVICES = [
             ('You ask for reviews', 'We give you a link to send after every job. It goes to every customer, not only the happy ones.'),
         ],
         'price_h': 'What it costs.',
-        'price': "The website with Google setup is {google} once, including GST. Want it looked after every month as well, with new posts, review replies and a report? We're starting that with a small number of customers, so ask us about it. A Google Business Profile is free from Google. What you pay us for is setting it up and managing it.",
+        'price': "The website with Google setup is {google} once, including GST. Want it looked after every month as well, with a new post, review replies and a check of your details? That's {profile} a month on top of website care. We're starting with a small number of customers, so we agree a start date first. A Google Business Profile is free from Google. What you pay us for is setting it up and managing it.",
         'faq': [
             ('Can you get me to number one on Google?', "No, and nobody can promise that. Google decides the order, and how close you are to the person searching is part of it. We can make your listing complete, your website clear and your reviews easy to leave."),
             ('How long does it take?', 'Usually weeks to months. A complete listing can help sooner than a new website page, but neither is instant.'),
@@ -117,7 +117,7 @@ SERVICES = [
     },
     {
         'path': '/sms-auto-reply',
-        'name': 'SMS auto-reply',
+        'name': 'SMS text-back',
         'title': 'Missed call text back for tradies | Flowxel SMS auto-reply',
         'desc': 'Miss a call on the job and the caller gets a text asking what they need. The job details come to your phone. SMS auto-reply for Australian tradies.',
         'card': 'Miss a call and the caller gets a text straight back asking what the job is.',
@@ -140,7 +140,7 @@ SERVICES = [
             ('We test it with you', 'Ring yourself from another phone, let it ring out and watch the text arrive.'),
         ],
         'price_h': 'What it will cost.',
-        'price': 'Hosting and SMS auto-reply is {sms} a month including GST, on top of the one-off website fee. You can cancel any time.',
+        'price': "It's {sms} a month on top of website care, which is {care} a month, and the one-off website fee. Prices include GST. You can cancel any time.",
         'faq': [
             ('Who writes the replies?', 'AI does, using what you told us about your jobs and areas. It can get things wrong, so it collects details and leaves prices and promises to you.'),
             ('Do my customers have to do anything?', 'No. They ring your normal number and reply to a normal text.'),
@@ -174,11 +174,11 @@ SERVICES = [
             ('Ring it yourself', 'Try to trip it up. We fix what sounds wrong before your customers hear it.'),
         ],
         'price_h': 'What it will cost.',
-        'price': 'Hosting, SMS auto-reply and the AI receptionist together are {ai} a month including GST, on top of the one-off website fee. You can cancel any time.',
+        'price': "It's {ai} a month on top of website care, which is {care} a month, and the one-off website fee. Texts to missed callers and {minutes} minutes of calls are included. Prices include GST. You can cancel any time.",
         'faq': [
             ('Will people know it is AI?', "Yes. It introduces itself as your assistant, and if someone asks whether it's a real person, it says it is an AI."),
             ('Can it book jobs into my calendar?', 'Not at the start. It takes the details and you confirm the time.'),
-            ('What if it stops working?', 'The caller gets the SMS auto-reply instead. Phone networks can fail too, so keep checking your missed calls.'),
+            ('What if it stops working?', 'The caller gets the text-back message instead. Phone networks can fail too, so keep checking your missed calls.'),
             ('Does it replace my phone number?', 'No. People keep ringing the number they know. Only the calls you miss go to the receptionist.'),
         ],
         'type': 'AI receptionist',
@@ -199,7 +199,7 @@ READ = {
 def write(b):
     """b is build.py, which has the header, footer, prices and page furniture."""
     E = b.E
-    prices = {'google': b.GOOGLE_PRICE, 'sms': b.price('Hosting and SMS auto-reply'), 'ai': b.price('Hosting, SMS auto-reply and AI receptionist')}
+    prices = {'google': b.GOOGLE_PRICE, 'care': b.HOST_PRICE, 'sms': b.price('sms'), 'ai': b.price('ai'), 'profile': b.price('profile'), 'minutes': b.prices.PRICES['AU']['minutes']}
 
     def items(pairs):
         return ''.join(f'<li><h3>{E(h)}</h3><p>{E(p)}</p></li>' for h, p in pairs)
@@ -271,7 +271,7 @@ def write(b):
     cards += [(s['name'], s['path'], s['card'] + (' ' + s.get('soon', 'Not switched on yet.') if s['status'] else '')) for s in SERVICES]
     cards += [('Hosting and care', '/pricing', f'We keep your site online and make small changes when your hours or services move. From {b.HOST_PRICE} a month, including GST.')]
     name = 'Marketing for tradies and local businesses | Flowxel'
-    desc = 'Websites, local SEO, Google Ads, chatbots, SMS auto-reply and an AI receptionist for Australian tradies and local businesses, with prices.'
+    desc = 'Websites, local SEO, Google Ads, chatbots, SMS text-back and an AI receptionist for Australian tradies and local businesses, with prices.'
     listing = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
         {'@type': 'ListItem', 'position': i, 'name': s['name'], 'url': b.SITE + s['path']} for i, s in enumerate(SERVICES, 1)]}
     end(HUB, b.head(name, desc, b.SITE + HUB, '/img/showcase/plumber.webp', b.crumbs(('Home', '/'), ('Services', HUB)), listing) + f'''<body>

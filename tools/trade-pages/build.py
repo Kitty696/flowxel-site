@@ -1,7 +1,8 @@
 """Writes the "Websites for <trade>" pages, the list of all trades and sitemap.xml.
 
 Run from the repo root:  python3 tools/trade-pages/build.py
-Styles, header, footer and prices are read from pricing.html, so change them there and run this again.
+Styles, header and footer are read from pricing.html, so change them there and run this again.
+Prices, and the words on the three price pages (Australia, UK and US), are in prices.py.
 Words for each trade are in words.txt, next to this file. The service pages (local SEO, AI receptionist and so on) are in services.py. The facts page is in facts.py. The charge-out rate calculator is in rate.py.
 Examples, how it works, about, contact, advice and page not found are in more.py.
 It also points the home page list of sample sites at these pages.
@@ -11,6 +12,7 @@ from pathlib import Path
 
 import facts
 import more
+import prices
 import rate
 import services
 
@@ -75,11 +77,8 @@ FOOTER = grab(r'(<footer>.*?</footer>)', 'the footer')
 ANALYTICS = grab(r'(<script src="/measure.js"></script>\n<script defer src="https://analytics[^>]*></script>\n<script defer src="/site.js"></script>)', 'the measurement, visitor stats and site.js tags')
 
 
-def price(plan):
-    return grab(r'<h3>' + re.escape(plan) + r'</h3>.*?<div class="price inc">(\$[\d,]+) ', f'the price of {plan}')
-
-
-SITE_PRICE, GOOGLE_PRICE, HOST_PRICE = price('Comprehensive website'), price('Website and Google setup'), price('Hosting')
+price = prices.au
+SITE_PRICE, GOOGLE_PRICE, HOST_PRICE = price('site'), price('google'), price('care')
 
 EXTRA = '''<style>
 /* The home page leaves room for icons here. These lists have none. */
@@ -302,7 +301,7 @@ def page(t):
   </section>
 {licence(t)}  <section class="sec">
     <div class="wrap">
-      <div class="head"><h2>What it costs.</h2><p class="sub">The website is {SITE_PRICE} once, or {GOOGLE_PRICE} with your <a href="/local-seo">{LISTING[i % 3]}</a> too. Hosting starts at {HOST_PRICE} a month and you can cancel any time. Prices include GST.</p></div>
+      <div class="head"><h2>What it costs.</h2><p class="sub">The website is {SITE_PRICE} once, or {GOOGLE_PRICE} with your <a href="/local-seo">{LISTING[i % 3]}</a> too. Website care is {HOST_PRICE} a month and you can cancel any time. Prices include GST.</p></div>
       <a class="btn plain" href="/pricing">See everything that's included</a>
       <p class="end">Comparing quotes? Read about <a href="/advice/tradie-website-cost">{COST[i % 3]}</a>, or see <a href="/how-it-works">how the free demo works</a>.</p>
     </div>
@@ -378,6 +377,7 @@ def link_home():
 
 
 def main():
+    prices.write(ROOT)
     for t in TRADES:
         (ROOT / f'{slug(t)}.html').write_text(page(t), encoding='utf-8')
     (ROOT / f'{HUB[1:]}.html').write_text(hub(), encoding='utf-8')
