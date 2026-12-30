@@ -18,8 +18,40 @@
   // header turns solid once you scroll
   var hd = d.querySelector('.hd');
   var fhEl = d.querySelector('.fh');   // over a full-screen film the header stays clear until the film is behind you
-  var onHd = function () { hd && hd.classList.toggle('on', fhEl ? fhEl.getBoundingClientRect().bottom < 80 : W.scrollY > 8); };
+  var onHd = function () { hd && hd.classList.toggle('on', fhEl ? (fhEl.nextElementSibling ? fhEl.nextElementSibling.getBoundingClientRect().top : fhEl.getBoundingClientRect().bottom) < 80 : W.scrollY > 8); };
   onHd(); W.addEventListener('scroll', onHd, { passive: true });
+
+  // Section joins (needs GSAP, so without motion the sections keep their straight edges). The next section rises over the one
+  // before it with a curved top that flattens as it arrives, and the opening film stays put while the first section covers it.
+  // Only sections that meet a different colour get one; paper on paper would show nothing. The movement is under "2. GSAP motion".
+  var lifts = [];
+  if (MOTION) {
+    if (fhEl && fhEl.nextElementSibling) { fhEl.classList.add('cov'); lifts.push(fhEl.nextElementSibling); }
+    d.querySelectorAll('main > .dive, main > .how, main > .how + section, body > .ft').forEach(function (s) { if (lifts.indexOf(s) < 0) lifts.push(s); });
+    lifts.forEach(function (s) { s.classList.add('lift'); });
+  }
+
+  // Page changes: the browser wipes the next page up over this one (see "Page changes" in v9.css). If you tapped a service with a
+  // photo, that photo carries over and becomes the big one on the next page. Browsers without the feature just open the page.
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.row'); if (!a || RM || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var im = a.querySelector('.th'); if (!im || !im.offsetWidth) return;
+    d.querySelectorAll('.ih-m,.row .th').forEach(function (x) { x.style.viewTransitionName = 'none'; });   // a name may only be used once on a page
+    im.style.viewTransitionName = 'shot';
+  });
+  W.addEventListener('pageshow', function (e) { if (e.persisted) d.querySelectorAll('.ih-m,.row .th').forEach(function (x) { x.style.viewTransitionName = ''; }); });
+
+  // Small touches: a button's words roll over when you point at it, buttons lean towards the mouse, and every press is felt.
+  d.addEventListener('touchstart', function () {}, { passive: true });   // lets iPhones show the pressed look
+  if (FINE && !RM) d.querySelectorAll('a.b,button.b').forEach(function (b) {
+    // plain words only; the job sheet rewrites its own button, so that one is left alone
+    if (!b.children.length && !b.closest('.pick')) { var o = d.createElement('span'), n = d.createElement('span'); o.className = 'rl'; n.textContent = b.textContent.trim(); o.appendChild(n); b.textContent = ''; b.appendChild(o); }
+    b.addEventListener('pointermove', function (e) {
+      var r = b.getBoundingClientRect();
+      b.style.translate = (clamp((e.clientX - r.left) / r.width - .5, -.5, .5) * 10).toFixed(1) + 'px ' + (clamp((e.clientY - r.top) / r.height - .5, -.5, .5) * 8).toFixed(1) + 'px';
+    });
+    b.addEventListener('pointerleave', function () { b.style.translate = ''; });
+  });
 
   // phone menu, and which page you're on
   var bg = d.querySelector('.burger');
@@ -315,7 +347,9 @@
       }).catch(allSheets);
     }
     function onScroll() {
-      var r = fhEl.getBoundingClientRect(), span = r.height - W.innerHeight, p = clamp(-r.top / span, 0, 1);
+      var r = fhEl.getBoundingClientRect(), nx = fhEl.nextElementSibling;
+      // the last stretch, where the next section slides over the film, is not part of the film's own timeline
+      var span = r.height - W.innerHeight - (nx ? Math.max(0, r.bottom - nx.getBoundingClientRect().top) : 0), p = clamp(-r.top / span, 0, 1);
       tgt = p * (N - 1); var sh = Math.floor(Math.round(tgt) / PER); load(sh); load(sh + 1); load(sh - 1);
       go(); st.classList.toggle('moved', p > .012);
     }
@@ -563,8 +597,24 @@
       var s = new SPLIT(h, { type: 'lines,words', linesClass: 'split-line', mask: 'lines' });
       G.from(s.words, { yPercent: 110, duration: 1, ease: 'expo.out', stagger: .04, scrollTrigger: { trigger: h, start: 'top 85%', once: true } });
     });
-    // service rows slide in, one after another
-    G.from('.row', { y: 36, opacity: 0, duration: .9, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: '.rows', start: 'top 80%', once: true } });
+    // each lifted section starts with a curved top and lands flat
+    lifts.forEach(function (s) {
+      G.fromTo(s, { '--cv': 1 }, { '--cv': 0, ease: 'none', scrollTrigger: { trigger: s, start: 'top bottom', end: s.classList.contains('ft') ? 'bottom bottom' : 'top 15%', scrub: true } });
+    });
+    // while the first section covers the film, the film drifts up slower and dims
+    if (fhEl && fhEl.classList.contains('cov')) G.fromTo(fhEl.querySelector('.fh-s'), { yPercent: 0, '--dim': 0 }, { yPercent: -14, '--dim': .6, ease: 'none',
+      scrollTrigger: { trigger: fhEl.nextElementSibling, start: 'top bottom', end: 'top top', scrub: true } });
+    // the wide photo moves slower than the page around it
+    d.querySelectorAll('.dive-m').forEach(function (m) {
+      m.classList.add('deep');
+      G.fromTo(m, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: m.parentNode, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+    // before and after opens out from a smaller frame
+    var baf = d.querySelector('.ba-f');
+    if (baf) G.fromTo(baf, { clipPath: 'inset(14% 16% 14% 16% round 16px)' }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', duration: 1.2, ease: 'expo.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: baf, start: 'top 75%', once: true } });
+    // service photo panels uncover from the bottom, one after another; plain service rows slide in
+    if (fhEl && d.querySelector('.sv .row')) G.fromTo('.sv .row', { clipPath: 'inset(100% 0% 0% 0% round 12px)' }, { clipPath: 'inset(0% 0% 0% 0% round 12px)', duration: 1.1, ease: 'expo.out', stagger: .09, clearProps: 'clipPath', scrollTrigger: { trigger: '.sv .rows', start: 'top 75%', once: true } });
+    else G.from('.row', { y: 36, opacity: 0, duration: .9, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: '.rows', start: 'top 80%', once: true } });
     // the video frame opens from an inset card to the full width as it passes, and the steps draw their lines
     var stv = d.querySelector('.st-v');
     if (stv) G.fromTo(stv, { clipPath: 'inset(18% 0% 0% 0% round 16px)' }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', ease: 'none',
@@ -663,7 +713,7 @@
       px = e.clientX; py = e.clientY; if (!q) q = requestAnimationFrame(put);
       if (!seen) { seen = true; root.classList.add('has-cur'); put(); cur.classList.add('on'); }
       var t = e.target, c = cur.classList;
-      c.toggle('drag', !!(t.closest && t.closest('.panel,.scrub input')));
+      c.toggle('drag', !!(t.closest && t.closest('.panel,.scrub input,.ba-f')));
       c.toggle('hot', !!(t.closest && t.closest('a,button,summary,.scrub li')));
       c.toggle('dark', !!(t.closest && t.closest('.how,.dive,.ft,.q-in>div:first-of-type+div,.fx')));
     }, { passive: true });
