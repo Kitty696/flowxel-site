@@ -203,7 +203,7 @@ details p { padding: 0 2rem 1.3rem 0; max-width: 40rem; color: var(--mute); }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .status { line-height: 1.4; }
 .status:empty { display: none; }
-.lead-form.sent > :not(.status) { display: none; }
+.lead-form.sent > :not(.status):not(.sent-pick) { display: none; }
 .lead-form.sent .status { font-size: clamp(1.3rem, 2.4vw, 1.75rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
 button[disabled] { opacity: 0.6; cursor: default; }
 
@@ -665,6 +665,8 @@ footer :focus-visible { outline-color: var(--linen); }
     fetch(ENDPOINT, { method: 'POST', body: data, signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.ok ? r.text() : Promise.reject(new Error('refused')); })
       .then(function () { form.classList.add('sent'); status.textContent = "Got it. We'll call you to talk it through.";
+        // They can also choose the time themselves, on our booking calendar.
+        var pick = d.createElement('a'); pick.href = 'https://cal.flowxel.com/flowxel/15min'; pick.className = 'btn sent-pick'; pick.textContent = 'Pick a time yourself'; form.appendChild(pick);
         // Counts the enquiry for ChatGPT ads (measure.js). Skipped when the hidden field is filled, which only bots do.
         try { if (window.oaiq && !f.website.value) window.oaiq('measure', 'lead_created', { type: 'customer_action' }); } catch (err) {} })
       .catch(function () {
