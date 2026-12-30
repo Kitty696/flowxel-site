@@ -192,7 +192,7 @@ dialog label.f{margin-top:16px}
 #obNotes ul{margin:6px 0 0 18px}
 #liveNote ol{margin:8px 0 0 18px;display:grid;gap:4px}
 #live .note{font-size:14px;color:var(--mute)}
-#live [hidden]{display:none!important}
+#live [hidden],#callBox[hidden],#callBox [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -639,16 +639,18 @@ dialog label.f{margin-top:16px}
   addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) build(e); });
   $('#clear').onclick = () => { f.reset(); $('#county').value = ''; paintMarket(); gReset(); wPaint(''); wFor = ''; chosen = null; $('#svcF').hidden = true; $('#paste').value = ''; $('#found').textContent = ''; $('#result').classList.remove('on'); msg(''); f.Business.focus(); };
   $('#callMake').onclick = async () => {
-    if (!callFor) return;
+    const it = callFor;   // another demo can be built while this waits, and its link must never carry this one's
+    if (!it) return;
     const b = $('#callMake'); b.disabled = true; $('#callMsg').textContent = '';
     try {
-      const r = await fetch('/api/demo-call/link', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: callFor.url, market: callFor.market }) });
+      const r = await fetch('/api/demo-call/link', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: it.url, market: it.market }) });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401) { localStorage.removeItem(LS.key); paintKey(); throw new Error('The studio key was not accepted. Add it again.'); }
+      if (it !== callFor) return;
       if (!r.ok || !j.ok) throw new Error(j.error || 'The call link could not be made.');
-      $('#callUrl').value = j.url; $('#callLink').hidden = false; $('#callSms').href = smsHref(callFor.phone, callText(callFor.name, j.url));
+      $('#callUrl').value = j.url; $('#callLink').hidden = false; $('#callSms').href = smsHref(it.phone, callText(it.name, j.url));
       navigator.clipboard && navigator.clipboard.writeText(j.url).then(() => toast('AI call link copied'), () => toast('Link ready. Press Copy.'));
-    } catch (x) { $('#callMsg').textContent = x.message || String(x); }
+    } catch (x) { if (it === callFor) $('#callMsg').textContent = x.message || String(x); }
     finally { b.disabled = false; }
   };
   $('#callCopy').onclick = () => navigator.clipboard.writeText($('#callUrl').value).then(() => toast('Link copied'));

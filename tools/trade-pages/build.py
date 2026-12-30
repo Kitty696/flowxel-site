@@ -3,12 +3,14 @@
 Run from the repo root:  python3 tools/trade-pages/build.py
 Styles, header, footer and prices are read from pricing.html, so change them there and run this again.
 Words for each trade are in words.txt, next to this file. The service pages (local SEO, AI receptionist and so on) are in services.py. The facts page is in facts.py. The charge-out rate calculator is in rate.py.
+Examples, how it works, about, contact, advice and page not found are in more.py.
 It also points the home page list of sample sites at these pages.
 """
 import html, json, re, sys
 from pathlib import Path
 
 import facts
+import more
 import rate
 import services
 
@@ -64,9 +66,13 @@ def grab(pattern, what):
 STYLE = grab(r'(<style>\n@font-face.*?</style>)', 'the main styles')
 # Starts with a link that lets keyboard users jump past the menu.
 HEADER = '<a class="skip" href="#main">Skip to content</a>\n' + grab(r'(<header class="bar">.*?</header>)', 'the header')
+NAV = '<nav aria-label="Main"><a href="/websites-for-tradies">Websites by trade</a><a href="/services">Services</a><a href="/examples">Examples</a><a href="/pricing">Pricing</a></nav>'
+HEADER, found = re.subn(r'<nav aria-label="Main">.*?</nav>', NAV, HEADER, flags=re.S)
+if found != 1:
+    raise SystemExit('pricing.html has changed: could not find the menu')
 FOOTER = grab(r'(<footer>.*?</footer>)', 'the footer')
-# The ChatGPT ads tag, then the visitor stats tag.
-ANALYTICS = grab(r'(<script src="/measure.js"></script>)', 'the ChatGPT ads tag') + '\n' + grab(r'(<script defer src="https://analytics[^>]*></script>)', 'the visitor stats tag')
+# Ad measurement, visitor stats, and the phone menu and movement (site.js), as on the home page.
+ANALYTICS = grab(r'(<script src="/measure.js"></script>\n<script defer src="https://analytics[^>]*></script>\n<script defer src="/site.js"></script>)', 'the measurement, visitor stats and site.js tags')
 
 
 def price(plan):
@@ -154,6 +160,30 @@ LIVE = '''<script>
 </script>'''
 
 
+# Trades that share customers. Each trade page links to the next few in its own group, so every page gets links from related ones.
+GROUPS = [
+    ['plumbers', 'electricians', 'air conditioning companies', 'solar installers', 'locksmiths', 'handymen'],
+    ['builders', 'roofers', 'plasterers', 'painters', 'tilers', 'cabinet makers', 'flooring companies', 'glaziers', 'concreters', 'shed builders'],
+    ['landscapers', 'paving contractors', 'fencing contractors', 'gardeners', 'arborists', 'pool companies', 'earthmoving companies'],
+    ['cleaners', 'carpet cleaners', 'pressure cleaning companies', 'pest control companies', 'rubbish removal companies', 'removalists'],
+    ['mechanics', 'car detailers', 'dog groomers', 'small businesses'],
+]
+if sorted(sum(GROUPS, [])) != sorted(t['plural'] for t in TRADES):
+    raise SystemExit('build.py GROUPS and words.txt list different trades')
+
+# The same link in different words, so 33 pages don't all repeat one phrase.
+CHECKLIST = [('', 'what to put on a tradie website'), ('our ', 'website checklist for trade businesses'), ('a list of ', 'what customers look for on a trade website')]
+COST = ['what a tradie website costs in Australia', 'how website quotes compare', 'questions to ask before you pay for a website']
+LISTING = ['Google Business Profile set up', 'Google Maps listing set up', 'Google listing and local SEO set up']
+
+
+def related(t):
+    group = next(g for g in GROUPS if t['plural'] in g)
+    i = group.index(t['plural'])
+    names = (group[i + 1:] + group[:i])[:5]
+    return [next(o for o in TRADES if o['plural'] == n) for n in names]
+
+
 def slug(t):
     return f"websites-for-{t['plural'].replace(' ', '-')}"
 
@@ -163,6 +193,8 @@ def ld(data):
 
 
 def title(t):
+    if t.get('title'):
+        return t['title'] + ' | Flowxel'
     long = f"Website design for {t['plural']} in Australia | Flowxel"
     return long if len(long) <= 60 else f"Website design for {t['plural']} | Flowxel"
 
@@ -184,6 +216,7 @@ def head(name, desc, url, image, *data):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}{image}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 {STYLE}
 {EXTRA}
 {''.join(ld(d) + chr(10) for d in data)}{ANALYTICS}
@@ -196,6 +229,32 @@ def crumbs(*steps):
         {'@type': 'ListItem', 'position': i, 'name': n, 'item': SITE + u} for i, (n, u) in enumerate(steps, 1)]}
 
 
+# Trades where the law says a licence number has to be in advertising. Sources read 30 December 2026.
+NSW_ADS = 'https://www.nsw.gov.au/business-and-economy/running-a-business/advertising-laws-and-your-business/building-trade-advertisements'
+QLD_ADS = 'https://www.qbcc.qld.gov.au/running-your-business/advertising'
+LICENCE = {
+    'plumbers': ('plumbing, draining and gas fitting', True),
+    'electricians': ('electrical wiring', False),
+    'air conditioning companies': ('air conditioning and refrigeration', True),
+    'builders': ('residential building work over $5,000', True),
+}
+
+
+def licence(t):
+    if t['plural'] not in LICENCE:
+        return ''
+    work, qbcc = LICENCE[t['plural']]
+    qld = f'<li><h3>Queensland</h3><p>If you hold a QBCC licence, <a href="{QLD_ADS}" rel="noopener">your advertising</a> has to show the name you are licensed under, say you are licensed under the QBCC Act and give your licensee number. The QBCC counts websites and Facebook pages as advertising.</p></li>' if qbcc else ''
+    return f'''  <section class="sec">
+    <div class="wrap">
+      <div class="head"><h2>Your licence number has to be on there.</h2><p class="sub">For {E(work)}, this can be the law, not only good manners. Send us your details and we put them on the site before it goes live.</p></div>
+      <ul class="feat"><li><h3>New South Wales</h3><p>Licence holders must show their licence number <a href="{NSW_ADS}" rel="noopener">in all advertising</a>, and the government's list of advertising includes the internet.</p></li>{qld}<li><h3>Everywhere else</h3><p>Each state and territory has its own rules. Check with the regulator that issued your licence.</p></li></ul>
+      <p class="fine end">Read on the government pages linked here on 30 December 2026. General information, not legal advice.</p>
+    </div>
+  </section>
+'''
+
+
 def page(t):
     url = f'{SITE}/{slug(t)}'
     service = {'@context': 'https://schema.org', '@type': 'Service', 'name': f"Websites for {t['plural']}", 'url': url,
@@ -205,7 +264,7 @@ def page(t):
     pages = ''.join(f'<li><h3>{E(h)}</h3><p>{E(p)}</p></li>' for h, p in t['jobs'])
     faq = ''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in t['faq'])
     i = TRADES.index(t)
-    others = ''.join(f'<li><a href="/{slug(o)}">Websites for {E(o["plural"])}</a></li>' for o in (TRADES[i + 1:] + TRADES[:i])[:5])
+    others = ''.join(f'<li><a href="/{slug(o)}">Websites for {E(o["plural"])}</a></li>' for o in related(t))
     # Phones see the sample's own opening photo until they tap, because the wide picture doesn't fit a tall screen.
     phone = re.search(r'(/demo/_/film/[^ "]+/m/f001\.webp) 540w', (ROOT / 'demo' / t['demo'] / 'index.html').read_text(encoding='utf-8')).group(1)
     try_h, try_p = t['try'].split(' | ')
@@ -232,6 +291,7 @@ def page(t):
     <div class="wrap">
       <div class="head"><h2>{E(t['needs'])}</h2></div>
       <ul class="feat">{needs}</ul>
+      <p class="end">Getting your details together? Here's {CHECKLIST[i % 3][0]}<a href="/advice/what-to-put-on-a-tradie-website">{CHECKLIST[i % 3][1]}</a>.</p>
     </div>
   </section>
   <section class="sec alt">
@@ -240,10 +300,11 @@ def page(t):
       <ul class="feat">{pages}</ul>
     </div>
   </section>
-  <section class="sec">
+{licence(t)}  <section class="sec">
     <div class="wrap">
-      <div class="head"><h2>What it costs.</h2><p class="sub">The website is {SITE_PRICE} once, or {GOOGLE_PRICE} with your Google Business Profile set up too. Hosting starts at {HOST_PRICE} a month and you can cancel any time. Prices include GST.</p></div>
+      <div class="head"><h2>What it costs.</h2><p class="sub">The website is {SITE_PRICE} once, or {GOOGLE_PRICE} with your <a href="/local-seo">{LISTING[i % 3]}</a> too. Hosting starts at {HOST_PRICE} a month and you can cancel any time. Prices include GST.</p></div>
       <a class="btn plain" href="/pricing">See everything that's included</a>
+      <p class="end">Comparing quotes? Read about <a href="/advice/tradie-website-cost">{COST[i % 3]}</a>, or see <a href="/how-it-works">how the free demo works</a>.</p>
     </div>
   </section>
   <section class="sec alt">
@@ -268,7 +329,7 @@ def page(t):
 
 
 def hub():
-    name = 'Websites for tradies in Australia, by trade | Flowxel'
+    name = 'Tradie website design: samples for 33 trades | Flowxel'
     desc = f'Websites for tradies and local businesses. Pick your trade from {len(TRADES)}, try a working sample site and see what yours could look like before you pay.'
     items = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
         {'@type': 'ListItem', 'position': i, 'name': f"Websites for {t['plural']}", 'url': f'{SITE}/{slug(t)}'} for i, t in enumerate(BY_NAME, 1)]}
@@ -279,7 +340,7 @@ def hub():
   <section class="hero">
     <div class="wrap">
       <p class="crumb"><a href="/">Home</a> / Websites by trade</p>
-      <h1>Websites for tradies, sorted by trade.</h1>
+      <h1>Tradie website design, sorted by trade.</h1>
       <p class="lead">A locksmith's customer is in a hurry. A builder's customer takes weeks. Pick your trade to see what we'd put on your site, and try a working sample.</p>
       <div class="cta"><a class="btn" href="/#demo">Get expert consultation</a><a class="tel" href="tel:+61473953853">or call 0473 953 853</a></div>
     </div>
@@ -288,6 +349,7 @@ def hub():
     <div class="wrap">
       <ul class="cards">{cards}</ul>
       <p class="fine end">Sample sites with made-up business names and computer-generated photos. Not client websites.</p>
+      <p class="end">Want to see finished sites? Here are three <a href="/examples">live websites we've built</a>. Not sure you need one? Read <a href="/advice/website-or-facebook-page">website or Facebook page</a>.</p>
     </div>
   </section>
   <section class="sec">
@@ -321,12 +383,13 @@ def main():
     (ROOT / f'{HUB[1:]}.html').write_text(hub(), encoding='utf-8')
     link_home()
     service_paths = services.write(sys.modules[__name__])
+    more_paths = more.write(sys.modules[__name__])
     fact_paths = facts.write(sys.modules[__name__])
     rate_paths = rate.write(sys.modules[__name__])
-    paths = ['/', '/pricing', '/pricing/uk', '/pricing/us'] + service_paths + fact_paths + rate_paths + [HUB] + ['/' + slug(t) for t in TRADES] + ['/privacy', '/terms', '/sms-terms']
+    paths = ['/', '/pricing', '/pricing/uk', '/pricing/us'] + service_paths + more_paths + fact_paths + rate_paths + [HUB] + ['/' + slug(t) for t in TRADES] + ['/privacy', '/terms', '/sms-terms']
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + ''.join(f'  <url><loc>{SITE}{p}</loc></url>\n' for p in paths) + '</urlset>\n', encoding='utf-8')
-    print(f'Wrote {len(TRADES)} trade pages, {len(service_paths)} service pages and a sitemap of {len(paths)} pages.')
+    print(f'Wrote {len(TRADES)} trade pages, {len(service_paths)} service pages, {len(more_paths)} other pages and a sitemap of {len(paths)} pages.')
 
 
 if __name__ == '__main__':

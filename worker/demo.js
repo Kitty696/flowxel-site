@@ -1,7 +1,7 @@
 // Demo site builder: a JavaScript port of tools/demo-builder/gen.py (Australian masters, with US and UK markets from markets.py).
 // The wording, trades and photos come from tools/demo-builder (trades.py, stock.py, audit.py) via demo-packs.js.
 // After changing gen.py, change this file to match and run `node tools/demo-builder/parity.mjs` to check they agree.
-// build(lead, g) returns { slug, pages: { '': html, 'services/': html, ... }, photos, reviews }.
+// build(lead, g) returns { slug, pages: { '': html, 'services/': html, ... }, services: [name], photos, reviews }.
 // lead: { Business, Trade, Town, State, Phone, ABN?, 'ABN registered'?, 'Google rating'?, 'Google reviews'?, Licence? }
 // g (optional Google profile data): { n?, ph?: [photo ids], q?: [quote], rev?: [[name, text]], tp?: [topic], logo?: https address }
 import { PACKS } from './demo-packs.js';
@@ -564,6 +564,7 @@ export function build(lead, g = {}, opts = {}) {
   const m = marketOf(lead);
   const Lx = (x) => loc(x, m);
   let pk = mpack(key, m);
+  const std = pk.services;
   if (key === GENERAL) {   // not a trade: call it what it is, and list its own services when we were given them
     const label = opts.general ? String(lead.Trade || GENERAL).slice(0, 32) : generalLabel(lead.Trade);
     pk = Object.assign({}, pk, { noun: /^[A-Z]{2}/.test(label) ? label : label[0].toLowerCase() + label.slice(1), services: customServices(lead.Services) || pk.services });
@@ -828,7 +829,8 @@ ${quotes.length ? '<section class="s dark"><div class="wrap"><div class="qs" sty
   if (L) livePages(pages, L, m);
   if (key === GENERAL && raw.length && pages[''] != null) pages[''] = heroPhoto(pages[''], photo(raw[0], 1600, 1000), name);
   if (key === GENERAL) for (const k of Object.keys(pages)) for (const [x, y] of PACKS.GEN_SWAPS) pages[k] = pages[k].split(x).join(y);
-  return { slug, name, trade: key, knownTrade: knownTrade(lead.Trade), pages, photos: raw.length, reviews: quotes.length, stock: isStock, logo: !!c.logo, market: m };
+  const named = key !== GENERAL || pk.services !== std;   // the general layout's stand-in services say nothing about this business
+  return { slug, name, trade: key, knownTrade: knownTrade(lead.Trade), services: named ? services.map((s) => s.name) : [], pages, photos: raw.length, reviews: quotes.length, stock: isStock, logo: !!c.logo, market: m };
 }
 
 // schema.org business types Google knows, by trade. Anything else is a LocalBusiness.
