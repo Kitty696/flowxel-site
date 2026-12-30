@@ -190,7 +190,9 @@ dialog h3{font-size:22px}
       h += workedOut(job);
       h += `<div class="url"><input readonly value="${esc(r.url)}" aria-label="Website link"><button class="btn sm" type="button" data-do="copy">Copy link</button></div>` +
         `<div class="send"><a class="btn sm pri" data-do="sms" href="${esc(job.sms)}">Text it to them</a><button class="btn sm line" type="button" data-do="msg">Copy message</button><a class="btn sm line" href="${esc(r.url)}" target="_blank" rel="noopener">Open site</a>` +
-        (r.ai_wording ? `<a class="btn sm line" href="/studio/#otherCard">Read the wording</a>` : '') + '</div>';
+        (r.ai_wording ? `<a class="btn sm line" href="/studio/#otherCard">Read the wording</a>` : '') +
+        (!r.market || r.market === 'AU' ? `<button class="btn sm line" type="button" data-do="call">Copy AI call link</button>` : '') + '</div>' +
+        (job.call ? `<div class="url"><input readonly value="${esc(job.call)}" aria-label="AI call link"><button class="btn sm" type="button" data-do="call">Copy</button><a class="btn sm line" href="${esc(job.callSms)}">Text it</a></div><p class="sub">They put in their own number and the AI receptionist rings them. Works for 30 days.</p>` : '');
     }
     if (job.state === 'bad' || (job.state === 'ask' && job.why)) h += `<p class="sub" style="color:var(--bad);font-weight:600;margin-top:10px">${esc(job.why)}</p>`;
     el.innerHTML = h;
@@ -303,7 +305,7 @@ dialog h3{font-size:22px}
     const rec = JSON.parse(localStorage.getItem(LS.recent) || '[]').filter((x) => x.url !== j.url);
     rec.unshift({ name: j.name, url: j.url, trade: j.trade, phone: L.Phone, accent: '#1F5FD1', at: Date.now() });
     localStorage.setItem(LS.recent, JSON.stringify(rec.slice(0, 30)));
-    job.state = 'ok'; paint(job);
+    job.call = ''; job.state = 'ok'; paint(job);
   }
 
   async function run(job) {
@@ -359,8 +361,26 @@ dialog h3{font-size:22px}
     const b = e.target.closest('[data-do]'); if (!b) return;
     const job = jobs.find((x) => x.el.contains(b)); if (!job) return;
     if (b.dataset.do === 'copy') navigator.clipboard.writeText(job.result.url).then(() => toast('Link copied'));
+    if (b.dataset.do === 'call') callLink(job, b);
     if (b.dataset.do === 'msg') navigator.clipboard.writeText(job.msg).then(() => toast('Message copied'));
   });
+
+  // The AI receptionist demo: a link that rings the person who opens it (worker/demo-call.js).
+  async function callLink(job, b) {
+    b.disabled = true;
+    try {
+      if (!job.call) {
+        const { ok, j } = await api('/api/demo-call/link', { slug: job.result.slug, market: job.result.market });
+        if (!ok || !j.ok) throw new Error(j.error || 'The call link could not be made.');
+        const text = `Hi, it's ${me() || 'the team'} from Flowxel. Want to hear an AI receptionist answer the phone for ${job.result.name}? Put your number in here and it rings you: ${j.url}`;
+        job.call = j.url;
+        job.callSms = `sms:${String(job.lead.Phone || '').replace(/[^\d+]/g, '')}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(text)}`;
+        paint(job);
+      }
+      navigator.clipboard && navigator.clipboard.writeText(job.call).then(() => toast('AI call link copied'), () => toast('Link ready. Press Copy.'));
+    } catch (e) { toast(e.message || String(e)); }
+    finally { b.disabled = false; }
+  }
 
   // Opened with ?q=<website, maps link or name>: fill it in; &go=1 builds straight away.
   const p = new URLSearchParams(location.search);

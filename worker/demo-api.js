@@ -172,7 +172,7 @@ export async function handleDemoBuild(request, env) {
   if (stop2) return stop2;
   opts.seed = await md5Seed(slugify(lead.Business + ' ' + lead.Town)); opts.ai = ai.copy;
   const r = build(lead, google, opts);
-  const meta = { name: r.name, trade: r.trade, built: new Date().toISOString() };
+  const meta = { name: r.name, trade: r.trade, market: r.market, built: new Date().toISOString() };
   await Promise.all(Object.entries(r.pages).map(([path, html]) =>
     env.DEMOS.put(`${r.slug}/${path}`, html, { metadata: meta })));
   const url = `https://flowxel.com/demo/${r.slug}/`;

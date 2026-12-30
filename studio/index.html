@@ -265,6 +265,13 @@ dialog label.f{margin-top:16px}
               <button class="btn line" type="button" id="copyMsg">Copy message</button>
               <a class="btn line" id="open" href="#" target="_blank" rel="noopener">Open site</a>
             </div>
+            <div class="ob" id="callBox" style="margin-top:16px">
+              <h3>Let them hear the AI receptionist</h3>
+              <p class="note">They open this link, put in their own number and it rings them, playing the receptionist for their trade. Works for 30 days.</p>
+              <div class="acts" style="margin-top:10px"><button class="btn sm" type="button" id="callMake">Copy AI call link</button></div>
+              <div class="url" id="callLink" hidden style="margin-top:10px"><input id="callUrl" readonly aria-label="AI call link"><button class="btn sm" type="button" id="callCopy">Copy</button><a class="btn sm line" id="callSms" href="#">Text it</a></div>
+              <p class="msg bad" id="callMsg" role="status"></p>
+            </div>
             <label class="f" style="margin-top:16px">Your message <span class="o">(saved for next time; [me], [name] and [link] fill themselves in)</span>
               <textarea class="in" id="msgTpl" rows="3"></textarea></label>
             <p class="note" id="rnote"></p>
@@ -566,6 +573,8 @@ dialog label.f{margin-top:16px}
     finally { go.disabled = false; go.textContent = 'Build demo →'; phone.classList.remove('busy'); }
   }
   function fillTpl(name, link) { return ($('#msgTpl').value || DEF_TPL).replace(/\[me\]/g, me() || 'the team').replace(/\[name\]/g, name).replace(/\[link\]/g, link); }
+  let callFor = null;   // the demo on screen, for its AI call link
+  const callText = (name, link) => `Hi, it's ${me() || 'the team'} from Flowxel. Want to hear an AI receptionist answer the phone for ${name}? Put your number in here and it rings you: ${link}`;
   const smsHref = (phone, body) => `sms:${String(phone).replace(/[^\d+]/g, '')}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(body)}`;
   // which of the three steps the caller is on: 1 filling in, 2 ready to build, 3 built
   function paintSteps() {
@@ -590,6 +599,7 @@ dialog label.f{margin-top:16px}
         : j.ai_status === 'off' ? '' : String(j.ai_status).startsWith('key') ? 'AI wording is off: the Anthropic key on the site was not accepted. Standard wording used.'
         : j.ai_status === 'nothing to go on' ? '' : j.ai_status === 'check' ? 'The AI wording sounded too much like an advert, so the standard wording was used. Type what they offer and build again.' : `AI wording could not be written this time, so the standard wording was used. Build again to retry. (${j.ai_status || 'no reason given'})`) : '',
       `${j.pages} pages · ${j.stock_photos ? 'sample photos (their own go in before it goes live)' : `${j.photos} of their own photos`}${j.reviews ? ` · ${j.reviews} Google reviews` : ''}${j.logo ? ' · their logo' : ''}`].filter(Boolean).join(' ');
+    callFor = { url: j.url, name: j.name, phone: lead.Phone, market: j.market }; $('#callLink').hidden = true; $('#callMsg').textContent = ''; $('#callBox').hidden = !!j.market && j.market !== 'AU';   // the demo line rings Australian numbers only
     $('#result').classList.add('on');
     show(j.url + '?v=' + Date.now(), `Built: <b>${esc(j.name)}</b> · <a href="${j.url}" target="_blank" rel="noopener">open</a>`);
     const rec = JSON.parse(localStorage.getItem(LS.recent) || '[]').filter((x) => x.url !== j.url);
@@ -608,6 +618,20 @@ dialog label.f{margin-top:16px}
   f.addEventListener('submit', build);
   addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) build(e); });
   $('#clear').onclick = () => { f.reset(); $('#county').value = ''; paintMarket(); gReset(); wPaint(''); wFor = ''; chosen = null; $('#svcF').hidden = true; $('#paste').value = ''; $('#found').textContent = ''; $('#result').classList.remove('on'); msg(''); f.Business.focus(); };
+  $('#callMake').onclick = async () => {
+    if (!callFor) return;
+    const b = $('#callMake'); b.disabled = true; $('#callMsg').textContent = '';
+    try {
+      const r = await fetch('/api/demo-call/link', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: callFor.url, market: callFor.market }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401) { localStorage.removeItem(LS.key); paintKey(); throw new Error('The studio key was not accepted. Add it again.'); }
+      if (!r.ok || !j.ok) throw new Error(j.error || 'The call link could not be made.');
+      $('#callUrl').value = j.url; $('#callLink').hidden = false; $('#callSms').href = smsHref(callFor.phone, callText(callFor.name, j.url));
+      navigator.clipboard && navigator.clipboard.writeText(j.url).then(() => toast('AI call link copied'), () => toast('Link ready. Press Copy.'));
+    } catch (x) { $('#callMsg').textContent = x.message || String(x); }
+    finally { b.disabled = false; }
+  };
+  $('#callCopy').onclick = () => navigator.clipboard.writeText($('#callUrl').value).then(() => toast('Link copied'));
   $('#copy').onclick = () => navigator.clipboard.writeText($('#url').value).then(() => toast('Link copied'));
   $('#copyMsg').onclick = () => navigator.clipboard.writeText(fillTpl(($('#url').value && JSON.parse(localStorage.getItem(LS.recent) || '[]')[0] || {}).name || f.Business.value, $('#url').value)).then(() => toast('Message copied'));
   $('#msgTpl').value = localStorage.getItem(LS.tpl) || DEF_TPL;
