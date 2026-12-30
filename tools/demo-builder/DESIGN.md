@@ -20,3 +20,15 @@ Source: Evan's "Expensive Look" blueprint (Dec 2026), applied where it agrees wi
 - Pure #fff or #000, a second accent, accent as a section background.
 - Pill buttons, glass blur, decorative gradients, serif italics, bounce or spring motion.
 - Invented reviews, prices, years in business, insurance or guarantees.
+
+## The seven details (Dec 2026)
+Every demo is checked against these. They live in the shared `v9.css` and `v9.js`, so all v9 demos and live v9 sites get them.
+1. Section transitions: `.lift`, a curved top that flattens with the scroll. The opening film stays put while the first section covers it.
+2. Page transitions: `@view-transition` in v9.css. A tapped service photo grows into the next page's photo.
+3. Parallax: `.dive-m`, `.aerial`, `.st-v`, gallery columns. Keep it subtle, 7% at most.
+4. Scroll animations: the film, headings, steps and rows arrive as you reach them.
+5. Cursor interactions: trade cursor, photo tilt, buttons that lean. Mouse only.
+6. Media showcase: service panels, before and after, and gallery photos each uncover. Never just drop a photo in.
+7. Micro interactions: rolling button words, pressed state, menu underline.
+
+All of it is off with reduced motion, and the page still works without JS or without browser support.
