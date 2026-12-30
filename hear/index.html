@@ -103,21 +103,25 @@ footer{padding:6px 0 40px}
   }).catch(() => bad('The page could not load. Check your connection and open the link again.'));
 
   let busy = false;
+  const UNSURE = "We lost the connection, so your phone may still ring. If it hasn't rung in 3 minutes, try again.";
   f.addEventListener('submit', async (e) => {
     e.preventDefault(); if (busy) return;
     f.querySelectorAll('.err').forEach((x) => x.classList.remove('err')); say('');
     busy = true; $('#go').disabled = true; $('#go').textContent = 'Setting up your call…';
+    let hold = false;   // we don't know how it went, so don't offer another go yet
     try {
       const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f.name.value, phone: f.phone.value, website: f.website.value, agree: f.agree.checked }) });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.ok) { $('#doneMsg').textContent = j.say; f.hidden = true; $('#done').hidden = false; $('#done').focus(); scrollTo(0, 0); }
       else {
-        say(j.error || "The call didn't go through. Try again in a few minutes.");
+        hold = j.status === 'unsure' || !j.error;
+        say(j.error || UNSURE);
         if (j.field === 'agree') { $('#agreeBox').classList.add('err'); f.agree.focus(); }
         else if (j.field) { f[j.field].classList.add('err'); f[j.field].focus(); }
       }
-    } catch (x) { say("The call didn't go through. Check your connection and try again."); }
-    busy = false; $('#go').disabled = false; $('#go').textContent = 'Ring me now';
+    } catch (x) { hold = true; say(UNSURE); }
+    const ready = () => { busy = false; $('#go').disabled = false; $('#go').textContent = 'Ring me now'; };
+    if (hold) { $('#go').textContent = 'Wait a few minutes'; setTimeout(() => { ready(); say(''); }, 180000); } else ready();
   });
   // Agree again each time, because each tick covers one call.
   $('#again').onclick = () => { f.agree.checked = false; $('#done').hidden = true; f.hidden = false; f.agree.focus(); };

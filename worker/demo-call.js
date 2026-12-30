@@ -15,7 +15,8 @@ const HOOK = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-demo-call'
 const DAY = 86400;
 const LINK_DAYS = 30;
 const PER_VISITOR = 5;           // tries from one connection in 10 minutes. The real limits are kept in n8n
-const HOOK_TIMEOUT_MS = 40000;
+const HOOK_TIMEOUT_MS = 70000;    // n8n stops at 60 seconds, so by now it has answered or given up
+const WAIT = 180;                // seconds before the same number can ask again when we never heard how it went
 const MAX_BYTES = 4000;
 const TOKEN = /^[A-Za-z0-9_-]{22}$/;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,119}$/;
@@ -23,7 +24,7 @@ const SLUG = /^[a-z0-9][a-z0-9-]{0,119}$/;
 // What they tick. Kept with every request, so it can be shown later what the person agreed to. The page shows these words.
 export const AGREE = "This is my own number. Ring it once now with an AI receptionist demo. I know it's an AI and the call is recorded.";
 
-// What the page says for each answer from n8n. Anything else counts as failed.
+// What the page says for each answer from n8n. No clear answer counts as unsure, never as failed.
 export const SAY = {
   ringing: "Pick up, say yes, and pretend you're a customer.",
   busy: 'The demo line is on another call. Try again in a few minutes.',
@@ -32,6 +33,7 @@ export const SAY = {
   limit: "That's all the demo calls for today. Try again tomorrow, or ask whoever sent you this link.",
   stopped: "We've been asked not to ring this number.",
   off: "The demo line isn't on at the moment. Ask whoever sent you this link.",
+  unsure: "We haven't heard back about your call, so your phone may still ring. If it hasn't rung in 3 minutes, try again.",
   failed: "The call didn't go through. Try again in a few minutes, or ask whoever sent you this link.",
 };
 
@@ -77,8 +79,9 @@ async function business(env, slug) {
   if (!demo) return null;
   const known = resolveTrade(demo.trade), trade = known === GENERAL ? null : known;
   const other = trade ? null : (await env.DEMOS.getWithMetadata(`x-other/${slug}`)).metadata;   // what kind of business it is, when it isn't one of our trades
+  const own = Array.isArray(demo.services) ? demo.services.map((x) => tidy(x, 60)).filter(Boolean) : null;   // what their demo lists. Demos built before this was kept use the standard list
   return { slug, business: tidy(demo.name, 60), trade: trade || GENERAL, type: other && other.type !== 'Not given' ? tidy(other.type, 60) : '',
-    market: demo.market || (other && other.market) || '', services: trade ? pack(trade).services.map((x) => x.name) : [] };
+    market: demo.market || (other && other.market) || '', services: own || (trade ? pack(trade).services.map((x) => x.name) : []) };
 }
 
 export async function handleCallPage(request, env, token) {
@@ -100,13 +103,27 @@ export async function handleCallPage(request, env, token) {
     origin: new URL(request.url).origin, ip: request.headers.get('CF-Connecting-IP') || '' };
   if (!(await allow(visitor, 'demo-call', PER_VISITOR))) return json({ error: SAY.limit, status: 'limit' }, 429);
 
+  // Set before asking and cleared by a clear answer, so it also covers a page that was closed or lost its connection.
+  const wait = `callwait:${token}:${phone}`;
+  if (await env.DEMOS.get(wait)) return json({ error: SAY.unsure, status: 'unsure' }, 409);
+  await env.DEMOS.put(wait, '1', { expirationTtl: WAIT });
+
   const id = crypto.randomUUID();
   // Short-lived on purpose: n8n keeps the record of who agreed to what.
   await env.DEMOS.put(`callreq:${id}`, JSON.stringify({ id, link: token.slice(0, 8), slug: who.slug, business: who.business, trade: who.trade, type: who.type,
     services: who.services.join(', '), name, phone, agreed: true, agreed_to: AGREE, asked: new Date().toISOString() }), { expirationTtl: 600 });
   const status = await askN8n(env, id);
+  if (status !== 'unsure') await clear(env, wait);
   if (status === 'ringing') return json({ ok: true, status, say: SAY.ringing });
   return json({ error: SAY[status], status }, status === 'failed' || status === 'off' ? 502 : 409);
+}
+
+// KV takes one write a second for each key, so a very quick answer can come too soon to clear it. Try once more, and never lose the answer over it.
+async function clear(env, key) {
+  for (const ms of [0, 1100]) {
+    if (ms) await new Promise((r) => setTimeout(r, ms));
+    try { await env.DEMOS.delete(key); return; } catch (e) { console.log('[demo-call] clear ' + e); }
+  }
 }
 
 async function askN8n(env, id) {
@@ -115,8 +132,8 @@ async function askN8n(env, id) {
     if (r.status === 404) return 'off';   // the n8n workflow is unpublished, which is how the demo line is switched off
     const j = await r.json().catch(() => ({}));
     if (!r.ok) console.log('[demo-call] webhook ' + r.status);
-    return r.ok && Object.hasOwn(SAY, String(j.status)) ? j.status : 'failed';
-  } catch (e) { console.log('[demo-call] webhook ' + e); return 'failed'; }
+    return r.ok && j && Object.hasOwn(SAY, String(j.status)) ? j.status : 'unsure';
+  } catch (e) { console.log('[demo-call] webhook ' + e); return 'unsure'; }
 }
 
 // n8n collects each request once.

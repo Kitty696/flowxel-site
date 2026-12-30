@@ -172,7 +172,7 @@ export async function handleDemoBuild(request, env) {
   if (stop2) return stop2;
   opts.seed = await md5Seed(slugify(lead.Business + ' ' + lead.Town)); opts.ai = ai.copy;
   const r = build(lead, google, opts);
-  const meta = { name: r.name, trade: r.trade, market: r.market, built: new Date().toISOString() };
+  const meta = demoMeta(r, new Date().toISOString());
   await Promise.all(Object.entries(r.pages).map(([path, html]) =>
     env.DEMOS.put(`${r.slug}/${path}`, html, { metadata: meta })));
   const url = `https://flowxel.com/demo/${r.slug}/`;
@@ -188,6 +188,13 @@ export async function handleDemoBuild(request, env) {
     ai_wording: !!ai.copy, ai_status: ai.why, wording_check: ai.check ? { found: ai.check.found, rewritten: ai.check.rewritten, left_out: ai.check.left_out.length } : undefined, industry, website: web, worked_out: worked, warnings: warnings.length ? warnings : undefined, photos: r.photos, reviews: r.reviews, logo: r.logo, stock_photos: r.stock, pages: Object.keys(r.pages).length,
     note: isStatic ? 'A hand-built demo already exists at this link, so that version is the one shown.' : undefined,
     trades: r.knownTrade && !worked ? undefined : TRADE_NAMES });
+}
+
+// Kept with every page of a demo. The services are there for its AI call link (worker/demo-call.js), so the call offers what the site does.
+export function demoMeta(r, built) {
+  const meta = { name: r.name, trade: r.trade, market: r.market, built, services: (r.services || []).map((s) => String(s).slice(0, 60)) };
+  while (meta.services.length && new TextEncoder().encode(JSON.stringify(meta)).length > 1000) meta.services.pop();   // KV takes 1024 bytes
+  return meta;
 }
 
 export async function serveDemo(request, env, pathname) {

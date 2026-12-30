@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import site from '../../worker/index.js';
 import { AGREE, SAY, auPhone } from '../../worker/demo-call.js';
+import { build } from '../../worker/demo.js';
+import { demoMeta } from '../../worker/demo-api.js';
 
 const kv = new Map(), meta = new Map();
 const env = { STUDIO_KEY: 'k', DEMO_CALL_WEBHOOK: 'https://example.invalid/hook',
@@ -65,8 +67,25 @@ assert.equal((await call('/api/demo-call/request/zzz')).status, 404);
 
 // Every other answer is said in plain words, and never as "ringing"
 for (const s of ['busy', 'hours', 'number', 'limit', 'stopped']) { answer = () => new Response(JSON.stringify({ status: s })); const r = await call(api, good); assert.deepEqual([r.status, r.j.error], [409, SAY[s]]); }
-for (const [fn, s] of [[() => new Response('', { status: 404 }), 'off'], [() => new Response('', { status: 500 }), 'failed'], [() => new Response('hm'), 'failed'], [() => new Response('{"status":"toString"}'), 'failed'], [() => { throw new Error('down'); }, 'failed']]) {
+for (const [fn, s] of [[() => new Response('', { status: 404 }), 'off'], [() => new Response('{"status":"failed"}'), 'failed']]) {
   answer = fn; const r = await call(api, good); assert.deepEqual([r.status, r.j.error], [502, SAY[s]]); }
+
+// No clear answer is never called a failure, and asking again straight away doesn't start another request
+const waits = () => [...kv.keys()].filter((k) => k.startsWith('callwait:'));
+assert.equal(waits().length, 0);   // a clear answer never makes them wait
+for (const fn of [() => { throw new Error('timed out'); }, () => new Response('', { status: 500 }), () => new Response('hm'), () => new Response('{"status":"toString"}'), () => new Response('null')]) {
+  answer = fn; asked = [];
+  const r = await call(api, good); assert.deepEqual([r.status, r.j.status, r.j.error], [409, 'unsure', SAY.unsure]); assert.equal(asked.length, 1);
+  answer = () => new Response('{"status":"ringing"}');
+  assert.equal((await call(api, { ...good, phone: '+61 491 570 156' })).j.status, 'unsure'); assert.equal(asked.length, 1);   // the same number, typed another way
+  assert.equal((await call(api, { ...good, phone: '0491 570 157' })).j.status, 'ringing');   // somebody else isn't held up
+  assert.equal(waits().length, 1); kv.delete(waits()[0]);   // KV does this after a few minutes
+  assert.equal((await call(api, good)).j.status, 'ringing'); assert.equal(waits().length, 0);
+}
+
+// KV refusing a write that comes too soon never loses the answer
+{ const del = env.DEMOS.delete; let first = true; env.DEMOS.delete = async (k) => { if (first) { first = false; throw new Error('429'); } return del(k); };
+  answer = () => new Response('{"status":"hours"}'); assert.equal((await call(api, good)).j.error, SAY.hours); assert.equal(waits().length, 0); env.DEMOS.delete = del; }
 
 // Not one of the trades, and a trade that is corrected later
 answer = () => new Response(JSON.stringify({ status: 'ringing' })); asked = [];
@@ -77,6 +96,22 @@ const r2 = (await call('/api/demo-call/request/' + asked[0][1].id)).j;
 assert.deepEqual([r2.trade, r2.type, r2.services], ['Local business', 'Carpet shop', '']); assert.ok(!/[<>{}]/.test(r2.business));
 demo('testy-plumbing-dubbo', { name: 'Testy Plumbing', trade: 'Roofing', market: 'AU' });
 assert.equal((await call(api)).j.trade, 'Roofing');
+
+// Services worked out for this one business: the page and the call use those, not the standard list
+const asks = async (slug) => { asked = []; const t = (await call('/api/demo-call/link', { slug }, K)).j.url.split('/')[4]; const page = (await call('/api/demo-call/' + t)).j.services; await call('/api/demo-call/' + t, good); return [page, (await call('/api/demo-call/request/' + asked[0][1].id)).j.services]; };
+const lead = (Business, Trade, more) => ({ Business, Trade, Town: 'Dubbo', State: 'NSW', Phone: '0491 570 156', ...more });
+const builds = async (r) => { demo(r.slug, demoMeta(r, '2026-12-30T00:00:00.000Z')); return asks(r.slug); };
+const std = build(lead('Standard Plumbing', 'Plumber'));
+assert.deepEqual((await builds(std))[1].split(', '), std.services);
+const own = build(lead('Pool Plumbing', 'Plumber'), {}, { services: [{ at: 0, name: 'Pool pump repairs', blurb: 'x', inc: ['a', 'b', 'c'] }] });
+const [ownPage, ownCall] = await builds(own);
+assert.equal(ownPage[0], 'Pool pump repairs'); assert.ok(ownCall.startsWith('Pool pump repairs, ')); assert.ok(own.pages['services/'].includes('Pool pump repairs'));
+const [cakePage, cakeCall] = await builds(build(lead('Dana Cakes', 'Cake shop', { Services: 'Wedding cakes, Birthday cakes' })));
+assert.deepEqual(cakePage, ['Wedding cakes', 'Birthday cakes']); assert.equal(cakeCall, 'Wedding cakes, Birthday cakes');
+assert.deepEqual(await builds(build(lead('Dana Rugs', 'Carpet shop'), {}, { general: true })), [[], '']);   // nothing given, so nothing is made up
+demo('odd', { name: 'Odd', trade: 'Plumber', market: 'AU', services: ['Pumps {{x}} <b>', '', 7] }); assert.ok(!/[<>{}]/.test((await asks('odd'))[1]));
+const long = demoMeta({ name: 'é'.repeat(200), trade: 'Plumber', market: 'AU', services: Array(9).fill('水'.repeat(60)) }, 'x');
+assert.ok(new TextEncoder().encode(JSON.stringify(long)).length <= 1024); assert.equal(long.name.length, 200);   // KV refuses more than 1024 bytes
 
 // The page and both studio pages use what the worker offers
 const read = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
