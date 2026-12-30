@@ -2,7 +2,7 @@
 // Run: node tools/kickoff-form/test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { makeLink, handleForm, getAnswers, GOOGLE_OK, PHOTOS_OK } from '../../worker/onboard-api.js';
+import { makeLink, handleForm, getAnswers, GOOGLE_OK, PHOTOS_OK, REVIEWS_OK } from '../../worker/onboard-api.js';
 
 const kv = new Map();
 const env = { ONBOARD_WEBHOOK: 'https://example.invalid/', DEMOS: {
@@ -25,7 +25,7 @@ assert.ok(j.gaps.some((g) => g.startsWith('Written yes')) && j.gaps.some((g) => 
 assert.match(j.answers.notes, /^Hi\n\nGoogle and branding answers/);
 
 // A full form leaves nothing to ask for.
-const full = { ...old, name: 'Sam', logo: img, photos: Array(8).fill(img), photos_ok: true, licence: '123C', areas: 'Dubbo', hours: 'Mon-Fri', want: 'Hot water',
+const full = { ...old, name: 'Sam', logo: img, photos: Array(8).fill(img), jobs: Array(8).fill({ what: 'Fixed a tap', suburb: 'Dubbo' }), photos_ok: true, licence: '123C', areas: 'Dubbo', hours: 'Mon-Fri', want: 'Hot water',
   domain: 'testyplumbing.example', registrar: 'VentraIP', base: 'Dubbo', visits: 'no', gbp: 'manage', gbp_link: 'https://g.page/r/abc123/review', google_email: 'sam@example.com', google_ok: true,
   colours: 'Navy #112233 and orange #FF8800', brand_on: ['Shirts', 'Spaceship'], logo_file: 'yes', insured: 'yes', notes: 'n'.repeat(5000) };
 assert.equal((await send(full))[0], 200);
@@ -49,5 +49,5 @@ j = await read(); assert.equal(j.answers.gbp, ''); assert.equal(j.answers.google
 
 // The words they tick are the words the brief quotes.
 const page = readFileSync(new URL('../../start/index.html', import.meta.url), 'utf8');
-assert.ok(page.includes(`<span>${GOOGLE_OK}</span>`) && page.includes(`<span>${PHOTOS_OK}</span>`), 'the tick box wording differs from the brief');
+assert.ok(page.includes(`<span>${GOOGLE_OK}</span>`) && page.includes(`<span>${PHOTOS_OK}</span>`) && page.includes(`<span>${REVIEWS_OK}</span>`), 'the tick box wording differs from the brief');
 console.log('All checks passed.');

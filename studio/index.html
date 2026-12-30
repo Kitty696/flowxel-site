@@ -300,10 +300,23 @@ dialog label.f{margin-top:16px}
           <label class="f" style="margin-top:14px">Their domain <span class="o">(optional, add later if they don't have one)</span><input class="in" name="domain" placeholder="smithplumbing.com.au"></label>
           <div class="row">
             <label class="f">Logo <span class="o">(optional)</span><input class="in file" name="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
-            <label class="f">Their photos <span class="o">(up to 8, replace the samples)</span><input class="in file" name="photos" type="file" accept="image/*" multiple></label>
+            <label class="f">Their photos <span class="o">(up to 10, replace the samples)</span><input class="in file" name="photos" type="file" accept="image/*" multiple></label>
           </div>
           <div class="thumbs" id="thumbs"></div>
+          <div id="jobRows"></div>
+          <label class="f" style="margin-top:14px">Photo of them or their team <span class="o">(optional, shows on About)</span><input class="in file" name="team" type="file" accept="image/*"></label>
+          <label class="f" style="margin-top:14px">Every service they offer <span class="o">(one on each line. Each gets its own page. The home page shows the first five)</span><textarea class="in" name="services" rows="6"></textarea></label>
           <div id="prices"></div>
+          <p class="note" style="margin:18px 0 0">Only fill in what the customer told you. Anything left empty isn't mentioned on the site.</p>
+          <label class="f" style="margin-top:14px">Suburbs or towns they cover<textarea class="in" name="areas" rows="2" maxlength="500"></textarea></label>
+          <div class="row">
+            <label class="f">Hours<input class="in" name="hours" maxlength="200" placeholder="Mon to Fri, 7am to 5pm"></label>
+            <label class="f">Year they started<input class="in" name="since" inputmode="numeric" maxlength="4" placeholder="2015"></label>
+          </div>
+          <label class="f" style="margin-top:14px">Brands they use<input class="in" name="brands" maxlength="300"></label>
+          <label class="f" style="margin-top:14px">Trade memberships<input class="in" name="memberships" maxlength="300"></label>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" name="insured"> They told us they have public liability insurance</label>
+          <label class="f" style="margin-top:14px">Reviews they said we can show <span class="o">(one on each line: name | what they wrote, word for word)</span><textarea class="in" name="reviews" rows="3"></textarea></label>
           <div class="acts"><button class="btn pri" id="goLive" type="submit">Make it live →</button></div>
           <div class="msg" id="liveMsg" role="status"></div>
           <div class="result" id="liveRes">
@@ -319,6 +332,13 @@ dialog label.f{margin-top:16px}
             <p class="note" style="margin:8px 0 0">Up to 20 texts a day for each site. After that, enquiries still arrive by email.</p>
             <div class="acts"><button class="btn sm" type="button" id="chOn">Switch on</button><button class="btn sm line" type="button" id="chOff">Switch off</button></div>
             <div class="msg" id="chMsg" role="status"></div>
+          </details>
+          <details class="how" style="margin-top:14px"><summary>Monthly numbers and a copy of the site</summary>
+            <p class="note" style="margin:10px 0">Quote requests are always counted. Visits and phone taps are counted once the site has its Umami website ID. Ask the customer first. The counting uses no cookies, and their privacy page then says so.</p>
+            <label class="f">Site name <span class="o">(the part after flowxel.com/site/)</span><input class="in" id="nuSlug" placeholder="smith-plumbing-dubbo"></label>
+            <label class="f" style="margin-top:14px">Umami website ID <span class="o">(from the website's settings in Umami)</span><input class="in" id="nuId" autocomplete="off"></label>
+            <div class="acts"><button class="btn sm" type="button" id="nuShow">Show numbers</button><button class="btn sm line" type="button" id="nuOn">Switch counting on</button><button class="btn sm line" type="button" id="nuOff">Switch off</button><button class="btn sm line" type="button" id="nuCopy">Save a copy</button></div>
+            <div class="msg" id="nuMsg" role="status"></div>
           </details>
         </div>
       </form>
@@ -686,13 +706,29 @@ dialog label.f{margin-top:16px}
   // ---- go live
   const lf = $('#live');
   const lmsg = (t, bad) => { const m = $('#liveMsg'); m.textContent = t; m.className = 'msg' + (bad ? ' bad' : ''); };
+  // The services box starts with the trade's standard five. A different trade starts it again.
+  let svcFor = '';
+  const svcLines = () => lf.services.value.split('\n').map((x) => x.trim()).filter(Boolean);
+  const ownList = () => (isGeneral() ? f.Services.value.split(/[,;\n]/).map((x) => x.trim()).filter(Boolean) : []);
   function paintPrices() {
     const t = chosen || TRADES.find((x) => x.trade === tradeIn.value);
     if (!$('#prices')) return;
-    const old = [...document.querySelectorAll('#prices input')].map((i) => i.value);
-    $('#prices').innerHTML = t ? '<h3>Prices <span class="o">(optional, shown as written, e.g. "From $150")</span></h3>' +
-      t.services.map((n, i) => `<label class="pr">${esc(n)}<input class="in" data-i="${i}" placeholder="From $…" value="${esc(old[i] || '')}"></label>`).join('') : '';
+    const start = ownList().length > 1 ? ownList() : t ? t.services : [], k = start.join('|');
+    if (k !== svcFor) { svcFor = k; lf.services.value = start.join('\n'); }
+    const old = {}; document.querySelectorAll('#prices input').forEach((i) => { old[i.dataset.n] = i.value; });
+    $('#prices').innerHTML = svcLines().length ? '<h3>Prices <span class="o">(optional, shown as written, e.g. "From $150")</span></h3>' +
+      svcLines().slice(0, 12).map((n) => `<label class="pr">${esc(n)}<input class="in" data-n="${esc(n)}" placeholder="From $…" value="${esc(old[n] || '')}"></label>`).join('') : '';
+    document.querySelectorAll('#jobRows select').forEach((x) => { x.innerHTML = choices(x.value); });
   }
+  const choices = (on) => '<option value="">No service</option>' + [...new Set([...svcLines(), on].filter(Boolean))].map((n) => `<option${n === on ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  lf.services.addEventListener('change', paintPrices); f.Services.addEventListener('change', paintPrices);
+  // What each photo shows. Three or more with words make the Our work page.
+  function paintJobs(pics, words) {
+    $('#jobRows').innerHTML = pics.length ? '<h3>What each photo shows <span class="o">(three or more with words make an Our work page)</span></h3>' + pics.map((src, i) => { const j = (words || [])[i] || {};
+      const box = (k, ph) => `<input class="in" data-j="${k}" aria-label="${ph}, photo ${i + 1}" placeholder="${ph}" value="${esc(j[k] || '')}">`;
+      return `<div class="jr" style="display:grid;grid-template-columns:72px 1fr;gap:12px;margin-top:12px"><img src="${src}" alt="Photo ${i + 1}" style="width:72px;height:72px;object-fit:cover;border-radius:8px"><div style="display:grid;gap:8px">${box('what', 'What was done')}<div class="row" style="margin:0">${box('suburb', 'Suburb')}${box('product', 'Product used')}</div><select class="in" data-j="service" aria-label="Service, photo ${i + 1}">${choices(j.service || '')}</select></div></div>`; }).join('') : '';
+  }
+  const jobWords = () => [...document.querySelectorAll('#jobRows .jr')].map((r) => Object.fromEntries([...r.querySelectorAll('[data-j]')].map((i) => [i.dataset.j, i.value.trim()])));
   // Shrink photos in the browser so uploads are quick on a phone connection.
   const shrink = (file, max, type) => new Promise((ok, bad) => {
     const img = new Image(); img.onerror = () => bad(new Error('Could not read ' + file.name));
@@ -701,9 +737,10 @@ dialog label.f{margin-top:16px}
       URL.revokeObjectURL(img.src); ok(c.toDataURL(type, 0.82)); };
     img.src = URL.createObjectURL(file);
   });
-  const paintThumbs = () => { $('#thumbs').innerHTML = ''; [...(lf.logo.files || []), ...[...(lf.photos.files || [])].slice(0, 8)].forEach((fl) => {
+  const paintThumbs = () => { $('#thumbs').innerHTML = ''; [...(lf.logo.files || []), ...(lf.team.files || [])].forEach((fl) => {
     const i = document.createElement('img'); i.src = URL.createObjectURL(fl); i.alt = fl.name; $('#thumbs').appendChild(i); }); };
-  lf.logo.addEventListener('change', paintThumbs); lf.photos.addEventListener('change', paintThumbs);
+  lf.logo.addEventListener('change', paintThumbs); lf.team.addEventListener('change', paintThumbs);
+  lf.photos.addEventListener('change', () => paintJobs([...lf.photos.files].slice(0, 10).map((fl) => URL.createObjectURL(fl))));
   lf.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!key()) { $('#keyChip').click(); return; }
@@ -717,17 +754,21 @@ dialog label.f{margin-top:16px}
     const b = $('#goLive'); b.disabled = true; b.textContent = 'Uploading…'; lmsg('');
     try {
       const logo = lf.logo.files[0] ? await shrink(lf.logo.files[0], 400, 'image/png') : loaded.logo;
-      const photos = lf.photos.files.length ? [] : loaded.photos.slice(0, 8);
-      for (const fl of [...lf.photos.files].slice(0, 8)) photos.push(await shrink(fl, 1600, 'image/jpeg'));
+      const photos = lf.photos.files.length ? [] : loaded.photos.slice(0, 10);
+      const team = lf.team.files[0] ? await shrink(lf.team.files[0], 1600, 'image/jpeg') : loaded.team;
+      for (const fl of [...lf.photos.files].slice(0, 10)) photos.push(await shrink(fl, 1600, 'image/jpeg'));
       const prices = [...document.querySelectorAll('#prices input')].map((i) => i.value.trim());
+      const reviews = lf.reviews.value.split('\n').map((x) => x.trim()).filter(Boolean).map((x) => { const k = x.indexOf('|'); return k < 0 ? { name: '', text: x } : { name: x.slice(0, k).trim(), text: x.slice(k + 1).trim() }; });
+      const said = { services: svcLines(), jobs: jobWords(), team, reviews, insured: lf.insured.checked, since: lf.since.value.trim() };
+      for (const k of ['areas', 'hours', 'brands', 'memberships']) said[k] = lf[k].value.trim();
       b.textContent = 'Building…';
       const r = await fetch('/api/site/live', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lead, google, live: { email: lf.email.value.trim(), domain: lf.domain.value.trim(), logo, photos, prices } }) });
+        body: JSON.stringify({ lead, google, live: { email: lf.email.value.trim(), domain: lf.domain.value.trim(), logo, photos, prices, ...said } }) });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401) { localStorage.removeItem(LS.key); paintKey(); throw new Error('The studio key was not accepted. Add it again.'); }
       if (!r.ok || !j.ok) throw new Error(j.error || 'The site could not be built.');
       $('#liveUrl').value = j.live_url || j.url; $('#liveOpen').href = j.url;
-      $('#liveNote').innerHTML = `${j.pages} pages${j.photos ? `, ${j.photos} of their photos` : ', sample photos'}${j.logo ? ', their logo' : ''}. Quote requests email <b>${esc(lf.email.value.trim())}</b>.` +
+      $('#liveNote').innerHTML = `${j.pages} pages${j.photos ? `, ${j.photos} of their photos${j.jobs ? ` (${j.jobs} with words${j.jobs < 3 ? ', so no Our work page yet' : ''})` : ''}` : ', sample photos'}${j.logo ? ', their logo' : ''}. Quote requests email <b>${esc(lf.email.value.trim())}</b>.` +
         (j.domain ? `<br>Works now at <a href="${j.url}" target="_blank" rel="noopener">${esc(j.url)}</a>. To switch on <b>${esc(j.domain)}</b>:<ol>
 <li>The domain must use Cloudflare for its DNS (add it to your Cloudflare account and change the nameservers where they bought it).</li>
 <li>Cloudflare → Workers → flowxel-site → Settings → Domains &amp; Routes → Add → Custom domain: <b>${esc(j.domain)}</b>, then again for <b>www.${esc(j.domain)}</b>.</li>
@@ -758,8 +799,33 @@ dialog label.f{margin-top:16px}
   let chatFor = '';
   $('#chSlug').addEventListener('input', () => { if (chatFor) { chatFor = ''; $('#chNotes').value = $('#chMobile').value = $('#chMsg').textContent = ''; } });
   $('#chOn').onclick = () => chat(true); $('#chOff').onclick = () => chat(false);
+  // ---- monthly numbers, visit counting, and a copy of the site
+  const numbers = async (id) => {
+    const say = (t, bad) => { const m = $('#nuMsg'); m.textContent = t; m.className = 'msg' + (bad ? ' bad' : ''); };
+    if (!key()) { $('#keyChip').click(); return; }
+    const slug = $('#nuSlug').value.trim().replace(/^.*\/site\//, '').replace(/\/.*$/, '').toLowerCase();
+    if (!slug) { say('Add the site name.', true); $('#nuSlug').focus(); return; }
+    if (id === '') { say('Paste the website ID from Umami first.', true); $('#nuId').focus(); return; }
+    say('Loading…');
+    try {
+      if (id === 'copy') {
+        const r = await fetch('/api/site/copy/' + slug, { headers: { Authorization: 'Bearer ' + key() } });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'The copy could not be made.');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = `${slug} ${new Date().toLocaleDateString('en-CA')}.zip`; a.click(); URL.revokeObjectURL(a.href);
+        say('Saved to your downloads. Move it to the customer\'s folder in Dropbox.'); return;
+      }
+      const r = await fetch('/api/site/numbers', { method: 'POST', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: JSON.stringify(id ? { slug, id } : { slug }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || 'That did not load.');
+      $('#nuId').value = j.id;
+      const mon = (m) => new Date(m + '-15').toLocaleDateString('en-AU', { month: 'long' });
+      say(`${j.name}. Quote requests: ${j.months.slice(0, 3).map((m) => `${mon(m.month)} ${m.quotes}`).join(', ')}. Visits and phone taps are ${j.id ? 'in Umami' : 'not being counted'}.`);
+    } catch (x) { say(x.message || String(x), true); }
+  };
+  $('#nuSlug').addEventListener('input', () => { $('#nuId').value = $('#nuMsg').textContent = ''; });   // one customer's ID must never go on another's site
+  $('#nuShow').onclick = () => numbers(); $('#nuOn').onclick = () => numbers($('#nuId').value.trim()); $('#nuOff').onclick = () => numbers('none'); $('#nuCopy').onclick = () => numbers('copy');
   // ---- onboarding form: link for the tradie, and their answers loaded into Go live
-  let loaded = { logo: '', photos: [] };
+  let loaded = { logo: '', photos: [], team: '' };
   const lead5 = () => { const l = {}; for (const k of ['Business', 'Trade', 'Phone', 'Town', 'Licence']) l[k] = f[k].value.trim(); l.State = stateVal(); return l; };
   $('#obMake').onclick = async () => {
     if (!key()) { $('#keyChip').click(); return; }
@@ -840,12 +906,21 @@ dialog label.f{margin-top:16px}
       f.Licence.value = a.licence || q.licence || '';
       pick(q.trade);
       lf.email.value = a.quote_email || a.email; lf.abn.value = a.abn || ''; lf.domain.value = a.domain || '';
-      lf.logo.value = ''; lf.photos.value = '';
-      loaded = { logo: a.logo || '', photos: a.photos || [] };
-      setTimeout(() => { document.querySelectorAll('#prices input').forEach((i) => { i.value = (a.prices || [])[+i.dataset.i] || ''; }); }, 10);
+      lf.logo.value = ''; lf.photos.value = ''; lf.team.value = '';
+      loaded = { logo: a.logo || '', photos: a.photos || [], team: a.team || '' };
+      for (const k of ['areas', 'hours', 'brands', 'memberships']) lf[k].value = a[k] || '';
+      lf.since.value = /^\d{4}$/.test(a.started || '') ? a.started : ''; lf.insured.checked = a.insured === 'yes';
+      lf.reviews.value = a.reviews_ok ? (a.reviews || []).map((v) => `${v.name} | ${v.text}`).join('\n') : '';
+      setTimeout(() => {   // after the trade has filled in its standard services
+        const std = (chosen || TRADES.find((x) => x.trade === tradeIn.value) || { services: [] }).services;
+        $('#prices').innerHTML = ''; svcFor = ''; paintPrices();
+        if ((a.services || []).length) { lf.services.value = a.services.join('\n'); paintPrices(); }
+        document.querySelectorAll('#prices input').forEach((i) => { i.value = (a.prices || [])[std.indexOf(i.dataset.n)] || ''; });
+        paintJobs(loaded.photos, a.jobs);
+      }, 10);
       $('#thumbs').innerHTML = [loaded.logo, ...loaded.photos].filter(Boolean).map((src, i) => `<a href="${src}" download="${q.slug}-${loaded.logo && !i ? 'logo' : 'photo-' + (loaded.logo ? i : i + 1)}" title="Save this picture"><img src="${src}" alt=""></a>`).join('');
       const gaps = j.gaps || [];
-      $('#obNotes').innerHTML = `<b>Loaded ${esc(a.business || q.business)}.</b> Check the details, then make it live. Areas, hours, service changes, Google and branding aren't added to the site by themselves.` + (q.town ? '' : ' <b>Add their suburb above.</b>') +
+      $('#obNotes').innerHTML = `<b>Loaded ${esc(a.business || q.business)}.</b> Check the details, then make it live. Their services, areas, hours, jobs and reviews are filled in below. Google and branding aren't part of the site.${(a.services || []).length || !a.extra_services ? '' : ' <b>They sent the older form, so add their service changes yourself.</b>'}` + (q.town ? '' : ' <b>Add their suburb above.</b>') +
         (gaps.length ? '<br><b>Still to ask for:</b><ul>' + gaps.map((g) => `<li>${esc(g)}</li>`).join('') + '</ul>' : '<br><b>Nothing left to ask for.</b>') +
         `<button class="btn sm" type="button" id="obBrief">Copy kick-off brief</button> <a class="btn sm" id="obKit">Save brand kit file</a><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin-top:10px">${esc(j.brief || '')}</pre>`;
       const kit = $('#obKit'); kit.download = q.slug + '-brand-kit.json';

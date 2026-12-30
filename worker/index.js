@@ -8,7 +8,7 @@
 import { handleGet, handlePost, PHONE } from './domain-access.js';
 import { handleDemoBuild, serveDemo, authorised } from './demo-api.js';
 import { makeLink, handleForm, listAnswers, getAnswers } from './onboard-api.js';
-import { handleGoLive, handleSiteLead, fetchSiteLead, saveLead, serveLivePath, serveCustomHost } from './live-api.js';
+import { handleGoLive, handleSiteLead, fetchSiteLead, saveLead, serveLivePath, serveCustomHost, handleNumbers, handleSiteCopy } from './live-api.js';
 import { handleSiteChat, handleChatSwitch } from './site-chat.js';
 import { handleGoogleFind } from './google-api.js';
 import { handleSiteRead } from './site-read.js';
@@ -37,7 +37,7 @@ const site = {
     // The website chatbot, on sites that have it switched on.
     if (pathname === '/api/site-chat') return guard('site-chat', () => handleSiteChat(request, env, ctx, saveLead), 'Could not send.');
     // Shared files (demo CSS and JS, the chat) are the same on every host.
-    if (pathname.startsWith('/demo/_/') || pathname === '/chat.js') return env.ASSETS.fetch(request);
+    if (pathname.startsWith('/demo/_/') || pathname === '/chat.js' || pathname === '/count.js') return env.ASSETS.fetch(request);
     const own = await serveCustomHost(request, env, url).catch((e) => { console.log('[host] ' + e); return null; });
     if (own) return own;
     if (pathname === '/api/domain-access') {
@@ -56,6 +56,8 @@ const site = {
     if (pathname === '/api/site/read') return guard('site-read', () => handleSiteRead(request, env, authorised(request, env)), 'Their website could not be read. Build without it or try again.');
     if (pathname === '/api/site/live') return guard('go-live', () => handleGoLive(request, env, authorised(request, env)), 'The site could not be built.');
     if (pathname === '/api/site/chat') return guard('chat-switch', () => handleChatSwitch(request, env, authorised(request, env)), 'The chatbot could not be changed.');
+    if (pathname === '/api/site/numbers') return guard('numbers', () => handleNumbers(request, env, authorised(request, env)), 'The numbers could not be loaded.');
+    if (pathname.startsWith('/api/site/copy/')) return guard('site-copy', () => handleSiteCopy(request, env, authorised(request, env), pathname.slice(15)), 'The copy could not be made.');
     // Onboarding form (after payment): link for the tradie, their answers back into Demo Studio.
     if (pathname === '/api/onboard/link') return guard('onboard', () => makeLink(request, env, authorised(request, env)), 'The link could not be made.');
     if (pathname === '/api/onboard') return guard('onboard', () => listAnswers(request, env, authorised(request, env)), 'Could not load.');

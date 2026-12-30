@@ -1,6 +1,7 @@
 // Live client sites ("Go live" in Demo Studio).
 // POST /api/site/live   (Authorization: Bearer <STUDIO_KEY or DEMO_BUILD_KEY>)
-//   body: { lead: {...same as demo build}, google?: {...}, live: { email, domain?, logo?, photos?: [], prices?: [] } }
+//   body: { lead: {...same as demo build}, google?: {...}, live: { email, domain?, logo?, photos?: [], prices?: [],
+//           jobs?: [what photos[i] shows], team?, services?: [], areas?, hours?, insured?, since?, brands?, memberships?, reviews? } }  (see details.js)
 //   logo and photos are https URLs or data: URLs (the studio shrinks uploads before sending).
 //   Builds the site without any preview wording, with a working quote form, a privacy page and
 //   (with a domain) canonical links, sitemap.xml and robots.txt. Stored in KV (DEMOS) under "live:".
@@ -10,6 +11,9 @@
 import { build, slugify } from './demo.js';
 import { addChat } from './site-chat.js';
 import { allow } from './domain-access.js';
+import { cleanDetails, MAX_PHOTOS } from './details.js';
+import { addCounting, countQuote } from './site-numbers.js';
+export { handleNumbers, handleSiteCopy } from './site-numbers.js';
 
 const LEAD_WEBHOOK = 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-site-lead';
 const OUR_HOSTS = /(^|\.)flowxel\.com$|\.workers\.dev$|^localhost$|^127\.0\.0\.1$/;
@@ -58,23 +62,24 @@ export async function handleGoLive(request, env, authorised) {
   const slug = slugify(lead.Business + ' ' + lead.Town);
   const ver = Date.now().toString(36);   // new file names each time, so browsers never show an old photo
   const logo = await saveImage(env, slug, 'logo-' + ver, live.logo);
-  const photos = [];
-  for (const [i, p] of (Array.isArray(live.photos) ? live.photos.slice(0, 10) : []).entries()) {
+  const details = cleanDetails(live), photos = [], jobs = [];
+  for (const [i, p] of (Array.isArray(live.photos) ? live.photos.slice(0, MAX_PHOTOS) : []).entries()) {
     const u = await saveImage(env, slug, `p${i + 1}-${ver}`, p);
-    if (u) photos.push(u);
+    if (u) { photos.push(u); if (details.jobs[i]) jobs.push(Object.assign({ img: u }, details.jobs[i])); }   // the words stay with their own photo
   }
+  const team = await saveImage(env, slug, 'team-' + ver, live.team);
   const prices = Array.isArray(live.prices) ? live.prices.map((p) => String(p || '').slice(0, 40)) : [];
-  const r = build(lead, body.google || {}, { live: { domain, logo, photos, prices } });
+  const r = build(lead, body.google || {}, { live: Object.assign(details, { domain, logo, photos, prices, jobs, team }) });
   const old = await env.DEMOS.get(`livecfg:${slug}`, 'json');
   await Promise.all(Object.entries(r.pages).map(([path, html]) => env.DEMOS.put(`live:${slug}/${path}`, html)));
   const cfg = { slug, name: r.name, trade: r.trade, email: String(live.email).trim(), phone: String(lead.Phone).trim(),
-    domain, built: new Date().toISOString(), pages: Object.keys(r.pages), chat: (old && old.chat) || undefined };
+    domain, built: new Date().toISOString(), pages: Object.keys(r.pages), chat: (old && old.chat) || undefined, visits: (old && old.visits) || undefined };
   await env.DEMOS.put(`livecfg:${slug}`, JSON.stringify(cfg));
   if (old && old.domain && old.domain !== domain) { await env.DEMOS.delete(`host:${old.domain}`); await env.DEMOS.delete(`host:www.${old.domain}`); }
   if (domain) { await env.DEMOS.put(`host:${domain}`, slug); await env.DEMOS.put(`host:www.${domain}`, slug); }
   return json({ ok: true, slug, name: r.name, trade: r.trade, url: `https://flowxel.com/site/${slug}/`,
     domain: domain || undefined, live_url: domain ? `https://${domain}/` : undefined,
-    photos: photos.length, logo: !!logo, pages: Object.keys(r.pages).filter((k) => k === '' || k.endsWith('/')).length });
+    photos: photos.length, jobs: jobs.filter((j) => j.what).length, logo: !!logo, pages: Object.keys(r.pages).filter((k) => k === '' || k.endsWith('/')).length });
 }
 
 function typeOf(path) {
@@ -102,7 +107,7 @@ async function serveSite(request, env, slug, rest, prefix) {
   const headers = { 'Content-Type': typeOf(rest), 'Cache-Control': 'public, max-age=300' };
   if (prefix !== '/' || !/\.(xml|txt)$/.test(rest)) {
     const cfg = await env.DEMOS.get(`livecfg:${slug}`, 'json').catch(() => null);
-    body = addChat(body, cfg, prefix, rest);
+    body = addCounting(addChat(body, cfg, prefix, rest), cfg, prefix, rest);
     if (prefix !== '/' && cfg && cfg.domain) headers['X-Robots-Tag'] = 'noindex';   // the domain is the copy Google should list
   }
   return new Response(request.method === 'HEAD' ? null : body, { headers });
@@ -171,6 +176,7 @@ export async function saveLead(env, ctx, cfg, answers) {
   const lead = Object.assign({ site: cfg.slug, business: cfg.name, to_email: cfg.email, to_phone: cfg.phone, domain: cfg.domain || '' }, answers, { at: new Date().toISOString() });
   const id = crypto.randomUUID();
   await env.DEMOS.put(`lead:${id}`, JSON.stringify(lead), { expirationTtl: 60 * 60 * 24 * 365 });
+  await countQuote(env, cfg.slug);
   const send = fetch(env.LEAD_WEBHOOK || LEAD_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, site: cfg.slug }) })
     .then((r) => { if (!r.ok) console.log('[site-lead] webhook ' + r.status); }).catch((e) => console.log('[site-lead] webhook ' + e));
   if (ctx && ctx.waitUntil) ctx.waitUntil(send); else await send;
