@@ -20,3 +20,8 @@ Source: Evan's "Expensive Look" blueprint (Dec 2026), applied where it agrees wi
 - Pure #fff or #000, a second accent, accent as a section background.
 - Pill buttons, glass blur, decorative gradients, serif italics, bounce or spring motion.
 - Invented reviews, prices, years in business, insurance or guarantees.
+
+## Contact form (two steps)
+
+Modelled on Luxe Cleaning's quote form. Step 1: three equal rows, the trade's first three jobs, with "Something else?" opening the rest. A tap moves on. Step 2: name and phone, with an optional note folded away.
+`v9.js` and `site.js` build it from the plain form in the page, so templates don't change and the full form still works without JS. "When?" is no longer asked, and nothing is sent for it unless the visitor picked a time earlier.

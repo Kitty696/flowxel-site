@@ -699,3 +699,21 @@ main:focus{outline:0}
 .btn:not(.ghost):not(.ghost2):not(.dark),.mbar .k,.tick,.av,.ok .tickc,.fcta,.card:hover .arr{background:var(--ab);color:var(--an)}
 .licph{opacity:1;color:inherit}.ti.licph b,.ti.licph span:last-child{color:#5B6573}
 .btn:focus-visible{outline:3px solid var(--at);outline-offset:3px}
+
+/* ---- two-step quote form: three equal rows to tap, then name and phone (built in site.js) ---- */
+.wiz.two-s[data-step="1"] .prog i{width:50%}.wiz.two-s[data-step="2"] .prog i{width:100%}
+.wiz.two-s legend{font-size:clamp(24px,2.4vw,30px);outline:0}
+.wiz.two-s .opts{grid-template-columns:minmax(0,1fr)}
+.wiz.two-s .opt span{min-height:60px;padding:14px 18px;font-size:16px}
+.wiz .job{color:var(--mute);margin-top:-4px}
+.wiz .else,.wiz .more-d summary{justify-self:start;display:flex;align-items:center;min-height:44px;padding:0;background:none;border:0;color:var(--mute);font:600 15px/1.4 var(--body);letter-spacing:0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.wiz .more-d{border:0;padding:0}.wiz .more-d summary:after{display:none}.wiz .more-d label{margin-top:12px}
+.wiz.two-s .navs{align-items:center}.wiz.two-s .navs [data-back]{flex:none;padding:0 12px 0 0;background:none;box-shadow:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:4px}
+.wiz.two-s{scroll-margin-top:96px}
+/* contact page: the form shows without scrolling past a big picture, and comes first on a phone */
+main:has(.split>.r>form.wiz) .ph-hero{min-height:0;padding:clamp(40px,7vh,72px) 0 clamp(28px,4vh,44px)}
+main:has(.split>.r>form.wiz) .ph-hero h1{font-size:clamp(44px,5vw,72px);margin:12px 0 8px}
+main:has(.split>.r>form.wiz) .mq,body:has(.split>.r>form.wiz) :is(.mbar,.fcta){display:none}
+main:has(.split>.r>form.wiz) .ph-hero~.s{padding-top:clamp(24px,4vw,56px)}
+.split>.r>form.wiz{border:1px solid var(--line);box-shadow:0 16px 40px -24px rgba(15,27,45,.25);padding:clamp(22px,2.6vw,36px)}
+@media (max-width:960px){.split>.r:has(>form.wiz){order:-1}}

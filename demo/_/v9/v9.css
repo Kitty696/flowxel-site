@@ -350,7 +350,7 @@ i.cur.down:before{transform:scale(.7)}
 .ih .ctas{display:flex;flex-wrap:wrap;gap:12px}
 .where a{text-decoration:underline;text-underline-offset:3px}
 .nav a[aria-current]{color:var(--ink)}
-.ih.sp,.ih.ct{background:linear-gradient(var(--paper) 0 62%,var(--linen) 62% 100%)}
+.ih.sp{background:linear-gradient(var(--paper) 0 62%,var(--linen) 62% 100%)}
 .ih.sp .w{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,5vw,80px);align-items:center}
 .ih.sp h1{font-size:calc(clamp(46px,6.6vw,108px)*var(--k,1));max-width:11ch}
 .ih-t .lede{margin-top:clamp(24px,2.4vw,32px)}
@@ -422,7 +422,7 @@ i.cur.down:before{transform:scale(.7)}
   .ih h1,.ih.sp h1,.ih.ct h1{font-size:calc(clamp(46px,13.5vw,76px)*var(--k,1))}
   .ih-s{display:block}.ih-s .ctas{margin-top:24px}
   .ih.sp .w,.ih.ct .w,.inc .w,.ab .w{grid-template-columns:minmax(0,1fr)}
-  .ih.sp,.ih.ct{background:linear-gradient(var(--paper) 0 70%,var(--linen) 70% 100%)}
+  .ih.sp{background:linear-gradient(var(--paper) 0 70%,var(--linen) 70% 100%)}
   .ih-m{border-radius:var(--r2)}
   .row .rw{grid-column:2/3;grid-row:2;margin-top:-8px}
   .row .rw p{font-size:15px}
@@ -705,3 +705,24 @@ main:focus{outline:0}
 /* on the dark footer, and on the header while it sits over the film */
 .ft .lk i,.hd:has(~main>.fh):not(.on):not(.open) .lk i{color:var(--ad)}
 .lk small{opacity:.72}
+
+/* two-step contact form (v9.js builds it from the plain form): three equal rows to tap, then name and phone */
+.qf.st{padding:clamp(24px,3vw,40px);gap:24px;scroll-margin-top:96px}
+.qf [hidden]{display:none!important}
+.qs{display:grid;gap:20px}
+.qs-top{display:grid;gap:10px;font-size:14px;font-weight:600;color:var(--mute)}
+.qs-top i{height:4px;border-radius:4px;background:linear-gradient(var(--a),var(--a)) 0 0/50% 100% no-repeat var(--line);transition:background-size .4s var(--ease)}
+.qf[data-step="2"] .qs-top i{background-size:100% 100%}
+.qf.st legend,.qf .qs-h{font-family:var(--d);font-weight:var(--dw,700);font-size:clamp(26px,2.6vw,34px);line-height:1.1;letter-spacing:var(--ls,-.01em);outline:0}
+.qf.st legend{margin-bottom:20px}
+.qf.st .chips{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.qf.st .chip{display:flex;align-items:center;width:100%;min-height:60px;height:auto;padding:14px 20px;font-size:17px;font-weight:600;text-align:left;white-space:normal}
+.qs-t{justify-self:start;min-height:44px;padding:0;background:none;border:0;color:var(--mute);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.qs-t:hover{color:var(--ink)}
+.qf.st fieldset .qs-t{margin-top:12px}
+.qs-job{margin-top:-10px;color:var(--mute)}
+.qs-d summary{min-height:44px;display:flex;align-items:center;color:var(--mute);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.qs-nav{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.qf.st .note{margin-top:0}
+body:has(.ih.ct) .mbar{display:none}
+@media (max-width:860px){.ih.ct .facts{display:none}.ih.ct .w{gap:28px}}
