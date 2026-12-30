@@ -1,5 +1,6 @@
 #!/bin/bash
 # Runs a private copy of flowxel.com, with the sales desk, on this computer. Stop it with Ctrl+C.
+# On a Mac the first start can take a couple of minutes, because it watches every folder of the site for changes.
 # The page and desk open at http://localhost:8787/talk/ and http://localhost:8787/talk/desk/
 cd "$(dirname "$0")/../.." || exit 1
 port="${PORT:-8787}"

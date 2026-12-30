@@ -140,7 +140,7 @@ export class LiveCallDesk {
   }
 
   log() {
-    return this.sql.exec('SELECT * FROM calls ORDER BY at DESC LIMIT 40').toArray().map((c) => ({ id: c.id, at: c.at, name: c.name, work: c.work, phone: c.phone, source: c.source, rep: c.rep,
+    return this.sql.exec('SELECT * FROM calls ORDER BY at DESC, rowid DESC LIMIT 40').toArray().map((c) => ({ id: c.id, at: c.at, name: c.name, work: c.work, phone: c.phone, source: c.source, rep: c.rep,
       secs: c.answered ? Math.max(0, Math.round(((c.ended || c.last || Date.now()) - c.answered) / 1000)) : 0, answered: !!c.answered, on: !!c.answered && !c.ended && this.all('guest').some((x) => x.a.call === c.id), agreed: c.agreed ? JSON.parse(c.agreed) : null }));
   }
   tellLog() { const log = this.log(); for (const { ws } of this.all('rep')) this.send(ws, { t: 'log', log }); }
