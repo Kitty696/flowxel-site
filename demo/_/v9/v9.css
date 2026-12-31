@@ -744,6 +744,8 @@ main:focus{outline:0}
 .hd:has(~main>.fh):not(.on):not(.open) .brand{transform-origin:50% 0;transition:transform .7s var(--ease)}
 body:has(.fh-s.moved) .hd:has(~main>.fh):not(.on):not(.open) .brand{transform:translateX(-50%) scale(.62)}
 @media (prefers-reduced-motion:reduce){.hd:has(~main>.fh):not(.on):not(.open) .brand{transition:none}}
+/* a short window: the title starts smaller so it never meets the headline */
+@media (max-height:680px){.hd:has(~main>.fh):not(.on):not(.open) .brand{transform:translateX(-50%) scale(.62)}}
 /* a logo in the header sits on paper: no box round it, a white background melts into the paper, and a wide logo stands in for the name */
 .hd .mark.logo{background:none;box-shadow:none;padding-left:0}
 .hd .mark.logo img{mix-blend-mode:multiply}
