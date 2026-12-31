@@ -41,6 +41,7 @@ for (const [name, p] of Object.entries(pages)) {
     const shown = (sum) => p.sign + (sum / 100).toFixed(2).replace(/\.00$/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     assert(payPage.includes(`data-pay-today>${shown(cents('page') / 2 + cents('host'))}<`) && payPage.includes(`You pay the other ${shown(cents('page') / 2)} when your website goes live. The plan is ${shown(cents('host'))} a month.`), `${name}: what the payment page says before anything is picked`);
     for (const key of ['page', 'google', 'host']) assert(payPage.includes(`value="${key}"`) && payPage.includes(`<b>${shown(cents(key))}</b>`), `${name}: the price beside ${key}`);
+    assert(payPage.includes('Paying your second half?'), `${name}: someone paying their second half must be sent to their own link, not a new order`);
     const links = JSON.parse(payPage.match(/C = (\{"checkout".*?\});/)[1]).checkout;
     // These are the links made for these prices. When a price changes, make new ones in Stripe and put them here too.
     assert.deepEqual(links, { 'page|host': 'https://buy.stripe.com/4gMfZh2G09q1eFW3UO9oc0L', 'google|host': 'https://buy.stripe.com/14A14n80kau5cxO9f89oc0M', 'none|host': 'https://buy.stripe.com/14A00j5ScdGhapGfDw9oc0N' }, `${name}: Stripe links`);
