@@ -7,6 +7,13 @@
   var ENDPOINT = S ? '/api/site-chat' : 'https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/flowxel-chat', STORE = S ? 'fxChat-' + S.site : 'fxChat';
   if (window.top !== window || !window.fetch || !window.URLSearchParams) return;
   var HELLO = "Hi, I'm Flowxel's AI assistant. Ask me about websites, prices or the free demo, or leave your details and Evan will get back to you.";
+  // The guided questions on flowxel.com: a few taps, then the details form with the answers filled in. Fixed wording, no AI. Not used on clients' sites.
+  var GUIDE = 'Help me work out what I need', STEPS = [
+    { k: 'What they want', q: 'What are you after?', o: ['A new website', 'Replace my old website', 'More calls from Google', 'Not sure yet'] },
+    { k: 'Business', q: 'What kind of business is it?', o: ['A trade or home service', 'A cafe, shop or salon', 'A professional or health service', 'Something else'] },
+    { k: 'Main problem', q: 'What is the biggest problem right now?', o: ['Not enough enquiries', 'People can\u2019t find me on Google', 'My website looks dated', 'I miss calls while I\u2019m working', 'I\u2019m just starting out'] },
+    { k: 'When', q: 'When would you like it sorted?', o: ['As soon as I can', 'In the next month or two', 'Just looking for now'] }
+  ];
   var STARTERS = ['What does a website cost?', 'How does the free demo work?', 'Can you replace my old website?'];
   var FAIL = 'That did not go through. Please try again, call 0473 953 853 or email team@flowxel.com.';
 
@@ -143,10 +150,50 @@
   }
 
   var busy = false, picks = null;
+  // Buttons under the last message. On flowxel.com they start with the guided questions, then the common questions not asked yet.
+  function offer() {
+    if (picks) { picks.remove(); picks = null; }
+    var said = state.talk.map(function (m) { return m.t; }), list = STARTERS.filter(function (q) { return said.indexOf(q) < 0; });
+    if (S && state.talk.length) return;
+    if (!S && !state.sent) list.unshift(GUIDE);
+    if (form || !list.length) return;
+    if (!S && STEPS[state.guide]) return step();
+    picks = el('div', 'fxc-picks');
+    list.forEach(function (q) { var b = button('', q); b.addEventListener('click', function () { if (q === GUIDE) guide(); else { ask(q); input.focus(); } }); picks.appendChild(b); });
+    log.appendChild(picks);
+  }
+  function tell(who, text) { state.talk.push({ r: who, t: text }); state.talk = state.talk.slice(-30); save(); return bubble(who, text); }
+  // Where they are up to is kept in state.guide, so a new page, a typed question or an early "Leave my details" loses nothing.
+  function guide() {
+    if (busy) return;
+    tell('u', GUIDE); state.guide = 0; down(tell('a', STEPS[0].q)); step(true);
+  }
+  function step(focus) {
+    var now = STEPS[state.guide];
+    if (picks) picks.remove();
+    picks = el('div', 'fxc-picks'); picks.tabIndex = -1; picks.setAttribute('role', 'group'); picks.setAttribute('aria-label', now.q);
+    now.o.forEach(function (o) { var b = button('', o); b.addEventListener('click', function () { reply(o); }); picks.appendChild(b); });
+    log.appendChild(picks); if (focus) picks.focus({ preventScroll: true });
+  }
+  function reply(text) {
+    if (busy) return;
+    var now = STEPS[state.guide];
+    tell('u', text); if (picks) { picks.remove(); picks = null; }
+    state.fill.need = ((state.fill.need ? state.fill.need + '\n' : '') + now.k + ': ' + text).slice(0, 1500);
+    state.guide += 1; save();
+    if (STEPS[state.guide]) { down(tell('a', STEPS[state.guide].q)); return step(true); }
+    delete state.guide;
+    var last = tell('a', 'Thanks, that gives Evan a good start. Leave your details below and Evan will get back to you. Your answers are already filled in.');
+    showForm(); down(last); if (!small.matches) form.querySelector('input').focus();
+  }
+  // A short typed reply that is not a question counts as the answer to the guided question.
+  function answers(q) { return !S && !form && STEPS[state.guide] && q.length > 1 && q.length <= 80 && !/\?|^(what|how|do|does|can|could|is|are|who|why|when|where|which|will|would)\b/i.test(q); }
+
   function ask(q) {
     q = (q || '').replace(/\s+/g, ' ').trim();
     if (busy) return;
     if (q.length < 2) { input.focus(); return; }
+    if (answers(q)) { input.value = ''; return reply(q); }
     busy = true; go.disabled = true; input.value = '';
     if (picks) { picks.remove(); picks = null; }
     state.talk.push({ r: 'u', t: q.slice(0, 500) }); state.talk = state.talk.slice(-30); save();
@@ -158,19 +205,15 @@
       // Details they typed are filled in for them, but never over something they changed in the form.
       Object.keys(r.fill || {}).forEach(function (k) { if (r.fill[k] && !state.fill[k]) state.fill[k] = r.fill[k]; });
       if ((r.form && !state.sent) || form) showForm();
-      save(); down(mine);
+      save(); if (!S) offer(); down(mine);
     }).catch(function () { wait.classList.remove('fxc-wait'); wait.textContent = FAIL; state.talk.pop(); save(); down(); })
       .then(function () { busy = false; go.disabled = false; });
   }
 
   bubble('a', HELLO);
   state.talk.forEach(function (m) { bubble(m.r, m.t); });
-  if (!state.talk.length) {
-    picks = el('div', 'fxc-picks');
-    STARTERS.forEach(function (q) { var b = button('', q); b.addEventListener('click', function () { ask(q); input.focus(); }); picks.appendChild(b); });
-    log.appendChild(picks);
-  }
   if (state.form) showForm();
+  offer();
 
   // On phones the chat fills the space above the keyboard.
   var view = window.visualViewport;
@@ -189,7 +232,7 @@
   close.addEventListener('click', function () { toggle(false, true); });
   panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false, true); });
   say.addEventListener('submit', function (e) { e.preventDefault(); ask(input.value); });
-  leave.addEventListener('click', function () { if (!form) { if (picks) { picks.remove(); picks = null; } showForm(); } down(form); form.querySelector('input').focus(); });
+  leave.addEventListener('click', function () { if (!form) { if (picks) { picks.remove(); picks = null; } showForm(); delete state.guide; save(); } down(form); form.querySelector('input').focus(); });
   if (state.open && !small.matches) toggle(true);
 
   // The Call / Get a demo bar slides up on phones. The chat button sits above it.
