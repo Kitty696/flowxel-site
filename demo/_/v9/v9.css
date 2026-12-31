@@ -706,58 +706,48 @@ main:focus{outline:0}
 .ft .lk i,.hd:has(~main>.fh):not(.on):not(.open) .lk i{color:var(--ad)}
 .lk small{opacity:.72}
 
-/* FRAMED FILM (trial): the film sits in a paper frame, and while the header is over it the logo and the menu are paper tabs
-   cut into the frame's top corners. A logo pulled from a website sits on paper there, so a white box round it never shows.
-   --fg is the frame's width, --fr its corner. */
-:root{--fg:16px;--fr:20px}
-.fh{background:var(--paper)}
-/* the stage is clipped to the frame, so the film, its scrim and anything that moves inside stay within the rounded corners */
-.fh-s{clip-path:inset(var(--fg) round var(--fr))}
-.fh-r{padding-bottom:calc(24px + var(--fg))}
+/* TITLE CARD: while the header is over the opening film the logo sits large and dead centre on the film, like a film's title,
+   and the menu splits either side of it on one hairline. Past the film the header is the normal bar again. */
+.fh-sc{background:linear-gradient(180deg,rgba(8,12,16,.78) 0%,rgba(8,12,16,.34) 30%,rgba(8,12,16,.28) 50%,rgba(8,12,16,.84) 100%)}
+.hd:has(~main>.fh):not(.on):not(.open) .brand{position:absolute;left:50%;top:16px;transform:translateX(-50%);flex-direction:column;gap:12px;margin:0;text-align:center;font-size:26px;line-height:1.05;max-width:min(420px,60vw)}
+.hd:has(~main>.fh):not(.on):not(.open) .lk{justify-items:center;font-size:28px}.hd:has(~main>.fh):not(.on):not(.open) .lk small{font-size:12.5px;margin-top:8px;opacity:.84}
+.hd:has(~main>.fh):not(.on):not(.open) .lk i{color:var(--paper)}
+.hd:has(~main>.fh):not(.on):not(.open) .mark.tr{width:68px;height:68px;margin:0}.hd:has(~main>.fh):not(.on):not(.open) .mark.tr svg{width:32px;height:32px}
+.hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v1{width:72px;height:80px;padding-top:16px}.hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v1 svg{width:34px;height:34px}
+.hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v2{width:54px;height:54px;margin:8px 0}.hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v2 svg{width:28px;height:28px}
+/* a real logo is a picture we can't cut out, so on the film it sits on a small paper plate */
+.hd:has(~main>.fh):not(.on):not(.open) .mark.logo{background:var(--paper);height:auto;max-width:300px;padding:12px 16px;border-radius:var(--r);box-shadow:var(--s3)}
+.hd:has(~main>.fh):not(.on):not(.open) .mark.logo img{height:72px;max-width:268px}
+.hd:has(~main>.fh):not(.on):not(.open) .w{position:relative}
 @media (min-width:961px){
-  .hd:has(~main>.fh):not(.on):not(.open) .w{max-width:none;padding:0;gap:0;align-items:flex-start}
-  .hd:has(~main>.fh):not(.on):not(.open) .brand{position:relative;height:88px;padding:0 32px 0 clamp(24px,2.5vw,40px);background:var(--paper);color:var(--ink);border-bottom-right-radius:var(--fr);font-size:24px}
-  .hd:has(~main>.fh):not(.on):not(.open) .brand::before,.hd:has(~main>.fh):not(.on):not(.open) .brand::after,
-  .hd:has(~main>.fh):not(.on):not(.open) .nav::after,.hd:has(~main>.fh):not(.on):not(.open) .w::after{content:"";position:absolute;width:var(--fr);height:var(--fr);pointer-events:none;
-    background:radial-gradient(circle at var(--cx,100%) 100%,transparent calc(var(--fr) - .5px),var(--paper) var(--fr))}
-  .hd:has(~main>.fh):not(.on):not(.open) .brand::before{left:100%;top:var(--fg)}
-  .hd:has(~main>.fh):not(.on):not(.open) .brand::after{left:var(--fg);top:100%}
-  .hd:has(~main>.fh):not(.on):not(.open) .lk{font-size:20px}.hd:has(~main>.fh):not(.on):not(.open) .lk i{color:var(--at)}
-  .hd:has(~main>.fh):not(.on):not(.open) .lk small{font-size:11.5px}
-  .hd:has(~main>.fh):not(.on):not(.open) .mark.tr{width:48px;height:48px}.hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v1{width:46px;height:50px;background:var(--ink);color:var(--paper)}
-  .hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v0{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--a)}
-  .hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v2{width:38px;height:38px}
-  .hd:has(~main>.fh):not(.on):not(.open) .mark.logo{height:64px;max-width:240px;padding:0;box-shadow:none}
-  .hd:has(~main>.fh):not(.on):not(.open) .mark.logo img{height:56px;max-width:240px}
-  /* the menu tab: one paper shape behind the links and the phone button */
-  .hd:has(~main>.fh):not(.on):not(.open) .nav{position:relative;z-index:0;height:88px;align-items:center;padding-left:32px;margin-right:32px;gap:clamp(20px,2.4vw,36px)}
-  .hd:has(~main>.fh):not(.on):not(.open) .nav a{color:var(--ink)}
-  .hd:has(~main>.fh):not(.on):not(.open) .nav a:hover{color:var(--at)}
-  .hd:has(~main>.fh):not(.on):not(.open) .nav::before{content:"";position:absolute;z-index:-1;inset:0 calc(-64px - var(--bw)) 0 0;background:var(--paper);border-bottom-left-radius:var(--fr)}
-  .hd:has(~main>.fh):not(.on):not(.open) .nav::after{--cx:0%;right:100%;top:var(--fg)}
-  .hd:has(~main>.fh):not(.on):not(.open) .b.n{position:relative;width:var(--bw);padding:0;justify-content:center;height:48px;margin:20px 32px 0 0;background:var(--ink);color:var(--paper);border-color:var(--ink)}
-  .hd:has(~main>.fh):not(.on):not(.open) .b.n:hover{background:var(--deep);border-color:var(--deep)}
-  .hd:has(~main>.fh):not(.on):not(.open) .w{--bw:200px;position:relative}
-  .hd:has(~main>.fh):not(.on):not(.open) .w::after{--cx:0%;right:var(--fg);top:88px}
-  .fh-c{left:clamp(40px,5vw,64px)}
+  .hd:has(~main>.fh):not(.on):not(.open) .w{gap:clamp(24px,2.6vw,40px);background:linear-gradient(90deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.34) calc(50% - 230px),transparent calc(50% - 230px),transparent calc(50% + 230px),rgba(255,255,255,.34) calc(50% + 230px)) no-repeat clamp(24px,4vw,48px) 100%/calc(100% - 2*clamp(24px,4vw,48px)) 1px}
+  .hd:has(~main>.fh):not(.on):not(.open) .nav{display:contents}
+  .hd:has(~main>.fh):not(.on):not(.open) .nav a{font-weight:500}
+  .hd:has(~main>.fh):not(.on):not(.open) .nav a:last-child{margin-left:auto}
+  .hd:has(~main>.fh):not(.on):not(.open) .b.n{border:0;padding:0;background:none;font-size:17px;font-weight:600;gap:8px}
+  .fh-c{max-width:none;text-align:center}
+  .fh-c h1,.fh-c h2{max-width:16ch;margin-left:auto;margin-right:auto}
+  .fh-c .lede{margin-left:auto;margin-right:auto}
+  .fh-c .ctas{justify-content:center}
 }
 @media (max-width:960px){
-  :root{--fg:10px;--fr:16px}
-  /* phones: the header is a paper bar and the film starts under it, so the logo is always on paper */
-  .hd:has(~main>.fh):not(.on):not(.open){background:var(--paper);color:var(--ink)}
-  .hd:has(~main>.fh):not(.on):not(.open) .brand{color:var(--ink)}
-  .hd:has(~main>.fh):not(.on):not(.open) .burger i{background:var(--ink)}
-  .hd:has(~main>.fh):not(.on):not(.open) .lk i{color:var(--at)}
-  .hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v1{background:var(--ink);color:var(--paper)}
-  .hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v0{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--a)}
-  .fh-s{clip-path:inset(64px var(--fg) var(--fg) round var(--fr))}
-  .fh-sc{background:linear-gradient(0deg,rgba(8,12,16,.86) 0%,rgba(8,12,16,.62) 34%,rgba(8,12,16,0) 66%)}
-  .fh-c{left:28px;right:28px}
-  .fh-r{padding-left:28px;padding-right:28px}
+  .hd:has(~main>.fh):not(.on):not(.open) .brand{top:10px;gap:8px;font-size:20px;max-width:calc(100vw - 132px)}
+  .hd:has(~main>.fh):not(.on):not(.open) .lk{font-size:20px}.hd:has(~main>.fh):not(.on):not(.open) .lk small{font-size:10.5px;margin-top:6px}
+  .hd:has(~main>.fh):not(.on):not(.open) .mark.tr{width:48px;height:48px}.hd:has(~main>.fh):not(.on):not(.open) .mark.tr svg{width:23px;height:23px}
+  .hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v1{width:50px;height:56px;padding-top:11px}.hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v1 svg{width:24px;height:24px}
+  .hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v2{width:38px;height:38px;margin:6px 0}
+  .hd:has(~main>.fh):not(.on):not(.open) .mark.logo{max-width:220px;padding:8px 12px}.hd:has(~main>.fh):not(.on):not(.open) .mark.logo img{height:48px;max-width:196px}
+  .hd:has(~main>.fh):not(.on):not(.open) .burger{margin-left:auto}
+  .fh-sc{background:linear-gradient(180deg,rgba(8,12,16,.8) 0%,rgba(8,12,16,.3) 30%,rgba(8,12,16,0) 44%),linear-gradient(0deg,rgba(8,12,16,.88) 0%,rgba(8,12,16,.62) 36%,rgba(8,12,16,0) 66%)}
 }
+/* once the film is moving the title steps back so the job has the screen */
+.hd:has(~main>.fh):not(.on):not(.open) .brand{transform-origin:50% 0;transition:transform .7s var(--ease)}
+body:has(.fh-s.moved) .hd:has(~main>.fh):not(.on):not(.open) .brand{transform:translateX(-50%) scale(.62)}
+@media (prefers-reduced-motion:reduce){.hd:has(~main>.fh):not(.on):not(.open) .brand{transition:none}}
 /* a logo in the header sits on paper: no box round it, a white background melts into the paper, and a wide logo stands in for the name */
 .hd .mark.logo{background:none;box-shadow:none;padding-left:0}
 .hd .mark.logo img{mix-blend-mode:multiply}
-.hd .brand.wide,.hd:has(~main>.fh):not(.on):not(.open) .brand.wide{font-size:0;gap:0}
+.hd .brand.wide{font-size:0;gap:0}
 .hd .brand.wide .mark.logo{max-width:220px;height:44px}.hd .brand.wide .mark.logo img{max-width:220px;height:40px}
-@media (min-width:961px){.hd:has(~main>.fh):not(.on):not(.open) .brand.wide .mark.logo{max-width:280px;height:64px}.hd:has(~main>.fh):not(.on):not(.open) .brand.wide .mark.logo img{max-width:280px;height:56px}}
+.hd:has(~main>.fh):not(.on):not(.open) .brand.wide{font-size:0;gap:0}.hd:has(~main>.fh):not(.on):not(.open) .brand.wide .mark.logo{height:auto;max-width:340px}.hd:has(~main>.fh):not(.on):not(.open) .brand.wide .mark.logo img{height:72px;max-width:308px}
+@media (max-width:960px){.hd:has(~main>.fh):not(.on):not(.open) .brand.wide .mark.logo{max-width:240px}.hd:has(~main>.fh):not(.on):not(.open) .brand.wide .mark.logo img{height:48px;max-width:216px}}
