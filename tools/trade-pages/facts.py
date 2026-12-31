@@ -15,7 +15,7 @@ CHECKED_ISO = '2026-12-29'
 def write(b):
     """b is build.py, which has the header, footer, prices and page furniture."""
     E = b.E
-    sms, ai = b.price('Hosting and SMS auto-reply'), b.price('Hosting, SMS auto-reply and AI receptionist')
+    sms, ai, profile, seo = b.price('sms'), b.price('ai'), b.price('profile'), b.price('seo')
     waiting = [s['name'] for s in services.SERVICES if s['status'] and 'Not switched on yet' in s['status']]
     chatbot = next(s for s in services.SERVICES if s['path'] == '/website-chatbot')
 
@@ -39,11 +39,13 @@ def write(b):
     if waiting:
         work.append(('Not switched on yet', ' and '.join(waiting) + '.', '<a href="/services">Services</a>'))
     money = [
-        ('Website', f'{b.SITE_PRICE}, paid once', ''),
-        ('Website and Google setup', f'{b.GOOGLE_PRICE}, paid once', ''),
-        ('Hosting', f'{b.HOST_PRICE} a month', ''),
-        ('Hosting and SMS auto-reply', f'{sms} a month', ''),
-        ('Hosting, SMS auto-reply and AI receptionist', f'{ai} a month', ''),
+        ('Website', f'{b.SITE_PRICE}, half when you order and half when it goes live', ''),
+        ('Website and Google setup', f'{b.GOOGLE_PRICE}, half when you order and half when it goes live', ''),
+        ('Website care, with hosting', f'{b.HOST_PRICE} a month', ''),
+        ('SMS text-back', f'{sms} a month, added to website care', ''),
+        ('AI receptionist, with SMS text-back', f'{ai} a month, added to website care', ''),
+        ('Google profile management', f'{profile} a month, added to website care', ''),
+        ('SEO tracking', f'{seo} a month, added to website care', ''),
         ('Google Ads management and website chatbot', 'Quoted in writing first', ''),
         ('Cancelling', 'Any time, with no cancellation fee. The plan runs to the end of the month already paid for.', '<a href="/terms">Terms</a>'),
         ('Domain name', "Registered in the customer's name. It stays theirs if they leave.", '<a href="/terms">Terms</a>'),
