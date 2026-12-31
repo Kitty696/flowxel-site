@@ -18,6 +18,12 @@
   // header turns solid once you scroll
   var hd = d.querySelector('.hd');
   var fhEl = d.querySelector('.fh');   // over a full-screen film the header stays clear until the film is behind you
+  // a wide logo already spells the name out, so the name beside it is dropped (it stays as the link's label)
+  var lg = hd && hd.querySelector('.mark.logo img');
+  if (lg) (function () {
+    var wide = function () { var b = lg.closest('.brand'); if (!b || lg.naturalWidth <= lg.naturalHeight * 2.2) return; b.setAttribute('aria-label', b.textContent.trim()); b.classList.add('wide'); };
+    if (lg.complete) wide(); else lg.addEventListener('load', wide);
+  })();
   var onHd = function () { hd && hd.classList.toggle('on', fhEl ? fhEl.getBoundingClientRect().bottom < 80 : W.scrollY > 8); };
   onHd(); W.addEventListener('scroll', onHd, { passive: true });
 
