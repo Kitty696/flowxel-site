@@ -58,8 +58,8 @@ WORDS = {
     },
 }
 
-# Set to True on the day pay.html, pay/uk.html, pay/us.html and Stripe charge the prices above. Until then no price page links to them.
-PAY_ONLINE = False
+# The payment pages and their Stripe links charge the prices above. If a price changes here first, set this to False and no price page links to them.
+PAY_ONLINE = True
 
 
 # The chat assistant reads these pages and skips any line it has already seen, so every card names its own service.
@@ -201,7 +201,7 @@ def main(c):
         {site}
         {google}
       </div>
-      <p class="pricenote">{w['note']} The website fee is paid once. Google Ads can be set up and managed as well, and we quote for that first.</p>
+      <p class="pricenote">{w['note']} You pay half of the website fee when you order and half when your website goes live. Google Ads can be set up and managed as well, and we quote for that first.</p>
     </div>
   </section>
   <section class="sec alt" id="monthly">
@@ -227,7 +227,7 @@ def main(c):
       <div class="plans">
         {bundles}
       </div>
-      <p class="pricenote">{chatbot}The website fee is separate and paid once.</p>
+      <p class="pricenote">{chatbot}The website fee is separate.</p>
     </div>
   </section>
   <section class="sec" id="questions">

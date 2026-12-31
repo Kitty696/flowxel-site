@@ -39,8 +39,8 @@ def write(b):
     if waiting:
         work.append(('Not switched on yet', ' and '.join(waiting) + '.', '<a href="/services">Services</a>'))
     money = [
-        ('Website', f'{b.SITE_PRICE}, paid once', ''),
-        ('Website and Google setup', f'{b.GOOGLE_PRICE}, paid once', ''),
+        ('Website', f'{b.SITE_PRICE}, half when you order and half when it goes live', ''),
+        ('Website and Google setup', f'{b.GOOGLE_PRICE}, half when you order and half when it goes live', ''),
         ('Website care, with hosting', f'{b.HOST_PRICE} a month', ''),
         ('SMS text-back', f'{sms} a month, added to website care', ''),
         ('AI receptionist, with SMS text-back', f'{ai} a month, added to website care', ''),

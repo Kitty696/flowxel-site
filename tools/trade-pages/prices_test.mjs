@@ -37,6 +37,14 @@ for (const [name, p] of Object.entries(pages)) {
     const payPage = readFileSync(new URL(p.pay.slice(1, -1) + '.html', root), 'utf8'), cents = (key) => Number(payPage.match(new RegExp(`"${key}": (\\d+)`))[1]);
     assert(main.includes(p.pay + 'website=page') && main.includes(p.pay + 'website=google'), `${name}: links to another country's payment page`);
     for (const [key, h] of [['page', 'Comprehensive website'], ['google', 'Website and Google setup'], ['host', 'Website care']]) assert.equal(cents(key), price(h) * 100, `${name}: the payment page charges another price for ${h}`);
+    // It opens on the first half of the website plus the first month of care, and offers only the plans that are switched on.
+    const shown = (sum) => p.sign + (sum / 100).toFixed(2).replace(/\.00$/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    assert(payPage.includes(`data-pay-today>${shown(cents('page') / 2 + cents('host'))}<`) && payPage.includes(`You pay the other ${shown(cents('page') / 2)} when your website goes live. The plan is ${shown(cents('host'))} a month.`), `${name}: what the payment page says before anything is picked`);
+    for (const key of ['page', 'google', 'host']) assert(payPage.includes(`value="${key}"`) && payPage.includes(`<b>${shown(cents(key))}</b>`), `${name}: the price beside ${key}`);
+    const links = JSON.parse(payPage.match(/C = (\{"checkout".*?\});/)[1]).checkout;
+    // These are the links made for these prices. When a price changes, make new ones in Stripe and put them here too.
+    assert.deepEqual(links, { 'page|host': 'https://buy.stripe.com/4gMfZh2G09q1eFW3UO9oc0L', 'google|host': 'https://buy.stripe.com/14A14n80kau5cxO9f89oc0M', 'none|host': 'https://buy.stripe.com/14A00j5ScdGhapGfDw9oc0N' }, `${name}: Stripe links`);
+    assert(payPage.includes(`data-pay-go href="${links['page|host']}"`), `${name}: the button before anything is picked`);
   }
   // The chat assistant turns the page into text and drops repeated lines (n8n "Flowxel - Website chatbot"). Every price and status must survive that.
   const lines = [...new Set(page.replace(/<(script|style|header|footer|form|nav)[\s\S]*?<\/\1>/gi, '\n').replace(/<\/(p|li|h1|h2|h3|div|section|summary|figcaption|small|b)>/gi, '\n').replace(/<[^>]+>/g, ' ').split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean))].join('\n');

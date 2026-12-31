@@ -117,7 +117,7 @@ def make(b):
         sec(h('From first call to live site.') + '<ol class="steps long">' + li([
             ('Tell us the basics', 'Your business name, what you do, where you work and a phone number. We call you to confirm the details.'),
             ('Look at your demo', "We send a link to a working page with your details on it. Open it on your phone and show whoever you'd normally ask."),
-            ('Pick what you want', f"If you'd like to go ahead, choose the website on its own for {SITE_P} or with your [Google Business Profile](/local-seo) for {GOOGLE_P}. You also pick a monthly plan, from {HOST_P}. Prices include GST and you pay by card through Stripe."),
+            ('Pick what you want', f"If you'd like to go ahead, choose the website on its own for {SITE_P} or with your [Google Business Profile](/local-seo) for {GOOGLE_P}. You also pick a monthly plan, from {HOST_P}. Prices include GST. You pay half of the website price now and half when it goes live, by card through Stripe."),
             ('Send us your details', "You get a form for your services, areas, licence numbers and photos. Photos from your phone are fine. We write the wording."),
             ('Check it and ask for changes', "Read it through before it goes live. What it says about your licences, services and prices needs to be right, and you're the one who knows."),
             ('Go live on your own domain', "Already have a domain? We point it at the new site once you're happy. If you don't have one, it gets registered in your name."),
