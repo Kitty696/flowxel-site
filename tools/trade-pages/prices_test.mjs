@@ -23,7 +23,7 @@ for (const [name, p] of Object.entries(pages)) {
   assert(!main.includes(p.sign === '£' ? '$' : '£'), `${name}: shows another country's money`);
   assert.deepEqual([...new Set([...page.matchAll(/href="tel:([^"]+)"/g)].map((m) => m[1]))], [p.tel], `${name}: phone number`);
   assert.equal(/GST/.test(main), name === 'AU', `${name}: GST belongs on the Australian page only`);
-  assert(main.includes(`data-country="${p.country}"`) && main.includes(p.pay + 'website=page'), `${name}: form or payment link`);
+  assert(main.includes(`data-country="${p.country}"`), `${name}: form`);
 
   const num = (s) => Number(s.replace(/[^\d]/g, ''));
   const price = (h) => { const m = main.match(new RegExp(`<h3>${h}</h3><div class="price">([^<]+)`)); assert(m, `${name}: no price for ${h}`); return num(m[1]); };
@@ -32,11 +32,24 @@ for (const [name, p] of Object.entries(pages)) {
     const card = main.split(`<h3>${bundle}</h3>`)[1].split('class="blurb"')[0], saves = card.match(/Saves ([^ ]+) a month/);
     assert.equal(add(...parts) - price(bundle), saves ? num(saves[1]) : 0, `${name}: ${bundle} saving`);
   }
+  // A "Pay online" link is only allowed once the payment page charges the same prices.
+  if (/href="\/pay/.test(main)) {
+    const payPage = readFileSync(new URL(p.pay.slice(1, -1) + '.html', root), 'utf8'), cents = (key) => Number(payPage.match(new RegExp(`"${key}": (\\d+)`))[1]);
+    assert(main.includes(p.pay + 'website=page') && main.includes(p.pay + 'website=google'), `${name}: links to another country's payment page`);
+    for (const [key, h] of [['page', 'Comprehensive website'], ['google', 'Website and Google setup'], ['host', 'Website care']]) assert.equal(cents(key), price(h) * 100, `${name}: the payment page charges another price for ${h}`);
+  }
+  // The chat assistant turns the page into text and drops repeated lines (n8n "Flowxel - Website chatbot"). Every price and status must survive that.
+  const lines = [...new Set(page.replace(/<(script|style|header|footer|form|nav)[\s\S]*?<\/\1>/gi, '\n').replace(/<\/(p|li|h1|h2|h3|div|section|summary|figcaption|small|b)>/gi, '\n').replace(/<[^>]+>/g, ' ').split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean))].join('\n');
+  assert(lines.length < 12000, `${name}: the chat assistant reads only the first 12,000 characters`);
+  for (const h of ['SMS text-back', 'AI receptionist', 'Google profile management', 'SEO tracking', 'Never Miss a Job', 'Get Found', 'Everything']) {
+    assert(new RegExp(`\\d a month for ${h}$`, 'm').test(lines), `${name}: the chat assistant can't see the price of ${h}`);
+    assert(new RegExp(`${h}: (not switched on yet|taking our first customers)`).test(lines), `${name}: the chat assistant can't see if ${h} is on`);
+  }
   if (name === 'AU') for (const m of main.matchAll(/class="price">\+?\$([\d,]+).*?class="exgst">\+?\$([\d,]+)/g)) assert.equal(num(m[1]) * 10, num(m[2]) * 11, 'GST');
 
   // Every "ask" button picks a choice that is on the form, and nothing says a phone plan is on before it is.
   const choices = [...main.matchAll(/<option>(.*?)<\/option>/g)].map((m) => m[1]);
   for (const m of main.matchAll(/data-want="([^"]+)"/g)) assert(choices.includes(m[1]), `${name}: no choice called ${m[1]}`);
-  for (const h of ['SMS text-back', 'AI receptionist', 'Never Miss a Job', 'Everything']) assert(main.split(`<h3>${h}</h3>`)[1].split('class="plan-go"')[0].includes('Not switched on yet'), `${name}: ${h}`);
+  for (const h of ['SMS text-back', 'AI receptionist', 'Never Miss a Job', 'Everything']) assert(main.split(`<h3>${h}</h3>`)[1].split('class="plan-go"')[0].includes('not switched on yet'), `${name}: ${h}`);
 }
 console.log('Price pages: all three pass.');

@@ -58,8 +58,18 @@ WORDS = {
     },
 }
 
-NOT_ON = 'Not switched on yet. Ask for a start date before you pay.'
-FIRST = 'Taking our first customers. We agree a start date before you pay.'
+# Set to True on the day pay.html, pay/uk.html, pay/us.html and Stripe charge the prices above. Until then no price page links to them.
+PAY_ONLINE = False
+
+
+# The chat assistant reads these pages and skips any line it has already seen, so every card names its own service.
+def not_on(name):
+    return f'{name}: not switched on yet. Ask for a start date before you pay.'
+
+
+def first(name):
+    return f'{name}: taking our first customers. We agree a start date before you pay.'
+
 
 CSS = '''<style id="price-page">
 .plans.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -68,6 +78,7 @@ CSS = '''<style id="price-page">
 .exgst { font-size: 0.875rem; color: var(--mute); margin-top: 0.35rem; }
 .care { display: grid; gap: 1.5rem 3rem; align-items: center; }
 .care .ticks { margin: 0; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .save { display: inline-block; margin-top: 0.6rem; font-size: 0.9375rem; font-weight: 600; }
 .lead-form select { width: 100%; font: 400 1.0625rem/1.4 var(--sans); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 0.72rem 0.85rem; }
 .lead-form select:focus { outline: 2px solid var(--indigo); outline-offset: 1px; border-color: var(--indigo); }
@@ -118,9 +129,9 @@ def main(c):
     m = lambda key: money(c, p[key])
     tel, shown = w['tel']
 
-    def amount(key, plus='', month=False):
+    def amount(key, plus='', month=False, name=''):
         per = ' a month' if month else ''
-        out = f'<div class="price">{plus}{m(key)}' + (f'<span>{per}</span>' if per else '') + '</div>'
+        out = f'<div class="price">{plus}{m(key)}' + (f'<span>{per}</span>' if per else '') + (f'<span class="vh"> for {name}</span>' if name else '') + '</div>'
         if c == 'AU':
             assert p[key] % 11 == 0, f'{key} does not split into a whole price and GST'
             out += f'<p class="exgst">{plus}{money(c, p[key] * 10 // 11)} + GST{per}</p>'
@@ -132,35 +143,38 @@ def main(c):
                 + (f'<p class="wait">{wait}</p>' if wait else '')
                 + f'<div class="plan-go"><a class="btn plain" href="#start" data-want="{want or name}">{button}</a>{pay}</div></div>')
 
+    def pay(site):
+        return f'<a class="pick" href="{w["pay"]}?website={site}">Pay online</a>' if PAY_ONLINE else ''
+
     def saving(key, *parts):
         gap = sum(p[k] for k in parts) - p[key]
         return f'<p class="save">Saves {money(c, gap)} a month</p>' if gap else ''
 
     site = card('One-off', 'Comprehensive website', amount('site'), 'A complete site for one business in one area.',
                 ['Built for phones first', 'Call and text buttons', 'Quote request form', 'Your services, areas and photos', 'Live on your own domain'],
-                'Start with a demo', want='Website', pay=f'<a class="pick" href="{w["pay"]}?website=page">Pay online</a>')
+                'Start with a demo', want='Website', pay=pay('page'))
     google = card('One-off', 'Website and Google setup', amount('google'), 'The website, plus your listing on Google Maps.',
                   ['Everything in the comprehensive website', 'Google Business Profile set up or tidied', f'Local SEO for {w["places"]}'],
-                  'Start with a demo', want='Website and Google setup', pay=f'<a class="pick" href="{w["pay"]}?website=google">Pay online</a>')
+                  'Start with a demo', want='Website and Google setup', pay=pay('google'))
     ask = 'Ask about a start date'
     texts = f' {w["texts"]}' if w['texts'] else ''
     addons = ''.join([
-        card('Add to website care', 'SMS text-back', amount('sms', '+', True), 'Every caller you miss gets a text straight away.',
-             ['AI asks what they need and where they are', 'The job details are sent to you', 'Up to 40 missed calls a month'], ask, NOT_ON + texts),
-        card('Add to website care', 'AI receptionist', amount('ai', '+', True), 'An AI receptionist answers the calls you miss.',
-             ['Picks up when you’re busy, driving or closed', 'Takes their details and the job, and texts them to you', 'SMS text-back included', f'{p["minutes"]} minutes of calls a month, then {p["extra"]} a minute'], ask, NOT_ON + texts),
-        card('Add to website care', 'Google profile management', amount('profile', '+', True), 'Your Google Business Profile, kept fresh and correct.',
-             ['One new post a month', 'Replies to your reviews, with your OK', 'Hours, services and details checked every month'], ask, FIRST),
-        card('Add to website care', 'SEO tracking', amount('seo', '+', True), 'See where you show up when people search.',
-             ['10 searches checked every month', '5 of them checked on Google Maps too', 'A one-page report in plain English'], ask, FIRST),
+        card('Add to website care', 'SMS text-back', amount('sms', '+', True, name='SMS text-back'), 'Every caller you miss gets a text straight away.',
+             ['AI asks what they need and where they are', 'The job details are sent to you', 'Up to 40 missed calls a month'], ask, not_on('SMS text-back') + texts),
+        card('Add to website care', 'AI receptionist', amount('ai', '+', True, name='AI receptionist'), 'An AI receptionist answers the calls you miss.',
+             ['Picks up when you’re busy, driving or closed', 'Takes their details and the job, and texts them to you', 'SMS text-back included', f'{p["minutes"]} minutes of calls a month, then {p["extra"]} a minute'], ask, not_on('AI receptionist') + texts),
+        card('Add to website care', 'Google profile management', amount('profile', '+', True, name='Google profile management'), 'Your Google Business Profile, kept fresh and correct.',
+             ['One new post a month', 'Replies to your reviews, with your OK', 'Hours, services and details checked every month'], ask, first('Google profile management')),
+        card('Add to website care', 'SEO tracking', amount('seo', '+', True, name='SEO tracking'), 'See where you show up when people search.',
+             ['10 searches checked every month', '5 of them checked on Google Maps too', 'A one-page report in plain English'], ask, first('SEO tracking')),
     ])
     bundles = ''.join([
-        card('Bundle', 'Never Miss a Job', amount('miss', month=True) + saving('miss', 'care', 'ai'), 'For when you can’t get to the phone.',
-             ['Website care', 'AI receptionist', 'SMS text-back'], ask, NOT_ON),
-        card('Bundle', 'Get Found', amount('found', month=True) + saving('found', 'care', 'profile', 'seo'), 'For when you want more people to find you.',
-             ['Website care', 'Google profile management', 'SEO tracking', 'One page improved every month'], ask, FIRST),
-        card('Bundle', 'Everything', amount('all', month=True) + saving('all', 'care', 'ai', 'profile', 'seo'), 'Calls, texts, Google and your website, all looked after.',
-             ['Everything in Never Miss a Job', 'Everything in Get Found'], ask, NOT_ON),
+        card('Bundle', 'Never Miss a Job', amount('miss', month=True, name='Never Miss a Job') + saving('miss', 'care', 'ai'), 'Website care and the AI receptionist, with SMS text-back, for when you can’t get to the phone.',
+             ['Website care', 'AI receptionist', 'SMS text-back'], ask, not_on('Never Miss a Job')),
+        card('Bundle', 'Get Found', amount('found', month=True, name='Get Found') + saving('found', 'care', 'profile', 'seo'), 'Website care, Google profile management and SEO tracking, for when you want more people to find you.',
+             ['Website care', 'Google profile management', 'SEO tracking', 'One page improved every month'], ask, first('Get Found')),
+        card('Bundle', 'Everything', amount('all', month=True, name='Everything') + saving('all', 'care', 'ai', 'profile', 'seo'), 'Calls, texts, Google and your website, all looked after.',
+             ['Everything in Never Miss a Job', 'Everything in Get Found'], ask, not_on('The phone part of Everything')),
     ])
     chatbot = 'A <a href="/website-chatbot">website chatbot</a> can be added too. Ask us for a quote and a start date. ' if c == 'AU' else ''
     faqs = [
@@ -194,7 +208,7 @@ def main(c):
     <div class="wrap">
       <div class="head"><h2>Every website needs looking after.</h2><p class="sub">So every website has a care plan. You pay monthly and can cancel any time.</p></div>
       <div class="care">
-        <div><h3>Website care</h3>{amount('care', month=True)}</div>
+        <div><h3>Website care</h3>{amount('care', month=True, name='website care')}</div>
         <ul class="ticks"><li>We host your site and keep it secure</li><li>Two small changes a month, such as new prices, hours or photos</li><li>A monthly email with how many quote requests came in</li></ul>
       </div>
     </div>
