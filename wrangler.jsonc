@@ -11,11 +11,27 @@
   "kv_namespaces": [
     { "binding": "DEMOS", "id": "d6ba4a7e1b68414c8abd4f712cd89bae" }
   ],
+  // The sales desk for "Talk to someone now" (worker/live-call.js). One object holds who is waiting and the list of calls.
+  "durable_objects": {
+    "bindings": [
+      { "name": "TALK", "class_name": "LiveCallDesk" }
+    ]
+  },
+  "migrations": [
+    { "tag": "live-call-1", "new_sqlite_classes": ["LiveCallDesk"] }
+  ],
   // Branch previews (npx wrangler preview) use their own empty KV, never the live demos.
   "previews": {
     "kv_namespaces": [
       { "binding": "DEMOS", "id": "9b2eeb1a545d44caa4af99dbf86c276e" }
-    ]
+    ],
+    // Previews have no studio key, so the sales desk opens there without one.
+    "vars": { "TALK_OPEN": "1" },
+    "durable_objects": {
+      "bindings": [
+        { "name": "TALK", "class_name": "LiveCallDesk" }
+      ]
+    }
   },
   "assets": {
     "directory": ".",

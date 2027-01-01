@@ -4,7 +4,8 @@
 // demos built by n8n or Demo Studio (POST /api/demo/build, served from KV at /demo/<slug>/),
 // live client sites (POST /api/site/live, served at /site/<slug>/ and on the client's domain),
 // the onboarding form tradies fill after paying (/start/<token>, see onboard-api.js),
-// and the page that rings a business with the AI receptionist demo (/hear/<token>/, see demo-call.js).
+// the page that rings a business with the AI receptionist demo (/hear/<token>/, see demo-call.js),
+// and the video call a visitor from an ad can start with whoever is at the sales desk (/talk/, see live-call.js).
 import { handleGet, handlePost, PHONE } from './domain-access.js';
 import { handleDemoBuild, serveDemo, authorised } from './demo-api.js';
 import { makeLink, handleForm, listAnswers, getAnswers } from './onboard-api.js';
@@ -14,6 +15,7 @@ import { handleGoogleFind } from './google-api.js';
 import { handleSiteRead } from './site-read.js';
 import { handleOtherList } from './industry.js';
 import { makeCallLink, handleCallPage, fetchCallRequest } from './demo-call.js';
+import { handleTalk } from './live-call.js';
 import { withSafetyHeaders } from './safety-headers.js';
 
 const json = (data, status, extra) => new Response(JSON.stringify(data), {
@@ -69,6 +71,8 @@ const site = {
     if (pathname === '/api/demo-call/link') return guard('demo-call', () => makeCallLink(request, env, authorised(request, env)), 'The call link could not be made.');
     if (pathname.startsWith('/api/demo-call/request/')) return guard('demo-call', () => fetchCallRequest(request, env, pathname.slice(23)), 'Could not load.');
     if (pathname.startsWith('/api/demo-call/')) return guard('demo-call', () => handleCallPage(request, env, pathname.slice(15)), 'Something went wrong. Please try again.');
+    // Talk to someone now: a video call between a visitor and the sales desk.
+    if (pathname === '/api/talk' || pathname.startsWith('/api/talk/')) return guard('talk', () => handleTalk(request, env, pathname.slice(10), authorised(request, env)), 'Something went wrong. Please try again.');
     if (pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
     const theirs = pathname.match(/^\/(start|hear)\/[A-Za-z0-9_-]{22}\/?$/);   // pages for one customer, never listed or stored
     if (theirs) {
@@ -96,3 +100,4 @@ const site = {
 export default {
   fetch: async (request, env, ctx) => withSafetyHeaders(await site.fetch(request, env, ctx), new URL(request.url).hostname),
 };
+export { LiveCallDesk } from './live-call.js';
