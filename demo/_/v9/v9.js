@@ -662,7 +662,7 @@
 
   /* ---------- trade cursor ---------- */
   var cur = d.querySelector('i.cur');
-  if (cur && FINE) (function () {
+  if (cur && FINE && !CALM) (function () {   // the calm look keeps the ordinary pointer
     var seen = false, px = 0, py = 0, q = 0;
     function put() { q = 0; cur.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)'; }
     d.addEventListener('pointermove', function (e) {

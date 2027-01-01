@@ -754,8 +754,9 @@ body:has(.fh-s.moved) .hd:has(~main>.fh):not(.on):not(.open) .brand{transform:tr
 
 /* ---------- CALM LOOK: every demo page (the ones with the "Preview built for" strip). Serif headlines, a dark tone taken
    from the trade's own colour, cream paper, one quiet accent. A customer's live site has no strip and is untouched. ---------- */
+@supports (color:color-mix(in srgb,red,blue)){
 html:has(body>.fx){--d:'Newsreader',Georgia,'Times New Roman',serif;--f:'Archivo',system-ui,sans-serif;--dw:500;--ls:-.022em;--k:.92;--k2:.96;
-  --ink:color-mix(in srgb,var(--deep) 42%,#070B12);--paper:#F6F4EF;--linen:#ECE8DF;--at:color-mix(in srgb,var(--a) 30%,#B08A3E);--gold:color-mix(in srgb,var(--a) 22%,#D9B872)}
+  --ink:color-mix(in srgb,var(--deep) 42%,#070B12);--paper:#F6F4EF;--linen:#ECE8DF;--at:#6E5420;--gold:color-mix(in srgb,var(--a) 22%,#D9B872)}
 html:has(body>.fx) h1,html:has(body>.fx) h2,html:has(body>.fx) h3{line-height:1.02;font-weight:500}
 html:has(body>.fx) .cur,html:has(body>.fx) .reel,html:has(body>.fx) .st-k{display:none}
 /* buttons: one quiet filled button, everything else outlined */
@@ -763,25 +764,26 @@ html:has(body>.fx) .b:not(.n):not(.o){height:52px;border-color:var(--gold)!impor
 html:has(body>.fx) .b:not(.n):not(.o):hover{background:color-mix(in srgb,var(--gold) 86%,#fff)!important}
 html:has(body>.fx) .b.n,html:has(body>.fx) .b.o{background:none;border-color:currentColor;color:inherit}
 /* the bar after the film: the dark tone, like a letterhead */
-html:has(body>.fx) .hd.on{background:var(--ink);color:var(--paper);box-shadow:none}
-html:has(body>.fx) .hd.on .nav a{color:rgba(255,255,255,.82)}
-html:has(body>.fx) .hd.on .mark.tr{background:none;color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}
-html:has(body>.fx) .hd.on .lk i{color:var(--gold)}
+html:has(body>.fx) .hd.on:not(.open){background:var(--ink);color:var(--paper);box-shadow:none}
+html:has(body>.fx) .hd.on:not(.open) .nav a{color:rgba(255,255,255,.82)}
+html:has(body>.fx) .hd.on:not(.open) .mark:not(.logo){background:var(--gold);color:#10151D;box-shadow:none}
+html:has(body>.fx) .hd.on:not(.open) .burger i{background:var(--paper)}
+html:has(body>.fx) .hd.on:not(.open) .lk i{color:var(--gold)}
 html:has(body>.fx) .brand,html:has(body>.fx) .lk{font-family:var(--d);font-weight:500;letter-spacing:.01em}
 html:has(body>.fx) .lk small{font-family:var(--f)}
 /* film words: bottom left, big and calm */
 @media (min-width:961px){
   html:has(body>.fx) .fh-c{text-align:left;max-width:min(720px,58vw)}
-  html:has(body>.fx) .fh-c h1,html:has(body>.fx) .fh-c h2{max-width:14ch;margin-left:0;margin-right:0}
+  html:has(body>.fx) .fh-c h1,html:has(body>.fx) .fh-c h2{max-width:16ch;margin-left:0;margin-right:0}
   html:has(body>.fx) .fh-c .lede{margin-left:0}html:has(body>.fx) .fh-c .ctas{justify-content:flex-start}
 }
-html:has(body>.fx) .fh-c h1,html:has(body>.fx) .fh-c h2{font-size:calc(clamp(44px,6.6vw,104px));letter-spacing:-.024em}
+html:has(body>.fx) .fh-c h1,html:has(body>.fx) .fh-c h2{font-size:clamp(38px,min(6.6vw,10.5vh),104px);letter-spacing:-.024em}
 /* statement: one long sentence in the serif */
 html:has(body>.fx) .st-p{max-width:22ch;font-weight:500;font-size:clamp(34px,4.4vw,68px);line-height:1.04}
 html:has(body>.fx) .st-p mark{background:none;color:inherit}
 /* services on the dark tone */
-html:has(body>.fx) .sv:not(.in){background:var(--ink);color:var(--paper);margin-top:clamp(72px,9vw,128px)}
-html:has(body>.fx) .sv:not(.in) .lede,html:has(body>.fx) .sv:not(.in) p{color:rgba(255,255,255,.72)}
+html:has(body>.fx) .sv:not(.in):not(.ot){--line:rgba(255,255,255,.2);background:var(--ink);color:var(--paper);margin-top:clamp(72px,9vw,128px)}
+html:has(body>.fx) .sv:not(.in):not(.ot) .lede,html:has(body>.fx) .sv:not(.in):not(.ot) p{color:rgba(255,255,255,.72)}
 html:has(body>.fx) .how{background:var(--paper);color:var(--ink)}
 html:has(body>.fx) .how .lede,html:has(body>.fx) .steps p{color:var(--mute)}
 html:has(body>.fx) .steps li{border-top:1.5px solid var(--ink)}
@@ -805,3 +807,8 @@ html:has(body>.fx) .mbar .k{background:var(--gold)!important;color:#10151D!impor
 html:has(body>.fx) .dk-st{border-color:var(--at);outline-color:var(--at);color:var(--at)}
 html:has(body>.fx) .ba-h h2{font-weight:500}
 html:has(body>.fx) .ih .tel{border-bottom-color:var(--at)}
+html:has(body>.fx) .sv:not(.in):not(.ot)+.ba{padding-top:clamp(72px,9vw,128px)}
+html:has(body>.fx) .q .q-in.bg .tel{color:var(--paper)}
+/* the accent for words on paper is held dark enough to read, whatever the trade's colour */
+@supports (color:oklch(from red l c h)){html:has(body>.fx){--at:oklch(from color-mix(in srgb,var(--a) 30%,#8A6A2A) min(l,.45) c h)}}
+}
