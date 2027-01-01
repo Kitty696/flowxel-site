@@ -266,7 +266,7 @@ def page(t):
     i = TRADES.index(t)
     others = ''.join(f'<li><a href="/{slug(o)}">Websites for {E(o["plural"])}</a></li>' for o in related(t))
     # Phones see the sample's own opening photo until they tap, because the wide picture doesn't fit a tall screen.
-    phone = re.search(r'(/demo/_/film/[^ "]+/m/f001\.webp) 540w', (ROOT / 'demo' / t['demo'] / 'index.html').read_text(encoding='utf-8')).group(1)
+    phone = re.search(r'srcset="(/demo/_/film/[^ "]+/m/f001\.webp)[ "]', (ROOT / 'demo' / t['demo'] / 'index.html').read_text(encoding='utf-8')).group(1)
     try_h, try_p = t['try'].split(' | ')
     return head(title(t), t['desc'], url, f"/img/showcase/{t['shot']}.webp", crumbs(('Home', '/'), ('Websites by trade', HUB), (f"Websites for {t['plural']}", '/' + slug(t))), service) + f'''<body>
 {HEADER}

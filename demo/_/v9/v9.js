@@ -308,8 +308,9 @@
     // bg = a background fetch (counted, so only two run at once); a fetch asked for by scrolling is never held back
     function load(i, bg) {
       if (!sheets || vok || i < 0 || i >= NS || imgs[i]) return false; var im = new Image(); imgs[i] = im;
-      var fin = function () { if (bg) { busy--; pump(); } };
-      im.onload = function () { var done = function () { im.ok = true; drawn = ''; go(); fin(); }; im.decode ? im.decode().then(done, done) : done(); };
+      // a sheet dropped by scrolling on (see drop) may still be finishing its decode: it no longer counts, or the tally goes wrong
+      var fin = function () { if (bg && imgs[i] === im) { busy = Math.max(0, busy - 1); pump(); } };
+      im.onload = function () { var done = function () { if (imgs[i] !== im) return; im.ok = true; drawn = ''; go(); fin(); }; im.decode ? im.decode().then(done, done) : done(); };
       im.onerror = fin;
       if (!began) im.fetchPriority = 'high';
       im.src = dir + 's' + pad(i + 1) + '.webp'; if (bg) busy++; return true;

@@ -95,7 +95,7 @@ const site = {
 // Demo photos, film frames and clips are kept by the browser for a day, then re-checked in the background for a week.
 // Without this every one of them is asked for again on every visit. Styles and scripts are left alone: they change often.
 export function keepMedia(res, pathname) {
-  if (!/^\/demo\/_\/(film|img)\/.+\.(webp|jpe?g|png|mp4)$/.test(pathname) || (res.status !== 200 && res.status !== 206)) return res;
+  if (!/^\/demo\/_\/(film|img)\/.+\.(webp|jpe?g|png|mp4)$/.test(pathname) || ![200, 206, 304].includes(res.status)) return res;   // 304 too: a re-check's headers replace the stored ones
   const out = new Response(res.body, res);
   out.headers.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
   return out;
