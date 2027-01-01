@@ -621,7 +621,7 @@ html:not([data-font=barlow]) .brand .lk{letter-spacing:0}
 .dk.on .dk-st{opacity:.92;transform:rotate(-9deg) scale(1)}
 
 /* Message thread: "Stuff people ask" as texts. Your question goes right, their answer comes back on the left. */
-.tx{display:grid;gap:16px;padding:24px;border-radius:var(--r3);background:var(--linen)}
+.tx{display:grid;align-content:start;gap:16px;padding:24px;border-radius:var(--r3);background:var(--linen)}
 .tx-log{display:flex;flex-direction:column;gap:8px}
 .tx-log:empty{display:none}
 .tx-b{max-width:88%;align-self:flex-start;padding:12px 16px;border-radius:var(--r3);border-bottom-left-radius:4px;background:var(--paper);box-shadow:var(--s1);font-size:17px;line-height:1.45;animation:txin .5s var(--ease) both}

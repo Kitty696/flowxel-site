@@ -178,6 +178,7 @@
         a.className = 'tx-b'; a.textContent = qa[i][1];
         if (btn) btn.remove();
         if (!--busy && !qs.children.length) tx.classList.add('done');
+        tx.style.minHeight = '';   // the held height has done its job once an answer is in
         if (ST) ST.refresh();
       }, RM ? 0 : 650 + Math.min(700, qa[i][1].length * 5));
     };
@@ -191,9 +192,21 @@
     ds.forEach(function (x) { x.hidden = true; });
     fq.insertBefore(tx, ds[0]);
     var first = function () { ask(0, qs.firstChild); };
+    // The question that sends itself makes the thread taller, which used to shove the rest of the page down under the
+    // reader's thumb. So just before the thread comes into view it is given the height it will end up with: the finished
+    // first question and answer are laid in for a moment, measured, and taken out again.
+    var hold = function () {
+      var b = qs.firstChild, m = el('p', 'tx-b me', qa[0][0]), a = el('p', 'tx-b', qa[0][1]);
+      if (!b || log.firstChild) return;
+      m.style.animation = a.style.animation = 'none'; log.appendChild(m); log.appendChild(a); b.style.display = 'none';
+      var h = tx.offsetHeight;
+      b.style.display = ''; log.removeChild(m); log.removeChild(a); tx.style.minHeight = h + 'px';
+    };
     if ('IntersectionObserver' in W) {
       var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); setTimeout(first, RM ? 0 : 500); } }, { threshold: .4 });
       io.observe(tx);
+      var near = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { near.disconnect(); hold(); } }, { rootMargin: '900px 0px' });
+      near.observe(tx);
     } else first();
   });
 
@@ -292,31 +305,68 @@
       var du = vid.duration || SECS, t = Math.min(N > 1 ? cur / (N - 1) * du : 0, du - .04);
       if (Math.abs(vid.currentTime - t) > .012) vid.currentTime = t;
     }
-    function load(i) {
-      if (!sheets || vok || i < 0 || i >= NS || imgs[i]) return; var im = new Image(); imgs[i] = im;
-      im.onload = function () { var done = function () { im.ok = true; drawn = ''; go(); }; im.decode ? im.decode().then(done, done) : done(); };
-      im.src = dir + 's' + pad(i + 1) + '.webp';
+    // bg = a background fetch (counted, so only two run at once); a fetch asked for by scrolling is never held back
+    function load(i, bg) {
+      if (!sheets || vok || i < 0 || i >= NS || imgs[i]) return false; var im = new Image(); imgs[i] = im;
+      var fin = function () { if (bg) { busy--; pump(); } };
+      im.onload = function () { var done = function () { im.ok = true; drawn = ''; go(); fin(); }; im.decode ? im.decode().then(done, done) : done(); };
+      im.onerror = fin;
+      im.src = dir + 's' + pad(i + 1) + '.webp'; if (bg) busy++; return true;
     }
     // a coarse pass first, then the gaps; the frames around where you are jump the queue
     var order = [], seen = {}; [8, 4, 2, 1].forEach(function (s) { for (var i = 0; i < NS; i += s) if (!seen[i]) { seen[i] = 1; order.push(i); } });
-    // Desktop: a coarse pass of sheets shows the film at once while the whole film file comes down in the background.
-    // The file is held in memory (a blob), so every seek is instant and it needs nothing special from the server.
-    var q = 0, lim = order.length;
-    function pump() { for (var k = 0; k < 2 && q < lim; k++) load(order[q++]); if (q < lim) setTimeout(pump, 80); }
+    // The film must not hog the connection, or the photos further down the page turn up late (on mobile data, many
+    // seconds late). So: 1. a coarse pass of sheets, which shows the film at once, alongside the page's own photos, two
+    // of each at a time. 2. only then the rest of the film, two sheets at a time, and only while the film is on screen.
+    // 3. scroll on past the film and whatever of it is still on its way is dropped, and picked up again if you come back.
+    var q = 0, lim = Math.ceil(NS / 8), busy = 0, inView = true, rest = null, ctl = null, shot = false;
+    function pump() {
+      while (inView && busy < 2 && q < lim) load(order[q++], true);   // load() answers false, and counts nothing, for a sheet that is already here
+      if (q >= lim && !busy && shot && rest) { var f = rest; rest = null; f(); }
+    }
     function allSheets() { lim = order.length; pump(); }
-    sheets = true;
-    if (small || !W.fetch || !W.URL) pump(); else {
-      lim = Math.ceil(NS / 8); pump();
-      fetch(dir + 'film.mp4').then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+    function drop() {
+      for (var i = 0; i < NS; i++) if (imgs[i] && !imgs[i].ok) { imgs[i].onload = imgs[i].onerror = null; imgs[i].src = ''; imgs[i] = null; }
+      busy = 0; q = 0;   // the queue starts again from the top when the film is back on screen: load() skips what is already here
+    }
+    function photos(then) {
+      var list = [].slice.call(d.querySelectorAll('img[loading="lazy"]')).filter(function (im) { return !im.complete; }), k = 0, on = 0;
+      if (navigator.connection && navigator.connection.saveData) list = [];
+      (function next() {
+        if (k >= list.length) { if (!on && then) { var f = then; then = null; f(); } return; }
+        while (on < 2 && k < list.length) (function (im) {
+          var t, end = function () { if (!t) return; clearTimeout(t); t = 0; on--; next(); };
+          on++; t = setTimeout(end, 6000); im.addEventListener('load', end); im.addEventListener('error', end);
+          im.decoding = 'async'; im.loading = 'eager'; if (im.complete) end();   // decoded off the main thread, so a photo arriving never stalls a scroll
+        })(list[k++]);
+      })();
+    }
+    // Desktop plays the whole film file, held in memory (a blob), so every seek is instant and it needs nothing special
+    // from the server. It is big, so it waits for the photos, and it stops if you scroll on before it has arrived.
+    function film() {
+      ctl = W.AbortController ? new AbortController() : null;
+      fetch(dir + 'film.mp4', ctl ? { signal: ctl.signal } : {}).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+        ctl = null;
         vid = d.createElement('video'); vid.muted = true; vid.playsInline = true; vid.preload = 'auto'; vid.setAttribute('aria-hidden', 'true');
         vid.addEventListener('loadeddata', function () { vok = true; st.classList.add('ready', 'vid'); seek(); });
         vid.addEventListener('seeked', seek); vid.addEventListener('error', function () { vok = false; st.classList.remove('vid'); allSheets(); });
         vid.src = URL.createObjectURL(b); st.insertBefore(vid, cv);
-      }).catch(allSheets);
+      }).catch(function () { var ab = ctl && ctl.signal.aborted; ctl = null; if (ab) rest = film; else allSheets(); });   // stopped by scrolling on: try again when the film is back
     }
+    sheets = true;
+    rest = small || !W.fetch || !W.URL ? allSheets : film;
+    if ('IntersectionObserver' in W) new IntersectionObserver(function (es) {
+      inView = es[es.length - 1].isIntersecting;
+      if (inView) pump(); else { if (ctl) ctl.abort(); drop(); }
+    }).observe(fhEl);
+    // The opening sheet goes first and alone: it is what turns the still poster into a film you can scroll. The photos
+    // start the moment it is in (or after four seconds on a very slow line, so they are never held up for long).
+    var began = false, begin = function () { if (began) return; began = true; photos(function () { shot = true; pump(); }); pump(); };
+    if (load(0, true)) { var i0 = imgs[0], t0 = setTimeout(begin, 4000); i0.addEventListener('load', function () { clearTimeout(t0); begin(); }); i0.addEventListener('error', function () { clearTimeout(t0); begin(); }); }
+    else begin();
     function onScroll() {
       var r = fhEl.getBoundingClientRect(), span = r.height - W.innerHeight, p = clamp(-r.top / span, 0, 1);
-      tgt = p * (N - 1); var sh = Math.floor(Math.round(tgt) / PER); load(sh); load(sh + 1); load(sh - 1);
+      tgt = p * (N - 1); var sh = Math.floor(Math.round(tgt) / PER); if (inView) { load(sh); load(sh + 1); load(sh - 1); }
       go(); st.classList.toggle('moved', p > .012);
     }
     W.addEventListener('scroll', onScroll, { passive: true });
