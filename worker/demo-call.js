@@ -62,15 +62,21 @@ export async function makeCallLink(request, env, authorised) {
   if (!b) return json({ error: 'Send JSON.' }, 400);
   const slug = String(b.slug || '').trim().toLowerCase().replace(/^.*\/demo\//, '').replace(/\/.*$/, '');
   if (!SLUG.test(slug)) return json({ error: 'Build their demo first.' }, 400);
+  const made = await callLinkFor(env, slug, b.market);
+  return json(made, made.ok ? 200 : made.status);
+}
+
+// Also used by the live demo (live-demo.js).
+export async function callLinkFor(env, slug, market) {
   const who = await business(env, slug);
-  if (!who) return json({ error: 'Build their demo first.' }, 404);
-  if ((who.market || String(b.market || 'AU').toUpperCase()) !== 'AU') return json({ error: 'The AI call only rings Australian numbers, so there is no call link for this one.' }, 400);
+  if (!who) return { error: 'Build their demo first.', status: 404 };
+  if ((who.market || String(market || 'AU').toUpperCase()) !== 'AU') return { error: 'The AI call only rings Australian numbers, so there is no call link for this one.', status: 400 };
   const old = await env.DEMOS.get(`callslug:${slug}`);
   const token = TOKEN.test(old || '') ? old : newToken();
   const keep = { expirationTtl: LINK_DAYS * DAY };
   await env.DEMOS.put(`call:${token}`, JSON.stringify({ slug, made: new Date().toISOString() }), keep);
   await env.DEMOS.put(`callslug:${slug}`, token, keep);
-  return json({ ok: true, url: `https://flowxel.com/hear/${token}/`, business: who.business, trade: who.trade, days: LINK_DAYS });
+  return { ok: true, url: `https://flowxel.com/hear/${token}/`, business: who.business, trade: who.trade, days: LINK_DAYS };
 }
 
 // Read from the demo each time, so building it again with the right trade fixes the call too.

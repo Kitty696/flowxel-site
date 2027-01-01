@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your texts</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/live-demo/base.css">
+<style>
+html,body{height:100%}
+body{display:flex;flex-direction:column;background:var(--linen)}
+header{display:flex;align-items:center;gap:.75rem;padding:calc(.7rem + env(safe-area-inset-top,0px)) 1rem .7rem;background:var(--paper);border-bottom:1px solid var(--rule)}
+header h1{font-size:1.125rem;letter-spacing:-.01em;margin-right:auto;overflow-wrap:anywhere}
+header a{font-weight:500;font-size:.9375rem;padding:.6rem 0;white-space:nowrap}
+#log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:1rem;display:flex;flex-direction:column;gap:.7rem}
+#log>*{flex:none}
+#log .card{width:min(100%,22rem);background:#fff;border:1px solid var(--ink);border-radius:12px;padding:1rem}
+.card h2{font-size:1.25rem;margin-bottom:.6rem}
+.card .btn{width:100%;margin-top:.75rem;min-height:3rem}
+.card .fine{margin-top:.6rem}
+.card .yes{margin-top:.6rem;font-weight:600;color:var(--ok)}
+.pick{display:grid;gap:.75rem}
+.pick p{font-weight:600;font-size:.9375rem;margin-bottom:.35rem}
+.pick div div{display:flex;flex-wrap:wrap;gap:.4rem}
+.pick button{min-height:2.75rem;padding:.3rem .7rem;border:1px solid var(--line);border-radius:var(--r);background:none}
+.pick button:active{background:var(--wash)}
+form{display:flex;gap:.5rem;padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:1px solid var(--rule)}
+.top-note{text-align:center}
+#wait{color:var(--mute)}
+.stars{display:flex;gap:.25rem;margin-top:.25rem}
+.stars button{width:2.75rem;height:2.75rem;border:0;background:none;font-size:1.75rem;line-height:1;color:rgba(10,10,10,.25)}
+.stars button.on{color:#B86E00}
+#none{padding:3rem 1.5rem;text-align:center;margin:auto}
+#none p{margin:.75rem 0 1.5rem}
+</style>
+</head>
+<body>
+<header><h1 id="biz">Your texts</h1><a id="ai" hidden>Hear the AI</a><a id="site">Website</a></header>
+<div id="none" hidden><h2 id="noneH">Ask for a quote first</h2><p class="mute" id="noneP">Send the form on the website and your texts show up here.</p></div>
+<div id="log" role="log" aria-live="polite"></div>
+<p class="err" id="err" role="alert" style="padding:.4rem 1rem"></p>
+<form id="say"><input class="in" id="t" maxlength="500" placeholder="Reply" aria-label="Reply" autocomplete="off" enterkeyhint="send"><button class="btn" id="send">Send</button></form>
+<script type="module">
+import { total, money, dayName, slotName, scope, dueToday, SITES, PLANS, TIMES } from '/live-demo/logic.js';
+const $ = (q) => document.querySelector(q), el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+const room = location.pathname.split('/')[3]; let lead = location.hash.slice(1);
+try { lead = lead || localStorage.getItem('fxLive-' + room) || ''; } catch (e) {}
+let S = null, busy = false, picking = false, stars = 0, drawn = '';
+const url = '/api/live-demo/' + room + '/me?lead=' + encodeURIComponent(lead);
+
+async function act(a) {
+  $('#err').textContent = '';
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(a) }), j = await r.json();
+    if (!r.ok) { $('#err').textContent = j.error || 'Try again.'; return false; }
+    if (j.state && (!S || j.state.rev >= S.rev)) S = j.state; draw(); return true;
+  } catch (e) { $('#err').textContent = 'No signal. Try again in a moment.'; return false; }
+}
+const press = (b, fn) => { b.type = 'button'; b.onclick = async () => { b.disabled = true; if (!await fn()) b.disabled = false; }; return b; };
+function lines(items, m) { const ul = el('ul', 'lines'); for (const x of items) { const li = el('li', '', x.what); li.append(el('b', '', money(x.amount, m))); ul.append(li); } const s = el('li', 'sum', 'Total'); s.append(el('b', '', money(total(items), m))); ul.append(s); return ul; }
+function picker(l) {
+  const c = el('div', 'card'); c.append(el('h2', '', l.slot ? 'Move your booking' : 'Pick a time')); const p = el('div', 'pick');
+  for (const d of S.days) { const free = TIMES.filter((t) => !S.taken.includes(d + ' ' + t) && l.slot !== d + ' ' + t); if (!free.length) continue; const g = el('div'), row = el('div'); g.append(el('p', '', dayName(d)));
+    for (const t of free) row.append(press(el('button', '', t), async () => { const ok = await act({ type: 'book', slot: d + ' ' + t }); if (ok) { picking = false; draw(); } return ok; })); g.append(row); p.append(g); }
+  c.append(p); return c;
+}
+function card(kind, l) {
+  const c = el('div', 'card'), m = S.biz.market;
+  if (kind === 'quote') {
+    if (!l.quote) return null; c.append(el('h2', '', 'Quote'), lines(l.quote.items, m));
+    if (l.quote.accepted) c.append(el('p', 'yes', 'You accepted this quote')); else c.append(press(el('button', 'btn', 'Accept the quote'), () => act({ type: 'quote.accept' })));
+  } else if (kind === 'invoice') { if (!l.invoice) return null; c.append(el('h2', '', 'Invoice ' + l.invoice.no), lines(l.quote.items, m), el('p', 'fine', 'This is a demo, so there is nothing to pay.')); }
+  else if (kind === 'review') {
+    c.append(el('h2', '', 'How did we go?')); const s = el('div', 'stars');
+    for (let i = 1; i <= 5; i++) { const b = el('button', i <= stars ? 'on' : '', '★'); b.type = 'button'; b.setAttribute('aria-label', i + (i > 1 ? ' stars' : ' star')); b.onclick = () => { stars = i; draw(true); }; s.append(b); }
+    c.append(s, el('p', 'fine', stars ? 'On the real thing, everyone gets the link to Google, whatever they tap. Nothing was posted.' : 'Tap to try it. Nothing gets posted.'));
+  } else return null;
+  return c;
+}
+function packCard() {
+  const p = S.pack, d = dueToday(p, S.biz.market), c = el('div', 'card'), tax = d.tax ? ' ' + d.tax : '';
+  c.append(el('h2', '', 'Your Flowxel package')); const ul = el('ul', 'lines');
+  for (const [a, b] of [[SITES[p.site], d.cur + d.site.toLocaleString('en-AU')], [PLANS[p.plan], d.cur + d.plan + ' a month']]) { const li = el('li', '', a); li.append(el('b', '', b)); ul.append(li); }
+  const s = el('li', 'sum', 'Due today' + (tax && ',' + tax)); s.append(el('b', '', d.cur + d.today.toLocaleString('en-AU'))); ul.append(s); c.append(ul);
+  for (const g of scope(S.biz, p)) { const t = el('ul', 'tick'); g.li.forEach((x) => t.append(el('li', '', x))); const h = el('p', '', g.h); h.style.cssText = 'font-weight:600;margin-top:.75rem'; c.append(h, t); }
+  if (p.ok) c.append(el('p', 'yes', 'Confirmed. The agreement to sign comes next.'));
+  else c.append(press(el('button', 'btn', 'Looks right'), () => act({ type: 'pack.ok', site: p.site, plan: p.plan })), el('p', 'fine', 'This is not a signature and nothing is charged.'));
+  return c;
+}
+function draw(force) {
+  if (!S) return; const l = S.lead, sig = S.rev + '|' + picking + '|' + busy; if (!force && sig === drawn) return; drawn = sig;
+  $('#biz').textContent = S.biz.name; $('#site').href = `/demo/${S.biz.slug}/`; $('#ai').hidden = !S.biz.call; if (S.biz.call) $('#ai').href = S.biz.call;
+  const box = $('#log'), low = box.scrollHeight - box.scrollTop - box.clientHeight < 80, out = [];
+  $('#say').hidden = !l; $('#none').hidden = !!l || !!S.pack; box.hidden = !l && !S.pack;
+  if (l) {
+    out.push(el('p', 'fine top-note', 'Demo texts. In real life these arrive as normal texts.'));
+    for (const t of l.texts) { out.push(el('p', 'bub' + (t.from === 'cust' ? ' me' : ''), t.text)); const c = t.card && card(t.card, l); if (c) out.push(c); }
+    if (busy) { const w = el('p', 'bub', 'Typing…'); w.id = 'wait'; out.push(w); }
+    if (picking) out.push(picker(l));
+    else if (!l.finished) { const b = el('button', 'btn plain', l.slot ? 'Change the time' : 'Book a time'); b.type = 'button'; b.style.alignSelf = 'flex-start'; b.onclick = () => { picking = true; draw(); box.scrollTop = box.scrollHeight; }; out.push(b); }
+  }
+  if (S.pack) out.push(packCard());
+  const y = box.scrollTop; box.replaceChildren(...out); box.scrollTop = low || force !== true && box.dataset.n !== String(out.length) ? box.scrollHeight : y; box.dataset.n = out.length;
+}
+$('#say').onsubmit = async (e) => { e.preventDefault(); const t = $('#t').value.trim(); if (!t || busy) return; busy = true; $('#send').disabled = true; $('#t').value = ''; poll(); setTimeout(() => draw(), 350); const ok = await act({ type: 'text.cust', text: t }); busy = false; $('#send').disabled = false; if (!ok) $('#t').value = t; draw(); };
+let timer; async function poll() {
+  clearTimeout(timer);
+  try { const r = await fetch(url + '&rev=' + (S ? S.rev : 0)), j = await r.json();
+    if (r.status === 404) { $('#log').hidden = true; $('#say').hidden = true; $('#noneH').textContent = 'This demo has finished'; $('#noneP').textContent = 'Thanks for trying it.'; $('#none').hidden = false; return; }
+    if (j.state && (!S || j.state.rev >= S.rev)) { S = j.state; draw(); } } catch (e) {}
+  timer = setTimeout(poll, document.hidden ? 5000 : 1300);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+poll();
+</script>
+</body>
+</html>

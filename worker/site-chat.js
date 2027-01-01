@@ -89,7 +89,7 @@ export function textWords(name, phone, need) {
   return start + (what ? ` ${what}.` : '') + end;
 }
 
-const plain = (html) => [...new Set(String(html || '').replace(/<(script|style|header|footer|form|nav|svg)[\s\S]*?<\/\1>/gi, '\n')
+export const plain = (html) => [...new Set(String(html || '').replace(/<(script|style|header|footer|form|nav|svg)[\s\S]*?<\/\1>/gi, '\n')
   .replace(/<\/(p|li|h1|h2|h3|h4|div|section|summary|figcaption|b)>/gi, '\n').replace(/<[^>]+>/g, ' ')
   .replace(/&#0*39;|&#x27;|&rsquo;/gi, "'").replace(/&quot;/g, '"').replace(/&nbsp;|&middot;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
   .split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean))].join('\n').slice(0, 8000);
@@ -120,10 +120,11 @@ const str = { type: 'string' };
 const SCHEMA = { type: 'object', additionalProperties: false, required: ['reply', 'show_form', 'name', 'phone', 'email', 'need'],
   properties: { reply: str, show_form: { type: 'boolean' }, name: str, phone: str, email: str, need: str } };
 
-async function answer(env, cfg, talk) {
+// pages: the site's own words, when the caller has them already (live-demo.js). Left out, the live site's pages are read.
+export async function answer(env, cfg, talk, pages) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, timeout: 25_000, maxRetries: 1 });
   const m = await client.messages.create({ model: MODEL, max_tokens: 3000, output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
-    system: rules(cfg, await pagesText(env, cfg)), messages: talk.map((t) => ({ role: t.r === 'u' ? 'user' : 'assistant', content: t.t })) });
+    system: rules(cfg, pages == null ? await pagesText(env, cfg) : pages), messages: talk.map((t) => ({ role: t.r === 'u' ? 'user' : 'assistant', content: t.t })) });
   if (m.stop_reason !== 'end_turn') throw new Error('stopped: ' + m.stop_reason);
   const r = JSON.parse(m.content.filter((c) => c.type === 'text').map((c) => c.text).join(''));
   if (!line(r.reply, 900)) throw new Error('empty reply');
