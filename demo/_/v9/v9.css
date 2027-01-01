@@ -705,3 +705,49 @@ main:focus{outline:0}
 /* on the dark footer, and on the header while it sits over the film */
 .ft .lk i,.hd:has(~main>.fh):not(.on):not(.open) .lk i{color:var(--ad)}
 .lk small{opacity:.72}
+
+/* TITLE CARD: while the header is over the opening film the logo sits large and dead centre on the film, like a film's title,
+   and the menu splits either side of it on one hairline. Past the film the header is the normal bar again. */
+.fh-sc{background:linear-gradient(180deg,rgba(8,12,16,.78) 0%,rgba(8,12,16,.34) 30%,rgba(8,12,16,.28) 50%,rgba(8,12,16,.84) 100%)}
+.hd:has(~main>.fh):not(.on):not(.open) .brand{position:absolute;left:50%;top:16px;transform:translateX(-50%);flex-direction:column;gap:12px;margin:0;text-align:center;font-size:26px;line-height:1.05;max-width:min(420px,60vw)}
+.hd:has(~main>.fh):not(.on):not(.open) .lk{justify-items:center;font-size:28px}.hd:has(~main>.fh):not(.on):not(.open) .lk small{font-size:12.5px;margin-top:8px;opacity:.84}
+.hd:has(~main>.fh):not(.on):not(.open) .lk i{color:var(--paper)}
+.hd:has(~main>.fh):not(.on):not(.open) .mark.tr{width:68px;height:68px;margin:0}.hd:has(~main>.fh):not(.on):not(.open) .mark.tr svg{width:32px;height:32px}
+.hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v1{width:72px;height:80px;padding-top:16px}.hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v1 svg{width:34px;height:34px}
+.hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v2{width:54px;height:54px;margin:8px 0}.hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v2 svg{width:28px;height:28px}
+/* a real logo is a picture we can't cut out, so on the film it sits on a small paper plate */
+.hd:has(~main>.fh):not(.on):not(.open) .mark.logo{background:var(--paper);height:auto;max-width:300px;padding:12px 16px;border-radius:var(--r);box-shadow:var(--s3)}
+.hd:has(~main>.fh):not(.on):not(.open) .mark.logo img{height:72px;max-width:268px}
+.hd:has(~main>.fh):not(.on):not(.open) .w{position:relative}
+/* the title is wide and sits over the menu's row: only the mark and the name take clicks, so a link under its empty corners still works */
+.hd:has(~main>.fh):not(.on):not(.open) .brand{pointer-events:none}.hd:has(~main>.fh):not(.on):not(.open) .brand>*{pointer-events:auto}
+@media (min-width:961px){
+  .hd:has(~main>.fh):not(.on):not(.open) .w{gap:clamp(24px,2.6vw,40px);background:linear-gradient(90deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.34) calc(50% - 230px),transparent calc(50% - 230px),transparent calc(50% + 230px),rgba(255,255,255,.34) calc(50% + 230px)) no-repeat clamp(24px,4vw,48px) 100%/calc(100% - 2*clamp(24px,4vw,48px)) 1px}
+  .hd:has(~main>.fh):not(.on):not(.open) .nav{display:contents}
+  .hd:has(~main>.fh):not(.on):not(.open) .nav a{font-weight:500}
+  .hd:has(~main>.fh):not(.on):not(.open) .nav a:last-child{margin-left:auto}
+  .hd:has(~main>.fh):not(.on):not(.open) .b.n{border:0;padding:0;background:none;font-size:17px;font-weight:600;gap:8px}
+  .fh-c{max-width:none;text-align:center}
+  .fh-c h1,.fh-c h2{max-width:20ch;margin-left:auto;margin-right:auto}
+  .fh-c .lede{margin-left:auto;margin-right:auto}
+  .fh-c .ctas{justify-content:center}
+}
+@media (max-width:960px){
+  .hd:has(~main>.fh):not(.on):not(.open) .brand{top:10px;gap:8px;font-size:20px;max-width:calc(100vw - 132px)}
+  .hd:has(~main>.fh):not(.on):not(.open) .lk{font-size:20px}.hd:has(~main>.fh):not(.on):not(.open) .lk small{font-size:10.5px;margin-top:6px}
+  .hd:has(~main>.fh):not(.on):not(.open) .mark.tr{width:48px;height:48px}.hd:has(~main>.fh):not(.on):not(.open) .mark.tr svg{width:23px;height:23px}
+  .hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v1{width:50px;height:56px;padding-top:11px}.hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v1 svg{width:24px;height:24px}
+  .hd:has(~main>.fh):not(.on):not(.open) .mark.tr.v2{width:38px;height:38px;margin:6px 0}
+  .hd:has(~main>.fh):not(.on):not(.open) .mark.logo{max-width:220px;padding:8px 12px}.hd:has(~main>.fh):not(.on):not(.open) .mark.logo img{height:48px;max-width:196px}
+  .hd:has(~main>.fh):not(.on):not(.open) .burger{margin-left:auto}
+  .fh-sc{background:linear-gradient(180deg,rgba(8,12,16,.8) 0%,rgba(8,12,16,.3) 30%,rgba(8,12,16,0) 44%),linear-gradient(0deg,rgba(8,12,16,.88) 0%,rgba(8,12,16,.62) 36%,rgba(8,12,16,0) 66%)}
+}
+/* once the film is moving the title steps back so the job has the screen */
+.hd:has(~main>.fh):not(.on):not(.open) .brand{transform-origin:50% 0;transition:transform .7s var(--ease)}
+body:has(.fh-s.moved) .hd:has(~main>.fh):not(.on):not(.open) .brand{transform:translateX(-50%) scale(.62)}
+@media (prefers-reduced-motion:reduce){.hd:has(~main>.fh):not(.on):not(.open) .brand{transition:none}}
+/* a short desktop window: the title starts smaller so it never meets the headline (phones keep the full size: their words sit at the bottom) */
+@media (min-width:961px) and (max-height:860px){.hd:has(~main>.fh):not(.on):not(.open) .brand{transform:translateX(-50%) scale(.62)}.hd:has(~main>.fh):not(.on):not(.open) .lk small{font-size:17px}}
+/* a logo in the header sits on paper with no ring round it, and a white background melts into the paper */
+.hd .mark.logo{box-shadow:none}
+.hd .mark.logo img{mix-blend-mode:multiply}
