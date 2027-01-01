@@ -375,7 +375,7 @@ function v9Slots(c, key, pk, x) {
   const simg = svc.map((s, i) => (std(s) ? std(s)[0] : pick(i + 1)));
   const rows = svc.slice(0, 5).map((s, i) => `    <a class="row" href="${base}services/${s.slug}/" data-img="${i}">` + (simg[i] ? `<img class="th" src="${E(simg[i])}" alt="" loading="lazy">` : '')
     + `<h3>${E(s.name)}</h3><p>${E(s.blurb)}</p><span class="ar">${V9.ARROW}</span></a>`).join('\n');
-  let flo = simg.every(Boolean) ? simg.map((u) => `<img src="${E(u)}" alt="">`).join('') : '';
+  let flo = simg.every(Boolean) ? simg.map((u) => `<img src="${E(u)}" alt="" loading="lazy">`).join('') : '';
   if (flo && ex.svc) flo += svc.map(std).filter((u) => u && u[1]).map((u) => `<video muted loop playsinline preload="none" data-v="${u[1]}"></video>`).join('');
   const [bh, bp] = cp.band;
   const bm = ex.band

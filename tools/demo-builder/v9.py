@@ -290,7 +290,7 @@ def slots(c, key, pk, x):
     rows = '\n'.join(
         f'    <a class="row" href="{base}services/{s["slug"]}/" data-img="{i}">' + (f'<img class="th" src="{E(simg[i])}" alt="" loading="lazy">' if simg[i] else '')
         + f'<h3>{E(s["name"])}</h3><p>{E(s["blurb"])}</p><span class="ar">{ARROW}</span></a>' for i, s in enumerate(svc))
-    flo = ''.join(f'<img src="{E(u)}" alt="">' for u in simg if u) if all(simg) else ''
+    flo = ''.join(f'<img src="{E(u)}" alt="" loading="lazy">' for u in simg if u) if all(simg) else ''
     if flo and ex.get('svc'): flo += ''.join(f'<video muted loop playsinline preload="none" data-v="{u[1]}"></video>' for u in ex['svc'][:len(svc)] if u[1])
     bh, bp = cp['band']
     if ex.get('band'):
