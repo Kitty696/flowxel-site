@@ -15,12 +15,12 @@
   if (G && SPLIT) G.registerPlugin(SPLIT);
   var MOTION = !!(G && ST && !RM);
 
-  // Trial look (?look=calm): serif headlines, a dark tone with one quiet accent, and fewer moving parts. Off unless asked for.
-  var CALM = /[?&]look=calm\b/.test(location.search);
-  if (CALM) {
-    d.documentElement.classList.add('calm');
+  // Demo pages (the ones with the "Preview built for" strip) wear the calm look: serif headlines, a dark tone and one quiet
+  // accent. The styles key off that strip themselves; this only fetches the two typefaces for demos built before the
+  // page head asked for them. A customer's live site has no strip and keeps its own look.
+  var CALM = !!d.querySelector('body>.fx');
+  if (CALM && !d.querySelector('link[href*="Newsreader"]')) {
     var fl0 = d.createElement('link'); fl0.rel = 'stylesheet'; fl0.href = 'https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Archivo:wght@400;500;600&display=swap'; d.head.appendChild(fl0);
-    [].forEach.call(d.querySelectorAll('a[href]'), function (a) { var h = a.getAttribute('href'); if (/^\/(demo|site)\//.test(h) && h.indexOf('look=') < 0 && h.indexOf('#') < 0) a.setAttribute('href', h + (h.indexOf('?') < 0 ? '?' : '&') + 'look=calm'); });
   }
   // header turns solid once you scroll
   var hd = d.querySelector('.hd');
@@ -75,7 +75,7 @@
   // lands a rubber stamp, and the button carries the whole sheet to the contact form. Built here from the plain links,
   // so it also reaches demos that were built before it existed, and the links still work without JS.
   var pk = d.querySelector('.pick');
-  if (!CALM && pk && pk.querySelector('a.chip') && pk.querySelector('a.b')) (function () {
+  if (pk && pk.querySelector('a.chip') && pk.querySelector('a.b')) (function () {
     var chips = [].slice.call(pk.querySelectorAll('a.chip')), go = pk.querySelector('a.b'), h3 = pk.querySelector('h3'), sm = pk.querySelector('small');
     var base = go.getAttribute('href'), goT = go.textContent, free = /free (quote|estimate)/i.exec(goT);   // a trade; other businesses say "Get in touch"
     var name = ((d.querySelector('.ft .base span') || {}).textContent || '').replace(/^©\s*/, '');
@@ -123,7 +123,7 @@
   // Before and after: the film's first and finished stills in one frame, with a handle you drag across to wipe between them.
   // Demo pages with a trade film only (a live site shows the business's own work, and a shop has no "before").
   var fhB = d.querySelector('.fh[data-src]'), svB = d.querySelector('.sv'), tk = d.querySelectorAll('.fh-r li');
-  if (!CALM && fhB && svB && d.querySelector('.fx') && /free (quote|estimate)/i.test((d.querySelector('.fh .ctas .b') || {}).textContent || '')) (function () {
+  if (fhB && svB && d.querySelector('.fx') && /free (quote|estimate)/i.test((d.querySelector('.fh .ctas .b') || {}).textContent || '')) (function () {
     var src = fhB.dataset.src, sec = el('section', 'ba'), w = el('div', 'w'), hd2 = el('div', 'ba-h'), f = el('div', 'ba-f');
     hd2.appendChild(el('h2', '', 'Before and after')); hd2.appendChild(el('p', 'lede', 'Same spot, same camera. Drag the handle across.'));
     var im = function (u, c) { var i = el('img', c); i.src = src + u; i.alt = ''; i.loading = 'lazy'; i.draggable = false; return i; };
