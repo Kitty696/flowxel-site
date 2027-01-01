@@ -205,7 +205,7 @@
     if ('IntersectionObserver' in W) {
       var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); setTimeout(first, RM ? 0 : 500); } }, { threshold: .4 });
       io.observe(tx);
-      var near = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { near.disconnect(); hold(); } }, { rootMargin: '900px 0px' });
+      var near = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { near.disconnect(); hold(); } }, { rootMargin: '2400px 0px' });
       near.observe(tx);
     } else first();
   });
