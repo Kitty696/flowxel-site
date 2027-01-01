@@ -311,6 +311,7 @@
       var fin = function () { if (bg) { busy--; pump(); } };
       im.onload = function () { var done = function () { im.ok = true; drawn = ''; go(); fin(); }; im.decode ? im.decode().then(done, done) : done(); };
       im.onerror = fin;
+      if (!began) im.fetchPriority = 'high';
       im.src = dir + 's' + pad(i + 1) + '.webp'; if (bg) busy++; return true;
     }
     // a coarse pass first, then the gaps; the frames around where you are jump the queue
@@ -319,8 +320,9 @@
     // seconds late). So: 1. a coarse pass of sheets, which shows the film at once, alongside the page's own photos, two
     // of each at a time. 2. only then the rest of the film, two sheets at a time, and only while the film is on screen.
     // 3. scroll on past the film and whatever of it is still on its way is dropped, and picked up again if you come back.
-    var q = 0, lim = Math.ceil(NS / 8), busy = 0, inView = true, rest = null, ctl = null, shot = false;
+    var q = 0, lim = Math.ceil(NS / 8), busy = 0, inView = true, rest = null, ctl = null, shot = false, began = false;
     function pump() {
+      if (!began) return;   // nothing rides alongside the opening sheet
       while (inView && busy < 2 && q < lim) load(order[q++], true);   // load() answers false, and counts nothing, for a sheet that is already here
       if (q >= lim && !busy && shot && rest) { var f = rest; rest = null; f(); }
     }
@@ -361,12 +363,12 @@
     }).observe(fhEl);
     // The opening sheet goes first and alone: it is what turns the still poster into a film you can scroll. The photos
     // start the moment it is in (or after four seconds on a very slow line, so they are never held up for long).
-    var began = false, begin = function () { if (began) return; began = true; photos(function () { shot = true; pump(); }); pump(); };
+    var begin = function () { if (began) return; began = true; photos(function () { shot = true; pump(); }); pump(); };
     if (load(0, true)) { var i0 = imgs[0], t0 = setTimeout(begin, 4000); i0.addEventListener('load', function () { clearTimeout(t0); begin(); }); i0.addEventListener('error', function () { clearTimeout(t0); begin(); }); }
     else begin();
     function onScroll() {
       var r = fhEl.getBoundingClientRect(), span = r.height - W.innerHeight, p = clamp(-r.top / span, 0, 1);
-      tgt = p * (N - 1); var sh = Math.floor(Math.round(tgt) / PER); if (inView) { load(sh); load(sh + 1); load(sh - 1); }
+      tgt = p * (N - 1); var sh = Math.floor(Math.round(tgt) / PER); if (inView) { load(sh); if (began) { load(sh + 1); load(sh - 1); } }
       go(); st.classList.toggle('moved', p > .012);
     }
     W.addEventListener('scroll', onScroll, { passive: true });
