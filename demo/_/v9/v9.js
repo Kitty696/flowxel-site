@@ -15,6 +15,13 @@
   if (G && SPLIT) G.registerPlugin(SPLIT);
   var MOTION = !!(G && ST && !RM);
 
+  // Trial look (?look=calm): serif headlines, a dark tone with one quiet accent, and fewer moving parts. Off unless asked for.
+  var CALM = /[?&]look=calm\b/.test(location.search);
+  if (CALM) {
+    d.documentElement.classList.add('calm');
+    var fl0 = d.createElement('link'); fl0.rel = 'stylesheet'; fl0.href = 'https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Archivo:wght@400;500;600&display=swap'; d.head.appendChild(fl0);
+    [].forEach.call(d.querySelectorAll('a[href]'), function (a) { var h = a.getAttribute('href'); if (/^\/(demo|site)\//.test(h) && h.indexOf('look=') < 0 && h.indexOf('#') < 0) a.setAttribute('href', h + (h.indexOf('?') < 0 ? '?' : '&') + 'look=calm'); });
+  }
   // header turns solid once you scroll
   var hd = d.querySelector('.hd');
   var fhEl = d.querySelector('.fh');   // over a full-screen film the header stays clear until the film is behind you
@@ -68,7 +75,7 @@
   // lands a rubber stamp, and the button carries the whole sheet to the contact form. Built here from the plain links,
   // so it also reaches demos that were built before it existed, and the links still work without JS.
   var pk = d.querySelector('.pick');
-  if (pk && pk.querySelector('a.chip') && pk.querySelector('a.b')) (function () {
+  if (!CALM && pk && pk.querySelector('a.chip') && pk.querySelector('a.b')) (function () {
     var chips = [].slice.call(pk.querySelectorAll('a.chip')), go = pk.querySelector('a.b'), h3 = pk.querySelector('h3'), sm = pk.querySelector('small');
     var base = go.getAttribute('href'), goT = go.textContent, free = /free (quote|estimate)/i.exec(goT);   // a trade; other businesses say "Get in touch"
     var name = ((d.querySelector('.ft .base span') || {}).textContent || '').replace(/^©\s*/, '');
@@ -116,7 +123,7 @@
   // Before and after: the film's first and finished stills in one frame, with a handle you drag across to wipe between them.
   // Demo pages with a trade film only (a live site shows the business's own work, and a shop has no "before").
   var fhB = d.querySelector('.fh[data-src]'), svB = d.querySelector('.sv'), tk = d.querySelectorAll('.fh-r li');
-  if (fhB && svB && d.querySelector('.fx') && /free (quote|estimate)/i.test((d.querySelector('.fh .ctas .b') || {}).textContent || '')) (function () {
+  if (!CALM && fhB && svB && d.querySelector('.fx') && /free (quote|estimate)/i.test((d.querySelector('.fh .ctas .b') || {}).textContent || '')) (function () {
     var src = fhB.dataset.src, sec = el('section', 'ba'), w = el('div', 'w'), hd2 = el('div', 'ba-h'), f = el('div', 'ba-f');
     hd2.appendChild(el('h2', '', 'Before and after')); hd2.appendChild(el('p', 'lede', 'Same spot, same camera. Drag the handle across.'));
     var im = function (u, c) { var i = el('img', c); i.src = src + u; i.alt = ''; i.loading = 'lazy'; i.draggable = false; return i; };
@@ -165,7 +172,7 @@
   // The first one sends itself when the thread scrolls into view, so it's clear what the buttons do.
   d.querySelectorAll('.faq').forEach(function (fq) {
     var ds = [].slice.call(fq.querySelectorAll('details'));
-    if (ds.length < 2) return;
+    if (ds.length < 2 || CALM) return;
     var qa = ds.map(function (x) { return [(x.querySelector('summary') || x).textContent, (x.querySelector('p') || x).textContent]; });
     var tx = el('div', 'tx'), log = el('div', 'tx-log'), qs = el('div', 'tx-qs'), busy = 0;
     log.setAttribute('aria-live', 'polite');
