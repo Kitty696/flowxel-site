@@ -537,6 +537,7 @@ export function liveV9(h, c) {
   const one = (re, to) => { if (!re.test(h)) throw new Error('live page: missing ' + re); h = h.replace(re, to); };
   one(/<meta name="robots" content="noindex,nofollow">/, '<meta name="robots" content="index,follow">');
   one(/<div class="fx">.*\n/, '');
+  h = h.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?family=Newsreader[^>]*>\n?/, '');   // the demo look's typefaces: a live site never uses them
   // what Google reads about the business: its real category, website, logo, a photo and its Google listing
   one(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, () => '<script type="application/ld+json">' + JSON.stringify(c.ldLive).replace(/</g, '\\u003c') + '</script>');
   if (c.ogImg) one(/<meta property="og:type" content="website">/, `$&<meta property="og:image" content="${E(c.ogImg)}"><meta name="twitter:card" content="summary_large_image">`);

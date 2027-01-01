@@ -15,6 +15,13 @@
   if (G && SPLIT) G.registerPlugin(SPLIT);
   var MOTION = !!(G && ST && !RM);
 
+  // Demo pages (the ones with the "Preview built for" strip) wear the calm look: serif headlines, a dark tone and one quiet
+  // accent. The styles key off that strip themselves; this only fetches the two typefaces for demos built before the
+  // page head asked for them. A customer's live site has no strip and keeps its own look.
+  var CALM = !!d.querySelector('body>.fx');
+  if (CALM && !d.querySelector('link[href*="Newsreader"]')) {
+    var fl0 = d.createElement('link'); fl0.rel = 'stylesheet'; fl0.href = 'https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Archivo:wght@400;500;600&display=swap'; d.head.appendChild(fl0);
+  }
   // header turns solid once you scroll
   var hd = d.querySelector('.hd');
   var fhEl = d.querySelector('.fh');   // over a full-screen film the header stays clear until the film is behind you
@@ -165,7 +172,7 @@
   // The first one sends itself when the thread scrolls into view, so it's clear what the buttons do.
   d.querySelectorAll('.faq').forEach(function (fq) {
     var ds = [].slice.call(fq.querySelectorAll('details'));
-    if (ds.length < 2) return;
+    if (ds.length < 2 || CALM) return;
     var qa = ds.map(function (x) { return [(x.querySelector('summary') || x).textContent, (x.querySelector('p') || x).textContent]; });
     var tx = el('div', 'tx'), log = el('div', 'tx-log'), qs = el('div', 'tx-qs'), busy = 0;
     log.setAttribute('aria-live', 'polite');
@@ -655,7 +662,7 @@
 
   /* ---------- trade cursor ---------- */
   var cur = d.querySelector('i.cur');
-  if (cur && FINE) (function () {
+  if (cur && FINE && !CALM) (function () {   // the calm look keeps the ordinary pointer
     var seen = false, px = 0, py = 0, q = 0;
     function put() { q = 0; cur.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)'; }
     d.addEventListener('pointermove', function (e) {
